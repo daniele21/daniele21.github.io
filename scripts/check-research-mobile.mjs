@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
+
+// Probe the real published MP4 independently of Chromium's platform codecs.
+const mediaFile = path.resolve('public/evidence/image-generation/v1/video.mp4');
+const nativeVideo = JSON.parse(execFileSync('ffprobe', ['-v','error','-select_streams','v:0','-show_entries','stream=width,height,codec_name','-of','json',mediaFile], {encoding:'utf8'})).streams[0];
+assert.ok(nativeVideo?.width > 0 && nativeVideo?.height > 0, 'Published video must have valid native dimensions');
 
 const base = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
 const output = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home');
@@ -31,11 +37,8 @@ try {
           });
           const toggle = page.locator('[data-lab-toggle]');
           await toggle.tap();
-          await page.waitForFunction(() => {
-            const video = document.querySelector('[data-lab-video]');
-            return video?.videoWidth > 0 && video.videoHeight > 0;
-          });
-          const media = await page.evaluate(() => {
+          await page.waitForFunction(() => Boolean(document.querySelector('[data-lab-video]')?.getAttribute('src')));
+          const media = await page.evaluate((nativeVideo) => {
             const visual = document.querySelector('.lab-visual');
             const card = document.querySelector('.lab-feature');
             const video = visual.querySelector('video');
@@ -46,12 +49,14 @@ try {
             const fittedWidth = (w, h) => Math.min(rect.width, rect.height * w / h);
             return {
               width: rect.width, height: rect.height, innerWidth,
-              videoWidth: video.videoWidth, videoHeight: video.videoHeight,
+              videoWidth: nativeVideo.width, videoHeight: nativeVideo.height,
+              browserVideoWidth: video.videoWidth, browserVideoHeight: video.videoHeight,
+              browserMediaError: video.error?.code ?? null,
               videoFit: getComputedStyle(video).objectFit,
               posterFill: fittedWidth(poster.naturalWidth, poster.naturalHeight) / rect.width,
-              videoFill: fittedWidth(video.videoWidth, video.videoHeight) / rect.width,
+              videoFill: fittedWidth(nativeVideo.width, nativeVideo.height) / rect.width,
             };
-          });
+          }, nativeVideo);
           assert.ok(Math.abs(media.width - media.innerWidth) <= 2, 'preview does not fill card: ' + JSON.stringify(media));
           assert.ok(Math.abs(media.height - media.width * media.videoHeight / media.videoWidth) <= 2, 'incorrect native aspect ratio: ' + JSON.stringify(media));
           assert.equal(media.videoFit, 'contain');
@@ -89,7 +94,7 @@ try {
         } else {
           assert.ok(layout.compare.right <= layout.controls.left + 1, 'desktop two-column workbench');
         }
-        if (width <= 540) assert.ok(layout.labCopy.bottom <= layout.labVisual.top + 1, 'mobile lab story before preview');
+        if (width <= 640) assert.ok(layout.labVisual.bottom <= layout.labCopy.top + 1, 'mobile visual evidence precedes the story');
 
         const sample = panel.locator('[data-ig-item="1"]');
         const act = async el => touch ? el.tap() : el.click();
