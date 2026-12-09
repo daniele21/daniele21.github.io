@@ -17,6 +17,7 @@ interface Props {
 
 import '../../styles/redactguardInsights.css';
 import ImageSuperResolutionExplorer from './ImageSuperResolutionExplorer.astro';
+import RedactGuardVisualEvidence from './RedactGuardVisualEvidence.astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -235,6 +236,7 @@ const selectorLabelFor = (track: Track) => {
           <span class="rg-status" data-rg-publication-status>Measured evidence</span>
         </div>
 
+        <RedactGuardVisualEvidence />
         <div class="rg-dataset-picker" data-rg-datasets role="group" aria-label="Select RedactGuard test dataset"></div>
 
         <div class="rg-detail" aria-live="polite">
@@ -464,6 +466,7 @@ const selectorLabelFor = (track: Track) => {
   import { initializeImageEvidence } from '../../scripts/imageGenerationEvidence.mjs';
   import { redactguardRows } from '../../scripts/redactguardEvidence.js';
   import { renderRedactguardOverview } from '../../scripts/redactguardOverview.js';
+  import { renderPrivacyStory } from '../../scripts/redactguardVisualEvidence.js';
   import { initializeRedactguardAnalytics } from '../../scripts/redactguardPresentation.js';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1297,6 +1300,7 @@ const selectorLabelFor = (track: Track) => {
         setHidden(root.querySelector('[data-mcb-story]'), true);
         setHidden(root.querySelector('[data-mcb-takeaway]'), true);
         setHidden(root.querySelector('[data-rg-summary]'), false);
+        renderPrivacyStory(root, data);
 
         setText(
           '[data-result-eyebrow]',
