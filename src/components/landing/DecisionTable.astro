@@ -76,6 +76,31 @@ const modes: DeploymentMode[] = [
 ];
 ---
 
+<div class="mobile-method" data-mobile-method>
+  <p class="mobile-section-kicker">THE METHOD</p>
+  <h2 class="mobile-section-title">From a workload to evidence.</h2>
+  <p class="mobile-section-intro">A practical loop: decide where AI belongs, build the runtime, test in products and measure the result.</p>
+  <nav class="mobile-method-steps" aria-label="Research methodology">
+    <a href="#strategy"><span>01</span><strong>Decide</strong><small>Workload &amp; constraints</small></a>
+    <a href="#infrastructure"><span>02</span><strong>Build</strong><small>Reusable infrastructure</small></a>
+    <a href="#applications"><span>03</span><strong>Test</strong><small>Real applications</small></a>
+    <a href="#evidence"><span>04</span><strong>Measure</strong><small>Reproducible evidence</small></a>
+  </nav>
+  <h3>Where should AI run?</h3>
+  <div class="mobile-mode-list">
+    {modes.map(mode => (
+      <details>
+        <summary><span><strong>{mode.name}</strong><small>{mode.headline}</small></span><span class="mode-expand" aria-hidden="true">+</span></summary>
+        <div class="mobile-mode-detail">
+          <p>{mode.description}</p>
+          <dl>{mode.factors.map(factor => <div><dt>{factor.label}</dt><dd>{factor.value}</dd></div>)}</dl>
+          <p><strong>Best when:</strong> {mode.bestFor}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+</div>
+
 <div class="decision-surface" data-decision-cards>
   <div class="decision-rail-heading">
     <div>
@@ -680,5 +705,32 @@ const modes: DeploymentMode[] = [
   @media (prefers-reduced-motion: reduce) {
     .rail-button,
     .transition-link { transition: none; }
+  }
+  .mobile-method{display:none}
+  @media(max-width:640px){
+    .decision-surface{display:none}
+    .mobile-method{display:block;min-width:0}
+    .mobile-method-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-block:1px solid var(--border-subtle);margin:18px 0 24px}
+    .mobile-method-steps a{min-width:0;display:grid;gap:3px;padding:13px 10px 13px 0;min-height:84px;color:var(--ink-display);text-decoration:none}
+    .mobile-method-steps a:nth-child(even){padding-left:12px;border-left:1px solid var(--border-subtle)}
+    .mobile-method-steps a:nth-child(n+3){border-top:1px solid var(--border-subtle)}
+    .mobile-method-steps a>span{font:650 .8125rem var(--font-mono);color:var(--accent-blue-dark)}
+    .mobile-method-steps strong{font:700 1rem var(--font-display)}
+    .mobile-method-steps small{font-size:.8125rem;color:var(--ink-muted);line-height:1.35}
+    .mobile-method h3{margin:0 0 8px;color:var(--ink-display);font:700 1.15rem var(--font-display)}
+    .mobile-mode-list details{border-bottom:1px solid var(--border-subtle)}
+    .mobile-mode-list summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:12px 0;cursor:pointer;list-style:none}
+    .mobile-mode-list summary::-webkit-details-marker{display:none}
+    .mobile-mode-list summary>span:first-child{display:grid;gap:3px}
+    .mobile-mode-list summary strong{font:700 1rem var(--font-display);color:var(--ink-display)}
+    .mobile-mode-list summary small{font-size:.875rem;color:var(--ink-muted);line-height:1.4}
+    .mode-expand{font-size:1.4rem;color:var(--accent-blue-dark)}
+    details[open] .mode-expand{transform:rotate(45deg)}
+    .mobile-mode-detail{padding:0 0 16px;font-size:.9375rem;color:var(--ink-muted)}
+    .mobile-mode-detail p{margin:0 0 12px}
+    .mobile-mode-detail dl{margin:0 0 14px}
+    .mobile-mode-detail dl>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--border-subtle)}
+    .mobile-mode-detail dt{font-weight:650;color:var(--ink-display)}
+    .mobile-mode-detail dd{margin:0}
   }
 </style>
