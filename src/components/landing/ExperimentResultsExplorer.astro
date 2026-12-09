@@ -1498,7 +1498,10 @@ const selectorLabelFor = (track: Track) => {
         });
       });
 
+      // Stable, shareable deep links from editorial highlights and external posts.
+      const requestedTrack = new URLSearchParams(window.location.search).get('experiment');
       const initial =
+        tabs.find((tab) => tab instanceof HTMLButtonElement && tab.dataset.trackId === requestedTrack && Boolean(tab.dataset.resultUrl)) ??
         tabs.find((tab) => tab instanceof HTMLButtonElement && tab.getAttribute('aria-selected') === 'true') ??
         tabs.find((tab) => tab instanceof HTMLButtonElement && Boolean(tab.dataset.resultUrl)) ??
         tabs[0];
