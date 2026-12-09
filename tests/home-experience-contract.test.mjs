@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { shouldPlayPreview } from '../src/scripts/labPreview.mjs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 
@@ -440,5 +441,23 @@ test('editorial highlights sit between the compact hero and the method journey',
   assert.match(highlights, /existsSync\(resolve\(dir, poster\)\)/);
   assert.match(explorer, /new URLSearchParams\(window.location.search\).get\('experiment'\)/);
   assert.match(explorer, /tab.dataset.trackId === requestedTrack && Boolean\(tab.dataset.resultUrl\)/);
-  assert.doesNotMatch(highlights, /<video|autoplay/);
+  assert.match(highlights, /<video[^>]+muted loop playsinline preload="none"/);
+  assert.match(highlights, /data-lab-toggle[^>]+aria-label="Play experiment preview"/);
+  assert.match(highlights, /hasVideo && <video/);
+  assert.doesNotMatch(highlights, /<video[^>]+\sautoplay(?:\s|>)/);
+  assert.match(highlights, /data-src=\{mediaBase\+videoFile\}/);
+  const playback = read('src/scripts/labPreview.mjs');
+  assert.match(playback, /IntersectionObserver/);
+  assert.match(playback, /prefers-reduced-motion/);
+  assert.match(playback, /visibilitychange/);
+});
+
+test('preview respects visibility, pause, hidden tabs and reduced motion', () => {
+  const defaults = { visible: true, pageVisible: true, paused: false, reducedMotion: false, manual: false };
+  assert.equal(shouldPlayPreview(defaults), true);
+  for (const patch of [{visible:false},{pageVisible:false},{paused:true},{reducedMotion:true}]) {
+    assert.equal(shouldPlayPreview({...defaults,...patch}), false);
+  }
+  assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true}), true);
+  assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true,paused:true}), false);
 });
