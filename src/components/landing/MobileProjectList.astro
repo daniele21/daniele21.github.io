@@ -1,0 +1,44 @@
+---
+import { landingData } from '../../content/locales/en/landing';
+interface Props { kind: 'infrastructure' | 'applications' }
+const { kind } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projects = kind === 'infrastructure'
+  ? landingData.buildStage.projects.map(p => ({ name:p.title, detail:p.layer, href:p.href, logo:p.logoPath }))
+  : landingData.testStage.applications.map(p => ({ name:p.name, detail:p.valueHeadline, href:p.href, logo:p.logoPath }));
+const url = (value:string) => value.startsWith('http') ? value : base + '/' + value.replace(/^\//,'');
+---
+<div class="mobile-project-list" data-mobile-project-list={kind}>
+  {kind === 'infrastructure' && <><p class="mobile-section-kicker">SYSTEMS IN PRACTICE</p><h2 class="mobile-section-title">Selected projects</h2><p class="mobile-section-intro">AI infrastructure and products built around real workloads.</p></>}
+  <h3>{kind === 'infrastructure' ? 'Infrastructure' : 'Applications'}</h3>
+  <ul>
+    {projects.map(project => (
+      <li><a href={url(project.href)}>
+        <span class="project-mark" aria-hidden="true">
+          {project.logo ? <img src={url(project.logo)} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h2l2-6 3 12 3-10 3 7 2-3h3" stroke-linecap="round" stroke-linejoin="round"/></svg>}
+        </span>
+        <span class="project-copy"><strong>{project.name}</strong><small>{project.detail}</small></span>
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </a></li>
+    ))}
+  </ul>
+</div>
+<style>
+.mobile-project-list{display:none}
+@media(max-width:640px){
+ .mobile-project-list{display:block;min-width:0}
+ .mobile-project-list h3{margin:20px 0 5px;color:var(--ink-muted);font-size:.8125rem;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+ .mobile-project-list[data-mobile-project-list="applications"] h3{margin-top:0}
+ ul{list-style:none;padding:0;margin:0}
+ li{border-bottom:1px solid var(--border-subtle)}
+ li:last-child{border-bottom:0}
+ a{display:grid;grid-template-columns:46px minmax(0,1fr) 18px;align-items:center;gap:12px;min-height:74px;padding:12px 0;color:var(--ink-display);text-decoration:none}
+ .project-mark{width:46px;height:46px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border-subtle);display:grid;place-items:center;overflow:hidden}
+ .project-mark img{width:34px;height:34px;object-fit:contain}
+ .project-mark svg{width:26px;height:26px;color:var(--accent-blue-dark)}
+ .project-copy{display:grid;gap:3px;min-width:0}
+ .project-copy strong{font:700 1rem/1.3 var(--font-display)}
+ .project-copy small{color:var(--ink-muted);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+ .project-arrow{color:var(--ink-muted);font-size:1.15rem}
+}
+</style>
