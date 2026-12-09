@@ -896,7 +896,7 @@ const selectorLabelFor = (track: Track) => {
         );
         setText(
           '[data-balance-model]',
-          bestLocal ? `${shortModel(bestLocal.model_key)} · best local quality` : '',
+          bestLocal ? shortModel(bestLocal.model_key) : '',
         );
 
         setText(
@@ -945,10 +945,9 @@ const selectorLabelFor = (track: Track) => {
             '<span><i class="legend-dot legend-dot--local"></i>Local</span><span><i class="legend-dot legend-dot--api"></i>API</span><span>Different runtime environments</span>';
         }
 
-        const highlightLabels = root.querySelectorAll('.highlight > span');
-        if (highlightLabels[0]) highlightLabels[0].textContent = 'BEST OVERALL';
-        if (highlightLabels[1]) highlightLabels[1].textContent = 'BEST LOCAL';
-        if (highlightLabels[2]) highlightLabels[2].textContent = 'FASTEST LOCAL';
+        // Bind labels to semantic roles, not DOM order (local is shown first).
+        setText('[data-highlight-role="best-local"] > span', 'BEST LOCAL QUALITY');
+        setText('[data-highlight-role="best-overall"] > span', 'BEST OVERALL QUALITY');
       };
 
       const renderMcbIntentComparison = (mcb, tab) => {
