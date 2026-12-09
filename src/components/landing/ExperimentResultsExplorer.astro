@@ -16,9 +16,26 @@ interface Props {
 }
 
 import '../../styles/redactguardInsights.css';
+import ImageSuperResolutionExplorer from './ImageSuperResolutionExplorer.astro';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const evidenceDir = resolve(process.cwd(), 'public/evidence/image-generation/v1');
+const manifestPath = resolve(evidenceDir, 'manifest.json');
+const imageManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
+if (imageManifest) {
+  const validFile = (name: string) => typeof name === 'string' && /^[a-z0-9-]+\.(webp|mp4)$/.test(name) && existsSync(resolve(evidenceDir, name));
+  if (imageManifest.version !== 1 || !Array.isArray(imageManifest.items) || imageManifest.items.length !== 5 ||
+      !imageManifest.items.every((item: any) => [item.thumbnail, ...['original','control','refined'].map(role => item.artifacts?.[role]?.file)].every(validFile)) ||
+      ![imageManifest.video?.file, imageManifest.video?.poster].every(validFile)) throw new Error('Incomplete image-generation evidence export');
+}
+const imageResultUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/manifest.json';
 
 const { tracks } = Astro.props;
-const sortedTracks = [...tracks].sort((a, b) => Number(Boolean(b.resultUrl)) - Number(Boolean(a.resultUrl)));
+const sortedTracks = tracks.map(track => track.id === 'image-generation' && imageManifest ? {
+  ...track, status: 'PARTIAL PUBLIC EVIDENCE', resultUrl: imageResultUrl,
+  question: 'Can a local two-stage pipeline produce useful high-resolution imagery?',
+} : track).sort((a, b) => Number(Boolean(b.resultUrl)) - Number(Boolean(a.resultUrl)));
 const initialIndex = Math.max(0, sortedTracks.findIndex((track) => Boolean(track.resultUrl)));
 
 const selectorLabelFor = (track: Track) => {
@@ -94,7 +111,8 @@ const selectorLabelFor = (track: Track) => {
     </div>
   </div>
 
-  <section class="evidence-panel" aria-live="polite" aria-label="Selected experiment evidence">
+  {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} />}
+  <section class="evidence-panel" aria-live="polite" aria-label="Selected experiment evidence" data-standard-evidence>
     <div class="evidence-panel__loading" data-evidence-loading hidden>
       Loading published evidence…
     </div>
@@ -443,6 +461,7 @@ const selectorLabelFor = (track: Track) => {
 </div>
 
 <script>
+  import { initializeImageEvidence } from '../../scripts/imageGenerationEvidence.mjs';
   import { redactguardRows } from '../../scripts/redactguardEvidence.js';
   import { renderRedactguardOverview } from '../../scripts/redactguardOverview.js';
   import { initializeRedactguardAnalytics } from '../../scripts/redactguardPresentation.js';
@@ -465,6 +484,9 @@ const selectorLabelFor = (track: Track) => {
       const result = root.querySelector('[data-evidence-result]');
       const error = root.querySelector('[data-evidence-error]');
 
+      const imagePanel = root.querySelector('[data-image-evidence]');
+      const standardPanel = root.querySelector('[data-standard-evidence]');
+      let imageReady = false;
       let requestId = 0;
 
       const setHidden = (node, hidden) => {
@@ -1386,6 +1408,17 @@ const selectorLabelFor = (track: Track) => {
         });
 
         const currentRequest = ++requestId;
+        const isImage = tab.dataset.trackId === 'image-generation' && imagePanel instanceof HTMLElement;
+        setHidden(imagePanel, !isImage);
+        setHidden(standardPanel, isImage);
+        if (isImage) {
+          showOnly('image');
+          if (!imageReady) {
+            initializeImageEvidence(imagePanel);
+            imageReady = true;
+          }
+          return;
+        }
         const resultUrl = tab.dataset.resultUrl || '';
         if (!resultUrl) {
           setText('[data-empty-title]', tab.dataset.title || 'Experiment');
