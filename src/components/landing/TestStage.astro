@@ -1,6 +1,7 @@
 ---
 /** Plane 03: show the real product interfaces that test local-AI infrastructure. */
 import { landingData } from '../../content/locales/en/landing';
+import MobileProjectList from './MobileProjectList.astro';
 import PlaneTemplate from './PlaneTemplate.astro';
 import TestProductGallery from './TestProductGallery.astro';
 
@@ -19,5 +20,6 @@ const { testStage } = landingData;
   nextLabel="MEASURE"
   visualLabel="Three real AI products with application screenshots, workloads and infrastructure links"
 >
-  <TestProductGallery />
+  <MobileProjectList kind="applications" />
+  <div class="desktop-project-showcase"><TestProductGallery /></div>
 </PlaneTemplate>
