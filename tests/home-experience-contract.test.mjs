@@ -232,7 +232,9 @@ test('MEASURE is published-first and preserves all evidence provenance on mobile
   assert.match(stage, /--text-section-title-mobile/);
   assert.match(stage, /--touch-target-min/);
 
-  assert.match(explorer, /sortedTracks = \[\.\.\.tracks\]\.sort/);
+  assert.match(explorer, /sortedTracks = tracks\.map\(/);
+  assert.match(explorer, /track\.id === 'image-generation' && imageManifest/);
+  assert.match(explorer, /\.sort\(\(a, b\) => Number\(Boolean\(b\.resultUrl\)\) - Number\(Boolean\(a\.resultUrl\)\)\)/);
   assert.match(explorer, /<h3>Benchmarks<\/h3>/);
   assert.match(explorer, /published<\/span>/);
   assert.match(explorer, /data-published=\{Boolean\(track\.resultUrl\)/);
