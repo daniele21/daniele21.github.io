@@ -425,3 +425,20 @@ test('shared header separates identity, navigation, and actions without collisio
   assert.match(header, /\.site-nav\s*\{\s*position: absolute;/);
   assert.match(header, /aria-expanded="false"/);
 });
+
+test('editorial highlights sit between the compact hero and the method journey', () => {
+  const page = read('src/pages/index.astro');
+  const hero = read('src/components/landing/LandingHero.astro');
+  const highlights = read('src/components/landing/ResearchHighlights.astro');
+  const explorer = read('src/components/landing/ExperimentResultsExplorer.astro');
+  assert.ok(page.indexOf('<LandingHero />') < page.indexOf('<ResearchHighlights />'));
+  assert.ok(page.indexOf('<ResearchHighlights />') < page.indexOf('<div class="method-journey"'));
+  assert.doesNotMatch(hero, /min-height:\s*calc\(100svh/);
+  assert.match(highlights, /Latest from the Lab/);
+  assert.match(highlights, /grid-template-columns:minmax\(0,1\.65fr\) minmax\(0,1fr\)/);
+  assert.match(highlights, /visual evidence pending/);
+  assert.match(highlights, /existsSync\(resolve\(dir, poster\)\)/);
+  assert.match(explorer, /new URLSearchParams\(window.location.search\).get\('experiment'\)/);
+  assert.match(explorer, /tab.dataset.trackId === requestedTrack && Boolean\(tab.dataset.resultUrl\)/);
+  assert.doesNotMatch(highlights, /<video|autoplay/);
+});
