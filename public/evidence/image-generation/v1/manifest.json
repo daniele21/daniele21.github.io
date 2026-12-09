@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "runId": "bc9ce5f3-9bac-47bc-9953-5e92a6335da8",
+  "prompts": 10,
+  "triplets": 20,
+  "artifacts": 60,
+  "reviewedCrops": 120,
+  "items": [
+    {
+      "id": "pair-09:roi6",
+      "name": "Leaf veins & water droplets",
+      "generator": "FLUX.3 Klein",
+      "region": {
+        "x": 0.20645792563600782,
+        "y": 0.20645792563600782,
+        "zoom": 12
+      },
+      "promptId": "hs-leaf-veins",
+      "artifacts": {
+        "original": {
+          "file": "01-original.webp",
+          "id": "hr-flux-native-1024-hs-leaf-veins-r0-korgis-image-0",
+          "sourceSha256": "627e88c67a9bebf72d4174eae5fdcc6c6cf665486b2decee117646462e9c85ab",
+          "sha256": "122c71f79aded3f070698f8a77fc704f62d366a771195960c98ac528cd5df010"
+        },
+        "control": {
+          "file": "01-control.webp",
+          "id": "hr-flux-native-1024-lanczos4-hs-leaf-veins-r0-lanczos",
+          "sourceSha256": "5abde2258bd5827c4877f8976352d3524cf8224badbe22e6fe0988d9af5decfb",
+          "sha256": "742db936072fafa725c85dd3e5ebf65054c6370341d5527d077fab66a33616f7"
+        },
+        "refined": {
+          "file": "01-refined.webp",
+          "id": "hr-flux-native-1024-sr4-hs-leaf-veins-r0-kandinsky-imagesr-0",
+          "sourceSha256": "b0faff61f51b844ba072aa650539be4786fb769668ebd159f76ec3e689171671",
+          "sha256": "aa1dd7f86180c724653daa2c58962fc485b24242935a2732075eb1592ec3da1c"
+        }
+      },
+      "thumbnail": "01-thumb.webp"
+    },
+    {
+      "id": "pair-15:roi5",
+      "name": "Woven fibers",
+      "generator": "FLUX.3 Klein",
+      "region": {
+        "x": 0.7818003913894325,
+        "y": 0.37084148727984345,
+        "zoom": 12
+      },
+      "promptId": "hs-embroidered-fabric",
+      "artifacts": {
+        "original": {
+          "file": "02-original.webp",
+          "id": "hr-flux-native-1024-hs-embroidered-fabric-r0-korgis-image-0",
+          "sourceSha256": "8fa1a8b31f7e213c2346319787ededa11ba10e9af9bfb60134f5cdacdc268804",
+          "sha256": "68b73dd3f509424caa10196918c734eda0bd508dca4f9bfb89b3dc282c9d644d"
+        },
+        "control": {
+          "file": "02-control.webp",
+          "id": "hr-flux-native-1024-lanczos4-hs-embroidered-fabric-r0-lanczos",
+          "sourceSha256": "2d6307ec3fdba8d18e5828248e4b0dc57151c29fe4b2e673c258415ab1acee50",
+          "sha256": "5e420b86423c0eaa8f95352eba4eaf09459cd4972c837fac5d96fb5f9df5f729"
+        },
+        "refined": {
+          "file": "02-refined.webp",
+          "id": "hr-flux-native-1024-sr4-hs-embroidered-fabric-r0-kandinsky-imagesr-0",
+          "sourceSha256": "ad1dae42d14dfe757929acb436bb1af2e9c561ef38f71cf79f233f85031fa2ce",
+          "sha256": "f61495472f763a64215eb45fb9c29af6f83185107dfdf3206f89bd882bbb1cda"
+        }
+      },
+      "thumbnail": "02-thumb.webp"
+    },
+    {
+      "id": "pair-13:roi3",
+      "name": "Mechanical watch",
+      "generator": "FLUX.3 Klein",
+      "region": {
+        "x": 0.11643835616438356,
+        "y": 0.6487279843444227,
+        "zoom": 10
+      },
+      "promptId": "hs-mechanical-watch",
+      "artifacts": {
+        "original": {
+          "file": "03-original.webp",
+          "id": "hr-flux-native-1024-hs-mechanical-watch-r0-korgis-image-0",
+          "sourceSha256": "144c6de24e7bd85a0c0c25129bdfa4752dd2b8584db4549b459368c8aadc3c61",
+          "sha256": "66cfb9bbdb3f963f97c9cc443c59559a8c1fcf2c3c20dd3ae068298599a1a47a"
+        },
+        "control": {
+          "file": "03-control.webp",
+          "id": "hr-flux-native-1024-lanczos4-hs-mechanical-watch-r0-lanczos",
+          "sourceSha256": "14633824410f5d76ea3b276699d9522856b0b7c7eed0997b0752513289e98997",
+          "sha256": "c997f469129085b2b268f8dcff6a16f293166534c0e237403fe76342ba16249f"
+        },
+        "refined": {
+          "file": "03-refined.webp",
+          "id": "hr-flux-native-1024-sr4-hs-mechanical-watch-r0-kandinsky-imagesr-0",
+          "sourceSha256": "2a88998f24f5bfb89e3f1a0547fc046d99f61dd60dcc9bd5f1bf59e261ce7122",
+          "sha256": "58c3d23964a431c5fee50146bf50241e15f0ba5c052f1f9ab82d5498e1824d58"
+        }
+      },
+      "thumbnail": "03-thumb.webp"
+    },
+    {
+      "id": "pair-19:roi4",
+      "name": "Gothic architecture",
+      "generator": "FLUX.3 Klein",
+      "region": {
+        "x": 0.05,
+        "y": 0.11643835616438356,
+        "zoom": 10
+      },
+      "promptId": "hs-gothic-facade",
+      "artifacts": {
+        "original": {
+          "file": "04-original.webp",
+          "id": "hr-flux-native-1024-hs-gothic-facade-r0-korgis-image-0",
+          "sourceSha256": "54d69cee6d2e373ee61d82903e2f89ce25d74018d823123c80e9e81499c40709",
+          "sha256": "776268d9d2cdad5ca8312fa529cc9e258dbb05b0e5d8e7d5cd2208ac66dada62"
+        },
+        "control": {
+          "file": "04-control.webp",
+          "id": "hr-flux-native-1024-lanczos4-hs-gothic-facade-r0-lanczos",
+          "sourceSha256": "88664a29c796799c38bd8787ab2cc94af33806ce6b5062369afe0f07caae8ec5",
+          "sha256": "584ab022d7556541355043226c4219882323747ce4d9010332418056633c9faf"
+        },
+        "refined": {
+          "file": "04-refined.webp",
+          "id": "hr-flux-native-1024-sr4-hs-gothic-facade-r0-kandinsky-imagesr-0",
+          "sourceSha256": "3e4126431ef49da59dc6ca5ed088f925df27e593f7f6cc957af3d3f7c5a11205",
+          "sha256": "1b6023c90ba17d5010db52a59c7051376079494d3e1123aef0190a6b1b615054"
+        }
+      },
+      "thumbnail": "04-thumb.webp"
+    },
+    {
+      "id": "pair-06:roi4",
+      "name": "Colorful feathers",
+      "generator": "Qwen Image 2.1 Turbo",
+      "region": {
+        "x": 0.6154598825831703,
+        "y": 0.149706457925636,
+        "zoom": 10
+      },
+      "promptId": "hs-bird-feathers",
+      "artifacts": {
+        "original": {
+          "file": "05-original.webp",
+          "id": "hr-qwen-native-1024-hs-bird-feathers-r0-korgis-image-0",
+          "sourceSha256": "b46d9c6dd9b38b06b31228421b79300d209e6e42a672918fe8a76d1d9e53941c",
+          "sha256": "1c3769cf484a2dfb8d36848fd95cfe9c5db93cada259db126f9b49b239dc1fa5"
+        },
+        "control": {
+          "file": "05-control.webp",
+          "id": "hr-qwen-native-1024-lanczos4-hs-bird-feathers-r0-lanczos",
+          "sourceSha256": "1b7e2ad4f854c0ac825d74ea547fa264455f03301fe9c9f22572f387d729a367",
+          "sha256": "fc56e32ad559f8c9148afda4c340d6218966c3c535e55467265727030bc49f9b"
+        },
+        "refined": {
+          "file": "05-refined.webp",
+          "id": "hr-qwen-native-1024-sr4-hs-bird-feathers-r0-kandinsky-imagesr-0",
+          "sourceSha256": "240a5c1e811003dda8e8762533b866e026127c95b70a1a1c2901d65d7629d270",
+          "sha256": "e1363096bbf77a95e44458e34b9bb8c2d872313ea70fba46bb5c5d0c4e28805b"
+        }
+      },
+      "thumbnail": "05-thumb.webp"
+    }
+  ],
+  "video": {
+    "file": "video.mp4",
+    "poster": "poster.webp",
+    "duration": 25,
+    "sha256": "1aaa067de8573e3e474fa8466c70e86e149d89fce0b08b9e04ede3dd1019e042"
+  },
+  "limitations": "Editorial examples; generated details are not verified ground truth. No native 4K or efficiency comparison."
+}
