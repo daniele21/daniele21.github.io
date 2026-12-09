@@ -9,6 +9,13 @@ export function privacyFinding(data) {
   const summary = redactguardSummary(data, 'challenge');
   if (!summary.comparable || summary.groups.length !== 1) return null;
   const rows = summary.groups[0].models;
+  const publishedRows = data.models.filter(r => r?.dataset === 'challenge');
+  const selected = data.source?.selected_runs?.filter(r => r.dataset === 'challenge');
+  if (rows.length !== publishedRows.length || selected?.length !== 1 ||
+      selected[0].model_count !== rows.length ||
+      selected[0].run_id !== summary.groups[0].runId ||
+      rows.some(r => r.provenance.cohort_id !== selected[0].cohort_id ||
+        r.provenance.comparison_scope !== 'same_run_exploratory')) return null;
   if (new Set(rows.map(r => r.model)).size !== rows.length ||
       rows.some(r => r.cases !== dataset.cases ||
         !Number.isInteger(r.evaluated_cases) || !Number.isInteger(r.inference_failures) ||
