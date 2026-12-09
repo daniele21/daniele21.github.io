@@ -461,3 +461,17 @@ test('preview respects visibility, pause, hidden tabs and reduced motion', () =>
   assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true}), true);
   assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true,paused:true}), false);
 });
+
+test('research highlights use an isolated Deep Navy palette in both themes', () => {
+  const highlights = read('src/components/landing/ResearchHighlights.astro');
+  assert.match(highlights, /--lab-bg:#081333/);
+  assert.match(highlights, /--lab-card:#142342/);
+  assert.match(highlights, /--lab-title:#ffffff/);
+  assert.match(highlights, /--lab-link:#a6bfff/);
+  assert.match(highlights, /--lab-active:#a8e8d8/);
+  assert.match(highlights, /background:linear-gradient\(115deg,var\(--lab-bg\),var\(--lab-bg-end\)\)/);
+  assert.match(highlights, /:global\(html\[data-theme='dark'\]\) \.lab-strip/);
+  assert.match(highlights, /lab-status-dot[^>]*><\/span>ACTIVE RESEARCH/);
+  assert.match(highlights, /published && <time class="lab-date" datetime="2026-12"/);
+  assert.match(highlights, /\.lab-feature\{border-color:var\(--lab-feature-border\);display:grid;grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.18fr\)/);
+});
