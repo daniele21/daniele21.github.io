@@ -5,6 +5,7 @@
  * Narrative progression: Decide -> Build -> Test -> Measure -> Decide Again.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/home-mobile.css';
 import { siteMetadata } from '../content/site';
 import LandingHeader from '../components/landing/LandingHeader.astro';
 import LandingHero from '../components/landing/LandingHero.astro';
@@ -100,10 +101,23 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
     methodWindow.__methodPathCleanup?.();
 
     let journey = document.querySelector<HTMLElement>('[data-method-journey]');
-    if (journey && shouldIsolateVisibleJourney) {
-      const replacement = journey.cloneNode(true) as HTMLElement;
-      journey.replaceWith(replacement);
-      journey = replacement;
+    if (!journey) return;
+    const strategy = journey.querySelector<HTMLElement>('#strategy');
+    const evidence = journey.querySelector<HTMLElement>('#evidence');
+    const firstThread = journey.querySelector<HTMLElement>('[data-method-thread]');
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      // DOM reading order (including keyboard focus) matches the mobile visual flow.
+      if (strategy && evidence && strategy.nextElementSibling !== evidence) journey.insertBefore(strategy, evidence);
+      document.documentElement.dataset.methodPathReady = 'mobile-static';
+      journey.dataset.checkpointState = 'mobile-static';
+      journey.dataset.methodPathOwner = 'mobile-editorial-v2';
+      return;
+    }
+    // Restore the original desktop method order without cloning interactive controls.
+    if (strategy && firstThread && strategy.nextElementSibling !== firstThread) journey.insertBefore(strategy, firstThread);
+    if (shouldIsolateVisibleJourney) {
+      // Retain existing interactive state rather than replacing DOM listeners.
+      journey.querySelector<SVGSVGElement>('[data-journey-svg]')?.style.removeProperty('display');
     }
 
     const svg = journey?.querySelector<SVGSVGElement>('[data-journey-svg]');
@@ -523,9 +537,18 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMethodPath, { once: true });
-  } else {
+  function initHomeExperience() {
     initMethodPath();
+    const compact = window.matchMedia('(max-width: 640px)');
+    compact.addEventListener('change', initMethodPath);
+    // Initial hash links must remain accurate after the mobile DOM reorder.
+    if (compact.matches && ['#strategy','#infrastructure','#applications','#evidence'].includes(location.hash)) {
+      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'}));
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomeExperience, { once: true });
+  } else {
+    initHomeExperience();
   }
 </script>
