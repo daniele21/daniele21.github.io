@@ -20,6 +20,45 @@ try {
       const page = await context.newPage();
       try {
         await page.goto(base + '/?theme=' + theme + '&experiment=image-generation#evidence', { waitUntil: 'networkidle' });
+        // Check the actual media content, not just the outer card bounds.
+        // The entire 4:5 frame must fill the mobile card without letterboxing.
+        if (width <= 540) {
+          const preview = page.locator('.lab-visual');
+          await preview.scrollIntoViewIfNeeded();
+          await page.waitForFunction(() => {
+            const poster = document.querySelector('.lab-visual img');
+            return poster?.complete && poster.naturalWidth > 0;
+          });
+          const toggle = page.locator('[data-lab-toggle]');
+          await toggle.tap();
+          await page.waitForFunction(() => {
+            const video = document.querySelector('[data-lab-video]');
+            return video?.videoWidth > 0 && video.videoHeight > 0;
+          });
+          const media = await page.evaluate(() => {
+            const visual = document.querySelector('.lab-visual');
+            const card = document.querySelector('.lab-feature');
+            const video = visual.querySelector('video');
+            const poster = visual.querySelector('img');
+            const rect = visual.getBoundingClientRect();
+            const style = getComputedStyle(card);
+            const innerWidth = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const fittedWidth = (w, h) => Math.min(rect.width, rect.height * w / h);
+            return {
+              width: rect.width, height: rect.height, innerWidth,
+              videoWidth: video.videoWidth, videoHeight: video.videoHeight,
+              videoFit: getComputedStyle(video).objectFit,
+              posterFill: fittedWidth(poster.naturalWidth, poster.naturalHeight) / rect.width,
+              videoFill: fittedWidth(video.videoWidth, video.videoHeight) / rect.width,
+            };
+          });
+          assert.ok(Math.abs(media.width - media.innerWidth) <= 2, 'preview does not fill card: ' + JSON.stringify(media));
+          assert.ok(Math.abs(media.height - media.width * media.videoHeight / media.videoWidth) <= 2, 'incorrect native aspect ratio: ' + JSON.stringify(media));
+          assert.equal(media.videoFit, 'contain');
+          assert.ok(media.posterFill >= .98 && media.videoFill >= .98, 'portrait media letterboxing: ' + JSON.stringify(media));
+          await preview.screenshot({path: path.join(output, 'lab-portrait-' + width + '-' + theme + '.png')});
+          report.push({width, theme, portraitMedia: media});
+        }
         const panel = page.locator('[data-image-evidence]');
         // Published-first contract: this check must exercise real artifacts, not placeholders.
         await panel.waitFor({ state: 'visible' });
