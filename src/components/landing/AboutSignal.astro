@@ -416,4 +416,19 @@ const proofPoints = [
       transition: none;
     }
   }
+  @media(max-width:640px){
+    .about-signal-section{padding:32px 0;background:var(--surface-canvas)}
+    .about-shell{gap:20px}
+    .about-layout{gap:14px}
+    .about-content{flex:0 1 auto;width:100%}
+    .portrait-circle-wrapper{flex:0 0 auto;margin:0}
+    .portrait-circle{width:80px;height:80px;box-shadow:none;border:1px solid var(--border-subtle)}
+    .portrait-circle-wrapper::before{display:none}
+    .about-content h2{font-size:clamp(1.55rem,6.6vw,1.8rem);margin-bottom:10px;text-wrap:pretty}
+    .about-actions{flex-direction:row;align-items:center;gap:8px;margin-top:18px}
+    .about-actions .primary-button{flex:1;min-width:0;width:auto;padding-inline:12px;box-shadow:none}
+    .profile-links{gap:4px}
+    .social-icon-btn{border:0;background:transparent;box-shadow:none}
+    .proof-item,.proof-item:first-child{padding:13px 0;gap:10px}
+  }
 </style>
