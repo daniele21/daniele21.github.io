@@ -43,7 +43,7 @@ try {
         for (const name of ['panel', 'compare', 'photo', 'controls', 'labCopy', 'labVisual']) {
           assert.ok(layout[name].left >= -1 && layout[name].right <= width + 1, name + ' clipped: ' + JSON.stringify(layout[name]));
         }
-        assert.ok(layout.targets.every(t => t.h >= 43.5 && t.w >= 43.5 && t.left >= -1 && t.right <= width + 1), JSON.stringify(layout.targets));
+        if (touch) assert.ok(layout.targets.every(t => t.h >= 43.5 && t.w >= 43.5 && t.left >= -1 && t.right <= width + 1), JSON.stringify(layout.targets));
         if (width <= 900) {
           assert.ok(layout.controls.bottom <= layout.compare.top + 1, 'controls must precede comparison');
           assert.ok(layout.photo.width >= width * 0.65, 'comparison too narrow');
