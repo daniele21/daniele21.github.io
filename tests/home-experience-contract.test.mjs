@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { shouldPlayPreview } from '../src/scripts/labPreview.mjs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 
@@ -231,7 +232,9 @@ test('MEASURE is published-first and preserves all evidence provenance on mobile
   assert.match(stage, /--text-section-title-mobile/);
   assert.match(stage, /--touch-target-min/);
 
-  assert.match(explorer, /sortedTracks = \[\.\.\.tracks\]\.sort/);
+  assert.match(explorer, /sortedTracks = tracks\.map\(/);
+  assert.match(explorer, /track\.id === 'image-generation' && imageManifest/);
+  assert.match(explorer, /\.sort\(\(a, b\) => Number\(Boolean\(b\.resultUrl\)\) - Number\(Boolean\(a\.resultUrl\)\)\)/);
   assert.match(explorer, /<h3>Benchmarks<\/h3>/);
   assert.match(explorer, /published<\/span>/);
   assert.match(explorer, /data-published=\{Boolean\(track\.resultUrl\)/);
@@ -424,4 +427,53 @@ test('shared header separates identity, navigation, and actions without collisio
   assert.match(header, /\.menu-toggle \{ display: block; \}/);
   assert.match(header, /\.site-nav\s*\{\s*position: absolute;/);
   assert.match(header, /aria-expanded="false"/);
+});
+
+test('editorial highlights sit between the compact hero and the method journey', () => {
+  const page = read('src/pages/index.astro');
+  const hero = read('src/components/landing/LandingHero.astro');
+  const highlights = read('src/components/landing/ResearchHighlights.astro');
+  const explorer = read('src/components/landing/ExperimentResultsExplorer.astro');
+  assert.ok(page.indexOf('<LandingHero />') < page.indexOf('<ResearchHighlights />'));
+  assert.ok(page.indexOf('<ResearchHighlights />') < page.indexOf('<div class="method-journey"'));
+  assert.doesNotMatch(hero, /min-height:\s*calc\(100svh/);
+  assert.match(highlights, /Latest from the Lab/);
+  assert.match(highlights, /grid-template-columns:minmax\(0,1\.65fr\) minmax\(0,1fr\)/);
+  assert.match(highlights, /visual evidence pending/);
+  assert.match(highlights, /existsSync\(resolve\(dir, poster\)\)/);
+  assert.match(explorer, /new URLSearchParams\(window.location.search\).get\('experiment'\)/);
+  assert.match(explorer, /tab.dataset.trackId === requestedTrack && Boolean\(tab.dataset.resultUrl\)/);
+  assert.match(highlights, /<video[^>]+muted loop playsinline preload="none"/);
+  assert.match(highlights, /data-lab-toggle[^>]+aria-label="Play experiment preview"/);
+  assert.match(highlights, /hasVideo && <video/);
+  assert.doesNotMatch(highlights, /<video[^>]+\sautoplay(?:\s|>)/);
+  assert.match(highlights, /data-src=\{mediaBase\+videoFile\}/);
+  const playback = read('src/scripts/labPreview.mjs');
+  assert.match(playback, /IntersectionObserver/);
+  assert.match(playback, /prefers-reduced-motion/);
+  assert.match(playback, /visibilitychange/);
+});
+
+test('preview respects visibility, pause, hidden tabs and reduced motion', () => {
+  const defaults = { visible: true, pageVisible: true, paused: false, reducedMotion: false, manual: false };
+  assert.equal(shouldPlayPreview(defaults), true);
+  for (const patch of [{visible:false},{pageVisible:false},{paused:true},{reducedMotion:true}]) {
+    assert.equal(shouldPlayPreview({...defaults,...patch}), false);
+  }
+  assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true}), true);
+  assert.equal(shouldPlayPreview({...defaults,reducedMotion:true,manual:true,paused:true}), false);
+});
+
+test('research highlights use an isolated Deep Navy palette in both themes', () => {
+  const highlights = read('src/components/landing/ResearchHighlights.astro');
+  assert.match(highlights, /--lab-bg:#081333/);
+  assert.match(highlights, /--lab-card:#142342/);
+  assert.match(highlights, /--lab-title:#ffffff/);
+  assert.match(highlights, /--lab-link:#a6bfff/);
+  assert.match(highlights, /--lab-active:#a8e8d8/);
+  assert.match(highlights, /background:linear-gradient\(115deg,var\(--lab-bg\),var\(--lab-bg-end\)\)/);
+  assert.match(highlights, /:global\(html\[data-theme='dark'\]\) \.lab-strip/);
+  assert.match(highlights, /lab-status-dot[^>]*><\/span>ACTIVE RESEARCH/);
+  assert.match(highlights, /published && <time class="lab-date" datetime="2026-12"/);
+  assert.match(highlights, /\.lab-feature\{border-color:var\(--lab-feature-border\);display:grid;grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.18fr\)/);
 });
