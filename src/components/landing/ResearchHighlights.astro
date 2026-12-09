@@ -146,24 +146,32 @@ const secondary = [
   .lab-note{padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:5px}
   .lab-note h3{font-size:clamp(1rem,1.4vw,1.2rem)}
   @media(max-width:820px){.lab-layout{grid-template-columns:1fr}.lab-secondary{grid-template-columns:1fr 1fr;grid-template-rows:auto}.lab-feature{min-height:220px}}
-  @media(max-width:540px){
-    .lab-strip{padding:24px 0 28px}
-    .lab-heading{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:12px}
-    .lab-heading h2{font-size:1.55rem}
-    .lab-link{font-size:14px;min-height:44px}
-    .lab-layout,.lab-secondary{gap:12px}
-    .lab-feature{grid-template-columns:minmax(0,1fr);min-height:0}
-    .lab-feature-copy{grid-row:1;padding:16px;gap:7px}
-    /* The published demo is 1080 × 1350 (4:5). Let width determine height,
-       rather than fitting a portrait video into a short landscape slot. */
-    .lab-visual{grid-row:2;width:100%;aspect-ratio:4 / 5;height:auto;min-height:0}
+  @media(max-width:640px){
+    .lab-strip{padding:24px 0 30px;background:var(--surface-canvas);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
+    .lab-heading{align-items:flex-end;flex-direction:row;gap:8px;margin-bottom:16px}
+    .lab-heading h2{color:var(--ink-display);font-size:clamp(1.35rem,5.9vw,1.7rem);line-height:1.2}
+    .lab-kicker.lab-status{color:var(--ink-muted);font-size:.75rem;letter-spacing:.055em}
+    .lab-status-dot{background:var(--accent-teal)}
+    .lab-link{color:var(--accent-blue-dark);font-size:.8125rem;min-height:44px;white-space:nowrap;align-self:flex-end}
+    .lab-layout,.lab-secondary{gap:16px}
+    .lab-feature{grid-template-columns:minmax(0,1fr);min-height:0;border:0;border-radius:16px}
+    .lab-feature-copy{grid-row:2;padding:16px;gap:7px}
+    .lab-feature h3{font-size:1.4rem;line-height:1.23}
+    .lab-visual{grid-row:1;width:100%;aspect-ratio:4 / 5;height:auto;min-height:0}
     .lab-feature--pending .lab-visual{aspect-ratio:auto;min-height:180px}
     .lab-visual img,.lab-visual video{object-fit:contain}
-    .lab-preview-toggle{top:auto;bottom:10px;left:auto;right:10px}
-    .lab-secondary{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
-    .lab-note{padding:14px;gap:6px}
-    .lab-feature-copy>p:not(.lab-kicker),.lab-note>p:not(.lab-kicker){font-size:.9375rem}
-    .lab-kicker,.lab-meta,.lab-date,.lab-action{font-size:.875rem;overflow-wrap:anywhere}
+    .lab-preview-toggle{top:auto;bottom:12px;left:auto;right:12px}
+    .lab-feature-copy .lab-action{padding-right:52px;min-height:44px;display:flex;align-items:center;gap:5px}
+    .lab-feature-copy>p:not(.lab-kicker){font-size:.9375rem}
+    .lab-kicker,.lab-meta,.lab-date,.lab-action{font-size:.8125rem;overflow-wrap:anywhere}
+    .lab-secondary{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0}
+    .lab-note{background:transparent;border:0;border-bottom:1px solid var(--border-subtle);border-radius:0;padding:14px 0;gap:5px}
+    .lab-note:last-child{border-bottom:0}
+    .lab-note:hover{background:transparent}
+    .lab-note h3{color:var(--ink-display);font-size:1.06rem}
+    .lab-note .lab-kicker,.lab-note>p:not(.lab-kicker){color:var(--ink-muted);font-size:.875rem}
+    .lab-note .lab-action{color:var(--accent-blue-dark);min-height:36px;display:flex;align-items:center}
   }
+  @media(max-width:360px){.lab-heading{align-items:flex-start;flex-direction:column;gap:0}.lab-link{align-self:flex-start}}
   @media(prefers-reduced-motion:reduce){.lab-feature,.lab-note{transition:none}}
 </style>
