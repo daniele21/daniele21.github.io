@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteMetadata } from '../content/site';
 import LandingHeader from '../components/landing/LandingHeader.astro';
 import LandingHero from '../components/landing/LandingHero.astro';
+import ResearchHighlights from '../components/landing/ResearchHighlights.astro';
 import ContinuousJourneyPath from '../components/landing/ContinuousJourneyPath.astro';
 import DecisionStage from '../components/landing/DecisionStage.astro';
 import MethodThread from '../components/landing/MethodThread.astro';
@@ -31,6 +32,7 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
   <LandingHeader slot="header" />
 
   <LandingHero />
+  <ResearchHighlights />
 
   <div class="method-journey" data-method-journey>
     <ContinuousJourneyPath />
