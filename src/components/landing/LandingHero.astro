@@ -21,6 +21,7 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
 <section class="hero-section" aria-labelledby="hero-title">
   <div class="shell hero-shell">
     <div class="hero-main">
+      <p class="hero-mobile-kicker">APPLIED AI · ENGINEERING &amp; STRATEGY</p>
       <h1 id="hero-title" class="hero-heading">
         <span>{hero.mission.title}</span>
         <span class="hero-highlight">{hero.mission.titleHighlight}</span>
@@ -28,6 +29,12 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
 
       <p class="hero-challenge">{hero.mission.challenge}</p>
       <p class="hero-explanation" set:html={hero.mission.explanation} />
+
+      <p class="hero-mobile-intro">I build and test AI systems to understand what should run locally, in the cloud, or across both.</p>
+      <div class="hero-mobile-actions">
+        <a href="#latest" class="primary-button">Explore my work <span aria-hidden="true">↓</span></a>
+        <div class="hero-mobile-socials"><a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div>
+      </div>
 
       {hero.mission.position && (
         <div class="hero-position">
@@ -319,6 +326,8 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
     }
   }
 
+  .hero-mobile-kicker,.hero-mobile-intro,.hero-mobile-actions{display:none}
+
   @media (max-width: 560px) {
     .hero-section {
       padding-bottom: 20px;
@@ -382,5 +391,20 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
     .hero-trust a {
       transition: none;
     }
+  }
+  @media(max-width:640px){
+    .hero-section{padding:32px 0 24px;background:var(--surface-canvas)}
+    .hero-section::before{display:none}
+    .hero-main{padding:0}
+    .hero-mobile-kicker{display:block;color:var(--ink-muted);font-size:.8125rem;font-weight:650;letter-spacing:.045em;margin:0 0 12px}
+    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,8.5vw,2.4rem);line-height:1.13;letter-spacing:-.055em;margin:0 0 16px}
+    .hero-heading>span{display:block}
+    .hero-heading::after{display:none}
+    .hero-challenge,.hero-explanation,.hero-actions,.hero-system-summary,.hero-trust,.hero-position{display:none}
+    .hero-mobile-intro{display:block;font-size:1rem;line-height:1.6;color:var(--ink-muted);margin:0;max-width:38ch}
+    .hero-mobile-actions{display:grid;gap:8px;margin-top:22px}
+    .hero-mobile-actions>.primary-button{min-height:48px;justify-content:space-between;font-size:1rem;box-shadow:none;padding-inline:16px}
+    .hero-mobile-socials{display:flex;justify-content:center;gap:24px}
+    .hero-mobile-socials a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-muted);font-weight:650;font-size:.875rem;text-decoration:none}
   }
 </style>
