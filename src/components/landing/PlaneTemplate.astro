@@ -177,10 +177,13 @@ const titleId = `${id}-title`;
 
     .plane-layout {
       gap: var(--space-5);
-      padding-left: 42px;
-      padding-right: 4px;
+      padding-left: 28px;
+      padding-right: 0;
     }
 
     .plane-intro .stage-heading { margin-bottom: var(--space-2); }
+    .plane-layout { min-width: 0; }
+    .plane-section.stage-right .plane-intro { align-self: flex-start; }
+    .plane-shell :global(.stage-rail) { left: 0; right: auto; }
   }
 </style>
