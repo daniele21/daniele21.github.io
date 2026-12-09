@@ -191,6 +191,7 @@ const methodPathSources = [
   'src/components/landing/StageRail.astro',
   'src/components/landing/MethodThread.astro',
   'src/styles/layout.css',
+  'src/styles/home-mobile.css',
   'src/styles/tokens.css',
 ].map((sourcePath) => [sourcePath, fs.readFileSync(path.resolve(sourcePath), 'utf-8')]);
 
