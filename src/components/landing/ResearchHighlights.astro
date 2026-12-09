@@ -154,9 +154,12 @@ const secondary = [
     .lab-layout,.lab-secondary{gap:12px}
     .lab-feature{grid-template-columns:minmax(0,1fr);min-height:0}
     .lab-feature-copy{grid-row:1;padding:16px;gap:7px}
-    .lab-visual{grid-row:2;aspect-ratio:auto;height:clamp(230px,75vw,320px)}
+    /* The published demo is 1080 × 1350 (4:5). Let width determine height,
+       rather than fitting a portrait video into a short landscape slot. */
+    .lab-visual{grid-row:2;width:100%;aspect-ratio:4 / 5;height:auto;min-height:0}
+    .lab-feature--pending .lab-visual{aspect-ratio:auto;min-height:180px}
     .lab-visual img,.lab-visual video{object-fit:contain}
-    .lab-preview-toggle{top:auto;bottom:10px;left:10px}
+    .lab-preview-toggle{top:auto;bottom:10px;left:auto;right:10px}
     .lab-secondary{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
     .lab-note{padding:14px;gap:6px}
     .lab-feature-copy>p:not(.lab-kicker),.lab-note>p:not(.lab-kicker){font-size:.9375rem}
