@@ -421,7 +421,7 @@ if (fs.existsSync(captureIndex) && fs.existsSync(captureScript)) {
     [html.includes('id="record-start"'), 'Record button'],
     [html.includes('id="download-video"'), 'On-device download button'],
     [html.includes('./capture.css') && html.includes('./capture.js'), 'Relative URLs under /pausio/'],
-    [js.includes('new MediaRecorder(stream'), 'Browser video recorder'],
+    [js.includes('new MediaRecorder(recordingStream') && js.includes('els.canvas.captureStream('), 'Browser video recorder (composited stream)'],
     [js.includes('URL.createObjectURL(output)'), 'Offline blob video download'],
     [js.includes('els.download.download = outputName'), 'Downloaded file name'],
     [!js.includes('fetch(') && !js.includes('XMLHttpRequest'), 'No automatic remote uploads'],
