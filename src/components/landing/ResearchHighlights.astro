@@ -40,7 +40,7 @@ const secondary = [
   <div class="shell">
     <header class="lab-heading">
       <div>
-        <p class="lab-kicker">RESEARCH IN PROGRESS</p>
+        <p class="lab-kicker lab-status"><span aria-hidden="true" class="lab-status-dot"></span>ACTIVE RESEARCH</p>
         <h2 id="latest-title">Latest from the Lab</h2>
       </div>
       <a class="lab-link" href="#evidence">All experiments <span aria-hidden="true">↓</span></a>
@@ -58,6 +58,7 @@ const secondary = [
         </div>
         <div class="lab-feature-copy">
           <p class="lab-kicker">FEATURED · IMAGE GENERATION</p>
+          {published && <time class="lab-date" datetime="2026-12">DEC 2026</time>}
           <h3>From 1K to 4K. Entirely local.</h3>
           <p>FLUX, Qwen and Kandinsky ImageSR 2.0. Generative detail enhancement on-device.</p>
           <span class="lab-meta">{published ? 'Visual evidence · 25 sec demo' : 'Research code · visual evidence pending'}</span>
@@ -85,21 +86,49 @@ const secondary = [
   document.addEventListener('astro:page-load', initializeLabPreviews);
 </script>
 <style>
-  .lab-strip{padding:clamp(22px,3vw,38px) 0 clamp(30px,4vw,48px);background:var(--surface-canvas);border-bottom:1px solid var(--border-subtle)}
+  /* An editorial dark surface, scoped to this research band in both themes. */
+  .lab-strip{
+    --lab-bg:#081333;
+    --lab-bg-end:#0d1b3c;
+    --lab-card:#142342;
+    --lab-card-hover:#1a2c50;
+    --lab-border:#34496d;
+    --lab-feature-border:#597bb5;
+    --lab-title:#ffffff;
+    --lab-body:#bbc7dc;
+    --lab-meta:#aabbd5;
+    --lab-link:#a6bfff;
+    --lab-active:#a8e8d8;
+    color:var(--lab-title);
+    padding:clamp(22px,3vw,38px) 0 clamp(30px,4vw,48px);
+    background:linear-gradient(115deg,var(--lab-bg),var(--lab-bg-end));
+    border-bottom:1px solid var(--lab-border)
+  }
+  :global(html[data-theme='dark']) .lab-strip{
+    --lab-bg:#0d1a32;
+    --lab-bg-end:#111f39;
+    --lab-card:#172945;
+    --lab-card-hover:#203452;
+    --lab-border:#3b4e70;
+  }
+  .lab-kicker.lab-status{display:flex;align-items:center;gap:8px;color:var(--lab-active)}
+  .lab-status-dot{width:7px;height:7px;border-radius:50%;background:var(--lab-active);flex-shrink:0}
+  .lab-date{font-family:var(--font-mono);font-size:var(--text-caption);color:var(--lab-meta);line-height:1.35}
   .lab-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
-  .lab-kicker{margin:0;color:var(--accent-blue-dark);font-family:var(--font-display);font-size:var(--text-caption);font-weight:var(--weight-heading);letter-spacing:.055em;text-transform:uppercase;line-height:1.35}
-  .lab-heading h2{margin:5px 0 0;color:var(--ink-display);font-family:var(--font-display);font-size:clamp(1.45rem,2.4vw,2rem);font-weight:var(--weight-display);letter-spacing:-.035em;line-height:1.15}
-  .lab-link,.lab-action{color:var(--accent-blue-dark);font-size:var(--text-caption);font-weight:var(--weight-heading)}
+  .lab-kicker{margin:0;color:var(--lab-link);font-family:var(--font-display);font-size:var(--text-caption);font-weight:var(--weight-heading);letter-spacing:.055em;text-transform:uppercase;line-height:1.35}
+  .lab-heading h2{margin:5px 0 0;color:var(--lab-title);font-family:var(--font-display);font-size:clamp(1.45rem,2.4vw,2rem);font-weight:var(--weight-display);letter-spacing:-.035em;line-height:1.15}
+  .lab-link,.lab-action{color:var(--lab-link);font-size:var(--text-caption);font-weight:var(--weight-heading)}
+  .lab-link:hover,.lab-action:hover{text-decoration:underline;text-underline-offset:3px}
   .lab-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-decoration:none;flex-shrink:0}
   .lab-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
-  .lab-feature,.lab-note{background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);text-decoration:none;color:var(--ink);min-width:0;transition:border-color var(--duration-fast) ease,background var(--duration-fast) ease}
+  .lab-feature,.lab-note{background:var(--lab-card);border:1px solid var(--lab-border);border-radius:var(--radius-lg);text-decoration:none;color:var(--lab-title);min-width:0;transition:border-color var(--duration-fast) ease,background var(--duration-fast) ease}
   .lab-feature-wrap{position:relative;display:grid;min-width:0}
   .lab-preview-toggle{position:absolute;z-index:2;bottom:10px;left:10px;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:8px;background:#131619d9;color:white;font-size:18px;cursor:pointer}
   .lab-preview-toggle[hidden]{display:none}
   .lab-preview-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
-  .lab-feature{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);overflow:hidden}
-  .lab-feature:hover,.lab-note:hover{border-color:var(--accent-blue);background:var(--surface-subtle)}
-  .lab-feature:focus-visible,.lab-note:focus-visible,.lab-link:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+  .lab-feature{border-color:var(--lab-feature-border);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);overflow:hidden}
+  .lab-feature:hover,.lab-note:hover{border-color:var(--lab-link);background:var(--lab-card-hover)}
+  .lab-feature:focus-visible,.lab-note:focus-visible,.lab-link:focus-visible{outline:2px solid var(--lab-link);outline-offset:3px}
   .lab-visual{position:relative;min-width:0;background:#131619;display:grid;place-items:center;overflow:hidden}
   .lab-visual img,.lab-visual video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
   .lab-visual video{opacity:0;pointer-events:none}
@@ -108,10 +137,10 @@ const secondary = [
   .lab-placeholder strong{font-size:clamp(2rem,4vw,3.8rem);color:#a8e8d8;line-height:1.05}
   .lab-placeholder span,.lab-placeholder small{font-size:14px}
   .lab-feature-copy{padding:clamp(16px,2.1vw,26px);display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
-  .lab-feature h3,.lab-note h3{margin:0;color:var(--ink-display);font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:-.025em;line-height:1.24}
+  .lab-feature h3,.lab-note h3{margin:0;color:var(--lab-title);font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:-.025em;line-height:1.24}
   .lab-feature h3{font-size:clamp(1.3rem,2.05vw,1.85rem)}
-  .lab-feature-copy>p:not(.lab-kicker),.lab-note>p:not(.lab-kicker){font-size:var(--text-caption);color:var(--ink-muted);line-height:1.5;margin:0}
-  .lab-meta{font-size:var(--text-caption);color:var(--ink-subtle)}
+  .lab-feature-copy>p:not(.lab-kicker),.lab-note>p:not(.lab-kicker){font-size:var(--text-caption);color:var(--lab-body);line-height:1.5;margin:0}
+  .lab-meta{font-size:var(--text-caption);color:var(--lab-meta)}
   .lab-action{display:block;margin-top:3px}
   .lab-secondary{display:grid;grid-template-rows:1fr 1fr;gap:10px}
   .lab-note{padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:5px}
