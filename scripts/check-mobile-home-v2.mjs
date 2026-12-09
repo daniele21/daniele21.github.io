@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const base = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
+const output = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home', 'mobile-v2');
+await fs.mkdir(output, {recursive:true});
+const browser = await chromium.launch();
+const report = [];
+try {
+  for (const width of [320,390,430,640,768,1440]) {
+    const phone = width <= 640;
+    for (const theme of ['light','dark']) {
+      const context = await browser.newContext({
+        viewport:{width,height:phone ? 844 : 1024}, isMobile:phone, hasTouch:phone,
+        deviceScaleFactor:1, colorScheme:theme, reducedMotion:'reduce',
+      });
+      const page = await context.newPage();
+      const pageErrors=[];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      try {
+        await page.goto(base + '/?theme=' + theme, {waitUntil:'networkidle'});
+        await page.evaluate(() => document.fonts?.ready);
+        await page.waitForFunction(phone => phone
+          ? document.documentElement.dataset.methodPathReady === 'mobile-static'
+          : ['true','fallback'].includes(document.documentElement.dataset.methodPathReady),phone);
+        const snapshot=await page.evaluate(() => {
+          const visible=el => Boolean(el && el.getBoundingClientRect().width && el.getBoundingClientRect().height && getComputedStyle(el).visibility !== 'hidden');
+          const rect=el => { const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}; };
+          const q=s=>document.querySelector(s);
+          const links=[...document.querySelectorAll('[data-mobile-project-list] li a')];
+          const method=[...document.querySelectorAll('[data-mobile-method] details')];
+          const hero=q('.hero-section'), lab=q('#latest');
+          const visual=q('.lab-visual'), copy=q('.lab-feature-copy');
+          return {
+            viewport:innerWidth,theme:document.documentElement.dataset.theme,
+            overflow:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,
+            stageOrder:[...document.querySelectorAll('[data-method-journey] > .method-stage')].map(el=>el.id),
+            hero:rect(hero),lab:rect(lab),header:rect(q('.site-header')),
+            mobileHero:visible(q('.hero-mobile-actions')),desktopHero:visible(q('.hero-actions')),
+            mobileMethod:visible(q('[data-mobile-method]')),desktopMethod:visible(q('[data-decision-cards]')),
+            railVisible:visible(q('.stage-rail')),pathVisible:visible(q('.journey-path-layer')),
+            links:links.map(el=>({name:el.querySelector('strong').textContent.trim(),href:el.getAttribute('href'),visible:visible(el),...rect(el)})),
+            methodSteps:[...document.querySelectorAll('.mobile-method-steps a')].map(el=>el.getAttribute('href')),
+            modeDetails:method.map(el=>({label:el.querySelector('summary strong').textContent.trim(),open:el.open,visible:visible(el),factors:el.querySelectorAll('dt').length})),
+            preview:rect(visual),copy:rect(copy),
+            legacyProjectShowcases:[...document.querySelectorAll('.desktop-project-showcase')].map(visible),
+          };
+        });
+        assert.equal(snapshot.viewport,width);
+        assert.equal(snapshot.theme,theme);
+        assert.ok(snapshot.overflow<=1,'Horizontal overflow: '+JSON.stringify(snapshot));
+        assert.equal(snapshot.links.length,7);
+        assert.deepEqual(snapshot.stageOrder,phone?['infrastructure','applications','strategy','evidence']:['strategy','infrastructure','applications','evidence']);
+        assert.deepEqual(snapshot.legacyProjectShowcases,phone?[false,false]:[true,true]);
+        assert.equal(snapshot.mobileHero,phone);
+        assert.equal(snapshot.desktopHero,!phone);
+        assert.equal(snapshot.mobileMethod,phone);
+        assert.equal(snapshot.desktopMethod,!phone);
+        if(phone){
+          assert.ok(!snapshot.railVisible&&!snapshot.pathVisible,'No desktop path gutter on phones');
+          assert.ok(snapshot.header.height<=62,'Compact header');
+          assert.ok(snapshot.lab.top-snapshot.hero.top<500,'Research is too far below the fold');
+          assert.ok(snapshot.preview.bottom<=snapshot.copy.top+1,'Visual evidence must come first');
+          assert.ok(Math.abs(snapshot.preview.height-snapshot.preview.width*1.25)<=2,'Native portrait media ratio');
+          assert.deepEqual(snapshot.links.map(x=>x.name),['Korgis','Harnex','Decisio','Local ASR','RedactGuard','Aura Finance','ClosedRoom']);
+          assert.ok(snapshot.links.every(x=>x.visible&&x.height>=44&&x.left>=15&&x.right<=width-15&&x.href.startsWith('/')));
+          assert.deepEqual(snapshot.methodSteps,['#strategy','#infrastructure','#applications','#evidence']);
+          assert.deepEqual(snapshot.modeDetails.map(x=>x.label),['Local AI','Hybrid','Cloud']);
+          assert.ok(snapshot.modeDetails.every(x=>!x.open&&x.visible&&x.factors===5));
+          const toggle=page.locator('[data-menu-toggle]');
+          await toggle.tap();
+          assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+          assert.ok(await page.locator('#site-navigation').isVisible());
+          await page.keyboard.press('Escape');
+          assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+          await page.locator('.hero-mobile-actions > a').tap();
+          assert.equal(new URL(page.url()).hash,'#latest');
+          const mode=page.locator('[data-mobile-method] details').first();
+          await mode.locator('summary').tap();
+          assert.ok(await mode.evaluate(el=>el.open));
+          await mode.locator('summary').tap();
+          assert.ok(!(await mode.evaluate(el=>el.open)));
+          await page.goto(base + '/?theme=' + theme + '&experiment=image-generation#evidence',{waitUntil:'networkidle'});
+          await page.locator('[data-image-evidence]').waitFor({state:'visible'});
+          assert.equal(await page.locator('[data-experiment-tab][aria-selected="true"]').getAttribute('data-track-id'),'image-generation');
+          await page.goto(base + '/?theme=' + theme,{waitUntil:'networkidle'});
+        }
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.screenshot({path:path.join(output,width+'-'+theme+'-home.png'),fullPage:true});
+        await page.locator('#latest').screenshot({path:path.join(output,width+'-'+theme+'-research.png')});
+        if(phone){
+          for(const id of ['infrastructure','applications','strategy']){
+            await page.locator('#'+id).screenshot({path:path.join(output,width+'-'+theme+'-'+id+'.png')});
+          }
+        }
+        assert.deepEqual(pageErrors,[]);
+        report.push({width,theme,snapshot,result:'passed'});
+      } catch(error) {
+        report.push({width,theme,result:'failed',error:String(error),pageErrors});
+      } finally { await context.close(); }
+    }
+  }
+} finally {
+  await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));
+  await browser.close();
+}
+const failed=report.filter(x=>x.result!=='passed');
+console.log(JSON.stringify({passed:report.length-failed.length,failed},null,2));
+assert.equal(failed.length,0,'Mobile homepage V2 regression');
