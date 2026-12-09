@@ -56,9 +56,15 @@ jobs:
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
         run: node scripts/capture-home.mjs
 
+      - name: Verify Mobile Home V2 across phone and desktop
+        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
+        run: node scripts/check-mobile-home-v2.mjs
+
       - name: Verify published research evidence on touch and desktop
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
-        run: node scripts/check-research-mobile.mjs
+        run: |
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          node scripts/check-research-mobile.mjs
 
       - name: Capture 7 featured project routes across 4 viewports
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
