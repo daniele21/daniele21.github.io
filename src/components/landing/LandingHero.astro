@@ -329,16 +329,21 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
     }
 
     .hero-heading {
-      flex-wrap: wrap;
+      display: block;
       white-space: normal;
       font-size: clamp(1.85rem, 8vw, 2.4rem);
       letter-spacing: -0.045em;
       line-height: 1.15;
     }
 
+    .hero-heading > span { display: block; }
+    .hero-heading::after { bottom: -.14em; }
     .hero-challenge {
       font-size: 1.22rem;
     }
+    .hero-explanation { font-size: 1rem; }
+    .hero-actions { margin-top: 20px; gap: 8px; }
+    .hero-system-summary small { font-size: .875rem; }
 
     .hero-actions {
       align-items: stretch;
