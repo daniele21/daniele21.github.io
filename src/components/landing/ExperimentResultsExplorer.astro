@@ -35,6 +35,8 @@ const { tracks } = Astro.props;
 const sortedTracks = tracks.map(track => track.id === 'image-generation' && imageManifest ? {
   ...track, status: 'PARTIAL PUBLIC EVIDENCE', resultUrl: imageResultUrl,
   question: 'Can a local two-stage pipeline produce useful high-resolution imagery?',
+} : track.id === 'model-capability' && track.resultUrl?.startsWith('/') ? {
+  ...track, resultUrl: import.meta.env.BASE_URL.replace(/\/$/, '') + track.resultUrl,
 } : track).sort((a, b) => Number(Boolean(b.resultUrl)) - Number(Boolean(a.resultUrl)));
 const initialIndex = Math.max(0, sortedTracks.findIndex((track) => Boolean(track.resultUrl)));
 
@@ -338,26 +340,24 @@ const selectorLabelFor = (track: Track) => {
       <div class="mcb-story" data-mcb-story>
         <div class="mcb-highlights-heading">
           <div>
-            <span class="mcb-desktop-heading">AT A GLANCE</span><span class="mcb-phone-heading">QUALITY SCORE / 100</span>
-            <p>Two numbers that put the finding in context</p>
+            <span>QUALITY SCORE / 100</span>
+            <p data-mcb-cohort-scope>Matched local benchmark cohort</p>
           </div>
         </div>
         <div class="mcb-highlights-viewport" aria-label="Benchmark highlights">
-          <div class="benchmark-highlights" aria-label="Benchmark highlights">
-          <div class="highlight highlight--local" data-highlight-role="best-local">
-            <span>BEST LOCAL QUALITY</span>
-            <strong><span data-balance>—</span><span data-balance-latency class="mcb-desktop-latency"></span></strong>
-            <small data-balance-model></small>
-            <div class="mcb-score-track" aria-hidden="true"><div class="mcb-score-fill" data-mcb-score-local></div></div>
-          </div>
-          <div class="highlight highlight--primary" data-highlight-role="best-overall">
-            <span>BEST OVERALL QUALITY</span>
-            <strong data-best-quality>—</strong>
-            <small data-best-quality-model></small>
-            <div class="mcb-score-track" aria-hidden="true"><div class="mcb-score-fill" data-mcb-score-overall></div></div>
-          </div>
-          </div>
+          <div class="benchmark-highlights mcb-cohort-rows" data-mcb-cohort-rows aria-label="Comparable local model scores"></div>
+          <template data-mcb-cohort-template>
+            <div class="highlight highlight--local mcb-cohort-row" data-highlight-role="">
+              <span data-mcb-cohort-role></span>
+              <strong data-mcb-cohort-quality></strong>
+              <small data-mcb-cohort-model></small>
+              <small class="mcb-cohort-latency" data-mcb-cohort-latency></small>
+              <div class="mcb-score-track" aria-hidden="true"><div class="mcb-score-fill"></div></div>
+            </div>
+          </template>
+          <p data-mcb-cohort-empty hidden>No full, matched local cohort is available in this snapshot. Inspect the individual published measurements below.</p>
         </div>
+        <p class="mcb-cohort-caveat" data-mcb-cohort-caveat></p>
         <details class="mcb-explore-details" data-mcb-explore-details>
           <summary>
             <span><strong>Compare models and speed</strong><small>Scores, latency and all measured models</small></span>
@@ -365,7 +365,7 @@ const selectorLabelFor = (track: Track) => {
           </summary>
           <div class="mcb-explore-details__body">
             <div class="mcb-fastest-note">
-              <span>Fastest local</span>
+              <span>Lowest p50 in matched cohort</span>
               <strong data-fastest>—</strong>
               <span data-fastest-model></span>
             </div>
@@ -373,7 +373,7 @@ const selectorLabelFor = (track: Track) => {
           <div class="mcb-model-browser__heading">
             <span class="mcb-model-browser__eyebrow">MODEL COMPARISON</span>
             <h4>Explore measured models</h4>
-            <p>Compare published scores. Local and API latency are not hardware-matched.</p>
+            <p>Explore observed scores, including partial results. Different coverage and benchmark signatures are not a common ranking. Local and API latency are not hardware-matched.</p>
           </div>
           <div class="mcb-list-filters" role="group" aria-label="Filter measured models by deployment">
             <button type="button" data-mcb-filter="all" aria-pressed="true">All</button>
@@ -382,7 +382,7 @@ const selectorLabelFor = (track: Track) => {
           </div>
           <p class="mcb-model-browser__swipe">SWIPE TO COMPARE <span aria-hidden="true">→</span></p>
           <div class="mcb-cards-viewport" role="region" tabindex="0" aria-label="Swipe through published measured model scores">
-            <div class="mcb-model-cards" role="list" data-mcb-model-cards aria-label="Published model scores ranked by aggregate quality"></div>
+            <div class="mcb-model-cards" role="list" data-mcb-model-cards aria-label="Published model scores with coverage and deployment"></div>
           </div>
           <button type="button" class="mcb-show-all" data-mcb-show-all hidden aria-expanded="false">View all measured models</button>
             </section>
@@ -444,9 +444,12 @@ const selectorLabelFor = (track: Track) => {
           <span><strong data-request-count>—</strong> <span data-count-label>requests</span></span>
           <span><strong data-dataset>—</strong> <span data-scope-label>dataset</span></span>
           <span><strong data-runtime>—</strong> <span data-runtime-label>runtime</span></span>
+          <span><strong data-mcb-run-count>—</strong> historical runs</span>
         </div>
 
-            <p>Aggregate quality is reported by the published Model Capability Benchmark. Latency is the reported median (p50); local and API runtimes have different execution environments.</p>
+            <p data-mcb-snapshot-date></p>
+            <p data-mcb-partial-note></p>
+            <p>Aggregate quality is reported by the published Model Capability Benchmark. The headline cohort matches host CPU, memory, full core capability coverage, benchmark signatures, sample counts and primary metrics. Latency is the reported median (p50); runtimes and generation configurations can differ, and not every task has timing data.</p>
             <p>These figures describe the published snapshot, not a controlled hardware-normalized leaderboard. Use the linked source for benchmark signatures, tasks and reproducibility details.</p>
           </div>
         </details>
@@ -465,6 +468,7 @@ const selectorLabelFor = (track: Track) => {
 
 <script>
   import { initializeImageEvidence } from '../../scripts/imageGenerationEvidence.mjs';
+  import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
   import { redactguardRows } from '../../scripts/redactguardEvidence.js';
   import { renderRedactguardOverview } from '../../scripts/redactguardOverview.js';
   import { initializeRedactguardAnalytics } from '../../scripts/redactguardPresentation.js';
@@ -542,6 +546,7 @@ const selectorLabelFor = (track: Track) => {
         filter: 'all',
         selected: null,
         showAll: false,
+        cohort: null,
       };
 
       const renderMcbCards = (points) => {
@@ -550,49 +555,25 @@ const selectorLabelFor = (track: Track) => {
         if (!(region instanceof HTMLElement)) return;
         region.replaceChildren();
 
-        const ranked = [...points].sort((a, b) =>
+        const cohort = mcbState.cohort;
+        const cohortKeys = new Set(cohort?.members.map(row => row.model_signature) || []);
+        const ranked = [...points].sort((a,b) =>
+          Number(cohortKeys.has(b.model_signature)) - Number(cohortKeys.has(a.model_signature)) ||
           b.qualityNumber - a.qualityNumber || a.latencyNumber - b.latencyNumber);
-        const displayed = mcbState.showAll ? ranked : ranked.slice(0, 3);
-        const published = mcbState.points;
-        const highestQuality = [...published].sort((a, b) =>
-          b.qualityNumber - a.qualityNumber || a.latencyNumber - b.latencyNumber)[0];
-        const localPoints = published.filter((point) => point.deployment === 'local');
-        const highestLocalQuality = [...localPoints].sort((a, b) =>
-          b.qualityNumber - a.qualityNumber || a.latencyNumber - b.latencyNumber)[0];
-        const fastestLocal = [...localPoints].sort((a, b) =>
-          a.latencyNumber - b.latencyNumber || b.qualityNumber - a.qualityNumber)[0];
+        const displayed = mcbState.showAll ? ranked : ranked.slice(0,3);
         const pointKey = (point) => point?.model_signature || point?.model_key;
-
-        const insightFor = (point, index) => {
+        const insightFor = (point) => {
           const key = pointKey(point);
-          if (key === pointKey(highestQuality)) {
-            return {
-              role: 'TOP QUALITY',
-              insight: 'Highest aggregate score in this published snapshot.',
-            };
-          }
-          if (point.deployment === 'local' && key === pointKey(highestLocalQuality)) {
-            return {
-              role: 'TOP LOCAL',
-              insight: 'Highest aggregate score among local models.',
-            };
-          }
-          if (point.deployment === 'local' && key === pointKey(fastestLocal)) {
-            return {
-              role: 'FASTEST LOCAL P50',
-              insight: 'Lowest reported p50 among local models.',
-            };
-          }
-          return {
-            role: 'QUALITY RANK ' + String(index + 1).padStart(2, '0'),
-            insight: 'Aggregate quality rank within the current ' +
-              (mcbState.filter === 'all' ? 'published' : mcbState.filter.toUpperCase()) + ' view.',
-          };
+          if (key === pointKey(cohort?.highest)) return {role:'COHORT QUALITY',insight:'Highest quality in the matched local cohort.'};
+          if (key === pointKey(cohort?.fastest)) return {role:'COHORT LATENCY',insight:'Lowest observed p50 in the matched local cohort.'};
+          if (cohortKeys.has(key)) return {role:'MATCHED COHORT',insight:'Same full core capability coverage and host.'};
+          if (point.coverage_complete !== true) return {role:'PARTIAL COVERAGE',insight:'Observed score only. Excluded from the full-cohort comparison.'};
+          return {role:'OBSERVED SCORE',insight:'Different benchmark or execution cohort; not a common ranking.'};
         };
 
         displayed.forEach((point, index) => {
           const key = pointKey(point);
-          const { role, insight } = insightFor(point, index);
+          const { role, insight } = insightFor(point);
           const entry = document.createElement('div');
           entry.className = 'mcb-model-entry';
           entry.setAttribute('role', 'listitem');
@@ -601,9 +582,9 @@ const selectorLabelFor = (track: Track) => {
           button.type = 'button';
           button.className = 'mcb-model-card';
           button.dataset.deployment = point.deployment === 'api' ? 'api' : 'local';
-          button.dataset.insightRole = role === 'TOP QUALITY' ? 'top' :
-            role === 'TOP LOCAL' ? 'local' :
-            role === 'FASTEST LOCAL P50' ? 'fastest' : 'rank';
+          button.dataset.insightRole = role === 'COHORT QUALITY' ? 'top' :
+            role === 'MATCHED COHORT' ? 'local' :
+            role === 'COHORT LATENCY' ? 'fastest' : 'rank';
           button.setAttribute('data-mcb-card', key);
           button.setAttribute('aria-pressed', mcbState.selected === key ? 'true' : 'false');
           button.setAttribute('aria-label',
@@ -629,7 +610,7 @@ const selectorLabelFor = (track: Track) => {
           model.textContent = shortModel(point.model_key);
           const explanation = document.createElement('span');
           explanation.className = 'mcb-model-card__insight';
-          explanation.textContent = insight;
+          explanation.textContent = insight + (point.coverage != null ? ' ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases.' : '');
           identity.append(model, explanation);
 
           const metrics = document.createElement('span');
@@ -680,7 +661,8 @@ const selectorLabelFor = (track: Track) => {
           '[data-mcb-selected-metrics]',
           point.qualityNumber.toFixed(1) + ' / 100 quality · ' +
             formatSeconds(point.latencyNumber) + ' p50 · ' +
-            (point.deployment === 'api' ? 'API' : 'Local'),
+            (point.deployment === 'api' ? 'API' : 'Local') +
+            (point.coverage != null ? ' · ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases' : ''),
         );
         root.querySelectorAll('[data-mcb-point]').forEach((group) => {
           const selected = group.getAttribute('data-mcb-point') === mcbState.selected;
@@ -697,12 +679,17 @@ const selectorLabelFor = (track: Track) => {
         const svg = root.querySelector('[data-performance-plot]');
         if (!(svg instanceof SVGElement)) return [];
 
+        const summaries = new Map((data.decision?.model_summaries || []).map(model => [model.model_signature, model]));
         const points = Array.isArray(data?.frontier?.points)
           ? data.frontier.points
               .map((point) => ({
                 ...point,
-                qualityNumber: Number(point.quality),
-                latencyNumber: Number(point.latency_p50_ms),
+                coverage: summaries.get(point.model_signature)?.quality_coverage_capabilities,
+                total_coverage: summaries.get(point.model_signature)?.quality_total_capabilities,
+                coverage_complete: summaries.get(point.model_signature)?.quality_coverage_complete,
+                case_count: summaries.get(point.model_signature)?.observed_case_count,
+                qualityNumber: point.quality == null ? NaN : Number(point.quality),
+                latencyNumber: point.latency_p50_ms == null ? NaN : Number(point.latency_p50_ms),
               }))
               .filter(
                 (point) =>
@@ -761,18 +748,8 @@ const selectorLabelFor = (track: Track) => {
           svg.appendChild(grid);
           svg.appendChild(labels);
 
-          // The projected artifact carries the comparability-aware Pareto flags.
-          // Do not reconstruct a mixed local/API Pareto from visual positions.
-          const frontier = visible
-            .filter((point) => point.pareto_latency === true)
-            .sort((a, b) => a.latencyNumber - b.latencyNumber);
-          if (frontier.length > 1) {
-            svg.appendChild(createSvg('polyline', {
-              class: 'plot-frontier',
-              points: frontier.map((point) => x(point.latencyNumber) + ',' + y(point.qualityNumber)).join(' '),
-            }));
-          }
-
+          // Different coverage, benchmark signatures and hardware must not be joined
+          // into a single Pareto frontier. The headline cohort is shown separately.
           visible.forEach((point) => {
             const key = point.model_signature || point.model_key;
             const group = createSvg('g', {
@@ -789,9 +766,8 @@ const selectorLabelFor = (track: Track) => {
             const circle = createSvg('circle', {
               cx: x(point.latencyNumber),
               cy: y(point.qualityNumber),
-              r: point.pareto_latency ? 7 : 6,
-              class: (isApi ? 'is-api' : 'is-local') +
-                (point.pareto_latency ? ' is-frontier' : ''),
+              r: 6,
+              class: isApi ? 'is-api' : 'is-local',
             });
             const hit = createSvg('circle', {
               cx: x(point.latencyNumber),
@@ -859,6 +835,8 @@ const selectorLabelFor = (track: Track) => {
         setHidden(root.querySelector('[data-jev-toolbar]'), true);
         setHidden(root.querySelector('[data-jev-detail]'), true);
         setHidden(root.querySelector('[data-jev-evidence-note]'), true);
+        const cohort = selectLatestLocalCohort(data);
+        mcbState.cohort = cohort;
         const points = plotMcbOverview(data);
         if (!points.length) throw new Error('No published MCB frontier points');
 
@@ -866,75 +844,63 @@ const selectorLabelFor = (track: Track) => {
         const capabilities = Array.isArray(data?.capabilities) ? data.capabilities : [];
         const cells = Array.isArray(data?.cells) ? data.cells : [];
 
-        const overallBest = [...points].sort(
-          (a, b) => Number(b.quality) - Number(a.quality),
-        )[0];
-
-        const localPoints = points.filter((point) => point.deployment === 'local');
-        const bestLocal = [...localPoints].sort(
-          (a, b) => Number(b.quality) - Number(a.quality),
-        )[0];
-        const fastestLocal = [...localPoints].sort(
-          (a, b) => Number(a.latency_p50_ms) - Number(b.latency_p50_ms),
-        )[0];
-
+        const sourceDate = data.source?.generated_at_utc;
+        const formattedDate = Number.isFinite(Date.parse(sourceDate)) ? new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(sourceDate)) : 'Date unavailable';
+        setText('[data-result-eyebrow]', 'PUBLISHED SNAPSHOT · ' + formattedDate.toUpperCase());
         setText('[data-result-title]', tab.dataset.title || 'Model Capability Benchmark');
         setText('[data-result-question]', tab.dataset.question || '');
-        setText('[data-model-count]', String(models.length || points.length));
-        setText('[data-request-count]', String(cells.length || '—'));
+        setText('[data-model-count]', String(models.length));
+        setText('[data-request-count]', String(cells.length));
         setText('[data-count-label]', 'published cells');
-        setText('[data-dataset]', String(capabilities.length || '—'));
+        setText('[data-dataset]', String(capabilities.length));
         setText('[data-scope-label]', 'capabilities');
-        setText('[data-runtime]', '2');
+        setText('[data-runtime]', String(new Set(models.map(model => model.deployment).filter(Boolean)).size));
         setText('[data-runtime-label]', 'execution modes');
-
-        setText('[data-best-quality]', `${Number(overallBest.quality).toFixed(1)}`);
-        setText('[data-best-quality-model]', shortModel(overallBest.model_key));
-
-        setText('[data-balance]', bestLocal ? Number(bestLocal.quality).toFixed(1) : '—');
-        setText('[data-balance-latency]', bestLocal ? ' · ' + formatSeconds(bestLocal.latency_p50_ms) : '');
-        // Both fills encode the same untruncated 0–100 quality scale.
-        for (const [selector, point] of [['[data-mcb-score-local]', bestLocal], ['[data-mcb-score-overall]', overallBest]]) {
-          const fill = root.querySelector(selector);
-          const value = Number(point?.quality);
-          if (fill instanceof HTMLElement) {
-            fill.style.width = Number.isFinite(value) && value >= 0 && value <= 100 ? value + '%' : '0%';
+        setText('[data-mcb-run-count]', String(data.source?.published_runs ?? '—'));
+        setText('[data-mcb-snapshot-date]', 'Published ' + formattedDate + ' · ' + models.length + ' model configurations · ' + cells.length + ' current evaluation cells · ' + (data.source?.published_runs ?? '—') + ' historical runs.');
+        const partial = (data.decision?.model_summaries || []).filter(model => !model.quality_coverage_complete);
+        setText('[data-mcb-partial-note]', partial.length + ' model configurations have incomplete capability coverage and are not eligible for the full-cohort headline. Their observed results remain available in the explorer.');
+        const rows = root.querySelector('[data-mcb-cohort-rows]');
+        const template = root.querySelector('[data-mcb-cohort-template]');
+        rows?.replaceChildren();
+        setHidden(root.querySelector('[data-mcb-cohort-empty]'), Boolean(cohort));
+        if (cohort && rows instanceof HTMLElement && template instanceof HTMLTemplateElement) {
+          const sameWinner = cohort.highest.model_signature === cohort.fastest.model_signature;
+          setText('[data-mcb-cohort-scope]', cohort.hardware + ' · ' + cohort.capabilities + '/' + cohort.capabilities + ' capabilities · ' + cohort.cases + ' cases/model');
+          setText('[data-readout-title]', sameWinner
+            ? shortModel(cohort.highest.model_key) + ' leads this matched local cohort.'
+            : cohort.latencyRatio.toFixed(1) + '× lower observed p50, ' + cohort.qualityGap.toFixed(1) + ' points less quality.');
+          setText('[data-readout]', sameWinner
+            ? 'The highest quality and lowest observed median latency occur in the same model, within this matched cohort.'
+            : shortModel(cohort.fastest.model_key) + ' reports ' + formatSeconds(cohort.fastest.latency_p50_ms) + ' p50 versus ' + formatSeconds(cohort.highest.latency_p50_ms) + ' for ' + shortModel(cohort.highest.model_key) + ', which has the highest quality.');
+          setText('[data-mcb-cohort-caveat]', 'Matched benchmark signatures and sample counts on the same host class. Different runtimes; observed p50 is not a controlled speed test.');
+          for (const model of cohort.members) {
+            const row = template.content.firstElementChild?.cloneNode(true);
+            if (!(row instanceof HTMLElement)) continue;
+            const high = model.model_signature === cohort.highest.model_signature;
+            const fast = model.model_signature === cohort.fastest.model_signature;
+            row.dataset.highlightRole = high && fast ? 'quality-latency' : high ? 'quality' : fast ? 'latency' : 'comparison';
+            row.querySelector('[data-mcb-cohort-role]').textContent = high && fast ? 'HIGHEST QUALITY · LOWEST P50' : high ? 'HIGHEST QUALITY' : fast ? 'LOWEST P50' : 'MATCHED MODEL';
+            row.querySelector('[data-mcb-cohort-quality]').textContent = model.overall_quality_score.toFixed(1);
+            row.querySelector('[data-mcb-cohort-model]').textContent = shortModel(model.model_key);
+            row.querySelector('[data-mcb-cohort-latency]').textContent = 'p50 ' + formatSeconds(model.latency_p50_ms);
+            row.querySelector('.mcb-score-fill').style.width = model.overall_quality_score + '%';
+            rows.appendChild(row);
           }
-        }
-        setText(
-          '[data-balance-model]',
-          bestLocal ? shortModel(bestLocal.model_key) : '',
-        );
-
-        setText(
-          '[data-fastest]',
-          fastestLocal ? formatSeconds(fastestLocal.latency_p50_ms) : '—',
-        );
-        setText(
-          '[data-fastest-model]',
-          fastestLocal
-            ? `${shortModel(fastestLocal.model_key)} · ${Number(fastestLocal.quality).toFixed(1)} quality`
-            : '',
-        );
-
-        if (bestLocal && overallBest) {
-          const qualityGap = Number(overallBest.quality) - Number(bestLocal.quality);
-          const speedRatio =
-            Number(bestLocal.latency_p50_ms) / Number(overallBest.latency_p50_ms);
-
-          setText(
-            '[data-readout-title]',
-            `${shortModel(bestLocal.model_key)} is the strongest local point in the published snapshot.`,
-          );
-          setText(
-            '[data-readout]',
-            `${Number(bestLocal.quality).toFixed(1)} aggregate quality at ${formatSeconds(bestLocal.latency_p50_ms)} p50. The top overall point is ${shortModel(overallBest.model_key)} at ${Number(overallBest.quality).toFixed(1)}, a ${qualityGap.toFixed(1)}-point gap${Number.isFinite(speedRatio) ? ` while the local point is ${speedRatio.toFixed(1)}× slower` : ''}.`,
-          );
+          setText('[data-fastest]', formatSeconds(cohort.fastest.latency_p50_ms));
+          setText('[data-fastest-model]', shortModel(cohort.fastest.model_key));
+        } else {
+          setText('[data-mcb-cohort-scope]', 'No matched local cohort');
+          setText('[data-readout-title]', 'Published model measurements, without a common ranking.');
+          setText('[data-readout]', 'There is no full local cohort with matching benchmark signatures, sample counts and host metadata.');
+          setText('[data-mcb-cohort-caveat]', '');
+          setText('[data-fastest]', '—');
+          setText('[data-fastest-model]', '');
         }
 
         const source = root.querySelector('[data-result-source]');
         if (source instanceof HTMLAnchorElement) {
-          source.href = tab.dataset.sourceUrl || tab.dataset.resultUrl || '#';
+          source.href = data.source?.url || tab.dataset.sourceUrl || tab.dataset.resultUrl || '#';
         }
 
         const heading = root.querySelector('.plot-heading__eyebrow');
@@ -949,12 +915,10 @@ const selectorLabelFor = (track: Track) => {
         const legend = root.querySelector('.plot-legend');
         if (legend) {
           legend.innerHTML =
-            '<span><i class="legend-dot legend-dot--local"></i>Local</span><span><i class="legend-dot legend-dot--api"></i>API</span><span>Different runtime environments</span>';
+            '<span><i class="legend-dot legend-dot--local"></i>Local</span><span><i class="legend-dot legend-dot--api"></i>API</span><span>Different coverage and runtime environments</span>';
         }
 
-        // Bind labels to semantic roles, not DOM order (local is shown first).
-        setText('[data-highlight-role="best-local"] > span', 'BEST LOCAL QUALITY');
-        setText('[data-highlight-role="best-overall"] > span', 'BEST OVERALL QUALITY');
+
       };
 
       const renderMcbIntentComparison = (mcb, tab) => {
@@ -4698,5 +4662,22 @@ const selectorLabelFor = (track: Track) => {
     .mcb-score-fill{height:100%;width:0;border-radius:5px;background:var(--accent-blue)}
     .highlight--local .mcb-score-fill{background:var(--accent-teal)}
     .mcb-story .highlight>strong>span{font-size:inherit;color:inherit}
+  }
+
+  /* The matched cohort is a real 0–100 comparison; the full inventory stays exploratory. */
+  .mcb-highlights-heading p[data-mcb-cohort-scope]{display:block;color:var(--ink-muted);font-size:var(--text-caption);line-height:1.45}
+  .mcb-story .benchmark-highlights.mcb-cohort-rows{display:flex;flex-direction:column;gap:0;border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden}
+  .mcb-story .highlight.mcb-cohort-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label score" "name score" "latency latency" "bar bar";align-items:center;gap:4px 12px;padding:14px;min-height:0;flex:0 0 auto;border:0;border-radius:0;background:var(--surface-card);box-shadow:none}
+  .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-left:0;border-top:1px solid var(--border-subtle)}
+  .mcb-story .mcb-cohort-row>span{grid-area:label;color:var(--measure-local-ink);font-size:var(--text-caption);letter-spacing:0}
+  .mcb-story .mcb-cohort-row>strong{grid-area:score;margin:0;font-size:clamp(1.6rem,3vw,2rem);text-align:right;font-variant-numeric:tabular-nums}
+  .mcb-story .mcb-cohort-row>small[data-mcb-cohort-model]{grid-area:name;margin:0;font-size:var(--text-body-sm);line-height:1.35;overflow-wrap:anywhere}
+  .mcb-story .mcb-cohort-row>.mcb-cohort-latency{grid-area:latency;font-size:var(--text-caption);color:var(--ink-muted);margin:0}
+  .mcb-story .mcb-cohort-row .mcb-score-track{display:block;grid-area:bar;width:100%;height:9px;border-radius:5px;background:var(--surface-muted);overflow:hidden;margin-top:5px}
+  .mcb-story .mcb-cohort-row .mcb-score-fill{height:100%;width:0;border-radius:5px;background:var(--accent-teal)}
+  .mcb-cohort-caveat{margin:9px 0 14px;color:var(--ink-muted);font-size:var(--text-caption);line-height:1.5}
+  @media(min-width:901px){
+    .mcb-story .benchmark-highlights.mcb-cohort-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+    .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-top:0;border-left:1px solid var(--border-subtle)}
   }
 </style>
