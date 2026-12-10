@@ -259,14 +259,14 @@ test('MEASURE is published-first and preserves all evidence provenance on mobile
   assert.match(explorer, /\.experiment-selector-wrap, \.experiment-rail-guide \{ display: none; \}/);
   assert.match(explorer, /class="mcb-model-cards" role="list" data-mcb-model-cards/);
   assert.match(explorer, /const renderMcbCards = \(points\) =>/);
-  // Model insights are rankings computed from reported evidence, never hardcoded winners.
-  assert.match(explorer, /const highestQuality = \[\.\.\.published\]\.sort/);
-  assert.match(explorer, /const highestLocalQuality = \[\.\.\.localPoints\]\.sort/);
-  assert.match(explorer, /const fastestLocal = \[\.\.\.localPoints\]\.sort/);
-  assert.match(explorer, /TOP QUALITY/);
-  assert.match(explorer, /TOP LOCAL/);
-  assert.match(explorer, /<span>Fastest local<\/span>/);
-  assert.match(explorer, /QUALITY RANK/);
+  // Headline insights require a matched full local cohort, not a global score ranking.
+  assert.match(explorer, /selectLatestLocalCohort\(data\)/);
+  assert.match(explorer, /COHORT QUALITY/);
+  assert.match(explorer, /COHORT LATENCY/);
+  assert.match(explorer, /PARTIAL COVERAGE/);
+  assert.match(explorer, /<span>Lowest p50 in matched cohort<\/span>/);
+  assert.match(explorer, /data-mcb-cohort-rows/);
+  assert.doesNotMatch(explorer, /QUALITY RANK/);
   assert.match(explorer, /mcb-model-card__role/);
   assert.match(explorer, /mcb-model-card__insight/);
   assert.match(explorer, /mcb-model-card__metric-value/);
@@ -383,16 +383,16 @@ test('MEASURE communicates the source-backed finding before scoped results and c
   assert.match(explorer, /WHAT THE EVIDENCE SHOWS/);
   assert.match(explorer, /data-readout-title/);
   assert.match(explorer, /data-readout/);
-  assert.match(explorer, /data-highlight-role="best-overall"/);
-  assert.match(explorer, /BEST OVERALL QUALITY/);
-  assert.match(explorer, /data-highlight-role="best-local"/);
-  assert.match(explorer, /BEST LOCAL QUALITY/);
-  assert.doesNotMatch(explorer, /data-highlight-role="fastest-local"/);
+  assert.match(explorer, /data-mcb-cohort-template/);
+  assert.match(explorer, /HIGHEST QUALITY/);
+  assert.match(explorer, /LOWEST P50/);
+  assert.match(explorer, /data-mcb-cohort-scope/);
+  assert.match(explorer, /data-mcb-cohort-latency/);
   assert.match(explorer, /data-fastest-model/);
   assert.doesNotMatch(explorer, /<span>BALANCE POINT<\/span>/);
-  assert.match(explorer, /const fastestLocal = \[\.\.\.localPoints\]\.sort/);
+  assert.match(explorer, /cohort\.fastest\.latency_p50_ms/);
   assert.match(explorer, /button\.dataset\.deployment = point\.deployment === 'api'/);
-  assert.match(explorer, /button\.dataset\.insightRole = role === 'TOP QUALITY'/);
+  assert.match(explorer, /button\.dataset\.insightRole = role === 'COHORT QUALITY'/);
   assert.match(explorer, /data-mcb-model-cards/);
   assert.match(explorer, /var\(--measure-spotlight-bg\)/);
   assert.match(explorer, /--measure-spotlight-ink:/);
@@ -400,8 +400,8 @@ test('MEASURE communicates the source-backed finding before scoped results and c
   assert.match(explorer, /--measure-api-ink:/);
   assert.match(explorer, /data-deployment='local'/);
   assert.match(explorer, /data-deployment='api'/);
-  assert.match(explorer, /data-highlight-role='best-overall'/);
-  assert.match(explorer, /data-highlight-role='best-local'/);
+  assert.match(explorer, /\.mcb-story \.mcb-cohort-row/);
+  assert.match(explorer, /data-mcb-partial-note/);
   assert.match(explorer, /\.mcb-fastest-note/);
   assert.match(explorer, /\.evidence-takeaway\[hidden\]/);
 
