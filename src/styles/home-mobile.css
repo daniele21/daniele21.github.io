@@ -27,15 +27,15 @@
   .method-journey #infrastructure .plane-intro,
   .method-journey #applications .plane-intro,
   .method-journey .desktop-project-showcase{display:none}
-  .method-journey #infrastructure{padding-bottom:8px}
-  .method-journey #applications{padding-top:8px;padding-bottom:32px;border-bottom:1px solid var(--border-subtle)}
-  .method-journey #strategy{padding-block:32px;border-bottom:1px solid var(--border-subtle)}
-  .method-journey #evidence{padding-block:32px;border-bottom:1px solid var(--border-subtle)}
+  .method-journey #infrastructure{padding:28px 0 8px;background:var(--surface-canvas)}
+  .method-journey #applications{padding:8px 0 24px;background:var(--surface-canvas);border-bottom:1px solid var(--border-subtle)}
+  .method-journey #strategy{padding-block:28px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle)}
+  .method-journey #evidence{padding-block:28px;background:var(--surface-canvas);border-bottom:1px solid var(--border-subtle)}
   .method-journey #evidence .evidence-heading{font-size:clamp(1.55rem,6.6vw,1.8rem)}
-  .method-journey #evidence .evidence-kicker{font-size:var(--text-caption);letter-spacing:.055em}
+  .method-journey #evidence .evidence-kicker{font-size:var(--text-caption);letter-spacing:.055em;margin-bottom:6px}
   .method-journey #evidence .evidence-panel{border:0;background:transparent;box-shadow:none}
   .method-journey #evidence .evidence-panel__result{padding:0}
-  .method-journey #evidence .evidence-takeaway{margin-top:12px;padding:14px;border:0;border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-md) var(--radius-md) 0}
+  .method-journey #evidence .evidence-takeaway{margin-top:10px;padding:12px;border:0;border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-md) var(--radius-md) 0}
   .method-journey #evidence .evidence-takeaway__content strong{font-size:1.22rem;line-height:1.4}
   .method-journey #evidence .evidence-panel__header h3{font-size:1.22rem}
   .method-journey #evidence .experiment-mobile-chooser select{font-size:1rem}
