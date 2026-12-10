@@ -338,7 +338,7 @@ const selectorLabelFor = (track: Track) => {
       <div class="mcb-story" data-mcb-story>
         <div class="mcb-highlights-heading">
           <div>
-            <span>AT A GLANCE</span>
+            <span class="mcb-desktop-heading">AT A GLANCE</span><span class="mcb-phone-heading">QUALITY SCORE / 100</span>
             <p>Two numbers that put the finding in context</p>
           </div>
         </div>
@@ -348,11 +348,13 @@ const selectorLabelFor = (track: Track) => {
             <span>BEST LOCAL QUALITY</span>
             <strong><span data-balance>—</span><span data-balance-latency class="mcb-desktop-latency"></span></strong>
             <small data-balance-model></small>
+            <div class="mcb-score-track" aria-hidden="true"><div class="mcb-score-fill" data-mcb-score-local></div></div>
           </div>
           <div class="highlight highlight--primary" data-highlight-role="best-overall">
             <span>BEST OVERALL QUALITY</span>
             <strong data-best-quality>—</strong>
             <small data-best-quality-model></small>
+            <div class="mcb-score-track" aria-hidden="true"><div class="mcb-score-fill" data-mcb-score-overall></div></div>
           </div>
           </div>
         </div>
@@ -455,7 +457,8 @@ const selectorLabelFor = (track: Track) => {
     <div class="evidence-panel__error" data-evidence-error hidden>
       <span class="evidence-panel__eyebrow">SOURCE UNAVAILABLE</span>
       <h3>Published evidence could not be loaded.</h3>
-      <p>No fallback or invented performance values are shown.</p>
+      <p>Check your connection or open the original published snapshot.</p>
+      <div class="evidence-retry-actions"><button type="button" data-evidence-retry>Try again</button><a data-evidence-error-source target="_blank" rel="noopener noreferrer">Open source ↗</a></div>
     </div>
   </section>
 </div>
@@ -890,6 +893,14 @@ const selectorLabelFor = (track: Track) => {
 
         setText('[data-balance]', bestLocal ? Number(bestLocal.quality).toFixed(1) : '—');
         setText('[data-balance-latency]', bestLocal ? ' · ' + formatSeconds(bestLocal.latency_p50_ms) : '');
+        // Both fills encode the same untruncated 0–100 quality scale.
+        for (const [selector, point] of [['[data-mcb-score-local]', bestLocal], ['[data-mcb-score-overall]', overallBest]]) {
+          const fill = root.querySelector(selector);
+          const value = Number(point?.quality);
+          if (fill instanceof HTMLElement) {
+            fill.style.width = Number.isFinite(value) && value >= 0 && value <= 100 ? value + '%' : '0%';
+          }
+        }
         setText(
           '[data-balance-model]',
           bestLocal ? shortModel(bestLocal.model_key) : '',
@@ -1423,6 +1434,8 @@ const selectorLabelFor = (track: Track) => {
         }
 
         showOnly('loading');
+        const errorSource = root.querySelector('[data-evidence-error-source]');
+        if (errorSource instanceof HTMLAnchorElement) errorSource.href = tab.dataset.sourceUrl || resultUrl;
 
         try {
           const response = await fetch(resultUrl, { cache: 'no-store' });
@@ -1455,6 +1468,11 @@ const selectorLabelFor = (track: Track) => {
           showOnly('error');
         }
       };
+
+      root.querySelector('[data-evidence-retry]')?.addEventListener('click', () => {
+        const active = tabs.find(item => item.getAttribute('aria-selected') === 'true');
+        if (active instanceof HTMLButtonElement) selectTab(active);
+      });
 
       const moveExperiment = (delta) => {
         const selected = tabs.findIndex((item) => item.getAttribute('aria-selected') === 'true');
@@ -4661,5 +4679,24 @@ const selectorLabelFor = (track: Track) => {
     .mcb-story .highlight .mcb-desktop-latency{display:none}
     .mcb-story .highlight>small{font-size:var(--text-caption);line-height:1.4;overflow-wrap:anywhere}
     .mcb-explore-details>summary,.mcb-method-details>summary{min-height:60px;padding:10px 12px}
+  }
+
+  .mcb-score-track,.mcb-phone-heading{display:none}
+  .evidence-retry-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+  .evidence-retry-actions button,.evidence-retry-actions a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-weight:var(--weight-heading);color:var(--accent-blue-dark)}
+  .evidence-retry-actions button{padding:8px 14px;border:1px solid var(--border-medium);border-radius:8px;background:var(--surface-card);cursor:pointer}
+  @media(max-width:640px){
+    .mcb-highlights-heading .mcb-desktop-heading{display:none}
+    .mcb-highlights-heading .mcb-phone-heading{display:inline}
+    .mcb-story .benchmark-highlights{display:flex;flex-direction:column;gap:0;border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden}
+    .mcb-story .highlight,.mcb-story .highlight:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label score" "name score" "bar bar";align-items:center;gap:4px 10px;padding:14px;min-height:0;flex:0 0 auto;border:0;border-radius:0;background:var(--surface-card);box-shadow:none}
+    .mcb-story .highlight+.highlight{border-left:0;border-top:1px solid var(--border-subtle)}
+    .mcb-story .highlight>span{grid-area:label;font-size:var(--text-caption);letter-spacing:0}
+    .mcb-story .highlight>strong{grid-area:score;margin:0;font-size:1.75rem;text-align:right}
+    .mcb-story .highlight>small{grid-area:name;margin:0;font-size:var(--text-body-sm);line-height:1.35}
+    .mcb-score-track{display:block;grid-area:bar;width:100%;height:9px;border-radius:5px;background:var(--surface-muted);overflow:hidden;margin-top:5px}
+    .mcb-score-fill{height:100%;width:0;border-radius:5px;background:var(--accent-blue)}
+    .highlight--local .mcb-score-fill{background:var(--accent-teal)}
+    .mcb-story .highlight>strong>span{font-size:inherit;color:inherit}
   }
 </style>
