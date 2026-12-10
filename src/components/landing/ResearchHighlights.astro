@@ -43,7 +43,7 @@ const secondary = [
         <p class="lab-kicker lab-status"><span aria-hidden="true" class="lab-status-dot"></span>ACTIVE RESEARCH</p>
         <h2 id="latest-title">Latest from the Lab</h2>
       </div>
-      <a class="lab-link" href="#evidence">All experiments <span aria-hidden="true">↓</span></a>
+      <a class="lab-link" href="#evidence"><span class="lab-desktop-link">All experiments</span><span class="lab-mobile-link">Benchmarks</span> <span aria-hidden="true">↓</span></a>
     </header>
     <div class="lab-layout">
       <div class="lab-feature-wrap" data-lab-preview>
@@ -128,7 +128,7 @@ const secondary = [
   .lab-feature-wrap{position:relative;display:grid;min-width:0}
   .lab-preview-toggle{position:absolute;z-index:2;bottom:10px;left:10px;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:8px;background:#131619d9;color:white;font-size:18px;cursor:pointer}
   .lab-preview-toggle[hidden]{display:none}
-  .lab-play-duration,.lab-note-arrow{display:none}
+  .lab-play-duration,.lab-note-arrow,.lab-mobile-link{display:none}
   .lab-feature-meta{display:flex;flex-direction:column;gap:8px}
   .lab-preview-toggle:focus-visible{outline:2px solid white;outline-offset:3px}
   .lab-feature{border-color:var(--lab-feature-border);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);overflow:hidden}
@@ -157,6 +157,8 @@ const secondary = [
     .lab-heading h2{color:var(--ink-display);font-size:clamp(1.25rem,5.7vw,1.6rem);line-height:1.2}
     .lab-kicker.lab-status{color:var(--ink-muted);font-size:var(--text-caption);letter-spacing:.055em}
     .lab-status-dot{background:var(--accent-teal)}
+    .lab-desktop-link{display:none}
+    .lab-mobile-link{display:inline}
     .lab-link{color:var(--accent-blue-dark);font-size:var(--text-caption);min-height:44px;white-space:nowrap;align-self:flex-end}
     .lab-layout,.lab-secondary{gap:8px}
     .lab-feature-wrap{container-type:inline-size}
