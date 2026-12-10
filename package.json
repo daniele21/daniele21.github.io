@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "mcb:sync": "node scripts/sync-mcb-overview.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
