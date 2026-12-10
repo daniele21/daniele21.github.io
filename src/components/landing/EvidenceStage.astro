@@ -19,9 +19,9 @@ const experiments = measureStage.systems[0];
 
     <div class="stage-layout evidence-layout">
       <header class="stage-copy evidence-hero">
-        <p class="stage-kicker evidence-kicker">{measureStage.kicker}</p>
-        <h2 id="evidence-title" class="stage-heading evidence-heading">{measureStage.title}</h2>
-        <p class="stage-intro evidence-intro">{measureStage.intro}</p>
+        <p class="stage-kicker evidence-kicker"><span class="evidence-desktop-copy">{measureStage.kicker}</span><span class="evidence-mobile-copy">RESEARCH EVIDENCE</span></p>
+        <h2 id="evidence-title" class="stage-heading evidence-heading"><span class="evidence-desktop-copy">{measureStage.title}</span><span class="evidence-mobile-copy">Benchmark results</span></h2>
+        <p class="stage-intro evidence-intro"><span class="evidence-desktop-copy">{measureStage.intro}</span><span class="evidence-mobile-copy">Real measurements, with sources and limitations.</span></p>
       </header>
 
       <div class="experiments-surface">
@@ -210,5 +210,12 @@ const experiments = measureStage.systems[0];
       min-height: var(--touch-target-min);
       padding: 7px 0 7px 10px;
     }
+  }
+  .evidence-mobile-copy{display:none}
+  @media(max-width:640px){
+    .evidence-desktop-copy{display:none}
+    .evidence-mobile-copy{display:inline}
+    .evidence-intro{margin-top:7px}
+    .experiments-toolbar{display:none}
   }
 </style>
