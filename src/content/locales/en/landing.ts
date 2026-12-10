@@ -363,9 +363,9 @@ export const landingData: LandingPageData = {
             question: 'How do model capability and latency trade off across local and API runtimes?',
             status: 'PUBLISHED',
             resultUrl:
-              'https://raw.githubusercontent.com/daniele21/experiments/main/experiments/model-capability-benchmark/results/published/models-overview.json',
+              '/evidence/model-capability/v1/overview.json',
             sourceUrl:
-              'https://github.com/daniele21/experiments/blob/main/experiments/model-capability-benchmark/results/published/models-overview.json',
+              'https://github.com/daniele21/experiments/blob/main/experiments/model-capability-benchmark/results/published/dashboard-data.json',
             resultKind: 'mcb-overview',
           },
           {
