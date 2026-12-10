@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
+const expectedMcb = selectLatestLocalCohort(JSON.parse(await fs.readFile(new URL('../public/evidence/model-capability/v1/overview.json', import.meta.url), 'utf8')));
 
 const baseUrl = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
 const outputDir = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home');
@@ -570,10 +572,11 @@ try {
           !initial.resultVisible || !initial.findingVisible ||
           !initial.headline || !initial.detail || initial.headlineSize < 19 ||
           initial.findingBackground === initial.panelBackground ||
-          initial.highlights.map(metric => metric.role).join(',') !==
-            'best-local,best-overall' ||
-          initial.highlights.map(metric => metric.label).join(',') !== 'BEST LOCAL QUALITY,BEST OVERALL QUALITY' ||
-          initial.highlights.some(metric => !metric.value || metric.value === '—') ||
+          !expectedMcb ||
+          initial.highlights.length !== expectedMcb.members.length ||
+          initial.highlights.some((metric,index) => metric.value !== expectedMcb.members[index].overall_quality_score.toFixed(1)) ||
+          !initial.highlights.some(metric => metric.role === 'quality' || metric.role === 'quality-latency') ||
+          !initial.highlights.some(metric => metric.role === 'latency' || metric.role === 'quality-latency') ||
           initial.highlights.some(metric => metric.bounds?.width < 75) ||
           initial.overviewScrollWidth > initial.overviewWidth + 4 ||
           initial.contentOrder.join(',') !== 'finding,highlights,explore,methods' ||
