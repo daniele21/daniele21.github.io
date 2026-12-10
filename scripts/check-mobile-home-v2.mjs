@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
+const expectedMcb = selectLatestLocalCohort(JSON.parse(await fs.readFile(new URL('../public/evidence/model-capability/v1/overview.json', import.meta.url), 'utf8')));
 
 const base = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
 const output = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home', 'mobile-v2');
@@ -112,16 +114,17 @@ try {
           snapshot.logoStatus=logoStatus;
           await page.locator('[data-evidence-result]').waitFor({state:'visible'});
           const metricLabels=await page.locator('.mcb-story .highlight > strong').evaluateAll(els=>els.map(el=>el.innerText.trim()));
-          assert.ok(metricLabels.length===2&&metricLabels.every(value=>/^\d+(?:\.\d+)?$/.test(value)),'Compare quality to quality: '+JSON.stringify(metricLabels));
+          assert.ok(expectedMcb,'A reviewed matched cohort must be present');
+          assert.deepEqual(metricLabels,expectedMcb.members.map(row=>row.overall_quality_score.toFixed(1)),'Scores must come from the published matched cohort');
           const bars=await page.locator('.mcb-story .mcb-score-fill').evaluateAll(els=>els.map(el=>({
             width:el.getBoundingClientRect().width, track:el.parentElement.getBoundingClientRect().width,
           })));
-          assert.equal(bars.length,2);
+          assert.equal(bars.length,expectedMcb.members.length);
           for(let i=0;i<bars.length;i++){
             assert.ok(bars[i].track>0&&Math.abs(bars[i].width/bars[i].track*100-Number(metricLabels[i]))<0.2,'Score bar must encode the exact published quality: '+JSON.stringify(bars));
           }
           if(width===390&&theme==='light'){
-            const url=await page.locator('[data-experiment-tab][data-track-id="model-capability"]').getAttribute('data-result-url');
+            const url=new URL(await page.locator('[data-experiment-tab][data-track-id="model-capability"]').getAttribute('data-result-url'),page.url()).href;
             await page.route(url,route=>route.abort());
             await page.reload({waitUntil:'networkidle'});
             await page.locator('[data-evidence-error]').waitFor({state:'visible'});
