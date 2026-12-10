@@ -44,7 +44,10 @@ try {
             links:links.map(el=>({name:el.querySelector('strong').textContent.trim(),href:el.getAttribute('href'),visible:visible(el),...rect(el)})),
             methodSteps:[...document.querySelectorAll('.mobile-method-steps a')].map(el=>el.getAttribute('href')),
             modeDetails:method.map(el=>({label:el.querySelector('summary strong').textContent.trim(),open:el.open,visible:visible(el),factors:el.querySelectorAll('dt').length})),
-            preview:rect(visual),copy:rect(copy),
+            preview:rect(visual),copy:rect(copy),play:rect(q('[data-lab-toggle]')),
+            projectSurfaces:['#infrastructure','#applications'].map(s=>getComputedStyle(q(s)).backgroundColor),
+            sectionHeights:Object.fromEntries(['#latest','#infrastructure','#applications','#strategy','#evidence','#about'].map(s=>[s,rect(q(s)).height])),
+            fullHeight:document.documentElement.scrollHeight,
             legacyProjectShowcases:[...document.querySelectorAll('.desktop-project-showcase')].map(visible),
           };
         });
@@ -61,7 +64,11 @@ try {
         if(phone){
           assert.ok(!snapshot.railVisible&&!snapshot.pathVisible,'No desktop path gutter on phones');
           assert.ok(snapshot.header.height<=62,'Compact header');
-          assert.ok(snapshot.lab.top-snapshot.hero.top<500,'Research is too far below the fold');
+          assert.ok(snapshot.lab.top-snapshot.hero.top<330,'Research is too far below the fold');
+          assert.ok(snapshot.preview.top<= (width===320 ? 490 : 440), 'Portrait research must appear in the first screen');
+          assert.ok(snapshot.play.height>=44&&snapshot.play.width>=44&&snapshot.play.top>=snapshot.preview.top&&snapshot.play.bottom<=snapshot.preview.bottom&&snapshot.play.right<=snapshot.preview.right,'Play control must be inside the media');
+          assert.equal(snapshot.projectSurfaces[0],snapshot.projectSurfaces[1],'One continuous project catalog surface');
+          assert.ok(snapshot.copy.height<250,'Keep research caption compact');
           assert.ok(snapshot.preview.bottom<=snapshot.copy.top+1,'Visual evidence must come first');
           assert.ok(Math.abs(snapshot.preview.height-snapshot.preview.width*1.25)<=2,'Native portrait media ratio');
           assert.deepEqual(snapshot.links.map(x=>x.name),['Korgis','Harnex','Decisio','Local ASR','RedactGuard','Aura Finance','ClosedRoom']);
@@ -86,6 +93,23 @@ try {
           await page.locator('[data-image-evidence]').waitFor({state:'visible'});
           assert.equal(await page.locator('[data-experiment-tab][aria-selected="true"]').getAttribute('data-track-id'),'image-generation');
           await page.goto(base + '/?theme=' + theme,{waitUntil:'networkidle'});
+        }
+        // Full-page screenshot alone doesn't trigger native lazy loading.
+        // Decode the real visible mobile logos before capturing the review.
+        if(phone){
+          const logoStatus=await page.locator('[data-mobile-project-list] img').evaluateAll(async images=>{
+            return Promise.all(images.map(async img=>{
+              img.loading='eager';
+              try{await img.decode()}catch{}
+              return {src:img.getAttribute('src'),width:img.naturalWidth};
+            }));
+          });
+          assert.equal(logoStatus.length,6);
+          assert.ok(logoStatus.every(img=>img.width>0),'Broken catalog logo: '+JSON.stringify(logoStatus));
+          snapshot.logoStatus=logoStatus;
+          await page.locator('[data-evidence-result]').waitFor({state:'visible'});
+          const metricLabels=await page.locator('.mcb-story .highlight > strong').evaluateAll(els=>els.map(el=>el.innerText.trim()));
+          assert.ok(metricLabels.length===2&&metricLabels.every(value=>/^\d+(?:\.\d+)?$/.test(value)),'Compare quality to quality: '+JSON.stringify(metricLabels));
         }
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.screenshot({path:path.join(output,width+'-'+theme+'-home.png'),fullPage:true});
