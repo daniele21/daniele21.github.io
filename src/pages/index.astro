@@ -107,7 +107,11 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
     const firstThread = journey.querySelector<HTMLElement>('[data-method-thread]');
     if (window.matchMedia('(max-width: 640px)').matches) {
       // DOM reading order (including keyboard focus) matches the mobile visual flow.
-      if (strategy && evidence && strategy.nextElementSibling !== evidence) journey.insertBefore(strategy, evidence);
+      if (strategy && evidence && firstThread) {
+        // Research evidence directly follows the Lab; the methodology closes the portfolio.
+        journey.append(strategy);
+        journey.insertBefore(evidence, firstThread);
+      }
       document.documentElement.dataset.methodPathReady = 'mobile-static';
       journey.dataset.checkpointState = 'mobile-static';
       journey.dataset.methodPathOwner = 'mobile-editorial-v2';
@@ -115,6 +119,7 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
     }
     // Restore the original desktop method order without cloning interactive controls.
     if (strategy && firstThread && strategy.nextElementSibling !== firstThread) journey.insertBefore(strategy, firstThread);
+    if (evidence && journey.lastElementChild !== evidence) journey.append(evidence);
     if (shouldIsolateVisibleJourney) {
       // Retain existing interactive state rather than replacing DOM listeners.
       journey.querySelector<SVGSVGElement>('[data-journey-svg]')?.style.removeProperty('display');
