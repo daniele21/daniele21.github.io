@@ -4,6 +4,8 @@
  * Experiment-first hero: keep the Local AI thesis, make the practical value
  * explicit, and offer both a workload conversation and the evidence path.
  */
+import GitHubIcon from '../icons/GitHubIcon.astro';
+import LinkedInIcon from '../icons/LinkedInIcon.astro';
 import { landingData } from '../../content/locales/en/landing';
 
 const { hero } = landingData;
@@ -21,7 +23,7 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
 <section class="hero-section" aria-labelledby="hero-title">
   <div class="shell hero-shell">
     <div class="hero-main">
-      <p class="hero-mobile-kicker">APPLIED AI · ENGINEERING &amp; STRATEGY</p>
+      <p class="hero-mobile-kicker">AI ENGINEERING &amp; STRATEGY</p>
       <h1 id="hero-title" class="hero-heading">
         <span>{hero.mission.title}</span>
         <span class="hero-highlight">{hero.mission.titleHighlight}</span>
@@ -33,7 +35,7 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
       <p class="hero-mobile-intro">I build and test AI systems to understand what should run locally, in the cloud, or across both.</p>
       <div class="hero-mobile-actions">
         <a href="#latest" class="primary-button">Explore my work <span aria-hidden="true">↓</span></a>
-        <div class="hero-mobile-socials"><a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div>
+        <div class="hero-mobile-socials"><a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><GitHubIcon size={21} /></a><a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon size={21} /></a></div>
       </div>
 
       {hero.mission.position && (
@@ -393,18 +395,18 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
     }
   }
   @media(max-width:640px){
-    .hero-section{padding:32px 0 24px;background:var(--surface-canvas)}
+    .hero-section{padding:24px 0 22px;background:var(--surface-canvas)}
     .hero-section::before{display:none}
     .hero-main{padding:0}
     .hero-mobile-kicker{display:block;color:var(--ink-muted);font-size:var(--text-caption);font-weight:var(--weight-label);letter-spacing:.045em;margin:0 0 12px}
-    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,8.5vw,2.4rem);line-height:1.13;letter-spacing:-.055em;margin:0 0 16px}
+    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,8.5vw,2.4rem);line-height:1.13;letter-spacing:-.045em;margin:0 0 12px}
     .hero-heading>span{display:block}
     .hero-heading::after{display:none}
     .hero-challenge,.hero-explanation,.hero-actions,.hero-system-summary,.hero-trust,.hero-position{display:none}
-    .hero-mobile-intro{display:block;font-size:1rem;line-height:1.6;color:var(--ink-muted);margin:0;max-width:38ch}
-    .hero-mobile-actions{display:grid;gap:8px;margin-top:22px}
-    .hero-mobile-actions>.primary-button{min-height:48px;justify-content:space-between;font-size:1rem;box-shadow:none;padding-inline:16px}
-    .hero-mobile-socials{display:flex;justify-content:center;gap:24px}
-    .hero-mobile-socials a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-muted);font-weight:var(--weight-label);font-size:.875rem;text-decoration:none}
+    .hero-mobile-intro{display:block;font-size:1rem;line-height:1.5;color:var(--ink-muted);margin:0;max-width:38ch}
+    .hero-mobile-actions{display:flex;align-items:center;gap:8px;margin-top:18px}
+    .hero-mobile-actions>.primary-button{flex:1;min-width:0;min-height:48px;justify-content:space-between;font-size:1rem;box-shadow:none;padding-inline:12px}
+    .hero-mobile-socials{display:flex;flex-shrink:0;justify-content:center;gap:2px}
+    .hero-mobile-socials a{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;border:1px solid var(--border-subtle);border-radius:10px;color:var(--ink-muted);font-weight:var(--weight-label);font-size:.875rem;text-decoration:none}
   }
 </style>
