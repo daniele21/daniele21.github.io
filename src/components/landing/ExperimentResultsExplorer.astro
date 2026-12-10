@@ -516,6 +516,13 @@ const selectorLabelFor = (track: Track) => {
         const model = String(value || '');
         return model
           .replace(/^qwen3\.5-/i, 'Qwen 3.5 ')
+          .replace(/^qwen3\.8-/i, 'Qwen 3.8 ')
+          .replace(/^qwen4-/i, 'Qwen4 ')
+          .replace(/^lfm2\.5-/i, 'LFM2.5 ')
+          .replace(/^gemma-4-/i, 'Gemma 4 ')
+          .replace(/^inkling-2-mini-/i, 'Inkling 2 Mini ')
+          .replace(/dwarfstar/gi, 'DwarfStar')
+          .replace(/\ba(\d+)b\b/gi, 'A$1B')
           .replace(/^nemotron-nano-/i, 'Nemotron ')
           .replace(/-q4km$/i, ' Q4')
           .replace(/-q8$/i, ' Q8')
