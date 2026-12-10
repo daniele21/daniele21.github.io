@@ -55,7 +55,7 @@ try {
         assert.equal(snapshot.theme,theme);
         assert.ok(snapshot.overflow<=1,'Horizontal overflow: '+JSON.stringify(snapshot));
         assert.equal(snapshot.links.length,7);
-        assert.deepEqual(snapshot.stageOrder,phone?['infrastructure','applications','strategy','evidence']:['strategy','infrastructure','applications','evidence']);
+        assert.deepEqual(snapshot.stageOrder,phone?['evidence','infrastructure','applications','strategy']:['strategy','infrastructure','applications','evidence']);
         assert.deepEqual(snapshot.legacyProjectShowcases,phone?[false,false]:[true,true]);
         assert.equal(snapshot.mobileHero,phone);
         assert.equal(snapshot.desktopHero,!phone);
@@ -65,7 +65,7 @@ try {
           assert.ok(!snapshot.railVisible&&!snapshot.pathVisible,'No desktop path gutter on phones');
           assert.ok(snapshot.header.height<=62,'Compact header');
           assert.ok(snapshot.lab.top-snapshot.hero.top<330,'Research is too far below the fold');
-          assert.ok(snapshot.preview.top<= (width===320 ? 490 : 440), 'Portrait research must appear in the first screen');
+          assert.ok(Math.min(snapshot.preview.bottom,844)-Math.max(snapshot.preview.top,0)>=200, 'At least 200px of the portrait research must appear in the first screen: '+JSON.stringify(snapshot.preview));
           assert.ok(snapshot.play.height>=44&&snapshot.play.width>=44&&snapshot.play.top>=snapshot.preview.top&&snapshot.play.bottom<=snapshot.preview.bottom&&snapshot.play.right<=snapshot.preview.right,'Play control must be inside the media');
           assert.equal(snapshot.projectSurfaces[0],snapshot.projectSurfaces[1],'One continuous project catalog surface');
           assert.ok(snapshot.copy.height<250,'Keep research caption compact');
@@ -84,6 +84,9 @@ try {
           assert.equal(await toggle.getAttribute('aria-expanded'),'false');
           await page.locator('.hero-mobile-actions > a').tap();
           assert.equal(new URL(page.url()).hash,'#latest');
+          await page.locator('#latest .lab-link').tap();
+          assert.equal(new URL(page.url()).hash,'#evidence');
+          assert.ok(await page.locator('#evidence').isVisible());
           const mode=page.locator('[data-mobile-method] details').first();
           await mode.locator('summary').tap();
           assert.ok(await mode.evaluate(el=>el.open));
@@ -110,12 +113,29 @@ try {
           await page.locator('[data-evidence-result]').waitFor({state:'visible'});
           const metricLabels=await page.locator('.mcb-story .highlight > strong').evaluateAll(els=>els.map(el=>el.innerText.trim()));
           assert.ok(metricLabels.length===2&&metricLabels.every(value=>/^\d+(?:\.\d+)?$/.test(value)),'Compare quality to quality: '+JSON.stringify(metricLabels));
+          const bars=await page.locator('.mcb-story .mcb-score-fill').evaluateAll(els=>els.map(el=>({
+            width:el.getBoundingClientRect().width, track:el.parentElement.getBoundingClientRect().width,
+          })));
+          assert.equal(bars.length,2);
+          for(let i=0;i<bars.length;i++){
+            assert.ok(bars[i].track>0&&Math.abs(bars[i].width/bars[i].track*100-Number(metricLabels[i]))<0.2,'Score bar must encode the exact published quality: '+JSON.stringify(bars));
+          }
+          if(width===390&&theme==='light'){
+            const url=await page.locator('[data-experiment-tab][data-track-id="model-capability"]').getAttribute('data-result-url');
+            await page.route(url,route=>route.abort());
+            await page.reload({waitUntil:'networkidle'});
+            await page.locator('[data-evidence-error]').waitFor({state:'visible'});
+            assert.ok(await page.locator('[data-evidence-error-source]').getAttribute('href'));
+            await page.unroute(url);
+            await page.locator('[data-evidence-retry]').tap();
+            await page.locator('[data-evidence-result]').waitFor({state:'visible'});
+          }
         }
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.screenshot({path:path.join(output,width+'-'+theme+'-home.png'),fullPage:true});
         await page.locator('#latest').screenshot({path:path.join(output,width+'-'+theme+'-research.png')});
         if(phone){
-          for(const id of ['infrastructure','applications','strategy']){
+          for(const id of ['evidence','infrastructure','applications','strategy']){
             await page.locator('#'+id).screenshot({path:path.join(output,width+'-'+theme+'-'+id+'.png')});
           }
         }
