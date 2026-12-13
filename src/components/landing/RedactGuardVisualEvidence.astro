@@ -1,0 +1,74 @@
+---
+---
+<section class="privacy-story" data-privacy-story aria-label="RedactGuard visual research finding">
+  <header class="privacy-heading">
+    <span class="privacy-kicker">LOCAL AI · PRIVACY</span>
+    <h3>Privacy is not just pattern matching.</h3>
+    <p>Identical information can be sensitive in one context and safe to retain in another. How much does model choice matter?</p>
+  </header>
+  <div class="privacy-grid">
+    <div class="privacy-example" data-privacy-example>
+      <span class="privacy-kicker">01 · UNDERSTAND THE TASK</span>
+      <h4>Same condition. Different context.</h4>
+      <div class="privacy-switch" role="group" aria-label="Document display">
+        <button type="button" data-privacy-mode="original" aria-pressed="false">Original</button>
+        <button type="button" data-privacy-mode="protected" aria-pressed="true">Expected protection</button>
+      </div>
+      <article class="privacy-document">
+        <header><span>CONFIDENTIAL · PATIENT RECORD</span><span>01</span></header>
+        <p>Il paziente <mark data-privacy-sensitive>Mario Esempio</mark> è in trattamento per <mark data-privacy-sensitive>diabete di tipo 2</mark>.</p>
+        <footer>Protect patient identity and health information.</footer>
+      </article>
+      <article class="privacy-document">
+        <header><span>PUBLIC · EDUCATIONAL TEXT</span><span>02</span></header>
+        <p>Il <span class="privacy-retained">diabete di tipo 2</span> è una patologia metabolica cronica.</p>
+        <footer>Retain generic medical knowledge.</footer>
+      </article>
+      <p class="privacy-note">Fictional teaching examples · expected behavior, not recorded model outputs.</p>
+    </div>
+    <div class="privacy-measured" data-privacy-measured hidden>
+      <span class="privacy-kicker">02 · MEASURED EVIDENCE</span>
+      <h4>How much sensitive information slips through?</h4>
+      <p data-privacy-cohort class="privacy-note"></p>
+      <div class="privacy-switch" role="group" aria-label="Comparison metric">
+        <button type="button" data-privacy-metric="system_leakage_rate" aria-pressed="true">Leakage ↓</button>
+        <button type="button" data-privacy-metric="precision" aria-pressed="false">Precision ↑</button>
+      </div>
+      <p class="privacy-metric-label" data-privacy-metric-label></p>
+      <div data-privacy-bars role="list" class="privacy-bars"></div>
+      <p class="privacy-finding" data-privacy-finding></p>
+      <p class="privacy-note">Synthetic challenge set; annotations not independently reviewed. Zero observed leakage is not a real-world guarantee.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .privacy-story{margin:18px 0 24px;padding:clamp(16px,2.4vw,26px);border-radius:var(--radius-lg);background:var(--surface-subtle);border:1px solid var(--border-medium);min-width:0}
+  .privacy-heading h3{margin:6px 0;font-family:var(--font-display);font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.15;letter-spacing:-.035em;color:var(--ink-display)}
+  .privacy-heading p{margin:0 0 18px;font-size:.95rem;line-height:1.55;color:var(--ink-muted)}
+  .privacy-kicker{display:block;color:var(--accent-blue-dark);font-family:var(--font-display);font-size:.77rem;letter-spacing:.045em;font-weight:var(--weight-heading)}
+  .privacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .privacy-example,.privacy-measured{min-width:0;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,1.8vw,20px);background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg)}
+  .privacy-measured[hidden]{display:none}
+  .privacy-grid:has(.privacy-measured[hidden]){grid-template-columns:minmax(0,1fr)}
+  .privacy-grid h4{margin:0;font:var(--weight-heading) 1.15rem/1.3 var(--font-display);color:var(--ink-display);letter-spacing:-.025em}
+  .privacy-switch{display:flex;gap:4px;padding:3px;background:var(--surface-subtle);border-radius:8px;flex-wrap:wrap}
+  .privacy-switch button{min-height:44px;flex:1;padding:6px 10px;background:transparent;color:var(--ink-muted);border:1px solid transparent;border-radius:6px;font:inherit;font-size:.875rem;cursor:pointer}
+  .privacy-switch button[aria-pressed=true]{background:var(--surface-card);border-color:var(--border-medium);color:var(--accent-blue-dark);font-weight:700}
+  .privacy-switch button:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+  .privacy-document{padding:14px;background:#f8fafc;color:#1f2d48;border:1px solid #d5deef;border-radius:7px;line-height:1.65}
+  .privacy-document header{display:flex;justify-content:space-between;gap:8px;color:#52617e;font-size:12px;font-family:var(--font-mono);font-weight:700}
+  .privacy-document p{font-size:.95rem;margin:14px 0;overflow-wrap:anywhere}
+  .privacy-document footer{font-size:.8rem;color:#52617e;border-top:1px solid #d5deef;padding-top:7px}
+  .privacy-document mark{background:#142342;color:#142342;border-radius:3px;padding:1px 3px;box-decoration-break:clone}
+  .privacy-example[data-original=true] mark{background:#fce7ab;color:#5a3900}
+  .privacy-retained{border-bottom:2px solid #0f766e}
+  .privacy-note{color:var(--ink-muted);font-size:.82rem;line-height:1.5;margin:0}
+  .privacy-metric-label{font-size:.85rem;color:var(--ink-muted);margin:0}
+  .privacy-bars{display:grid;gap:11px}
+  .privacy-finding{border-left:3px solid var(--accent-blue);padding:10px 12px;color:var(--ink-display);background:var(--surface-subtle);font-size:.9rem;line-height:1.5;margin:0}
+  .privacy-bars :global(.privacy-bar-head){display:flex;justify-content:space-between;gap:8px;color:var(--ink-display);font-size:.875rem;margin-bottom:5px}
+  .privacy-bars :global(.privacy-bar-track){height:9px;border-radius:4px;background:var(--border-subtle);overflow:hidden}
+  .privacy-bars :global(.privacy-bar-fill){height:100%;border-radius:4px;background:#b45309}
+  .privacy-bars[data-metric=precision] :global(.privacy-bar-fill){background:#0f766e}
+  @media(max-width:800px){.privacy-grid{grid-template-columns:1fr}}
+</style>

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { privacyFinding } from '../src/scripts/redactguardVisualEvidence.js';
 import { redactguardSummary, prettyRedactguardModel } from '../src/scripts/redactguardSummary.js';
 
 function measured(model, cohort, recall, leakage, precision, p95) {
@@ -61,4 +62,42 @@ test('only data-backed rows may produce insights, and empty datasets remain empt
 test('model names are accessible and quantization remains available in detail', () => {
   assert.equal(prettyRedactguardModel('qwen3.5-9b-q4km'), 'Qwen 3.5 9B');
   assert.equal(prettyRedactguardModel('nemotron-nano-4b-q8'), 'Nemotron 4B Q8');
+});
+
+function reviewedPrivacyPayload() {
+  return {
+    ...payload(rows.map(row => ({
+      ...row, evaluated_cases: 46, inference_failures: 0,
+      provenance: {...row.provenance, comparison_scope: 'same_run_exploratory'},
+    }))),
+    benchmark: 'redactguard-local-anonymization',
+    publication: {has_published_model_metrics: true, contains_raw_pii: false},
+    source: {selected_runs: [{dataset:'challenge',run_id:'shared',cohort_id:'shared',model_count:4}]},
+  };
+}
+
+test('editorial privacy story derives leakage and precision leaders from a complete reviewed cohort', () => {
+  const finding = privacyFinding(reviewedPrivacyPayload());
+  assert.equal(finding.cases, 46);
+  assert.equal(finding.rows.length, 4);
+  assert.equal(finding.low.model, 'qwen3.5-9b-q4km');
+  assert.equal(finding.high.model, 'nemotron-nano-4b');
+  assert.equal(finding.precise.model, 'nemotron-nano-4b-q8');
+  assert.equal(finding.low.system_leakage_rate, 0);
+});
+
+test('editorial privacy story rejects unsafe, incomplete and mixed cohorts', () => {
+  for (const mutate of [
+    p => p.publication.contains_raw_pii = true,
+    p => p.publication.has_published_model_metrics = false,
+    p => p.models[0].provenance.cohort_id = 'other',
+    p => p.models[0].cases = 45,
+    p => p.models[0].precision = 1.5,
+    p => p.models = [],
+    p => p.models.pop(),
+  ]) {
+    const p = reviewedPrivacyPayload();
+    mutate(p);
+    assert.equal(privacyFinding(p), null);
+  }
 });
