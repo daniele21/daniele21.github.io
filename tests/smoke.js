@@ -28,6 +28,8 @@ const expectedRoutes = [
   'aura-finance/index.html',
   'closedroom/index.html',
   'korgis/index.html',
+  'korgis/native/index.html',
+  'research/inference-efficiency/index.html',
   'harnex/index.html',
   'local-asr-server/index.html',
   'decisio/index.html',
