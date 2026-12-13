@@ -1,0 +1,49 @@
+---
+interface Props { current: 'server' | 'native' }
+const { current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projects = [
+  { id: 'server', title: 'Korgis', role: 'Serving infrastructure', objective: 'Make local models usable by applications through one stable API.', scope: 'API · routing · model lifecycle', href: '/korgis/' },
+  { id: 'native', title: 'Korgis Native', role: 'Inference engine research', objective: 'Make model execution more efficient on the available hardware.', scope: 'Metal · memory · CPU/GPU scheduling', href: '/korgis/native/' },
+] as const;
+---
+<div class="korgis-family" data-korgis-family>
+  <p class="family-heading">TWO PROJECTS · TWO LEVELS OF LOCAL AI</p>
+  <nav class="family-grid" aria-label="Korgis projects">
+    {projects.map(p => (
+      <a class:list={['family-project', p.id===current && 'is-current']} href={base+p.href} aria-current={p.id===current?'page':undefined}>
+        <span class="family-role">{p.role}</span>
+        <span class="family-title">{p.title}<span aria-hidden="true">{p.id===current?'•':'↗'}</span></span>
+        <span class="family-objective">{p.objective}</span>
+        <span class="family-scope">{p.scope}</span>
+      </a>
+    ))}
+  </nav>
+  <p class="family-note">Complementary projects. Korgis Native is experimental; integration into Korgis Server is not yet qualified.</p>
+</div>
+<style>
+  .korgis-family{margin-top:24px;max-width:860px;min-width:0}
+  .family-heading{font-family:var(--font-display);font-size:var(--text-caption);font-weight:750;letter-spacing:.065em;color:var(--ink-muted);margin:0 0 8px}
+  .family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .family-project{display:flex;flex-direction:column;gap:5px;padding:14px 16px;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-md);color:var(--ink-display);text-decoration:none}
+  .family-project.is-current{background:var(--surface-blue-subtle);border-color:var(--accent-blue);box-shadow:inset 3px 0 0 var(--accent-blue)}
+  .family-project:hover{border-color:var(--accent-blue);background:var(--surface-blue-subtle)}
+  .family-project:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+  .family-role{font-size:var(--text-caption);font-weight:650;color:var(--accent-blue-dark)}
+  .family-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-display);font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.2}
+  .family-title>span{color:var(--accent-blue-dark);font-size:1.05rem}
+  .family-objective{font-size:var(--text-body-sm);line-height:1.45;color:var(--ink-display)}
+  .family-scope,.family-note{font-size:var(--text-caption);line-height:1.4;color:var(--ink-muted)}
+  .family-scope{margin-top:auto;padding-top:5px}
+  .family-note{margin:8px 0 0}
+  @media(max-width:540px){
+    .korgis-family{margin-top:16px}
+    .family-grid{grid-template-columns:1fr;gap:7px}
+    .family-project{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:11px 12px}
+    .family-role{grid-column:1/-1;font-size:14px}
+    .family-title{grid-column:1/-1;font-size:1.2rem}
+    .family-objective{grid-column:1/-1;font-size:14px}
+    .family-scope{display:none}
+    .family-heading,.family-note{font-size:14px}
+  }
+</style>
