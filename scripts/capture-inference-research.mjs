@@ -43,10 +43,18 @@ try{
     const left=rect('#latest .lab-native-feature .inference-proof');
     const top=rect('#latest .lab-other-research .lab-feature');
     const bottom=rect('#latest .lab-other-research .lab-note');
-    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+    const media=rect('#latest .lab-visual');
+    const hasPoster=!!document.querySelector('#latest .lab-visual img');
+    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,gridHeight:left.height,mediaWidth:media.width,mediaHeight:media.height,mediaRatioError:Math.abs(media.height-media.width*1.25),mediaShare:media.width/top.width,hasPoster};
   });
   assert.ok(alignment.overflow<=1,'homepage overflow '+width);
   if(width>820)assert.ok(alignment.top<=2&&alignment.bottom<=2&&alignment.right<=2,'Lab grid misalignment '+JSON.stringify(alignment));
+  if(alignment.hasPoster){
+    assert.ok(alignment.mediaRatioError<=2,'native portrait media ratio '+JSON.stringify(alignment));
+    if(width>820)assert.ok(alignment.mediaShare>=.46,'portrait media should use nearly half of card '+JSON.stringify(alignment));
+  }
+  if(width===1440)assert.ok(alignment.gridHeight<=510,'desktop lab cards too tall '+JSON.stringify(alignment));
+  console.log('Lab geometry '+width+'px '+JSON.stringify(alignment));
   await page.locator('#latest').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
   assert.match(await page.locator('[data-inference-evidence] .proof-value').innerText(),/20\.09/);
   assert.equal(await page.locator('[data-standard-evidence]').isVisible(),false);
