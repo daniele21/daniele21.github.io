@@ -59,7 +59,16 @@ try{
     assert.ok(alignment.gridHeight<=440,'mobile inference card too tall '+JSON.stringify(alignment));
     assert.ok(alignment.metricsSideBySide,'mobile metrics must be adjacent '+JSON.stringify(alignment));
     assert.ok(alignment.sideBySide,'mobile image card must use two columns '+JSON.stringify(alignment));
-    if(alignment.hasPoster)assert.ok(alignment.mediaShare>=.42&&alignment.mediaShare<=.46,'mobile media share '+JSON.stringify(alignment));
+    const imageCard=page.locator('#latest .lab-feature');
+    assert.match(await imageCard.locator('h3').innerText(),/From 1K to 4K\. Fully local\./);
+    if(alignment.hasPoster){
+      assert.equal(await imageCard.locator('.lab-upscale-badge').innerText(),'4× UPSCALE');
+      assert.equal(await imageCard.locator('.lab-upscale-badge').isVisible(),true);
+      assert.match(await imageCard.locator('.lab-action').innerText(),/See visual proof/);
+      const badgeBelowFrame=await imageCard.evaluate(el=>el.querySelector('.lab-upscale-badge').getBoundingClientRect().top>=el.querySelector('.lab-visual').getBoundingClientRect().bottom-1);
+      assert.ok(badgeBelowFrame,'upscale label must not obscure the real video');
+    }
+    if(alignment.hasPoster)assert.ok(alignment.mediaShare>=.47&&alignment.mediaShare<=.49,'mobile media share '+JSON.stringify(alignment));
     assert.ok(alignment.labHeight<=1000,'mobile Lab section too tall '+JSON.stringify(alignment));
   }
   if(width===1440)assert.ok(alignment.gridHeight<=510,'desktop lab cards too tall '+JSON.stringify(alignment));
