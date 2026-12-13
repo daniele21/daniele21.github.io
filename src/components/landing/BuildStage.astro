@@ -1,6 +1,7 @@
 ---
 /** Plane 02: reusable infrastructure / BUILD. */
 import { landingData } from '../../content/locales/en/landing';
+import MobileProjectList from './MobileProjectList.astro';
 import PlaneTemplate from './PlaneTemplate.astro';
 import BuildSystemsShowcase from './BuildSystemsShowcase.astro';
 
@@ -19,5 +20,6 @@ const { buildStage } = landingData;
   nextLabel="TEST"
   visualLabel="Reusable AI infrastructure systems"
 >
-  <BuildSystemsShowcase />
+  <MobileProjectList kind="infrastructure" />
+  <div class="desktop-project-showcase"><BuildSystemsShowcase /></div>
 </PlaneTemplate>

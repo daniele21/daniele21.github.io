@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
+const expectedMcb = selectLatestLocalCohort(JSON.parse(await fs.readFile(new URL('../public/evidence/model-capability/v1/overview.json', import.meta.url), 'utf8')));
 
 const baseUrl = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
 const outputDir = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home');
@@ -228,12 +230,10 @@ try {
     await context.close();
   }
 
-  // DECIDE: verify actual mobile horizontal movement and desktop comparison.
+  // DECIDE: retain tablet rail and desktop comparison checks. Phone V2 has a separate suite.
   // Screenshots are review artifacts, not a replacement for DOM/interaction assertions.
   const decisionChecks = [];
   for (const viewport of [
-    { name: 'mobile-320', width: 320, height: 700 },
-    { name: 'mobile-390', width: 390, height: 844 },
     { name: 'tablet-768', width: 768, height: 1024 },
     { name: 'desktop-1440', width: 1440, height: 1100 },
   ]) {
@@ -307,11 +307,9 @@ try {
   }
   await fs.writeFile(path.join(outputDir, 'decide-card-check.json'), JSON.stringify(decisionChecks, null, 2));
 
-  // TEST: capture the real logos/screenshots and exercise the mobile card rail.
+  // TEST: retain tablet and desktop gallery verification. Phone V2 has a separate suite.
   const testGalleryChecks = [];
   for (const viewport of [
-    { name: 'mobile-320', width: 320, height: 700 },
-    { name: 'mobile-390', width: 390, height: 844 },
     { name: 'tablet-768', width: 768, height: 1024 },
     { name: 'desktop-1440', width: 1440, height: 1100 },
   ]) {
@@ -477,6 +475,8 @@ try {
             theme: document.documentElement.dataset.theme,
             pageOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
             selected: tabs.find(t => t.getAttribute('aria-selected') === 'true')?.dataset.trackId,
+            imageEvidencePublished: Boolean(root.querySelector('[data-image-evidence]')),
+            imagePublished: tabs.some(t => t.dataset.trackId === 'image-generation' && t.dataset.published === 'true'),
             published: tabs.filter(t => t.dataset.published === 'true').length,
             unpublished: tabs.filter(t => t.dataset.published === 'false').length,
             resultVisible: !result.hidden,
@@ -569,13 +569,15 @@ try {
           initial.theme !== theme ||
           initial.pageOverflowPx > 0 ||
           initial.selected !== 'model-capability' ||
-          initial.published !== 3 || initial.unpublished !== 3 ||
+          initial.published !== 4 + Number(initial.imageEvidencePublished) || initial.unpublished !== 3 - Number(initial.imageEvidencePublished) ||
           !initial.resultVisible || !initial.findingVisible ||
           !initial.headline || !initial.detail || initial.headlineSize < 19 ||
           initial.findingBackground === initial.panelBackground ||
-          initial.highlights.map(metric => metric.role).join(',') !==
-            'best-local,best-overall' ||
-          initial.highlights.some(metric => !metric.value || metric.value === '—') ||
+          !expectedMcb ||
+          initial.highlights.length !== expectedMcb.members.length ||
+          initial.highlights.some((metric,index) => metric.value !== expectedMcb.members[index].overall_quality_score.toFixed(1)) ||
+          !initial.highlights.some(metric => metric.role === 'quality' || metric.role === 'quality-latency') ||
+          !initial.highlights.some(metric => metric.role === 'latency' || metric.role === 'quality-latency') ||
           initial.highlights.some(metric => metric.bounds?.width < 75) ||
           initial.overviewScrollWidth > initial.overviewWidth + 4 ||
           initial.contentOrder.join(',') !== 'finding,highlights,explore,methods' ||
@@ -605,7 +607,6 @@ try {
   const buildShowcaseChecks = [];
   for (const viewport of [
     { name: 'desktop-1440', width: 1440, height: 1100 },
-    { name: 'mobile-390', width: 390, height: 844 },
   ]) {
     for (const theme of ['light', 'dark']) {
       const buildContext = await browser.newContext({
@@ -620,11 +621,14 @@ try {
           const showcase = document.querySelector('#infrastructure .systems-showcase');
           const runtimes = Array.from(showcase?.querySelectorAll('.runtime-card') ?? []);
           const primitives = Array.from(showcase?.querySelectorAll('.primitive') ?? []);
+          const native = showcase?.querySelector('.native-research-card');
           return {
             theme: document.documentElement.dataset.theme,
             runtimeIds: runtimes.map((card) => card.getAttribute('data-system')),
             primitiveIds: primitives.map((card) => card.getAttribute('data-system')),
-            validLinks: [...runtimes, ...primitives].every(
+            nativeHref: native?.getAttribute('href'),
+            nativeLogo: native?.querySelector('img')?.getAttribute('src'),
+            validLinks: [...runtimes, ...primitives, ...(native ? [native] : [])].every(
               (card) => card.getAttribute('href')?.startsWith('/') && card.getAttribute('href') !== '/'
             ),
             horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
@@ -648,6 +652,8 @@ try {
           diagnostics.theme !== theme ||
           diagnostics.runtimeIds.join(',') !== 'korgis,harnex' ||
           diagnostics.primitiveIds.join(',') !== 'decisio,local-asr-server' ||
+          !diagnostics.nativeHref?.endsWith('/korgis/native') ||
+          !diagnostics.nativeLogo?.endsWith('/korgis-native/brand/icon.svg') ||
           !diagnostics.validLinks ||
           diagnostics.horizontalOverflowPx !== 0 ||
           diagnostics.narrowText.length > 0
@@ -1062,7 +1068,7 @@ try {
 await fs.writeFile(path.join(outputDir, 'report.json'), JSON.stringify(report, null, 2));
 
 const hiddenReducedStages = (item) => item.mode === 'reduced-motion' && item.stageVisibility.some((stage) =>
-  stage.copyDisplay === 'none' ||
+  (item.viewport.width > 640 && stage.copyDisplay === 'none') ||
   stage.copyVisibility === 'hidden' ||
   (stage.copyOpacity !== null && stage.copyOpacity < 0.99) ||
   stage.visualDisplay === 'none' ||
@@ -1076,8 +1082,8 @@ const failures = report.filter((item) =>
   item.h1Count !== 1 ||
   item.mainCount !== 1 ||
   item.stageCount !== 4 ||
-  !['true', 'fallback'].includes(item.methodPathReady) ||
-  !['valid', 'fallback'].includes(item.checkpointState) ||
+  !(item.viewport.width <= 640 ? ['mobile-static'] : ['true', 'fallback']).includes(item.methodPathReady) ||
+  !(item.viewport.width <= 640 ? ['mobile-static'] : ['valid', 'fallback']).includes(item.checkpointState) ||
   item.smallText.length > 0 ||
   item.smallActionTargets.length > 0 ||
   item.consoleErrors.length > 0 ||

@@ -6,6 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
+import KorgisFamily from '../components/project/KorgisFamily.astro';
 import ProjectSection from '../components/project/ProjectSection.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
 import ProjectEvidenceNote from '../components/project/ProjectEvidenceNote.astro';
@@ -21,6 +22,8 @@ import LocalLlmArchitecture from '../components/localllm/LocalLlmArchitecture.as
 import LocalLlmCodePreview from '../components/localllm/LocalLlmCodePreview.astro';
 import LocalLlmCta from '../components/localllm/LocalLlmCta.astro';
 
+import InferenceEvidencePreview from '../components/evidence/InferenceEvidencePreview.astro';
+import { nativePath, researchPath } from '../content/research/inferenceEfficiency';
 import { localLlmServerData } from '../content/localLlmServer';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
@@ -28,6 +31,7 @@ const { hero, mission, maturity } = localLlmServerData;
 
 const subheaderLinks = [
   { label: 'Overview', href: '#top' },
+  { label: 'Korgis Native', href: baseUrl+nativePath+'/' },
   { label: 'Architecture', href: '#architecture' },
   { label: 'Runtime', href: '#runtime-boundary' },
   { label: 'Evidence', href: '#evidence' },
@@ -65,18 +69,20 @@ const localLlmSchema = {
 
   <div id="top" data-project-page data-project-archetype="infrastructure">
     <ProjectHero
-      eyebrow="INFRASTRUCTURE · LOCAL AI"
+      eyebrow="SERVING INFRASTRUCTURE · LOCAL AI"
       title="Korgis"
-      lede="One stable local inference boundary for applications, while models, runtimes, routing and lifecycle can evolve underneath."
+      lede="Make local AI usable by any application through one stable API. Korgis manages models, backends, routing and lifecycle, independently of how inference is executed."
       status="Active development · v0.8.x"
       logoPath="images/local-llm-server/logo.svg"
       meta={['macOS & Linux', 'OpenAI-compatible', 'GGUF + MLX', 'Multi-model runtime']}
       actions={[
         { label: 'Explore architecture ↓', href: '#architecture' },
+        { label: 'Korgis Native →', href: nativePath+'/', variant: 'secondary' },
         { label: 'GitHub ↗', href: 'https://github.com/daniele21/local-llm-server', variant: 'secondary' },
       ]}
       visualLabel="Korgis interface"
     >
+      <KorgisFamily slot="context" current="server"/>
       <div class="hero-product-frame">
         <div class="hero-window-bar" aria-hidden="true">
           <span></span><span></span><span></span>
@@ -143,6 +149,13 @@ const localLlmSchema = {
         evidenced={maturity.availableToday}
         missing={maturity.importantLimits}
       />
+      <article class="related-native">
+        <p class="native-kicker">RELATED ENGINE RESEARCH</p>
+        <h3>Korgis Native — inference designed around the hardware.</h3>
+        <p>A separate experimental Metal engine based on DwarfStar. It explores memory, scheduling and graph execution; integration with Korgis Server is not qualified.</p>
+        <a class="native-cta" href={baseUrl+nativePath}>Explore Korgis Native →</a>
+        <InferenceEvidencePreview compact={false}/>
+      </article>
     </ProjectSection>
 
     <ProjectSection
@@ -179,9 +192,9 @@ const localLlmSchema = {
         },
         {
           stage: 'MEASURE · EVIDENCE',
-          title: 'Performance Lab',
-          href: '/performance-lab',
-          note: 'Hardware and runtime viability',
+          title: 'Inference Efficiency',
+          href: researchPath,
+          note: 'Physical hardware and runtime evidence',
         },
       ]}
     />
@@ -277,4 +290,5 @@ const localLlmSchema = {
       white-space: nowrap;
     }
   }
+  .related-native{display:grid;gap:12px;min-width:0;margin-top:24px}.native-kicker{font-size:var(--text-caption);font-weight:700;color:var(--accent-blue-dark);letter-spacing:.07em}.related-native h3{font-family:var(--font-display);font-size:var(--text-h3);font-weight:800;color:var(--ink-display)}.related-native>p:not(.native-kicker){color:var(--ink-muted);max-width:760px}.native-cta{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--accent-blue-dark);width:fit-content}
 </style>

@@ -460,6 +460,9 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
         else break;
       }
 
+      // A short final section cannot always reach the viewport marker.
+      const rootHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= rootHeight - 3) active = sectionLinks.at(-1)?.link ?? active;
       setActive(active);
     };
 

@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
+import ProjectHero from '../../components/project/ProjectHero.astro';
+import KorgisFamily from '../../components/project/KorgisFamily.astro';
+import ProjectSection from '../../components/project/ProjectSection.astro';
+import ProjectProof from '../../components/project/ProjectProof.astro';
+import ProjectEvidenceNote from '../../components/project/ProjectEvidenceNote.astro';
+import ProjectRelations from '../../components/project/ProjectRelations.astro';
+import InferenceEvidencePreview from '../../components/evidence/InferenceEvidencePreview.astro';
+import { engineUrl, researchPath, researchNotes } from '../../content/research/inferenceEfficiency';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const links=[
+  {label: 'Overview',href:'#top'}, {label: 'Korgis Server',href:base+'/korgis/'}, {label: 'Architecture',href:'#architecture'},
+  {label: 'Runtime',href:'#runtime'}, {label: 'Evidence',href:'#evidence'}, {label: 'Status',href:'#status'},
+];
+const layers=[
+ {title:'Model execution graph',detail:'Model-specific Qwen4 graph, prefill and decode, routed experts, GDN and attention. Derived from the frozen DwarfStar reference.',short:'Qwen4 · prefill / decode'},
+ {title:'Runtime orchestration',detail:'Coordinates CPU work, expert reads, GPU submissions and synchronization. Four persistent Utility workers are the screened research policy; QoS is not core affinity.',short:'CPU scheduling · synchronization'},
+ {title:'Memory & expert management',detail:'Phase-aware cache budgets, ordered resident bitmap, staging and expert eviction. The reference profile restores a 2 GiB target at decode.',short:'Phase-aware cache · expert I/O'},
+ {title:'Metal execution',detail:'Original mixed-weight projections and MoE kernels retained in the reference candidate. Operator profiling guides future specializations; isolated candidates are not release defaults.',short:'Metal · model operators'},
+];
+---
+<BaseLayout title="Korgis Native — Hardware-aware local inference" description="Experimental Apple Silicon inference engine: model-specific execution, Metal kernels, expert cache management and reproducible physical evidence.">
+ <ProductSubHeader title="Korgis Native" logoPath="images/korgis-native/brand/icon.svg" badge="Experimental" links={links}/>
+ <div id="top" data-project-page data-project-archetype="infrastructure">
+  <ProjectHero eyebrow="ENGINE RESEARCH · HARDWARE OPTIMIZATION" title="Korgis Native" logoPath="images/korgis-native/brand/icon.svg" lede="Make local inference more efficient on the hardware. An experimental Metal engine based on DwarfStar, currently tested on Qwen4 and Apple Silicon." status="Research prototype" meta={['Apple Silicon','Metal','GGUF','MoE']} actions={[{label:'Explore architecture ↓',href:'#architecture'},{label:'Korgis Server →',href:'/korgis/',variant:'secondary'},{label:'GitHub',href:engineUrl,variant:'secondary'}]} visualLabel="Conceptual architecture of the native engine">
+   <KorgisFamily slot="context" current="native"/>
+   <div class="native-map">
+    <p class="map-label">ENGINE ARCHITECTURE · CONCEPTUAL</p>
+    <div class="map-top"><strong>Model &amp; execution graph</strong><span>Qwen4 · prefill / decode</span></div>
+    <div class="map-line" aria-hidden="true"></div>
+    <div class="map-middle">{layers.slice(1).map(l=><div><strong>{l.title}</strong><span>{l.short}</span></div>)}</div>
+    <div class="map-line" aria-hidden="true"></div>
+    <div class="map-hardware"><strong>Apple Silicon · Unified memory</strong><div><span>CPU</span><span>Memory</span><span>GPU</span></div></div>
+    <p class="map-caption">Conceptual areas of responsibility, not a literal dispatch graph or a qualified Korgis Server integration.</p>
+   </div>
+  </ProjectHero>
+  <ProjectProof statement="Running locally is only the starting point. The execution policy matters." detail="Starting from DwarfStar, Korgis Native studies the model graph and physical hardware together instead of assuming that generic kernel tuning or a larger cache is always beneficial."/>
+  <ProjectSection id="architecture" eyebrow="ARCHITECTURE" title="One engine, four areas of responsibility." description="Select a layer to inspect its role. The current research focuses on a Qwen4 workload with the original mixed GGUF.">
+   <div class="native-layers">{layers.map((l,i)=><details><summary><span class="layer-number">0{i+1}</span><span><strong>{l.title}</strong><small>{l.short}</small></span><span class="plus" aria-hidden="true">+</span></summary><p>{l.detail}</p></details>)}</div>
+  </ProjectSection>
+  <ProjectSection id="runtime" eyebrow="HARDWARE-AWARE EXECUTION" title="Optimize the system, not just the kernel." tone="subtle">
+   <div class="native-principles">{[
+    ['Memory-aware','Adapt expert residency and cache budget to the inference phase.','1 → 2 GiB reference target'],
+    ['Compute-aware','Coordinate CPU worker policy with GPU execution; observe placement rather than assuming it.','4 Utility I/O workers'],
+    ['Graph-aware','Measure dispatch, synchronization and operator costs before changing kernels.','Producer-attributed profiling'],
+   ].map(([title,desc,stat])=><article><h3>{title}</h3><p>{desc}</p><strong>{stat}</strong></article>)}</div>
+   <details class="native-extra"><summary>What is retained in the current reference?</summary><p>Original BF16 projections, output head and MoE/GDN kernels; ordered resident bitmap; chunk 128. Static Down specialization and paired QKV/Z are exploratory candidates, not promoted. No further quantization.</p><a href={researchNotes}>Research and qualification notes ↗</a></details>
+  </ProjectSection>
+  <ProjectSection id="evidence" eyebrow="PHYSICAL EVIDENCE" title="Same checkpoint. More consistent inference." description="Six matched pairs on a Mac mini M6 compare frozen DwarfStar with the consolidated Korgis Native research configuration.">
+   <InferenceEvidencePreview/>
+   <ProjectEvidenceNote title="A bounded research result, not a production claim." body="The combined treatment improves observed throughput and consistency. Individual patch attribution and wider workload qualification are still open." evidenced={['Same GGUF and workload','Exact bounded canaries passed','Measured native throughput']} missing={['Guaranteed stable scheduling','General model quality or serving readiness','Qualified integration with Korgis Server']}/>
+  </ProjectSection>
+  <ProjectSection id="status" eyebrow="STATUS & NEXT DECISION" title="Keep the exact runtime path. Validate more workloads." tone="subtle">
+   <div class="native-status"><div><h3>Implemented / screened</h3><ul><li>Native Qwen4 graph on Metal, based on DwarfStar.</li><li>Phase-aware cache, ordered bitmap and worker policy.</li><li>Operator profiling and real-weight bandwidth benchmarks.</li></ul></div><div><h3>Research / not qualified</h3><ul><li>Synchronization and cache-population improvements.</li><li>Longer and varied workloads; additional model support.</li><li>Production integration with Korgis Server.</li></ul></div></div>
+   <a class="native-link" href={base+researchPath}>Read the measured research case study →</a>
+  </ProjectSection>
+  <ProjectRelations items={[{stage:'BUILD · INFRASTRUCTURE',title:'Korgis',href:'/korgis',note:'Stable local inference boundary; related system'},{stage:'BUILD · ENGINE',title:'Korgis Native',current:true,note:'Experimental hardware-aware engine'},{stage:'MEASURE · EVIDENCE',title:'Inference Efficiency',href:researchPath,note:'Physical benchmark results'}]}/>
+ </div>
+</BaseLayout>
+<style>
+.native-map{max-width:900px;margin:auto;background:var(--surface-subtle);border:1px solid var(--border-medium);border-radius:var(--radius-xl);padding:clamp(16px,4vw,36px);display:grid;gap:12px;box-shadow:var(--shadow-md)}
+.map-label,.map-caption{font-size:var(--text-caption);color:var(--ink-muted)}.map-label{color:var(--accent-blue-dark);font-weight:700;letter-spacing:.06em}
+.map-top,.map-middle>div,.map-hardware{display:grid;gap:6px;padding:16px;border:1px solid var(--border-medium);border-radius:var(--radius-md);background:var(--surface-card);text-align:center;min-width:0}
+.map-top strong,.map-middle strong,.map-hardware strong{font-family:var(--font-display);font-size:var(--text-body);color:var(--ink-display)}
+.map-top span,.map-middle span,.map-hardware span{font-size:var(--text-caption);color:var(--ink-muted)}
+.map-middle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.map-middle>div{background:var(--surface-blue-subtle);border-color:var(--border-strong)}
+.map-line{height:20px;border-left:2px solid var(--accent-blue);margin:auto}
+.map-hardware{border-color:var(--accent-blue);padding:20px}.map-hardware>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.map-hardware span{background:var(--surface-muted);padding:8px;border-radius:var(--radius-sm)}
+.native-layers{display:grid;gap:10px}.native-layers details,.native-extra{border:1px solid var(--border-medium);border-radius:var(--radius-md);background:var(--surface-card)}
+.native-layers summary,.native-extra summary{display:flex;align-items:center;gap:16px;cursor:pointer;min-height:44px;padding:16px;list-style:none;color:var(--ink-display);font-weight:700}.native-layers summary::-webkit-details-marker{display:none}.native-layers summary>span:nth-child(2){flex:1;display:grid;gap:2px}.native-layers small{font-size:var(--text-caption);color:var(--ink-muted);font-weight:400}.layer-number,.plus{color:var(--accent-blue-dark)}.native-layers details[open] .plus{transform:rotate(45deg)}.native-layers details p,.native-extra p{padding:0 16px 16px;color:var(--ink-muted)}
+.native-principles,.native-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.native-principles article{border-top:2px solid var(--accent-blue);padding:16px 0}.native-principles h3,.native-status h3{font-family:var(--font-display);color:var(--ink-display);font-size:var(--text-h3);font-weight:800}.native-principles p{margin:8px 0;color:var(--ink-muted)}.native-principles strong{color:var(--accent-blue-dark);font-size:var(--text-body-sm)}.native-extra{margin-top:20px}.native-extra a{display:inline-flex;min-height:44px;align-items:center;margin:0 16px;color:var(--accent-blue-dark)}
+.native-status{grid-template-columns:repeat(2,minmax(0,1fr))}.native-status>div{padding:20px;border:1px solid var(--border-medium);background:var(--surface-card);border-radius:var(--radius-md)}.native-status ul{padding-left:20px;margin-top:12px;color:var(--ink-muted)}.native-status li+li{margin-top:8px}.native-link{display:inline-flex;min-height:44px;align-items:center;color:var(--accent-blue-dark);font-weight:700;margin-top:16px}
+@media(max-width:640px){.map-middle,.native-principles,.native-status{grid-template-columns:1fr;gap:10px}.map-top,.map-middle>div{padding:12px}.map-hardware{padding:12px}}
+</style>

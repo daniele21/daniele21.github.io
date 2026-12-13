@@ -24,7 +24,7 @@ try {
       });
       const response = await page.goto(url, { waitUntil: 'networkidle' });
       assert.equal(response?.status(), 200);
-      assert.equal(await page.locator('h1.local').innerText(), 'LOCAL-FIRST.');
+      assert.equal(await page.locator('h1.local').innerText(), 'AI Local-First.');
       assert.equal(await page.locator('.value-row').count(), 3);
       assert.equal(await page.locator('.flyer-continuum, #card-flip, #front-tab, #back-tab, #show-qr, #qr-overlay').count(), 0);
       assert.equal(await page.locator('a:has-text("Save contact")').count(), 1);

@@ -3,6 +3,7 @@
 // published link share the same manifest gate as the MEASURE explorer.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import InferenceEvidencePreview from '../evidence/InferenceEvidencePreview.astro';
 import { landingData } from '../../content/locales/en/landing';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -21,19 +22,12 @@ const secondary = [
   {
     category: 'MODEL CAPABILITY',
     title: 'Different architectures, different trade-offs',
-    description: 'Explore model capability and latency across local and API runtimes.',
+    description: 'Quality and latency across local and API runtimes.',
     href: modelTrack?.resultUrl ? evidenceHref('model-capability') : 'https://github.com/daniele21/experiments/tree/main/experiments/model-capability-benchmark',
     external: !modelTrack?.resultUrl,
     action: 'Explore benchmark',
   },
-  {
-    category: 'INFERENCE RESEARCH · IN PROGRESS',
-    title: 'Pushing the limits of local inference',
-    description: 'Memory management, expert loading and runtime optimization.',
-    href: 'https://github.com/daniele21/experiments/tree/main/experiments/local-inference-efficiency',
-    external: true,
-    action: 'Explore research',
-  },
+
 ];
 ---
 <section id="latest" class="lab-strip" aria-labelledby="latest-title">
@@ -43,11 +37,21 @@ const secondary = [
         <p class="lab-kicker lab-status"><span aria-hidden="true" class="lab-status-dot"></span>ACTIVE RESEARCH</p>
         <h2 id="latest-title">Latest from the Lab</h2>
       </div>
-      <a class="lab-link" href="#evidence">All experiments <span aria-hidden="true">↓</span></a>
+      <a class="lab-link" href="#evidence"><span class="lab-desktop-link">All experiments</span><span class="lab-mobile-link">Benchmarks</span> <span aria-hidden="true">↓</span></a>
     </header>
-    <div class="lab-layout">
+    <div class="lab-native-heading">
+      <p class="lab-kicker lab-native-brand"><img src={base+"/images/korgis-native/brand/icon.svg"} width="24" height="24" alt=""/>FEATURED · INFERENCE ENGINEERING</p>
+      <h3>Qwen4, tuned from a DwarfStar baseline.</h3>
+      <p class="lab-native-subtitle">Measured on Apple M6 · Same checkpoint<span class="lab-native-extra"> · Native inference research</span></p>
+    </div>
+    <div class="lab-layout lab-layout--research">
+      <div class="lab-native-feature">
+        <InferenceEvidencePreview compact={true} dark={true} illustrated={true}/>
+      </div>
+      <div class="lab-other-research">
       <div class="lab-feature-wrap" data-lab-preview>
       <a class:list={['lab-feature', {'lab-feature--pending': !published}]} href={published ? evidenceHref('image-generation') : source} target={published ? undefined : '_blank'} rel={published ? undefined : 'noopener noreferrer'}>
+        <div class="lab-media-stack">
         <div class="lab-visual">
           {published ? (
             <img src={mediaBase+poster} alt="Real benchmark comparison of original leaf detail and Kandinsky super-resolution" width="432" height="540" decoding="async" />
@@ -56,13 +60,15 @@ const secondary = [
           )}
           {hasVideo && <video data-lab-video data-src={mediaBase+videoFile} poster={mediaBase+poster} muted loop playsinline preload="none" aria-hidden="true"></video>}
         </div>
+        {published && <span class="lab-upscale-badge">4× UPSCALE</span>}
+        </div>
         <div class="lab-feature-copy">
-          <p class="lab-kicker">FEATURED · IMAGE GENERATION</p>
+          <p class="lab-kicker">IMAGE GENERATION</p>
           {published && <time class="lab-date" datetime="2026-12">DEC 2026</time>}
-          <h3>From 1K to 4K. Entirely local.</h3>
-          <p>FLUX, Qwen and Kandinsky ImageSR 2.0. Generative detail enhancement on-device.</p>
-          <span class="lab-meta">{published ? 'Visual evidence · 25 sec demo' : 'Research code · visual evidence pending'}</span>
-          <span class="lab-action">{published ? 'Explore visual evidence' : 'Explore experiment source'} <span aria-hidden="true">{published ? '→' : '↗'}</span></span>
+          <h3>From 1K to 4K. Fully local.</h3>
+          <p class="lab-image-description">FLUX, Qwen and Kandinsky ImageSR 2.0. On-device super-resolution.</p>
+          <span class="lab-meta">{hasVideo ? 'Real demo · 25 sec' : published ? 'Real 4× upscale' : 'Research code · visual evidence pending'}</span>
+          <span class="lab-action">{published ? 'See visual proof' : 'Explore experiment source'} <span aria-hidden="true">{published ? '→' : '↗'}</span></span>
         </div>
       </a>
       {hasVideo && <button class="lab-preview-toggle" type="button" data-lab-toggle aria-label="Play experiment preview" hidden><span data-lab-icon aria-hidden="true">▶</span></button>}
@@ -76,6 +82,7 @@ const secondary = [
             <span class="lab-action">{item.action} <span aria-hidden="true">{item.external ? '↗' : '→'}</span></span>
           </a>
         ))}
+      </div>
       </div>
     </div>
   </div>
@@ -100,7 +107,7 @@ const secondary = [
     --lab-link:#a6bfff;
     --lab-active:#a8e8d8;
     color:var(--lab-title);
-    padding:clamp(22px,3vw,38px) 0 clamp(30px,4vw,48px);
+    padding:clamp(20px,2.4vw,30px) 0 clamp(24px,3vw,36px);
     background:linear-gradient(115deg,var(--lab-bg),var(--lab-bg-end));
     border-bottom:1px solid var(--lab-border)
   }
@@ -114,7 +121,7 @@ const secondary = [
   .lab-kicker.lab-status{display:flex;align-items:center;gap:8px;color:var(--lab-active)}
   .lab-status-dot{width:7px;height:7px;border-radius:50%;background:var(--lab-active);flex-shrink:0}
   .lab-date{font-family:var(--font-mono);font-size:var(--text-caption);color:var(--lab-meta);line-height:1.35}
-  .lab-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .lab-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
   .lab-kicker{margin:0;color:var(--lab-link);font-family:var(--font-display);font-size:var(--text-caption);font-weight:var(--weight-heading);letter-spacing:.055em;text-transform:uppercase;line-height:1.35}
   .lab-heading h2{margin:5px 0 0;color:var(--lab-title);font-family:var(--font-display);font-size:clamp(1.45rem,2.4vw,2rem);font-weight:var(--weight-display);letter-spacing:-.035em;line-height:1.15}
   .lab-link,.lab-action{color:var(--lab-link);font-size:var(--text-caption);font-weight:var(--weight-heading)}
@@ -129,6 +136,7 @@ const secondary = [
   .lab-feature{border-color:var(--lab-feature-border);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);overflow:hidden}
   .lab-feature:hover,.lab-note:hover{border-color:var(--lab-link);background:var(--lab-card-hover)}
   .lab-feature:focus-visible,.lab-note:focus-visible,.lab-link:focus-visible{outline:2px solid var(--lab-link);outline-offset:3px}
+  .lab-media-stack{display:grid;min-width:0;align-self:start}.lab-upscale-badge{display:none}
   .lab-visual{position:relative;min-width:0;background:#131619;display:grid;place-items:center;overflow:hidden}
   .lab-visual img,.lab-visual video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
   .lab-visual video{opacity:0;pointer-events:none}
@@ -166,4 +174,58 @@ const secondary = [
     .lab-kicker,.lab-meta,.lab-date,.lab-action{font-size:.875rem;overflow-wrap:anywhere}
   }
   @media(prefers-reduced-motion:reduce){.lab-feature,.lab-note{transition:none}}
+  .lab-native-brand{display:flex;align-items:center;gap:6px}.lab-native-brand img{width:24px;height:24px;flex-shrink:0;border-radius:6px}
+  .lab-native-heading{display:grid;gap:3px;margin-bottom:12px;max-width:100%}
+  .lab-native-heading h3{font-family:var(--font-display);font-size:clamp(1.35rem,2.25vw,1.9rem);font-weight:800;line-height:1.2;color:var(--lab-title);letter-spacing:-.03em}
+  .lab-native-subtitle{color:var(--lab-body);font-size:var(--text-body-sm);line-height:1.5;margin:0}
+  .lab-layout--research{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch}
+  .lab-native-feature{min-width:0;display:grid;grid-template-rows:1fr}
+  .lab-other-research{min-width:0;display:grid;grid-template-rows:auto minmax(min-content,1fr);gap:12px;align-items:stretch}
+  .lab-other-research .lab-feature{grid-template-columns:minmax(0,48%) minmax(0,1fr);align-items:center}
+  /* The portrait asset defines the media box, not the height of the other card.
+     No cropping: poster, frame and video all share the intrinsic 4:5 ratio. */
+  .lab-other-research .lab-visual{width:100%;aspect-ratio:4 / 5;align-self:start;min-height:0}
+  .lab-other-research .lab-feature--pending .lab-visual{aspect-ratio:auto;min-height:180px;align-self:stretch}
+  .lab-other-research .lab-preview-toggle{top:calc(min(42cqw, 260px) * 1.25 - 54px);bottom:auto;left:10px}
+  .lab-feature-wrap{container-type:inline-size}
+  @media(min-width:821px){.lab-other-research .lab-preview-toggle{top:calc(48cqw * 1.25 - 54px)}}
+  .lab-other-research .lab-feature{background:var(--lab-card)}
+  .lab-other-research .lab-feature-copy{padding:12px 14px;gap:6px}
+  .lab-other-research .lab-feature-copy h3{font-size:clamp(1.1rem,1.55vw,1.4rem)}
+  
+  .lab-other-research .lab-secondary{display:grid;grid-template-columns:1fr;grid-template-rows:1fr}
+  .lab-other-research .lab-note{padding:14px 18px;gap:5px}
+  .lab-other-research .lab-note h3{font-size:clamp(1.15rem,1.7vw,1.55rem)}
+  @media(max-width:820px){.lab-layout--research{grid-template-columns:1fr}.lab-other-research{grid-template-rows:auto auto;gap:12px}.lab-other-research .lab-feature{grid-template-columns:minmax(0, min(42%, 260px)) minmax(0,1fr)}}
+  @media(max-width:540px){
+    .lab-strip{padding:16px 0 18px}
+    .lab-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;margin-bottom:12px}
+    .lab-heading h2{font-size:clamp(1.25rem,5.5vw,1.5rem);line-height:1.15}
+    .lab-heading .lab-link{white-space:normal;text-align:right;max-width:94px;justify-content:flex-end;line-height:1.25}
+    .lab-native-heading{margin-bottom:8px;gap:3px}
+    .lab-native-heading h3{font-size:clamp(1.25rem,5.3vw,1.45rem);line-height:1.2}
+    .lab-native-subtitle{font-size:14px;line-height:1.35}
+    .lab-native-extra{display:none}
+    .lab-layout--research,.lab-other-research{gap:10px}
+    .lab-other-research .lab-feature{grid-template-columns:minmax(0,48%) minmax(0,1fr);align-items:center;min-height:0}
+    .lab-other-research .lab-media-stack{grid-row:1;grid-column:1;align-self:start;background:#131619}
+    .lab-other-research .lab-visual{grid-row:auto;grid-column:auto;align-self:start;min-height:0;aspect-ratio:4 / 5}
+    .lab-upscale-badge{display:flex;align-items:center;justify-content:center;min-height:26px;padding:3px 4px;color:#d9e7ff;background:#1a3055;border-top:1px solid #597bb5;font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:.025em;line-height:1.2}
+    .lab-other-research .lab-feature:focus-visible{outline-offset:2px}
+    .lab-other-research .lab-feature-copy{grid-row:1;grid-column:2;padding:10px 9px 10px 10px;gap:6px}
+    .lab-other-research .lab-feature-copy h3{font-size:clamp(1.05rem,4.4vw,1.2rem);line-height:1.22}
+    .lab-other-research .lab-feature-copy .lab-date,.lab-other-research .lab-image-description{display:none}
+    .lab-other-research .lab-meta{font-size:14px;line-height:1.3}
+    .lab-other-research .lab-action{font-size:14px;line-height:1.3;margin-top:3px;color:#c4d5ff}
+    .lab-other-research .lab-feature-copy .lab-kicker{font-size:14px;letter-spacing:.025em}
+    .lab-other-research .lab-preview-toggle{left:6px;right:auto;bottom:auto;top:calc((100cqw - 2px) * .48 * 1.25 - 51px)}
+    .lab-feature-wrap{container-type:inline-size}
+    .lab-other-research .lab-feature--pending .lab-visual{aspect-ratio:4 / 5;min-height:0}
+    .lab-other-research .lab-feature--pending .lab-placeholder{min-height:0;padding:8px}
+    .lab-other-research .lab-note{padding:12px 14px;gap:4px}
+    .lab-other-research .lab-note h3{font-size:1.05rem}
+    .lab-other-research .lab-note>p:not(.lab-kicker){display:none}
+  }
+  .lab-mobile-link{display:none}
+  @media(max-width:640px){.lab-desktop-link{display:none}.lab-mobile-link{display:inline}}
 </style>

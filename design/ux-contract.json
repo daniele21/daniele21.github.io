@@ -176,6 +176,8 @@
     "routes": [
       "/harnex",
       "/korgis",
+      "/korgis/native",
+      "/research/inference-efficiency",
       "/local-asr-server",
       "/decisio",
       "/closedroom",

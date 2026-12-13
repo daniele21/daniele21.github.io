@@ -31,6 +31,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --with-deps chromium
+          # Chrome supports the original H.264 MP4 used by the published evidence.
+          npx playwright install chrome
 
       - name: Build Astro site
         run: npm run build
@@ -56,9 +58,21 @@ jobs:
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
         run: node scripts/capture-home.mjs
 
+      - name: Verify Mobile Home V2 across phone and desktop
+        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
+        run: node scripts/check-mobile-home-v2.mjs
+
       - name: Verify published research evidence on touch and desktop
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
-        run: node scripts/check-research-mobile.mjs
+        env:
+          RESEARCH_BROWSER_CHANNEL: chrome
+        run: |
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          node scripts/check-research-mobile.mjs
+
+      - name: Capture and verify inference research routes
+        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
+        run: node scripts/capture-inference-research.mjs
 
       - name: Capture 7 featured project routes across 4 viewports
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
@@ -73,5 +87,6 @@ jobs:
             visual-review-home/
             visual-review/
             visual-review-connect/
+            visual-review-inference/
           if-no-files-found: error
           retention-days: 7

@@ -15,7 +15,14 @@ const routes = [
   'redact-guard',
 ];
 
-const phaseIds = ['decide', 'build', 'test', 'measure', 'decide-again'];
+const legacy = ['decide', 'build', 'test', 'measure', 'decide-again'];
+const product = ['workflow','product','architecture','evidence'];
+const routeSections = {
+  harnex: ['architecture','runtime','evidence','status'],
+  korgis: ['architecture','runtime-boundary','evidence','status'],
+  'local-asr-server': legacy, decisio: legacy,
+  closedroom: product, 'aura-finance': product, 'redact-guard': product,
+};
 const viewports = [
   { name: 'desktop-1440', width: 1440, height: 1100 },
   { name: 'tablet-768', width: 768, height: 1024 },
@@ -51,6 +58,7 @@ try {
     });
 
     for (const route of routes) {
+      const phaseIds = routeSections[route];
       const page = await context.newPage();
       const consoleErrors = [];
       const pageErrors = [];
@@ -68,7 +76,9 @@ try {
       const diagnostics = await page.evaluate((expectedPhaseIds) => {
         const root = document.documentElement;
         const body = document.body;
-        const missingPhases = expectedPhaseIds.filter((id) => !document.getElementById(id));
+        const missingPhases = expectedPhaseIds.filter((id) => !document.getElementById(id) || !document.querySelector('[data-sublink][href="#'+id+'"]'));
+        const actualSections = [...document.querySelectorAll('[data-sublink][href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(id=>id!=='top');
+        const unexpectedSections = actualSections.filter(id=>!expectedPhaseIds.includes(id));
         const links = Array.from(document.querySelectorAll('[data-product-subheader] [data-sublink]'));
         const smallTargets = links
           .map((node) => {
@@ -152,6 +162,7 @@ try {
           h1Count: document.querySelectorAll('h1').length,
           mainCount: document.querySelectorAll('main').length,
           missingPhases,
+          unexpectedSections,
           subheaderLinkCount: links.length,
           smallTargets,
           overflowingElements,
@@ -238,6 +249,7 @@ const failures = report.filter((item) =>
   item.h1Count !== 1 ||
   item.mainCount !== 1 ||
   item.missingPhases.length > 0 ||
+  item.unexpectedSections.length > 0 ||
   item.smallTargets.length > 0 ||
   item.smallText.length > 0 ||
   item.phaseNavigation.some((state) => state.activeHref !== `#${state.phaseId}` || !state.activeVisible) ||
