@@ -31,6 +31,14 @@ try{
    assert.equal(await page.locator('.experiment-mobile-chooser').isVisible(),false);
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
    if(slug==='model-capability'){
+    await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-frontier] [data-point]').count(),expected.members.length);
+    assert.equal(await page.locator('.frontier-benchmarks span').count(),6);
+    const group=page.locator('[data-frontier-group]');
+    assert.ok(await group.locator('option').count()>1);
+    await group.selectOption({index:1});
+    assert.ok(await page.locator('[data-frontier] [data-point]').count()>1);
+    await group.selectOption({index:0});
     await page.locator('[data-evidence-result]').waitFor({state:'visible'});
     assert.deepEqual(await page.locator('[data-mcb-cohort-quality]').allTextContents(),expected.members.map(x=>x.overall_quality_score.toFixed(1)));
     assert.equal(await page.locator('[data-mcb-explore-details]').evaluate(el=>el.open),false);
@@ -39,6 +47,8 @@ try{
     await page.locator('[data-mcb-explore-details] > summary').click();
    }else if(slug==='image-generation'){
     await page.locator('[data-image-evidence]').waitFor({state:'visible'});
+    assert.ok(await page.locator('[data-ig-inline-video]').isVisible());
+    assert.ok(await page.locator('[data-ig-inline-video]').evaluate(v=>v.muted&&v.loop));
     await page.locator('[data-ig-item]').nth(1).click();
     assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
     await page.locator('[data-ig-base="control"]').click();

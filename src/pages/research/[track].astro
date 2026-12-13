@@ -1,4 +1,5 @@
 ---
+import McbFrontier from '../../components/research/McbFrontier.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
 import ExperimentResultsExplorer from '../../components/landing/ExperimentResultsExplorer.astro';
@@ -27,6 +28,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
   </header>
   {cohort && <div class="research-statline" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
   <section id="results" class="research-results" aria-labelledby="results-title">
+    {entry.id === "model-capability" && <McbFrontier/>}
     <h2 id="results-title">{entry.id === "model-capability" ? "Detailed measurements" : entry.id === "image-generation" ? "Visual evidence" : "Results"}</h2>
     <ExperimentResultsExplorer tracks={[track]} standalone={true}/>
   </section>
