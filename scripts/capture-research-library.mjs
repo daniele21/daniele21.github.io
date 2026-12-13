@@ -70,6 +70,24 @@ try{
     await group.selectOption('matched');
     assert.equal(await page.locator('[data-frontier] [data-point]').count(),expected.members.length);
     await group.selectOption({index:0});
+    const chart=page.locator('[data-frontier-svg]');
+    const beforeZoom=await chart.locator('.axis').allTextContents();
+    await page.locator('[data-frontier-zoom-in]').click();
+    assert.equal(await chart.getAttribute('data-zoom'),'1.5');
+    assert.notDeepEqual(await chart.locator('.axis').allTextContents(),beforeZoom);
+    assert.equal(await chart.locator('[data-point]').count(),plotted.length);
+    await page.locator('[data-frontier-reset]').click();
+    assert.equal(await chart.getAttribute('data-zoom'),'1');
+    const benchmark=page.locator('[data-frontier-benchmark]');
+    for(const cap of overview.capabilities){
+      await benchmark.selectOption(cap);
+      const measured=overview.decision.capability_summaries.filter(c=>c.capability_id===cap&&Number.isFinite(c.normalized_quality_score)&&c.normalized_quality_score>=0&&c.normalized_quality_score<=100&&Number.isFinite(c.latency_p50_ms)&&c.latency_p50_ms>0);
+      assert.equal(await group.inputValue(),'benchmark-'+cap);
+      assert.equal(await chart.locator('[data-point]').count(),measured.length);
+      assert.equal(await chart.getAttribute('data-zoom'),'1');
+    }
+    await benchmark.selectOption('overall');
+    assert.equal(await chart.locator('[data-point]').count(),plotted.length);
     await page.locator('[data-evidence-result]').waitFor({state:'visible'});
     assert.deepEqual(await page.locator('[data-mcb-cohort-quality]').allTextContents(),expected.members.map(x=>x.overall_quality_score.toFixed(1)));
     assert.equal(await page.locator('[data-mcb-explore-details]').evaluate(el=>el.open),false);

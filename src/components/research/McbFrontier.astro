@@ -42,6 +42,20 @@ for(const [i,rows] of comparable.entries()){
 }
 for(const cap of overview.capabilities){
  const grouped=new Map<string,any[]>();
+ const observed=overview.decision.capability_summaries.filter(c=>c.capability_id===cap&&Number.isFinite(c.normalized_quality_score)&&c.normalized_quality_score>=0&&c.normalized_quality_score<=100&&Number.isFinite(c.latency_p50_ms)&&c.latency_p50_ms>0);
+ const observedIds=new Set(observed.map(c=>c.model_signature));
+ const testedIds=new Set(overview.cells.filter(c=>c.capability_id===cap).map(c=>c.model_signature));
+ const missing=overview.models.filter(m=>testedIds.has(m.model_signature)&&!observedIds.has(m.model_signature)).map(m=>({id:m.model_signature,name:m.model_key}));
+ const points=observed.map(c=>{
+  const m=byModel.get(c.model_signature);
+  const env=m?.deployment==='api'?'API':m?.hardware?.cpu_model&&m.hardware.total_memory_bytes?m.hardware.cpu_model+' · '+Math.round(m.hardware.total_memory_bytes/1073741824)+' GiB':null;
+  const key=env&&m?.execution_profile==='core'&&c.benchmark_signature&&c.sample_count>0?JSON.stringify([env,m.result_policy,c.benchmark_signature,c.sample_count,c.primary_metric]):undefined;
+  return {...point(c,c.normalized_quality_score,c.latency_p50_ms,c.sample_count,c.primary_metric||'Normalized quality'),cohort:key,cohortLabel:env,profile:m?.execution_profile};
+ });
+ const sizes=new Map<string,number>();
+ for(const p of points)if(p.cohort)sizes.set(p.cohort,(sizes.get(p.cohort)||0)+1);
+ for(const p of points)if(p.cohort&&(sizes.get(p.cohort)||0)<2)p.cohort=undefined;
+ if(points.length)groups.push({id:'benchmark-'+cap,benchmark:cap,label:'All tested configurations ('+testedIds.size+')',scope:points.length+' plotted · '+missing.length+' without paired metrics · matched benchmark cohorts',all:true,benchmarkView:true,missing,points});
  for(const c of overview.decision.capability_summaries.filter(c=>c.capability_id===cap)){
   const m=byModel.get(c.model_signature);
   if(!m||m.execution_profile!=='core'||!c.benchmark_signature||!Number.isInteger(c.sample_count)||c.sample_count<=0||typeof c.normalized_quality_score!=='number'||c.normalized_quality_score<0||c.normalized_quality_score>100||typeof c.latency_p50_ms!=='number'||c.latency_p50_ms<=0)continue;
@@ -52,7 +66,7 @@ for(const cap of overview.capabilities){
  const sorted=[...grouped.entries()].filter(([,p])=>p.length>1).sort((a,b)=>b[1].length-a[1].length);
  for(const [i,[key,points]] of sorted.entries()){
   const [deployment,hardware,,signature,cases,metric]=JSON.parse(key);
-  groups.push({id:cap+'-'+i,label:(names[cap]||cap)+' · '+deployment+' ('+points.length+' configs)',scope:(hardware?.cpu_model||'API · provider environments differ')+' · '+cases+' cases/model · '+metric+' · signature '+signature.slice(-8),points});
+  groups.push({id:cap+'-'+i,benchmark:cap,label:'Strict match · '+(hardware?.cpu_model||'API')+' · '+cases+' cases ('+points.length+' configs)',scope:(hardware?.cpu_model||'API · provider environments differ')+' · '+cases+' cases/model · '+metric+' · signature '+signature.slice(-8),points});
  }
 }
 const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(overview.source.generated_at_utc));
@@ -60,13 +74,13 @@ const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'nu
 <section class="frontier" data-evidence-surface="featured" data-frontier data-groups={JSON.stringify(groups)} aria-labelledby="frontier-title">
  <header><div><h2 id="frontier-title">Quality vs response time</h2><p>Closer to the upper left is better. Select a point to inspect its configuration.</p></div><a href={overview.source.url} target="_blank" rel="noopener noreferrer">Snapshot · {date} ↗</a></header>
  <McbBenchmarkGuide/>
- <div class="frontier-controls"><label>View configurations <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
+ <div class="frontier-controls"><label>Benchmark <select data-frontier-benchmark><option value="overall">Overall · 5 categories</option>{overview.capabilities.map(cap=><option value={cap}>{names[cap]||cap}</option>)}</select></label><label>Comparison group <select data-frontier-group>{groups.filter(g=>!g.benchmark).map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
  <div class="frontier-body">
-  <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Pareto frontier</span><span><i class="dominated"></i> Dominated</span><span data-frontier-context-legend><i class="context"></i> Partial coverage (fewer than 5 categories)</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
+  <div class="frontier-chart"><div class="frontier-tools"><div class="frontier-zoom-buttons" role="group" aria-label="Chart zoom"><button type="button" data-frontier-zoom-out aria-label="Zoom out">−</button><span data-frontier-zoom-level aria-live="polite">1×</span><button type="button" data-frontier-zoom-in aria-label="Zoom in">+</button><button type="button" data-frontier-reset>Reset</button></div><small>Zoom to explore · drag to pan</small></div><svg data-frontier-svg tabindex="0" role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Pareto frontier</span><span><i class="dominated"></i> Dominated</span><span data-frontier-context-legend><i class="context"></i> <span data-frontier-context-text>Partial coverage (fewer than 5 categories)</span></span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
   <div class="frontier-inspector"><p>Selected configuration</p><span class="frontier-status" data-frontier-inspector-status></span><strong data-frontier-name></strong><div class="frontier-values"><div><span>Quality / 100</span><b data-frontier-quality></b></div><div><span>Median latency</span><b data-frontier-latency></b></div></div><p data-frontier-note></p><label>Inspect model <select data-frontier-model></select></label></div>
  </div>
- <details class="frontier-missing" data-frontier-missing><summary>{unplotted.length} configurations without plottable metrics</summary><ul>{unplotted.map(m=><li>{m.name} <small>· {m.id.slice(-8)}</small></li>)}</ul><p>These configurations remain in the inventory but cannot be placed on a quality–latency chart.</p></details>
- <p class="frontier-caveat">All-configurations view: equal weight per category; when both math versions exist, their scores are averaged. Exploratory frontiers are separated by hardware or API; dataset versions, sample counts and timing coverage can differ. Use strict-match groups for controlled comparisons. Latency is the published observed p50.</p>
+ <details class="frontier-missing" data-frontier-missing><summary data-frontier-missing-summary>{unplotted.length} configurations without plottable metrics</summary><ul data-frontier-missing-list>{unplotted.map(m=><li>{m.name} <small>· {m.id.slice(-8)}</small></li>)}</ul><p>These configurations remain in the inventory but cannot be placed on a quality–latency chart.</p></details>
+ <p class="frontier-caveat">Overall view: equal weight per category; when both math versions exist, their scores are averaged. Exploratory frontiers are separated by hardware or API; dataset versions, sample counts and timing coverage can differ. Use strict-match groups for controlled comparisons. Benchmark views use the selected dataset score and its own observed p50. Missing timing is never imputed.</p>
 </section>
 <script>
 const NS='http://www.w3.org/2000/svg';
@@ -78,6 +92,30 @@ function init(){
  const groupSelect=q('[data-frontier-group]') as HTMLSelectElement, modelSelect=q('[data-frontier-model]') as HTMLSelectElement;
  const svg=root.querySelector('svg')!;
  let group=groups[0], selected=group.points[0]?.id;
+ const benchmarkSelect=q('[data-frontier-benchmark]') as HTMLSelectElement;
+ const zoomIn=q('[data-frontier-zoom-in]') as HTMLButtonElement,zoomOut=q('[data-frontier-zoom-out]') as HTMLButtonElement,reset=q('[data-frontier-reset]') as HTMLButtonElement;
+ let zoom=1,cx=.5,cy=.5;
+ let geometry={W:600,H:340,L:39,R:20,T:26,B:42};
+ const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+ function setZoom(value:number,ax=.5,ay=.5){
+  const next=clamp(value,1,8);
+  cx=clamp(cx+(ax-.5)*(1/zoom-1/next),.5/next,1-.5/next);
+  cy=clamp(cy+(ay-.5)*(1/zoom-1/next),.5/next,1-.5/next);
+  zoom=next;draw();
+ }
+ function pan(dx:number,dy:number){cx=clamp(cx-dx/zoom,.5/zoom,1-.5/zoom);cy=clamp(cy-dy/zoom,.5/zoom,1-.5/zoom);draw()}
+ function resetView(){zoom=1;cx=cy=.5;draw()}
+ const zoomLabel=()=>{q('[data-frontier-zoom-level]').textContent=Number(zoom.toFixed(2))+'×';zoomIn.disabled=zoom>=8;zoomOut.disabled=zoom<=1;reset.disabled=zoom<=1;svg.dataset.zoomed=String(zoom>1);svg.dataset.zoom=String(zoom)};
+ zoomIn.addEventListener('click',()=>setZoom(zoom*1.5));
+ zoomOut.addEventListener('click',()=>setZoom(zoom/1.5));
+ reset.addEventListener('click',resetView);
+ svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=svg.getBoundingClientRect(),{W,H,L,R,T,B}=geometry;setZoom(zoom*(e.deltaY<0?1.2:1/1.2),clamp(((e.clientX-r.left)*W/r.width-L)/(W-L-R),0,1),clamp(((e.clientY-r.top)*H/r.height-T)/(H-T-B),0,1))},{passive:false});
+ let drag:{id:number;x:number;y:number;started:boolean}|null=null;
+ svg.addEventListener('pointerdown',e=>{if(zoom>1&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,started:false}});
+ svg.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.started&&Math.hypot(dx,dy)<5)return;if(!drag.started){drag.started=true;svg.setPointerCapture(e.pointerId)}drag.x=e.clientX;drag.y=e.clientY;const r=svg.getBoundingClientRect(),{W,H,L,R,T,B}=geometry;pan(dx*W/r.width/(W-L-R),dy*H/r.height/(H-T-B))});
+ const finish=(e:PointerEvent)=>{if(drag?.id===e.pointerId){drag=null;if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}};
+ svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);svg.addEventListener('lostpointercapture',()=>drag=null);
+ svg.addEventListener('keydown',e=>{if(e.target!==svg)return;const delta:Record<string,[number,number]>={ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]};if(delta[e.key]&&zoom>1){e.preventDefault();pan(...delta[e.key])}else if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(zoom*1.5)}else if(e.key==='-'){e.preventDefault();setZoom(zoom/1.5)}else if(e.key==='Home'){e.preventDefault();resetView()}});
  const fmt=(ms:number)=>(ms/1000).toFixed(ms<1000?3:2)+' s';
  const frontier=(p:any)=>(!group.all||!!p.cohort)&&!group.points.some((o:any)=>o.id!==p.id&&(!group.all||o.cohort===p.cohort)&&o.quality>=p.quality&&o.ms<=p.ms&&(o.quality>p.quality||o.ms<p.ms));
  const status=(p:any)=>group.all&&!p.cohort?'context':frontier(p)?'best':'other';
@@ -90,28 +128,34 @@ function init(){
  q('[data-frontier-quality]').textContent=p?p.quality.toFixed(1):'—';
  q('[data-frontier-latency]').textContent=p?fmt(p.ms):'—';
  const s=p?status(p):'missing';
- const label=s==='best'?'On Pareto frontier':s==='other'?'Dominated in cohort':s==='context'?(p.coverage<p.total?'Partial category coverage':'Different test conditions'):'Metrics unavailable';
+ const label=s==='best'?'On Pareto frontier':s==='other'?'Dominated in cohort':s==='context'?(group.benchmarkView?'No matched benchmark cohort':p.coverage<p.total?'Partial category coverage':'Different test conditions'):'Metrics unavailable';
  q('[data-frontier-inspector-status]').textContent=label;q('[data-frontier-inspector-status]').dataset.status=s;
  q('[data-frontier-note]').textContent=p?[p.cohortLabel,p.cases+' cases',p.metric,group.all&&p.coverage!=null?p.coverage+'/'+p.total+' categories':null,group.all&&p.missingCategories?.length?'Missing: '+p.missingCategories.join(', '):null,group.all?p.profile:null].filter(Boolean).join(' · '):'No published pair of quality and latency metrics for this configuration.';
  svg.querySelectorAll('[data-point]').forEach(el=>{el.setAttribute('aria-pressed',String(el.getAttribute('data-point')===id));el.classList.toggle('selected',el.getAttribute('data-point')===id)})
  }
  function draw(){
   const W=Math.max(240,Math.round(svg.getBoundingClientRect().width)||600),H=W<420?310:340,L=39,R=20,T=26,B=42;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
-  const pts=group.points;const low=Math.log10(Math.min(...pts.map((p:any)=>p.ms)))-.15,high=Math.log10(Math.max(...pts.map((p:any)=>p.ms)))+.15;
-  const minQ=Math.min(90,Math.max(0,Math.floor((Math.min(...pts.map((p:any)=>p.quality))-6)/10)*10)),maxQ=100;
+  geometry={W,H,L,R,T,B};svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();zoomLabel();
+  const pts=group.points; if(!pts.length)return;
+  const baseLow=Math.log10(Math.min(...pts.map((p:any)=>p.ms)))-.15,baseHigh=Math.log10(Math.max(...pts.map((p:any)=>p.ms)))+.15;
+  const baseMin=Math.min(90,Math.max(0,Math.floor((Math.min(...pts.map((p:any)=>p.quality))-6)/10)*10)),spanQ=100-baseMin,spanX=baseHigh-baseLow;
+  const low=baseLow+(cx-.5/zoom)*spanX,high=baseLow+(cx+.5/zoom)*spanX;
+  const maxQ=100-(cy-.5/zoom)*spanQ,minQ=100-(cy+.5/zoom)*spanQ;
   const x=(v:number)=>L+(Math.log10(v)-low)/(high-low)*(W-L-R),y=(v:number)=>T+(maxQ-v)/(maxQ-minQ)*(H-T-B);
-  const step=(100-minQ)>50?20:10;
-  for(let v=minQ;v<=100;v+=step){svg.append(node('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gridline'}),node('text',{x:L-6,y:y(v)+4,'text-anchor':'end',class:'axis'},String(v)))}
+  const range=maxQ-minQ,step=range>50?20:range>25?10:range>10?5:range>5?2:1;
+  for(let v=Math.ceil(minQ/step)*step;v<=maxQ+.0001;v+=step){svg.append(node('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gridline'}),node('text',{x:L-6,y:y(v)+4,'text-anchor':'end',class:'axis'},String(v)))}
   const tickCount=W<400?3:5;
   for(let i=0;i<tickCount;i++){const v=10**(low+(high-low)*i/(tickCount-1));svg.append(node('line',{x1:x(v),x2:x(v),y1:T,y2:H-B,class:'gridline'}),node('text',{x:x(v),y:H-B+21,'text-anchor':'middle',class:'axis'},fmt(v).replace(' s','')))}
-  svg.append(node('text',{x:L,y:15,class:'axis'},group.all?'Category quality / 100':'Quality / 100'));
+  svg.append(node('text',{x:L,y:15,class:'axis'},group.all&&!group.benchmarkView?'Category quality / 100':'Quality / 100'));
+  const clip=node('clipPath',{id:'frontier-plot-clip'});clip.append(node('rect',{x:L-9,y:T-9,width:W-L-R+18,height:H-T-B+18}));const defs=node('defs',{});defs.append(clip);svg.append(defs);
+  const marks=node('g',{'clip-path':'url(#frontier-plot-clip)'});svg.append(marks);
   const frontiers=group.all?[...new Set(pts.filter(frontier).map((p:any)=>p.cohort))].map(id=>pts.filter((p:any)=>p.cohort===id&&frontier(p))):[pts.filter(frontier)];
-  for(const rows of frontiers){const best=rows.sort((a:any,b:any)=>a.ms-b.ms||a.quality-b.quality);if(best.length>1)svg.append(node('polyline',{points:best.map((p:any)=>x(p.ms)+','+y(p.quality)).join(' '),class:'frontier-line',fill:'none'}));}
+  for(const rows of frontiers){const best=rows.sort((a:any,b:any)=>a.ms-b.ms||a.quality-b.quality);if(best.length>1)marks.append(node('polyline',{points:best.map((p:any)=>x(p.ms)+','+y(p.quality)).join(' '),class:'frontier-line',fill:'none'}));}
   for(const p of [...pts].sort((a,b)=>Number(frontier(a))-Number(frontier(b)))){
-   const g=node('g',{class:'frontier-point '+status(p),role:'button',tabindex:0,'aria-label':p.name+' · '+p.quality.toFixed(1)+' / 100 · '+fmt(p.ms),'data-point':p.id,'data-frontier-status':status(p),'data-category-coverage':p.coverage??''});
+   const visible=x(p.ms)>=L-.001&&x(p.ms)<=W-R+.001&&y(p.quality)>=T-.001&&y(p.quality)<=H-B+.001;
+   const g=node('g',{class:'frontier-point '+status(p),role:'button',tabindex:visible?0:-1,'aria-hidden':String(!visible),visibility:visible?'visible':'hidden','aria-label':p.name+' · '+p.quality.toFixed(1)+' / 100 · '+fmt(p.ms),'data-point':p.id,'data-frontier-status':status(p),'data-category-coverage':p.coverage??''});
    g.append(node('circle',{cx:x(p.ms),cy:y(p.quality),r:18,class:'hit'}),node('circle',{cx:x(p.ms),cy:y(p.quality),r:frontier(p)?7:5,class:'dot'}),node('title',{},p.name));
-   g.addEventListener('pointerenter',()=>inspect(p.id));g.addEventListener('click',()=>inspect(p.id));g.addEventListener('focus',()=>inspect(p.id));g.addEventListener('keydown',(e:any)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(p.id)}});svg.append(g);
+   g.addEventListener('pointerenter',()=>inspect(p.id));g.addEventListener('click',()=>inspect(p.id));g.addEventListener('focus',()=>inspect(p.id));g.addEventListener('keydown',(e:any)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(p.id)}});marks.append(g);
   }
   inspect(selected);
  }
@@ -119,14 +163,20 @@ function init(){
  group=groups.find((g:any)=>g.id===groupSelect.value)||groups[0];
  q('[data-frontier-scope]').textContent=group.scope;
  q('[data-frontier-context-legend]').hidden=!group.all;
- q('[data-frontier-missing]').hidden=!group.all;
+ q('[data-frontier-context-text]').textContent=group.benchmarkView?'Other test conditions':'Partial coverage (fewer than 5 categories)';
+ const missingRows=group.missing||[];
+ q('[data-frontier-missing]').hidden=!missingRows.length;
+ q('[data-frontier-missing-summary]').textContent=missingRows.length+' configurations without plottable metrics';
+ q('[data-frontier-missing-list]').replaceChildren(...missingRows.map((p:any)=>{const li=document.createElement('li');li.textContent=p.name+' · '+p.id.slice(-8);return li}));
  const opts=[...group.points].sort((a,b)=>a.name.localeCompare(b.name)).map((p:any)=>new Option(p.name,p.id));
  const missing=(group.missing||[]).map((p:any)=>new Option(p.name+' · no metrics · '+p.id.slice(-8),p.id));
  modelSelect.replaceChildren(...opts,...missing);
  selected=[...group.points].filter(frontier).sort((a,b)=>b.quality-a.quality)[0]?.id||group.points[0]?.id;
- draw()
+ resetView()
  }
- groupSelect.addEventListener('change',change);modelSelect.addEventListener('change',()=>inspect(modelSelect.value));change();
+ function changeBenchmark(){const cap=benchmarkSelect.value;const options=groups.filter((g:any)=>cap==='overall'?!g.benchmark:g.benchmark===cap);groupSelect.replaceChildren(...options.map((g:any)=>new Option(g.label,g.id)));change()}
+ benchmarkSelect.addEventListener('change',changeBenchmark);
+ groupSelect.addEventListener('change',change);modelSelect.addEventListener('change',()=>inspect(modelSelect.value));changeBenchmark();
  let lastWidth=svg.getBoundingClientRect().width;const ro=new ResizeObserver(()=>{const width=svg.getBoundingClientRect().width;if(Math.abs(width-lastWidth)>1){lastWidth=width;draw()}});ro.observe(svg.parentElement!);
  });
 }
@@ -175,4 +225,16 @@ init();document.addEventListener('astro:page-load',init);
 .frontier-controls{border-block:1px solid var(--section-divider);padding-block:10px}
 .frontier-caveat{border-color:var(--section-divider)}
 @media(max-width:760px){.frontier-chart{padding:6px}.frontier-inspector{padding:12px}.frontier{gap:12px}}
+ .frontier-controls>p{flex-basis:100%}
+ .frontier-controls label{flex:1;min-width:0}
+ .frontier-tools{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}
+ .frontier-zoom-buttons{display:flex;align-items:center;gap:4px}
+ .frontier-zoom-buttons button{min-height:44px;min-width:44px;border:1px solid var(--border-medium);background:var(--surface-card);color:var(--ink-display);border-radius:8px;font:inherit;padding:5px 8px;cursor:pointer}
+ .frontier-zoom-buttons button:disabled{opacity:.42;cursor:default}
+ .frontier-zoom-buttons button:focus-visible,.frontier svg:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+ .frontier-zoom-buttons span{min-width:44px;text-align:center;font-size:var(--text-caption);font-variant-numeric:tabular-nums}
+ .frontier-tools small{font-size:var(--text-caption);color:var(--ink-muted)}
+ .frontier svg[data-zoomed=true]{touch-action:none;cursor:grab}
+ .frontier svg[data-zoomed=true]:active{cursor:grabbing}
+ @media(max-width:760px){.frontier-controls label{flex-basis:100%}.frontier-tools{gap:4px}}
 </style>
