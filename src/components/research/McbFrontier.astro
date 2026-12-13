@@ -1,7 +1,8 @@
 ---
+import McbBenchmarkGuide from './McbBenchmarkGuide.astro';
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import {selectLatestLocalCohort} from '../../scripts/mcbPortfolio.mjs';
-const names:Record<string,string>={'intent-classification':'Intent classification','mathematical-reasoning':'Mathematical reasoning (v1)','mathematical-reasoning-v2':'Mathematical reasoning (v2)','oos-calibration':'Out-of-scope calibration','qa-abstention':'QA & abstention','structured-output':'Structured output'};
+const names:Record<string,string>={'intent-classification':'Intent classification','mathematical-reasoning':'Mathematical reasoning (dataset v3)','mathematical-reasoning-v2':'Mathematical reasoning (dataset v2)','oos-calibration':'Out-of-scope calibration','qa-abstention':'QA & abstention','structured-output':'Structured output'};
 const byModel=new Map(overview.decision.model_summaries.map(m=>[m.model_signature,m]));
 const cohort=selectLatestLocalCohort(overview);
 const point=(m:any,q:number,t:number,cases:number,metric:string)=>({id:m.model_signature,name:m.model_key,quality:q,ms:t,cases,metric});
@@ -26,7 +27,7 @@ const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'nu
 ---
 <section class="frontier" data-frontier data-groups={JSON.stringify(groups)} aria-labelledby="frontier-title">
  <header><div><h2 id="frontier-title">Quality vs response time</h2><p>Closer to the upper left is better. Select a point to inspect its configuration.</p></div><a href={overview.source.url} target="_blank" rel="noopener noreferrer">Snapshot · {date} ↗</a></header>
- <div class="frontier-benchmarks"><strong>Benchmark coverage</strong><div>{overview.capabilities.map(cap=><span>{names[cap]||cap}</span>)}</div></div>
+ <McbBenchmarkGuide/>
  <div class="frontier-controls"><label>Compare a matched group <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
  <div class="frontier-body">
   <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Non-dominated</span><span><i class="dominated"></i> Other measured configuration</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>

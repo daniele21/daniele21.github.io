@@ -1,0 +1,89 @@
+---
+import {benchmarkGuides, benchmarkGuideCommit} from '../../content/research/mcbBenchmarkGuide';
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+const sourceBase='https://github.com/daniele21/experiments/blob/'+benchmarkGuideCommit+'/experiments/model-capability-benchmark/';
+const sameSnapshot=overview.source.commit===benchmarkGuideCommit;
+---
+<div class="benchmark-guide" data-benchmark-guide>
+ <div class="guide-heading"><strong>Benchmark coverage</strong><small>Hover or tap for dataset details</small></div>
+ <div class="guide-chips">
+  {overview.capabilities.map((cap,i)=>{
+    const g=benchmarkGuides[cap];
+    const counts=[...new Set(overview.cells.filter(c=>c.capability_id===cap).map(c=>c.sample_count))].sort((a,b)=>a-b);
+    return <button type="button" class="guide-chip" data-guide-trigger={i} aria-expanded="false" aria-controls={'benchmark-detail-'+i}>{g?.name||cap}<span class="guide-info" aria-hidden="true">ⓘ</span></button>
+  })}
+ </div>
+ {overview.capabilities.map((cap,i)=>{
+   const g=benchmarkGuides[cap];
+   const counts=[...new Set(overview.cells.filter(c=>c.capability_id===cap).map(c=>c.sample_count))].sort((a,b)=>a-b);
+   return <section class="guide-panel" id={'benchmark-detail-'+i} data-guide-panel={i} aria-label={(g?.name||cap)+' dataset details'} hidden>
+     <header><div><h3>{g?.name||cap}</h3>{g && sameSnapshot && <p>{g.dataset} · {g.origin}</p>}</div><button type="button" data-guide-close aria-label="Close benchmark details">×</button></header>
+     {g && sameSnapshot ? <>
+       <p>{g.purpose}</p>
+       <div class="guide-total"><strong>{g.core}</strong><div><b>Cases per model · core profile</b><small>{g.pool}</small></div></div>
+       <div class="guide-distribution"><b>Core case distribution</b>{g.distribution.map(([label,count])=><div class="guide-row"><span>{label}</span><b>{count}</b><i aria-hidden="true"><em style={'width:'+count/g.core*100+'%'}></em></i></div>)}</div>
+       {g.difficulty && <div class="guide-difficulty"><b>Difficulty · full dataset</b><div>{g.difficulty.map(([label,n])=><span>{label}: {n}</span>)}</div></div>}
+       <p><b>Scoring:</b> {g.metric}</p>
+       <div class="guide-example"><b>Illustrative example</b><p>{g.example}</p><small>Expected: {g.expected}</small></div>
+       <p class="guide-note">{g.note}</p>
+       <p class="guide-note">Observed sample sizes in published snapshot: {counts.join(', ')}. Core distribution is defined by the suite; other runs may differ.</p>
+       <div class="guide-sources"><a href={sourceBase+g.file} target="_blank" rel="noopener noreferrer">Dataset source ↗</a><a href={sourceBase+'suite.yaml'} target="_blank" rel="noopener noreferrer">Suite definition ↗</a></div>
+     </> : <p>Published sample sizes: {counts.join(', ')}. Detailed dataset guide must be reviewed against this snapshot before publication.</p>}
+   </section>
+ })}
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-benchmark-guide]').forEach(root=>{
+ if(root.dataset.ready)return;root.dataset.ready='true';
+ const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guide-trigger]'));
+ const panels=Array.from(root.querySelectorAll<HTMLElement>('[data-guide-panel]'));
+ let active=-1,pinned=false,timer:number|undefined;
+ const cancel=()=>{window.clearTimeout(timer)};
+ function close(restore=false){cancel();const prev=active;active=-1;pinned=false;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));panels.forEach(p=>p.hidden=true);if(restore&&prev>=0)buttons[prev].focus()}
+ function open(i:number,lock=false){cancel();if(active!==i){panels.forEach((p,j)=>p.hidden=j!==i);buttons.forEach((b,j)=>b.setAttribute('aria-expanded',String(j===i)));active=i;pinned=false}pinned=pinned||lock;
+   const panel=panels[i],button=buttons[i];
+   const width=Math.min(440,window.innerWidth-24);
+   const rect=button.getBoundingClientRect();
+   panel.style.setProperty('--guide-left',Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px');
+   panel.style.setProperty('--guide-top',Math.min(rect.bottom+6,Math.max(12,window.innerHeight-Math.min(panel.scrollHeight,520)-12))+'px');
+ }
+ const delay=()=>{cancel();if(!pinned)timer=window.setTimeout(()=>close(),240)};
+ buttons.forEach((b,i)=>{
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!pinned)open(i)});
+   b.addEventListener('pointerleave',delay);
+   b.addEventListener('click',()=>{if(active===i&&pinned)close();else open(i,true)});
+   b.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
+ });
+ panels.forEach(p=>{p.addEventListener('pointerenter',cancel);p.addEventListener('pointerleave',delay);p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close(true)}});p.querySelector('[data-guide-close]')?.addEventListener('click',()=>close(true))});
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target as Node))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active>=0)close(root.contains(document.activeElement))});
+ window.addEventListener('resize',()=>{if(active>=0)open(active,pinned)});
+ window.addEventListener('scroll',()=>{if(active>=0&&matchMedia('(hover:hover) and (pointer:fine)').matches)close()},{passive:true});
+});
+</script>
+<style>
+.benchmark-guide{min-width:0;display:grid;gap:8px;position:relative}
+.guide-heading{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font-size:var(--text-caption);color:var(--ink-display)}
+.guide-heading small{font-size:var(--text-caption);color:var(--ink-muted)}
+.guide-chips{display:flex;flex-wrap:wrap;gap:6px}
+.guide-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 10px;background:var(--surface-muted);border:1px solid transparent;border-radius:6px;color:var(--ink-display);font:inherit;font-size:var(--text-caption);cursor:pointer;text-align:left}
+.guide-chip:hover,.guide-chip[aria-expanded=true]{border-color:var(--accent-blue);color:var(--accent-blue-dark)}
+.guide-chip:focus-visible,.guide-panel button:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+.guide-info{color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+.guide-panel[hidden]{display:none}
+.guide-panel{position:fixed;left:var(--guide-left,12px);top:var(--guide-top,12px);width:min(440px,calc(100vw - 24px));max-height:min(520px,calc(100dvh - 24px));overflow:auto;overscroll-behavior:contain;z-index:1000;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:12px;box-shadow:var(--shadow-lg,0 12px 40px #0003);padding:16px;display:grid;gap:10px;font-size:var(--text-caption);color:var(--ink-display)}
+.guide-panel header{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.guide-panel h3{margin:0;font:var(--weight-heading) 1.15rem/1.3 var(--font-display)}
+.guide-panel p{margin:0;font-size:var(--text-caption);line-height:1.45;color:var(--ink-muted)}
+.guide-panel header p{margin-top:5px;overflow-wrap:anywhere}
+.guide-panel button{flex:none;min-width:44px;min-height:44px;cursor:pointer;background:var(--surface-muted);color:var(--ink-display);border:0;border-radius:6px;font-size:1.3rem}
+.guide-total{display:flex;align-items:center;gap:12px;padding:10px 0;border-block:1px solid var(--border-subtle)}
+.guide-total>strong{font:var(--weight-display) 2rem/1 var(--font-display);color:var(--accent-blue-dark)}
+.guide-total>div{display:grid;gap:4px}.guide-total small{font-size:var(--text-caption);color:var(--ink-muted)}
+.guide-distribution{display:grid;gap:6px}.guide-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center}.guide-row i{grid-column:1/-1;background:var(--surface-muted);height:6px;border-radius:4px;overflow:hidden}.guide-row em{display:block;height:100%;background:var(--accent-blue);border-radius:4px}
+.guide-difficulty{display:grid;gap:5px}.guide-difficulty>div{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--ink-muted)}
+.guide-example{padding:10px;border-radius:6px;background:var(--surface-subtle);display:grid;gap:5px}.guide-example small{font-size:var(--text-caption);overflow-wrap:anywhere;color:var(--ink-display)}
+.guide-sources{display:flex;flex-wrap:wrap;gap:12px}.guide-sources a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark)}
+@media(hover:none),(pointer:coarse){.guide-panel{position:relative;inset:auto;width:100%;max-height:none;box-shadow:none}}
+@media(max-width:480px){.guide-panel{position:relative;inset:auto;width:100%;max-height:none;box-shadow:none}}
+</style>

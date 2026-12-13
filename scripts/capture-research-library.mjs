@@ -33,7 +33,16 @@ try{
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
     assert.equal(await page.locator('[data-frontier] [data-point]').count(),expected.members.length);
-    assert.equal(await page.locator('.frontier-benchmarks span').count(),6);
+    assert.equal(await page.locator('[data-guide-trigger]').count(),6);
+    const chip=page.locator('[data-guide-trigger]').first();
+    await chip.click();
+    assert.equal(await chip.getAttribute('aria-expanded'),'true');
+    const panel=page.locator('[data-guide-panel]').first();
+    assert.ok(await panel.isVisible());
+    assert.match(await panel.innerText(),/154/);
+    assert.match(await panel.innerText(),/77 labels/);
+    await panel.locator('[data-guide-close]').click();
+    assert.equal(await chip.getAttribute('aria-expanded'),'false');
     const group=page.locator('[data-frontier-group]');
     assert.ok(await group.locator('option').count()>1);
     await group.selectOption({index:1});
