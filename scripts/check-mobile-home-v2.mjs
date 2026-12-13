@@ -68,7 +68,7 @@ try {
           assert.ok(snapshot.header.height<=62,'Compact header');
           assert.ok(snapshot.lab.top-snapshot.hero.top<330,'Research is too far below the fold');
           assert.ok(Math.min(snapshot.nativeProof.bottom,844)-Math.max(snapshot.nativeProof.top,0)>=180, 'Featured inference research must appear in the first screen: '+JSON.stringify(snapshot.nativeProof));
-          assert.ok(snapshot.play.height>=44&&snapshot.play.width>=44&&snapshot.play.top>=snapshot.preview.top&&snapshot.play.bottom<=snapshot.preview.bottom&&snapshot.play.right<=snapshot.preview.right,'Play control must be inside the media');
+          assert.ok(snapshot.play.height>=44&&snapshot.play.width>=44&&snapshot.play.top>=snapshot.preview.top&&snapshot.play.bottom<=snapshot.preview.bottom+1&&snapshot.play.left>=snapshot.preview.left-1&&snapshot.play.right<=snapshot.preview.right+1,'Play control must be inside the media');
           assert.equal(snapshot.projectSurfaces[0],snapshot.projectSurfaces[1],'One continuous project catalog surface');
           assert.ok(snapshot.copy.height<250,'Keep research caption compact');
           assert.ok(snapshot.preview.right<=snapshot.copy.left+1,'Portrait media and copy must align side by side');

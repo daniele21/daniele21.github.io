@@ -186,7 +186,9 @@ const secondary = [
      No cropping: poster, frame and video all share the intrinsic 4:5 ratio. */
   .lab-other-research .lab-visual{width:100%;aspect-ratio:4 / 5;align-self:start;min-height:0}
   .lab-other-research .lab-feature--pending .lab-visual{aspect-ratio:auto;min-height:180px;align-self:stretch}
-  .lab-other-research .lab-preview-toggle{top:auto;bottom:10px;left:10px}
+  .lab-other-research .lab-preview-toggle{top:calc(min(42cqw, 260px) * 1.25 - 54px);bottom:auto;left:10px}
+  .lab-feature-wrap{container-type:inline-size}
+  @media(min-width:821px){.lab-other-research .lab-preview-toggle{top:calc(48cqw * 1.25 - 54px)}}
   .lab-other-research .lab-feature{background:var(--lab-card)}
   .lab-other-research .lab-feature-copy{padding:12px 14px;gap:6px}
   .lab-other-research .lab-feature-copy h3{font-size:clamp(1.1rem,1.55vw,1.4rem)}
