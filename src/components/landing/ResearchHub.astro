@@ -19,8 +19,9 @@ const imagePublished = typeof poster === 'string' && /^[a-z0-9-]+\.webp$/.test(p
 const published = tracks.filter(t=>t.resultUrl || (t.id==='image-generation' && imagePublished));
 const pending = tracks.filter(t=>!published.includes(t));
 const date = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(overview.source.generated_at_utc));
-const pretty = (key:string) => key.replace(/^lfm2\.5-/i,'LFM2.5 ').replace(/^gemma-4-/i,'Gemma 4 ').replace(/^qwen4-/i,'Qwen4 ');
+const pretty = (key:string) => key.replace(/^lfm2\.5-(\d+b)(?:-a\d+b)?-.*/i,'LFM2.5 $1').replace(/^gemma-4-(\d+b)-.*/i,'Gemma 4 $1').replace(/^qwen4-(\d+b)(?:-a\d+b)?-.*/i,'Qwen4 $1').replace(/(\d)b\b/g,'$1B');
 const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
+const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 ---
 <div class="research-hub" data-research-hub>
   <div class="research-summary" aria-label="Published research scope">
@@ -37,9 +38,10 @@ const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
       <div class="research-hero-metric"><strong>{summary.pairedGain}</strong><span>Median paired decode gain</span></div>
       <div class="research-bars" aria-label="Mean generation speed, tokens per second">
         <p>Mean generation speed · tokens/s</p>
-        <div><span>DwarfStar</span><strong>{summary.before}</strong><i aria-hidden="true"><b style={'width:'+Number(summary.before)/22*100+'%'}></b></i></div>
-        <div><span>Korgis Native</span><strong>{summary.after}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+Number(summary.after)/22*100+'%'}></b></i></div>
+        <div><span>DwarfStar</span><strong>{summary.before}</strong><i aria-hidden="true"><b style={'width:'+Number(summary.before)/maxThroughput*100+'%'}></b></i></div>
+        <div><span>Korgis Native</span><strong>{summary.after}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+Number(summary.after)/maxThroughput*100+'%'}></b></i></div>
       </div>
+      <p class="research-implication">Runtime tuning can improve observed decode speed without retraining the model.</p>
       <p class="research-context">{summary.n} matched pairs · {scope}. The mean includes two slow baseline trials.</p>
       <a class="research-action" href={base+'/research/inference-efficiency/'}>Explore inference research <span aria-hidden="true">→</span></a>
     </article>
@@ -53,6 +55,7 @@ const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
           <p>Quality score / 100 <span>Observed p50</span></p>
           {cohort.members.map((model:any)=><div class="model-bar" data-research-model={model.model_signature}><span>{pretty(model.model_key)}</span><strong>{model.overall_quality_score.toFixed(1)} · {seconds(model.latency_p50_ms)}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+model.overall_quality_score+'%'}></b></i></div>)}
         </div>
+        <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. Choose according to workload requirements.'}</p>
         <p class="research-context">{cohort.hardware} · {cohort.capabilities} capabilities · {cohort.cases} cases/model. Runtime configurations differ.</p>
       </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
       <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
@@ -117,7 +120,7 @@ const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
 .research-bars i{grid-column:1/-1;background:var(--surface-muted);height:8px;border-radius:4px;overflow:hidden}
 .research-bars b{display:block;height:100%;border-radius:4px;background:var(--ink-subtle)}
 .research-bars b.candidate{background:var(--accent-blue)}
-.research-context{margin:0}
+.research-context{margin:0}.research-implication{margin:0;border-left:2px solid var(--accent-blue);padding-left:10px;font-size:var(--text-body-sm);line-height:1.45;color:var(--ink-display)}
 .research-image{height:142px;overflow:hidden;border-radius:10px;background:#131619;display:grid;place-items:center}
 .research-image img{display:block;height:100%;width:100%;object-fit:contain}
 .research-diagram{display:flex;align-items:stretch;gap:8px;min-height:142px}
