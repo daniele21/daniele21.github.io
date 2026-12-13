@@ -267,7 +267,8 @@ test('MEASURE is published-first and preserves all evidence provenance on mobile
   assert.match(explorer, /selectLatestLocalCohort\(data\)/);
   assert.match(explorer, /COHORT QUALITY/);
   assert.match(explorer, /COHORT LATENCY/);
-  assert.match(explorer, /PARTIAL COVERAGE/);
+  assert.match(explorer, /DIFFERENT BENCHMARK COVERAGE/);
+  assert.match(explorer, /not necessarily missing a category/);
   assert.match(explorer, /<span>Lowest p50 in matched cohort<\/span>/);
   assert.match(explorer, /data-mcb-cohort-rows/);
   assert.doesNotMatch(explorer, /QUALITY RANK/);
@@ -480,4 +481,34 @@ test('research highlights use an isolated Deep Navy palette in both themes', () 
   assert.match(highlights, /lab-status-dot[^>]*><\/span>ACTIVE RESEARCH/);
   assert.match(highlights, /published && <time class="lab-date" datetime="2026-12"/);
   assert.match(highlights, /\.lab-feature\{border-color:var\(--lab-feature-border\);display:grid;grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.18fr\)/);
+});
+
+
+test('MEASURE research overview precedes the opt-in benchmark explorer and derives figures from evidence', () => {
+  const stage = read('src/components/landing/EvidenceStage.astro');
+  const hub = read('src/components/landing/ResearchHub.astro');
+  assert.ok(stage.indexOf('<ResearchHub tracks=') < stage.indexOf('<details class="research-workbench"'));
+  assert.match(stage, /<details class="research-workbench" data-research-workbench id="research-workbench">/);
+  assert.match(hub, /selectLatestLocalCohort\(overview\)/);
+  assert.match(hub, /summary\.meanGain/);
+  assert.match(hub, /Both runtimes tested on the same Mac mini M6/);
+  assert.match(hub, /DwarfStar · M5 Max reference/);
+  assert.match(hub, /Korgis Native · M6-tuned/);
+  assert.match(hub, /overview\.source\.published_runs/);
+  assert.match(hub, /data-research-card="image-generation"/);
+  assert.match(hub, /No published results yet/);
+});
+
+
+test('Research library provides dedicated detail routes without losing the legacy workbench', () => {
+  const library = read('src/pages/research/index.astro');
+  const detail = read('src/pages/research/[track].astro');
+  const tracks = read('src/content/research/researchTracks.ts');
+  const explorer = read('src/components/landing/ExperimentResultsExplorer.astro');
+  assert.match(library, /<ResearchHub/);
+  assert.match(detail, /getStaticPaths\(/);
+  assert.match(detail, /standalone=\{true\}/);
+  for(const slug of ['model-capability','image-generation','privacy-anonymization','decision-benchmarks','inference-efficiency']) assert.ok(tracks.includes("slug:'"+slug+"'"));
+  assert.match(explorer, /data-standalone/);
+  assert.match(explorer, /data-research-workbench/);
 });

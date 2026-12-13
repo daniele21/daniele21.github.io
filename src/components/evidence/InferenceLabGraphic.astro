@@ -1,7 +1,7 @@
 ---
 // Conceptual illustration: Qwen4 is the shared model, not an intermediate benchmark.
 ---
-<div class="inference-lab-graphic" role="img" aria-label="Conceptual illustration of the same Qwen4 checkpoint running on Apple M6 using DwarfStar as the baseline and Korgis Native as the optimized runtime.">
+<div class="inference-lab-graphic" role="img" aria-label="Conceptual illustration of the same Qwen4 checkpoint running on Apple M6 using the DwarfStar M5 Max reference and M6-tuned Korgis Native. Both measured on M6.">
  <svg class="lab-chip" viewBox="0 0 280 178" aria-hidden="true" focusable="false">
   <defs>
    <linearGradient id="lab-chip-face" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#294d9e"/><stop offset="1" stop-color="#102044"/></linearGradient>
@@ -25,8 +25,8 @@
  <div class="lab-runtime-visual" aria-hidden="true">
   <p class="lab-shared-model"><span>Qwen4</span><small>Same checkpoint</small></p>
   <div class="lab-branch-line"></div>
-  <div class="lab-runtime-nodes"><div><strong>DwarfStar</strong><small>Baseline</small></div><div><strong>Korgis Native</strong><small>Optimized runtime</small></div></div>
-  <p class="lab-hardware-label">Apple M6 · CPU / Memory / GPU</p>
+  <div class="lab-runtime-nodes"><div><strong>DwarfStar</strong><small>M5 Max reference</small></div><div><strong>Korgis Native</strong><small>M6-tuned</small></div></div>
+  <p class="lab-hardware-label">Both tested on Apple M6</p>
  </div>
 </div>
 <style>

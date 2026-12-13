@@ -1,4 +1,5 @@
 ---
+import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../../components/project/ProjectHero.astro';
@@ -28,8 +29,9 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
 ---
 <BaseLayout title="Inference Efficiency — Korgis Native research" description="Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.">
  <ProductSubHeader title="Inference Efficiency" badge="Measured research" links={links}/>
+ <div class="shell" style="padding-top:18px"><ResearchNavigation current="inference-efficiency"/></div>
  <div id="top" class="inference-case" data-project-page data-project-archetype="experiment">
-  <ProjectHero eyebrow="RESEARCH · INFERENCE EFFICIENCY" title="Faster Qwen4 inference. Same model, same Mac." lede="Optimizing DwarfStar for Apple Silicon — improving observed throughput and consistency without further quantizing the checkpoint." status="Exploratory evidence" meta={[scope,'11 Dec 2026']} actions={[{label:'Explore the results ↓',href:'#evidence'},{label:'Source',href:sourceUrl,variant:'secondary'}]} visualLabel="Measured generation speed comparison">
+  <ProjectHero eyebrow="RESEARCH · INFERENCE EFFICIENCY" title="Faster Qwen4 inference. Same model, same Mac." lede="Comparing the frozen DwarfStar baseline (with upstream M5 Max reference benchmarks) against Korgis Native tuned for M6. Both run the same Qwen4 checkpoint on the same Mac mini M6." status="Exploratory evidence" meta={[scope,'11 Dec 2026']} actions={[{label:'Explore the results ↓',href:'#evidence'},{label:'Source',href:sourceUrl,variant:'secondary'}]} visualLabel="Measured generation speed comparison">
    <InferenceEvidencePreview link={false}/>
    <div class="takeaways">
     <article><strong>More consistent generation</strong><p>All six Korgis trials stayed near 20 tok/s; two reference trials slowed below 15.</p></article>
@@ -37,7 +39,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <article><strong>Know where to stop</strong><p>Larger caches did not improve decode here. Major BF16 projections approach a read-only reference.</p></article>
    </div>
   </ProjectHero>
-  <ProjectProof statement="The average is not the whole story." detail="The median paired decode gain is the conservative estimate. The mean gain also reflects the absence of the two slow reference trials in this small, controlled sample."/>
+  <ProjectProof statement="The average is not the whole story." detail="The median paired decode gain is the conservative estimate. The mean gain also reflects the absence of the two slow reference trials in this small, controlled sample. The upstream M5 Max reference is not a measurement on M5 Max in this comparison."/>
   <ProjectSection id="evidence" eyebrow="PERFORMANCE EVIDENCE" title="A much narrower observed speed range." description="All twelve benchmark trials are retained, including the slow reference runs.">
    <figure class="evidence-figure">
     <div class="figure-title"><h3>Every trial, on the same scale</h3><span>Decode tok/s</span></div>
@@ -66,7 +68,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <article class="change"><div><p class="kicker">02 / LOOKUP</p><h3>Find resident experts with less work.</h3><strong class="metric">−98.3%</strong><p>Scan entries in the earlier Wave 3B report. An ordered bitmap preserves victim order.</p></div><div class="diagram cells" role="img" aria-label="Conceptual resident scan versus indexed bitmap, not to scale">{['DwarfStar · resident scan','Korgis · ordered bitmap'].map((l,i)=><div><span>{l}</span><div class="cell-grid">{Array.from({length:12},(_,j)=><i class:list={[j===9?'candidate':!i&&j<9?'reference':'unused']}></i>)}</div><span>{i?'Indexed lookup → match':'Scan entries → match'}</span></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Earlier report: approximately 98.3% fewer entries and 81.7% lower scan duration. Throughput was confounded by scheduling regimes. Conceptual diagram, not a measured trace.</div></details></article>
     <article class="change"><div><p class="kicker">03 / SCHEDULING</p><h3>Fewer, explicitly prioritized workers.</h3><strong class="metric">9 → 4</strong><p>Persistent I/O workers with Utility QoS instead of the default nine-worker policy.</p></div><div class="diagram cells" role="img" aria-label="Nine default I/O workers versus four Utility workers">{[['DwarfStar · default QoS',9],['Korgis · Utility QoS',4]].map(([l,n],i)=><div><span>{l}</span><div class="cell-grid workers">{Array.from({length:9},(_,j)=><i class:list={[j<Number(n)?i?'candidate':'reference':'unused']}></i>)}</div><strong>{n} workers</strong></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Wave 8 Utility vs User Initiated median paired decode ratio 1.001747. No individual contribution to combined P0-1 established; QoS is not permanent core affinity.</div></details></article>
    </div>
-   <p class="note">Same GGUF, 512 prompt tokens, chunk 128, allocated context 2048, 256 teacher-forced decode steps, MTP off. Exact bounded canaries passed. <a href={researchNotes}>Research protocols and earlier-wave evidence ↗</a></p>
+   <p class="note">DwarfStar upstream documents hardware-specific Metal paths for M3/M5 and M5 Max reference benchmarks; this comparison does not imply exclusive M5 Max optimization. <a href="https://github.com/daniele21/korgis-native/blob/bcead18b6733f7a18f88660a659490a7e6e1738c/docs/upstream/DS4-README.md">Frozen upstream reference ↗</a>. Same GGUF, 512 prompt tokens, chunk 128, allocated context 2048, 256 teacher-forced decode steps, MTP off. Exact bounded canaries passed. <a href={researchNotes}>Research protocols and earlier-wave evidence ↗</a></p>
   </ProjectSection>
   <ProjectSection id="findings" eyebrow="WHAT THE EXPERIMENTS REVEALED" title="Not every optimization makes inference faster.">
    <article class="finding"><div><p class="kicker">01 / MEMORY TRADE-OFF</p><h3>More cache. Less I/O. Not more speed.</h3><strong class="metric">{signed(cacheRows[3].readDelta,1)}</strong><p>Logical expert reads at 8 GiB vs 2 GiB. Decode was slightly slower; 12 GiB did not reduce reads further.</p></div>

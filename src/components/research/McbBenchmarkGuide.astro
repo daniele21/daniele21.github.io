@@ -1,0 +1,100 @@
+---
+import {benchmarkGuides, benchmarkGuideCommit} from '../../content/research/mcbBenchmarkGuide';
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+const sourceBase='https://github.com/daniele21/experiments/blob/'+benchmarkGuideCommit+'/experiments/model-capability-benchmark/';
+const sameSnapshot=overview.source.commit===benchmarkGuideCommit;
+---
+<div class="benchmark-guide" data-benchmark-guide>
+ <div class="guide-heading"><strong>Benchmark coverage</strong><small>5 categories · 6 benchmark definitions ⓘ</small></div>
+ <div class="guide-chips">
+  {overview.capabilities.map((cap,i)=>{
+    const g=benchmarkGuides[cap];
+    return <button type="button" class="guide-chip" data-guide-trigger={i} aria-expanded="false" aria-controls={'benchmark-detail-'+i}>{g?.name||cap}<span class="guide-info" aria-hidden="true">ⓘ</span></button>
+  })}
+ </div>
+ {overview.capabilities.map((cap,i)=>{
+   const g=benchmarkGuides[cap];
+   const counts=[...new Set(overview.cells.filter(c=>c.capability_id===cap).map(c=>c.sample_count))].sort((a,b)=>a-b);
+   return <section class="guide-panel" id={'benchmark-detail-'+i} data-guide-panel={i} aria-label={(g?.name||cap)+' dataset details'} hidden>
+     <header><div><h3>{g?.name||cap}</h3>{g && sameSnapshot && <p>{g.dataset}</p>}</div><button type="button" data-guide-close aria-label="Close benchmark details">×</button></header>
+     {g && sameSnapshot ? <>
+       <div class="guide-total"><strong>{g.core}</strong><div><b>Cases / model</b><small>Core profile · {g.pool}</small></div></div>
+       <div class="guide-distribution"><b>Case mix</b><div class="guide-stack" aria-hidden="true">{g.distribution.map(([label,count],j)=><i style={'flex:'+count+';--segment:'+j}></i>)}</div><div class="guide-mix">{g.distribution.map(([label,count])=><div class="guide-row"><span>{label}</span><b>{count}</b></div>)}</div></div>
+       <p class="guide-metric"><b>Scoring</b><span>{g.metric.split(' (primary)')[0].split(';')[0]}</span></p>
+       <details class="guide-more" data-guide-more><summary>Examples &amp; methodology</summary><div class="guide-more-body">
+         <p>{g.origin}. {g.purpose}</p>
+         {g.difficulty && <div class="guide-difficulty"><b>Difficulty · full dataset</b><div>{g.difficulty.map(([label,n])=><span>{label}: {n}</span>)}</div></div>}
+         <p><b>Full metrics:</b> {g.metric}</p>
+         <div class="guide-example"><b>Illustrative example</b><p>{g.example}</p><small>Expected: {g.expected}</small></div>
+         <p>{g.note}</p>
+         <p>Published sample sizes: {counts.join(', ')}. Core distribution is defined by the suite; other runs may differ.</p>
+         <div class="guide-sources"><a href={sourceBase+g.file} target="_blank" rel="noopener noreferrer">Dataset source ↗</a><a href={sourceBase+'suite.yaml'} target="_blank" rel="noopener noreferrer">Suite definition ↗</a></div>
+       </div></details>
+     </> : <p>Published sample sizes: {counts.join(', ')}. Detailed dataset guide must be reviewed against this snapshot before publication.</p>}
+   </section>
+ })}
+</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-benchmark-guide]').forEach(root=>{
+ if(root.dataset.ready)return;root.dataset.ready='true';
+ const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guide-trigger]'));
+ const panels=Array.from(root.querySelectorAll<HTMLElement>('[data-guide-panel]'));
+ let active=-1,pinned=false,timer:number|undefined;
+ const cancel=()=>{window.clearTimeout(timer)};
+ function close(restore=false){cancel();const prev=active;active=-1;pinned=false;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));panels.forEach(p=>{p.hidden=true;const details=p.querySelector('details');if(details)details.open=false});if(restore&&prev>=0)buttons[prev].focus()}
+ function open(i:number,lock=false){cancel();if(active!==i){panels.forEach((p,j)=>{p.hidden=j!==i;if(j!==i){const d=p.querySelector("details");if(d)d.open=false}});buttons.forEach((b,j)=>b.setAttribute('aria-expanded',String(j===i)));active=i;pinned=false}pinned=pinned||lock;
+   const panel=panels[i],button=buttons[i];
+   const width=Math.min(360,window.innerWidth-24);
+   const rect=button.getBoundingClientRect();
+   panel.style.setProperty('--guide-left',Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px');
+   const height=panel.getBoundingClientRect().height;
+   const below=window.innerHeight-rect.bottom-12,above=rect.top-12;
+   const top=below>=height+6||below>=above ? rect.bottom+6 : rect.top-height-6;
+   panel.style.setProperty('--guide-top',Math.max(12,Math.min(top,window.innerHeight-height-12))+'px');
+ }
+ const delay=()=>{cancel();if(!pinned)timer=window.setTimeout(()=>close(),240)};
+ buttons.forEach((b,i)=>{
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!pinned)open(i)});
+   b.addEventListener('pointerleave',delay);
+   b.addEventListener('click',()=>{if(active===i&&pinned)close();else open(i,true)});
+   b.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
+ });
+ panels.forEach((p,i)=>{p.querySelector('details')?.addEventListener('toggle',()=>{if(active===i){if(p.querySelector('details')?.open)pinned=true;open(i,pinned)}});p.addEventListener('pointerenter',cancel);p.addEventListener('pointerleave',delay);p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close(true)}});p.querySelector('[data-guide-close]')?.addEventListener('click',()=>close(true))});
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target as Node))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active>=0)close(root.contains(document.activeElement))});
+ window.addEventListener('resize',()=>{if(active>=0)open(active,pinned)});
+ window.addEventListener('scroll',()=>{if(active<0||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(pinned)open(active,true);else close()},{passive:true});
+});
+</script>
+<style>
+.benchmark-guide{min-width:0;display:grid;gap:8px;position:relative}
+.guide-heading{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font-size:var(--text-caption);color:var(--ink-display)}
+.guide-heading small{font-size:var(--text-caption);color:var(--ink-muted)}
+.guide-chips{display:flex;flex-wrap:wrap;gap:6px}
+.guide-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 10px;background:var(--surface-muted);border:1px solid transparent;border-radius:6px;color:var(--ink-display);font:inherit;font-size:var(--text-caption);cursor:pointer;text-align:left}
+.guide-chip:hover,.guide-chip[aria-expanded=true]{border-color:var(--accent-blue);color:var(--accent-blue-dark)}
+.guide-chip:focus-visible,.guide-panel button:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+.guide-info{color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+.guide-panel[hidden]{display:none}
+.guide-panel{--popover-ink:#f4f7ff;--popover-muted:#b8c6df;--popover-line:#344867;position:fixed;left:var(--guide-left,12px);top:var(--guide-top,12px);width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;z-index:1000;background:#101e3b;border:1px solid #536e9b;border-radius:12px;box-shadow:0 12px 32px #07132955,0 2px 6px #07132933;padding:14px;display:grid;gap:12px;font-size:var(--text-caption);color:var(--popover-ink);color-scheme:dark;scrollbar-width:thin}
+.guide-panel header{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.guide-panel h3{margin:0;color:var(--popover-ink);font:var(--weight-heading) 1.05rem/1.3 var(--font-display)}
+.guide-panel p{margin:0;font-size:var(--text-caption);line-height:1.45;color:var(--popover-muted)}
+.guide-panel header p{margin-top:3px;overflow-wrap:anywhere}
+.guide-panel button{flex:none;min-width:36px;min-height:36px;cursor:pointer;background:transparent;color:var(--popover-muted);border:1px solid var(--popover-line);border-radius:8px;font-size:1.25rem}
+.guide-total{display:flex;align-items:center;gap:10px;padding-block:10px;border-block:1px solid var(--popover-line)}
+.guide-total>strong{font:var(--weight-display) 2.15rem/1 var(--font-display);color:#a8e8d8;letter-spacing:-.04em}
+.guide-total>div{display:grid;gap:3px}.guide-total small{font-size:var(--text-caption);color:var(--popover-muted)}
+.guide-distribution{display:grid;gap:8px}.guide-stack{display:flex;height:7px;gap:2px;border-radius:4px;overflow:hidden}
+.guide-stack i{background:#a6bfff;min-width:0}.guide-stack i:nth-child(2n){background:#6c8fe0}.guide-stack i:nth-child(3n){background:#91d2c8}
+.guide-mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}.guide-mix:has(.guide-row:only-child){grid-template-columns:1fr}
+.guide-row{display:flex;justify-content:space-between;gap:6px;align-items:baseline;color:var(--popover-muted);min-width:0}.guide-row b{color:var(--popover-ink);font-variant-numeric:tabular-nums}
+.guide-metric{display:flex;justify-content:space-between;gap:8px}.guide-metric b{color:var(--popover-ink)}.guide-metric span{text-align:right}
+.guide-more{border-top:1px solid var(--popover-line);padding-top:2px}.guide-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9cdff;font-weight:var(--weight-heading);list-style:none}.guide-more summary::-webkit-details-marker{display:none}.guide-more summary::after{content:'+';font-size:1.2rem}.guide-more[open] summary::after{content:'−'}
+.guide-more-body{display:grid;gap:12px;padding-top:4px}
+.guide-difficulty{display:grid;gap:5px}.guide-difficulty>div{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--popover-muted)}
+.guide-example{padding:10px;border-radius:6px;background:#1a2c4d;display:grid;gap:5px}.guide-example small{font-size:var(--text-caption);overflow-wrap:anywhere;color:var(--popover-ink)}
+.guide-sources{display:flex;flex-wrap:wrap;gap:12px}.guide-sources a{min-height:44px;display:inline-flex;align-items:center;color:#b9cdff}
+@media(hover:none),(pointer:coarse){.guide-panel{position:relative;inset:auto;width:100%;max-height:none;box-shadow:none}.guide-panel button{min-width:44px;min-height:44px}}
+@media(max-width:480px){.guide-panel{position:relative;inset:auto;width:100%;max-height:none;box-shadow:none}}
+</style>

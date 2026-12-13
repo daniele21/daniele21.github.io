@@ -1,0 +1,74 @@
+---
+import McbFrontier from '../../components/research/McbFrontier.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
+import ExperimentResultsExplorer from '../../components/landing/ExperimentResultsExplorer.astro';
+import { landingData } from '../../content/locales/en/landing';
+import { researchTracks } from '../../content/research/researchTracks';
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
+export function getStaticPaths(){
+  return researchTracks.filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
+}
+const {entry}=Astro.props;
+const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id);
+if(!track)throw new Error('Missing research track '+entry.id);
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):null;
+const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
+---
+<BaseLayout title={entry.title+' — Research'} description={entry.intro}>
+ <div class="shell research-page" data-research-page={entry.id}>
+  <ResearchNavigation current={entry.id}/>
+  <header class="research-header">
+    <p class="research-kicker">{entry.title}</p>
+    <h1>{entry.question}</h1>
+    <p class="research-lede">{entry.intro}</p>
+
+  </header>
+  {cohort && <div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
+  <section id="results" class="research-results" aria-label="Research results">
+    {entry.id === "model-capability" && <McbFrontier/>}
+    <div class="research-detail-surface" data-evidence-surface="detail">
+    <h2 id="results-title">{entry.id === "model-capability" ? "Detailed measurements" : entry.id === "image-generation" ? "Visual evidence" : "Results"}</h2>
+    <ExperimentResultsExplorer tracks={[track]} standalone={true}/>
+    </div>
+  </section>
+  <section class="research-reading" aria-labelledby="implication-title" data-evidence-surface="interpretation">
+    <div><p class="research-kicker">02 / Implications</p><h2 id="implication-title">What this means for design.</h2><p>{entry.implication}</p></div>
+    <div><p class="research-kicker">03 / Evidence boundary</p><h2>What it does not prove.</h2><p>{entry.boundary}</p></div>
+  </section>
+  <footer class="research-footer"><a href={base+'/research/'}>← All research</a><a href={base+'/research/'+next.slug+'/'}>Next: {next.title} →</a></footer>
+ </div>
+</BaseLayout>
+<style>
+.research-page{max-width:1120px;padding-block:clamp(16px,2.5vw,34px) 72px;min-width:0}
+.research-header{max-width:850px;display:grid;gap:8px;padding-bottom:12px}
+.research-kicker{font-size:var(--text-caption);color:var(--accent-blue-dark);font-weight:var(--weight-heading);letter-spacing:.045em;text-transform:uppercase;margin:0}
+.research-header h1{font:var(--weight-display) clamp(1.75rem,3.7vw,2.7rem)/1.12 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);margin:0}
+.research-lede{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55;color:var(--ink-muted);margin:0;max-width:68ch}
+.research-jump,.research-footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none;width:fit-content}
+.research-jump:hover,.research-footer a:hover{text-decoration:underline}
+.research-statline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;border-block:1px solid var(--border-medium);margin-bottom:16px}
+.research-statline>div{display:grid;gap:6px;min-width:0}
+.research-statline strong{font:var(--weight-display) clamp(1.4rem,2.5vw,1.9rem)/1.1 var(--font-display);color:var(--ink-display)}
+.research-statline span{font-size:var(--text-caption);color:var(--ink-muted);overflow-wrap:anywhere}
+.research-results{min-width:0;scroll-margin-top:calc(var(--header-height) + 18px);display:grid;gap:12px}
+.research-results h2,.research-reading h2{font:var(--weight-display) clamp(1.3rem,2.5vw,1.85rem)/1.25 var(--font-display);letter-spacing:-.025em;color:var(--ink-display);margin:0}
+.research-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:30px}
+.research-reading>div{display:grid;align-content:start;gap:10px;border-top:2px solid var(--border-medium);padding-top:16px}
+.research-reading p:not(.research-kicker){font-size:var(--text-body);line-height:1.6;color:var(--ink-muted);margin:0}
+.research-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border-subtle);padding-top:10px}
+@media(max-width:640px){.research-page{padding-block:20px 40px}.research-reading{grid-template-columns:1fr;gap:20px}.research-header{gap:10px;padding-bottom:16px}.research-statline{gap:8px}.research-results{gap:9px}}
+
+.research-statline{background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);padding:14px 18px;gap:14px;margin-bottom:20px}
+.research-statline>div{border-right:1px solid var(--proof-divider);padding-right:10px}.research-statline>div:last-child{border:0;padding-right:0}
+.research-statline strong{color:var(--proof-ink)}.research-statline span{color:var(--proof-muted)}
+.research-results{gap:22px}
+.research-detail-surface{min-width:0;display:grid;gap:14px;background:var(--section-band-secondary);border:1px solid var(--section-divider);border-radius:var(--radius-lg);padding:clamp(12px,2.4vw,24px)}
+.research-detail-surface>h2{padding-bottom:10px;border-bottom:1px solid var(--section-divider)}
+.research-reading{gap:14px;margin-block:24px}
+.research-reading>div{background:var(--section-band);border:1px solid var(--section-divider);border-top:3px solid var(--accent-blue);border-radius:var(--radius-lg);padding:18px}
+.research-reading>div:last-child{background:var(--section-band-secondary);border-top:1px solid var(--section-divider)}
+@media(max-width:640px){.research-statline{padding:12px;gap:8px}.research-statline>div{padding-right:5px}.research-results{gap:14px}.research-reading>div{padding:14px}}
+</style>

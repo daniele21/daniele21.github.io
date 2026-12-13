@@ -66,3 +66,24 @@ export function selectLatestLocalCohort(data) {
   const fastest = [...members].sort((a,b) => a.latency_p50_ms-b.latency_p50_ms || b.overall_quality_score-a.overall_quality_score)[0];
   return {members,highest,fastest,hardware:highest.hardware.cpu_model,memory_bytes:highest.hardware.total_memory_bytes,capabilities:total,cases:highest.observed_case_count,qualityGap:highest.overall_quality_score-fastest.overall_quality_score,latencyRatio:highest.latency_p50_ms/fastest.latency_p50_ms};
 }
+
+// Capability categories are independent of benchmark dataset revisions.
+// Keep the original published benchmark-level projection intact.
+export const mcbCategoryId = id => id === 'mathematical-reasoning-v2' ? 'mathematical-reasoning' : id;
+export function getMcbCategoryCoverage(data, signature) {
+  const categories=[...new Set((data.capabilities || []).map(mcbCategoryId))];
+  const byCategory=new Map();
+  for(const row of data.decision?.capability_summaries || []) {
+    if(row.model_signature!==signature || !Number.isFinite(row.normalized_quality_score) ||
+       row.normalized_quality_score<0 || row.normalized_quality_score>100 || !(row.sample_count>0)) continue;
+    const id=mcbCategoryId(row.capability_id);
+    if(!categories.includes(id)) continue;
+    if(!byCategory.has(id)) byCategory.set(id,new Map());
+    byCategory.get(id).set(row.capability_id,row.normalized_quality_score);
+  }
+  const scores=categories.filter(id=>byCategory.has(id)).map(id=>{
+    const values=[...byCategory.get(id).values()];
+    return {id,quality:values.reduce((sum,v)=>sum+v,0)/values.length};
+  });
+  return {count:scores.length,total:categories.length,complete:categories.length>0&&scores.length===categories.length,missing:categories.filter(id=>!byCategory.has(id)),quality:scores.length?scores.reduce((sum,row)=>sum+row.quality,0)/scores.length:null,scores};
+}

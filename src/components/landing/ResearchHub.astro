@@ -1,0 +1,173 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
+import { researchTracks } from '../../content/research/researchTracks';
+import { summary, scope } from '../../content/research/inferenceEfficiency';
+
+interface Track { id?: string; title: string; resultUrl?: string }
+interface Props { tracks: Track[] }
+const { tracks } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (id: string) => base + '/research/' + (researchTracks.find(t=>t.id===id)?.slug || id) + '/';
+const cohort = selectLatestLocalCohort(overview);
+const dir = resolve(process.cwd(), 'public/evidence/image-generation/v1');
+const manifestPath = resolve(dir,'manifest.json');
+const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8')) : null;
+const poster = manifest?.video?.poster;
+const imagePublished = typeof poster === 'string' && /^[a-z0-9-]+\.webp$/.test(poster) && existsSync(resolve(dir,poster));
+const published = tracks.filter(t=>t.resultUrl || (t.id==='image-generation' && imagePublished));
+const pending = tracks.filter(t=>!published.includes(t));
+const date = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(overview.source.generated_at_utc));
+const pretty = (key:string) => key.replace(/^lfm2\.5-(\d+b)(?:-a\d+b)?-.*/i,'LFM2.5 $1').replace(/^gemma-4-(\d+b)-.*/i,'Gemma 4 $1').replace(/^qwen4-(\d+b)(?:-a\d+b)?-.*/i,'Qwen4 $1').replace(/(\d)b\b/g,'$1B');
+const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
+const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
+---
+<div class="research-hub" data-research-hub>
+  <div class="research-overview" data-evidence-surface="proof">
+  <div class="research-summary" aria-label="Published research scope">
+    <div><strong>{published.length}</strong><span>Research tracks with evidence</span></div>
+    <div><strong>{overview.source.published_models}</strong><span>Model configurations tested</span></div>
+    <div><strong>{overview.source.published_runs}</strong><span>Published benchmark runs</span></div>
+  </div>
+  <p class="research-scope">Model and run counts: Model Capability Benchmark · {date} snapshot.</p>
+  </div>
+  <section class="research-band research-band--featured" data-evidence-surface="featured" aria-label="Featured research">
+  <div class="research-band-heading"><strong>Featured research</strong><span>Measured performance</span></div>
+  <div class="research-grid research-grid--featured">
+    <article class="research-card research-card--lead" data-research-card="inference-efficiency">
+      <p class="research-topic">RUNTIME ENGINEERING</p>
+      <h3>Faster Qwen4 on M6.</h3>
+      <p class="research-description">Same Qwen4 checkpoint. Both runtimes tested on the same Mac mini M6.</p>
+      <div class="research-hero-metric"><strong>{summary.meanGain}</strong><span>Faster average token generation</span></div>
+      <div class="research-bars" aria-label="Mean generation speed, tokens per second">
+        <p>Mean generation speed · tokens/s</p>
+        <div><span>DwarfStar · M5 Max reference</span><strong>{summary.before}</strong><i aria-hidden="true"><b style={'width:'+Number(summary.before)/maxThroughput*100+'%'}></b></i></div>
+        <div><span>Korgis Native · M6-tuned</span><strong>{summary.after}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+Number(summary.after)/maxThroughput*100+'%'}></b></i></div>
+      </div>
+      <p class="research-context">{summary.n} matched pairs · {scope}. Mean includes two slow baseline trials.</p>
+      <a class="research-action" href={base+'/research/inference-efficiency/'}>Explore inference research <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="research-card research-card--lead" data-research-card="model-capability">
+      <p class="research-topic">MODEL CAPABILITY</p>
+      <h3>Quality vs response time</h3>
+      {cohort ? <>
+        <div class="research-hero-metric"><strong>{cohort.highest.overall_quality_score.toFixed(1)}<small> / 100</small></strong><span>Published quality · matched local cohort</span></div>
+        <div class="research-bars" aria-label="Matched local quality scores and observed median latency">
+          <p>Quality score / 100 <span>Observed p50</span></p>
+          {cohort.members.map((model:any)=><div class="model-bar" data-research-model={model.model_signature}><span>{pretty(model.model_key)}</span><strong>{model.overall_quality_score.toFixed(1)} · {seconds(model.latency_p50_ms)}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+model.overall_quality_score+'%'}></b></i></div>)}
+        </div>
+        <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. '}</p>
+        <p class="research-context">{cohort.hardware} · {cohort.capabilities} benchmark entries · {cohort.cases} cases/model. Runtime configurations differ.</p>
+      </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
+      <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+  </section>
+  <section class="research-band research-band--secondary" data-evidence-surface="secondary" aria-label="More research">
+  <div class="research-band-heading"><strong>More research</strong><span>Visual evidence &amp; system evaluation</span></div>
+  <div class="research-grid research-grid--secondary">
+    {imagePublished && <article class="research-card" data-research-card="image-generation">
+      <p class="research-topic">IMAGE GENERATION</p>
+      <h3>From 1K to 4K, fully local.</h3>
+      <div class="research-image"><img src={base+'/evidence/image-generation/v1/'+poster} alt="Real local image super-resolution comparison from the published experiment" loading="lazy" decoding="async" width="432" height="540"/></div>
+      <p class="research-description">Compare native output, Lanczos and generative enhancement on five selected examples.</p>
+      <p class="research-context">Visual evidence · not a measured quality ranking.</p>
+      <a class="research-action" href={href('image-generation')}>Inspect visual evidence <span aria-hidden="true">→</span></a>
+    </article>}
+    <article class="research-card" data-research-card="redactguard-local-anonymization">
+      <p class="research-topic">PRIVACY ENGINEERING</p>
+      <h3>Can AI protect sensitive data?</h3>
+      <div class="research-diagram" aria-label="Privacy evaluation dimensions">
+        <div><span class="research-mark">↑</span><strong>Recall</strong><small>Detect sensitive information</small></div>
+        <div><span class="research-mark">↓</span><strong>Leakage</strong><small>Missed sensitive information</small></div>
+      </div>
+      <p class="research-description">Evaluate local anonymization across published datasets, including inference failures.</p>
+      <p class="research-context">Dataset-specific evidence · no universal privacy guarantee.</p>
+      <a class="research-action" href={href('redactguard-local-anonymization')}>Explore privacy results <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="research-card" data-research-card="jev-vs-llm-routing">
+      <p class="research-topic">DECISION SYSTEMS</p>
+      <h3>Do simple decisions need an LLM?</h3>
+      <div class="research-diagram decision-diagram" aria-label="Specialized and general model comparison">
+        <div><strong>JEV</strong><small>Specialized decision model</small></div>
+        <span aria-hidden="true">vs</span>
+        <div><strong>LLM</strong><small>General language model</small></div>
+      </div>
+      <p class="research-description">Compare intent classification and explore separate local routing benchmarks.</p>
+      <p class="research-context">Partial evidence · distinct benchmark suites.</p>
+      <a class="research-action" href={href('jev-vs-llm-routing')}>Explore decision benchmarks <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+  </section>
+  {pending.length > 0 && <div class="research-pending"><strong>Research in progress</strong><span>{pending.map(t=>t.title.replace(' Benchmark','')).join(' · ')}</span><small>No published results yet.</small></div>}
+</div>
+<style>
+.research-hub{min-width:0;display:grid;gap:14px}
+.research-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--border-medium);padding:16px 0;gap:14px}
+.research-summary>div{display:grid;gap:5px;align-content:start;min-width:0;padding-inline:14px;border-right:1px solid var(--border-subtle)}
+.research-summary>div:first-child{padding-left:0}.research-summary>div:last-child{border:0;padding-right:0}
+.research-summary strong{font:var(--weight-display) clamp(1.7rem,3.8vw,2.7rem)/1.1 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);font-variant-numeric:tabular-nums}
+.research-summary span,.research-scope,.research-context,.research-pending small{font-size:var(--text-caption);color:var(--ink-muted);line-height:1.45}
+.research-scope{margin:0 0 4px}
+.research-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:stretch}
+.research-card{grid-column:span 2;display:flex;flex-direction:column;gap:9px;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:18px}
+.research-card--lead{grid-column:span 3;padding:18px;border-top:3px solid var(--accent-blue)}
+.research-topic{font-size:var(--text-caption);font-weight:var(--weight-heading);color:var(--accent-blue-dark);margin:0;letter-spacing:.025em}
+.research-card h3{margin:0;color:var(--ink-display);font:var(--weight-display) clamp(1.18rem,2vw,1.55rem)/1.23 var(--font-display);letter-spacing:-.025em}
+.research-description{margin:0;color:var(--ink-muted);font-size:var(--text-body-sm);line-height:1.5}
+.research-hero-metric{display:grid;gap:4px;padding-block:6px}
+.research-hero-metric strong{font:var(--weight-display) clamp(2.1rem,4vw,3rem)/1.1 var(--font-display);letter-spacing:-.05em;color:var(--accent-blue-dark);font-variant-numeric:tabular-nums}
+.research-hero-metric small{font-size:1rem;letter-spacing:0;color:var(--ink-muted)}
+.research-hero-metric span{font-size:var(--text-caption);color:var(--ink-display);font-weight:var(--weight-label)}
+.research-bars{display:grid;gap:9px;min-width:0}
+.research-bars p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:0;font-size:var(--text-caption);color:var(--ink-muted)}
+.research-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:var(--text-caption)}
+.research-bars>div>span{overflow-wrap:anywhere;line-height:1.35;color:var(--ink-display)}
+.research-bars strong{font-variant-numeric:tabular-nums;color:var(--ink-display);white-space:nowrap}
+.research-bars i{grid-column:1/-1;background:var(--surface-muted);height:8px;border-radius:4px;overflow:hidden}
+.research-bars b{display:block;height:100%;border-radius:4px;background:var(--ink-subtle)}
+.research-bars b.candidate{background:var(--accent-blue)}
+.research-context{margin:0}.research-implication{margin:0;border-left:2px solid var(--accent-blue);padding-left:10px;font-size:var(--text-body-sm);line-height:1.45;color:var(--ink-display)}
+.research-image{height:142px;overflow:hidden;border-radius:10px;background:#131619;display:grid;place-items:center}
+.research-image img{display:block;height:100%;width:100%;object-fit:contain}
+.research-diagram{display:flex;align-items:stretch;gap:8px;min-height:142px}
+.research-diagram>div{flex:1;min-width:0;border:1px solid var(--border-subtle);border-radius:10px;background:var(--surface-subtle);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;overflow-wrap:anywhere}
+.research-diagram strong{font-family:var(--font-display);font-size:1rem;color:var(--ink-display)}
+.research-diagram small{font-size:var(--text-caption);color:var(--ink-muted);line-height:1.35}
+.research-mark{color:var(--accent-blue-dark);font-size:1.35rem;line-height:1;font-weight:var(--weight-heading)}
+.decision-diagram{align-items:center}.decision-diagram>div{align-self:stretch}.decision-diagram>span{font-size:var(--text-caption);color:var(--ink-muted)}
+.research-action{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding-top:8px;border-top:1px solid var(--border-subtle);text-decoration:none;font-weight:var(--weight-heading);font-size:var(--text-body-sm);color:var(--accent-blue-dark)}
+.research-action:hover{text-decoration:underline;text-underline-offset:3px}
+.research-action:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+.research-pending{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--border-subtle);padding-top:12px;font-size:var(--text-caption);color:var(--ink-muted)}
+.research-pending strong{color:var(--ink-display)}
+@media(max-width:1050px){.research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-card,.research-card--lead{grid-column:auto}.research-card:last-child:nth-child(odd){grid-column:1/-1}.research-card:last-child:nth-child(odd) .research-diagram{min-height:96px}}
+@media(max-width:640px){.research-grid{grid-template-columns:minmax(0,1fr);gap:10px}.research-card,.research-card--lead{padding:16px;gap:9px}.research-card:last-child:nth-child(odd){grid-column:auto}.research-summary{gap:7px;padding:12px 0}.research-summary>div{padding-inline:7px}.research-summary strong{font-size:1.8rem}.research-summary span{overflow-wrap:anywhere}.research-image{height:180px}.research-diagram{min-height:94px}.research-pending{display:grid}.research-hero-metric{padding-block:3px}}
+ 
+/* Section boundaries and metric hierarchy, shared by the library and homepage. */
+.research-hub{gap:20px}
+.research-overview{background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);padding:16px 20px;display:grid;gap:10px}
+.research-summary{border:0;padding:0;gap:14px}
+.research-summary>div{border-color:var(--proof-divider)}
+.research-summary strong{color:var(--proof-ink)}
+.research-summary span,.research-overview .research-scope{color:var(--proof-muted)}
+.research-overview .research-scope{border-top:1px solid var(--proof-divider);padding-top:10px;margin:0}
+.research-band{min-width:0;display:grid;gap:14px;padding:18px;border:1px solid var(--section-divider);border-radius:var(--radius-lg)}
+.research-band--featured{background:var(--section-band);border-top:3px solid var(--accent-blue)}
+.research-band--secondary{background:var(--section-band-secondary)}
+.research-band-heading{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.research-band-heading strong{font:var(--weight-heading) 1.15rem/1.3 var(--font-display);color:var(--ink-display)}
+.research-band-heading span{font-size:var(--text-caption);color:var(--ink-muted)}
+.research-grid--featured{grid-template-columns:repeat(2,minmax(0,1fr))}
+.research-grid--secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.research-grid .research-card{grid-column:auto;border:1px solid var(--section-divider);box-shadow:var(--shadow-sm)}
+.research-grid--featured .research-card{padding:18px;gap:12px}
+.research-hero-metric{background:var(--section-evidence);border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 14px}
+.research-implication{background:var(--section-band-secondary);border:0;border-radius:var(--radius-sm);padding:10px 12px}
+.research-action{border-color:var(--section-divider)}
+.research-pending{background:var(--section-band-secondary);border:1px dashed var(--section-divider);border-radius:var(--radius-sm);padding:10px 14px}
+@media(max-width:1050px){.research-grid--secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:640px){.research-hub{gap:14px}.research-overview{padding:14px 12px}.research-summary{gap:6px}.research-summary>div{padding-inline:6px}.research-band{padding:10px;gap:10px}.research-band-heading span{display:none}.research-grid--featured,.research-grid--secondary{grid-template-columns:minmax(0,1fr)}.research-grid .research-card,.research-grid--featured .research-card{padding:13px;gap:9px}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:auto}.research-hero-metric{padding:10px 12px}}
+</style>

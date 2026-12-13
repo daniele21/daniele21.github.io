@@ -412,7 +412,8 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
 
       const navRect = nav.getBoundingClientRect();
       const linkRect = activeLink.getBoundingClientRect();
-      const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+      // Active navigation must be visible immediately, including narrow phones.
+      const behavior = 'instant' as ScrollBehavior;
 
       if (mobileNavigation.matches) {
         const currentRelativeLeft = linkRect.left - navRect.left + nav.scrollLeft;

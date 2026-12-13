@@ -13,6 +13,7 @@ interface Track {
 
 interface Props {
   tracks: Track[];
+  standalone?: boolean;
 }
 
 import '../../styles/redactguardInsights.css';
@@ -32,7 +33,7 @@ if (imageManifest) {
 }
 const imageResultUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/manifest.json';
 
-const { tracks } = Astro.props;
+const { tracks, standalone = false } = Astro.props;
 const sortedTracks = tracks.map(track => track.id === 'image-generation' && imageManifest ? {
   ...track, status: 'PARTIAL PUBLIC EVIDENCE', resultUrl: imageResultUrl,
   question: 'Can a local two-stage pipeline produce useful high-resolution imagery?',
@@ -55,7 +56,7 @@ const selectorLabelFor = (track: Track) => {
 };
 ---
 
-<div class="experiment-explorer" data-experiment-explorer>
+<div class="experiment-explorer" data-experiment-explorer data-standalone={standalone ? "true" : "false"}>
   <div class="experiment-index-heading">
     <div>
       <h3>Benchmarks</h3>
@@ -115,7 +116,7 @@ const selectorLabelFor = (track: Track) => {
     </div>
   </div>
 
-  {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} />}
+  {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} standalone={standalone} />}
   <section data-inference-evidence hidden aria-label="Inference efficiency evidence"><InferenceEvidencePreview/></section>
   <section class="evidence-panel" aria-live="polite" aria-label="Selected experiment evidence" data-standard-evidence>
     <div class="evidence-panel__loading" data-evidence-loading hidden>
@@ -452,7 +453,7 @@ const selectorLabelFor = (track: Track) => {
 
             <p data-mcb-snapshot-date></p>
             <p data-mcb-partial-note></p>
-            <p>Aggregate quality is reported by the published Model Capability Benchmark. The headline cohort matches host CPU, memory, full core capability coverage, benchmark signatures, sample counts and primary metrics. Latency is the reported median (p50); runtimes and generation configurations can differ, and not every task has timing data.</p>
+            <p>Aggregate quality in this detailed explorer is the original benchmark-entry score reported by the published Model Capability Benchmark. The main Pareto chart uses category-weighted scores. The headline cohort matches host CPU, memory, full core capability coverage, benchmark signatures, sample counts and primary metrics. Latency is the reported median (p50); runtimes and generation configurations can differ, and not every task has timing data.</p>
             <p>These figures describe the published snapshot, not a controlled hardware-normalized leaderboard. Use the linked source for benchmark signatures, tasks and reproducibility details.</p>
           </div>
         </details>
@@ -499,6 +500,7 @@ const selectorLabelFor = (track: Track) => {
       const inferencePanel = root.querySelector('[data-inference-evidence]');
       let imageReady = false;
       let requestId = 0;
+      let hasSelected = false;
 
       const setHidden = (node, hidden) => {
         if (node instanceof HTMLElement) node.hidden = hidden;
@@ -577,8 +579,8 @@ const selectorLabelFor = (track: Track) => {
           const key = pointKey(point);
           if (key === pointKey(cohort?.highest)) return {role:'COHORT QUALITY',insight:'Highest quality in the matched local cohort.'};
           if (key === pointKey(cohort?.fastest)) return {role:'COHORT LATENCY',insight:'Lowest observed p50 in the matched local cohort.'};
-          if (cohortKeys.has(key)) return {role:'MATCHED COHORT',insight:'Same full core capability coverage and host.'};
-          if (point.coverage_complete !== true) return {role:'PARTIAL COVERAGE',insight:'Observed score only. Excluded from the full-cohort comparison.'};
+          if (cohortKeys.has(key)) return {role:'MATCHED COHORT',insight:'Same benchmark entries and host.'};
+          if (point.coverage_complete !== true) return {role:'DIFFERENT BENCHMARK COVERAGE',insight:'Published benchmark-level score. Excluded from the strict six-entry cohort, not necessarily missing a category.'};
           return {role:'OBSERVED SCORE',insight:'Different benchmark or execution cohort; not a common ranking.'};
         };
 
@@ -621,7 +623,7 @@ const selectorLabelFor = (track: Track) => {
           model.textContent = shortModel(point.model_key);
           const explanation = document.createElement('span');
           explanation.className = 'mcb-model-card__insight';
-          explanation.textContent = insight + (point.coverage != null ? ' ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases.' : '');
+          explanation.textContent = insight + (point.coverage != null ? ' ' + point.coverage + '/' + point.total_coverage + ' benchmark entries · ' + point.case_count + ' cases.' : '');
           identity.append(model, explanation);
 
           const metrics = document.createElement('span');
@@ -673,7 +675,7 @@ const selectorLabelFor = (track: Track) => {
           point.qualityNumber.toFixed(1) + ' / 100 quality · ' +
             formatSeconds(point.latencyNumber) + ' p50 · ' +
             (point.deployment === 'api' ? 'API' : 'Local') +
-            (point.coverage != null ? ' · ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases' : ''),
+            (point.coverage != null ? ' · ' + point.coverage + '/' + point.total_coverage + ' benchmark entries · ' + point.case_count + ' cases' : ''),
         );
         root.querySelectorAll('[data-mcb-point]').forEach((group) => {
           const selected = group.getAttribute('data-mcb-point') === mcbState.selected;
@@ -870,14 +872,14 @@ const selectorLabelFor = (track: Track) => {
         setText('[data-mcb-run-count]', String(data.source?.published_runs ?? '—'));
         setText('[data-mcb-snapshot-date]', 'Published ' + formattedDate + ' · ' + models.length + ' model configurations · ' + cells.length + ' current evaluation cells · ' + (data.source?.published_runs ?? '—') + ' historical runs.');
         const partial = (data.decision?.model_summaries || []).filter(model => !model.quality_coverage_complete);
-        setText('[data-mcb-partial-note]', partial.length + ' model configurations have incomplete capability coverage and are not eligible for the full-cohort headline. Their observed results remain available in the explorer.');
+        setText('[data-mcb-partial-note]', partial.length + ' model configurations have different benchmark-entry coverage and are not eligible for the strict headline cohort. Their observed results remain available in the explorer.');
         const rows = root.querySelector('[data-mcb-cohort-rows]');
         const template = root.querySelector('[data-mcb-cohort-template]');
         rows?.replaceChildren();
         setHidden(root.querySelector('[data-mcb-cohort-empty]'), Boolean(cohort));
         if (cohort && rows instanceof HTMLElement && template instanceof HTMLTemplateElement) {
           const sameWinner = cohort.highest.model_signature === cohort.fastest.model_signature;
-          setText('[data-mcb-cohort-scope]', cohort.hardware + ' · ' + cohort.capabilities + '/' + cohort.capabilities + ' capabilities · ' + cohort.cases + ' cases/model');
+          setText('[data-mcb-cohort-scope]', cohort.hardware + ' · ' + cohort.capabilities + '/' + cohort.capabilities + ' benchmark entries · ' + cohort.cases + ' cases/model');
           setText('[data-readout-title]', sameWinner
             ? shortModel(cohort.highest.model_key) + ' leads this matched local cohort.'
             : cohort.latencyRatio.toFixed(1) + '× lower observed p50, ' + cohort.qualityGap.toFixed(1) + ' points less quality.');
@@ -1366,6 +1368,7 @@ const selectorLabelFor = (track: Track) => {
       };
 
       const selectTab = async (tab) => {
+        hasSelected = true;
         const index = tabs.indexOf(tab);
         if (mobileSelector instanceof HTMLSelectElement) mobileSelector.value = String(index);
         if (experimentPosition) experimentPosition.textContent =
@@ -1496,7 +1499,20 @@ const selectorLabelFor = (track: Track) => {
         tabs.find((tab) => tab instanceof HTMLButtonElement && tab.getAttribute('aria-selected') === 'true') ??
         tabs.find((tab) => tab instanceof HTMLButtonElement && Boolean(tab.dataset.resultUrl)) ??
         tabs[0];
-      if (initial instanceof HTMLButtonElement) selectTab(initial);
+      const workbench = root.closest('details[data-research-workbench]');
+      if (workbench instanceof HTMLDetailsElement) {
+        if (requestedTrack || window.location.hash === '#research-workbench') workbench.open = true;
+        if (workbench.open) {
+          if (initial instanceof HTMLButtonElement) selectTab(initial);
+        } else {
+          const startOnOpen = () => {
+            if (!workbench.open) return;
+            workbench.removeEventListener('toggle', startOnOpen);
+            if (!hasSelected && initial instanceof HTMLButtonElement) selectTab(initial);
+          };
+          workbench.addEventListener('toggle', startOnOpen);
+        }
+      } else if (initial instanceof HTMLButtonElement) selectTab(initial);
     });
   };
 
@@ -4694,4 +4710,24 @@ const selectorLabelFor = (track: Track) => {
     .mcb-story .benchmark-highlights.mcb-cohort-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
     .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-top:0;border-left:1px solid var(--border-subtle)}
   }
+  /* Dedicated research pages: no second research selector or nested dashboard frame. */
+  .experiment-explorer[data-standalone="true"] .experiment-index-heading,
+  .experiment-explorer[data-standalone="true"] .experiment-mobile-chooser,
+  .experiment-explorer[data-standalone="true"] .experiment-rail-guide,
+  .experiment-explorer[data-standalone="true"] .experiment-selector-wrap{display:none}
+  .experiment-explorer[data-standalone="true"] .evidence-panel{border:0;background:transparent;box-shadow:none;padding:0}
+  .experiment-explorer[data-standalone="true"] .evidence-panel__result{padding:0}
+  .experiment-explorer[data-standalone="true"] .evidence-panel__header h3{font-size:clamp(1.18rem,2vw,1.5rem)}
+  .experiment-explorer[data-standalone="true"] .evidence-takeaway{margin-top:14px;border:0;border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-md) var(--radius-md) 0}
+  .experiment-explorer[data-standalone="true"] .mcb-highlights-heading p{display:block}
+  .experiment-explorer[data-standalone="true"] .mcb-story .benchmark-highlights.mcb-cohort-rows{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-left:0;border-top:1px solid var(--border-subtle)}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{grid-template-areas:"name score" "label latency" "bar bar";padding:14px 16px}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row>.mcb-cohort-latency{text-align:right}
+  .experiment-explorer[data-standalone="true"] .mcb-highlights-viewport{overflow:visible}
+  .experiment-explorer[data-standalone="true"] .rg-dataset-picker{display:flex;flex-wrap:wrap;overflow:visible;gap:8px}
+  .experiment-explorer[data-standalone="true"] :global(.rg-dataset-pill){white-space:normal;min-height:44px}
+  @media(max-width:640px){.experiment-explorer[data-standalone="true"] .evidence-panel__header{gap:4px}.experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{padding:12px}}
+  :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header h3,
+  :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header p{display:none}
 </style>
