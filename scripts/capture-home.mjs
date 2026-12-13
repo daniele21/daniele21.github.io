@@ -15,6 +15,8 @@ const viewports = [
 
 // Exercise the actual control presented at each viewport (native select on phones).
 const selectExperiment = async (page, id) => {
+  const workbench = page.locator('[data-research-workbench]');
+  if (!(await workbench.evaluate(el=>el.open))) await workbench.locator('> summary').click();
   const tab = page.locator('[data-experiment-tab][data-track-id="' + id + '"]');
   if (await tab.isVisible()) {
     await tab.click();
@@ -438,6 +440,12 @@ try {
       try {
         await page.goto(baseUrl + '/?theme=' + theme, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts?.ready);
+        const hub = page.locator('[data-research-hub]');
+        const workbench = page.locator('[data-research-workbench]');
+        if (await workbench.evaluate(el=>el.open)) throw new Error('Research explorer must be closed by default');
+        if (await hub.locator('[data-research-card]').count() !== 5) throw new Error('Missing published research track');
+        await hub.screenshot({path:path.join(outputDir,'research-hub__'+viewport.name+'__'+theme+'.png')});
+        await workbench.locator('> summary').click();
         const stage = page.locator('#evidence .experiment-explorer');
         await stage.scrollIntoViewIfNeeded();
         await page.waitForFunction(() => {

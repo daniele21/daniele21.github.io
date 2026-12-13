@@ -363,9 +363,9 @@ export const landingData: LandingPageData = {
 
   measureStage: {
     kicker: '04 MEASURE',
-    title: 'Test the assumptions, not just the demo.',
+    title: 'Evidence over assumptions.',
     intro:
-      'Reproducible benchmarks turn architecture choices into evidence: what works, how well, and at what cost.',
+      'What AI systems can actually do, where they perform best, and where their limits are.',
     systems: [
       {
         id: 'experiments',

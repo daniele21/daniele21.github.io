@@ -112,6 +112,10 @@ try {
           assert.equal(logoStatus.length,7);
           assert.ok(logoStatus.every(img=>img.width>0),'Broken catalog logo: '+JSON.stringify(logoStatus));
           snapshot.logoStatus=logoStatus;
+          const workbench=page.locator('[data-research-workbench]');
+          assert.ok(!(await workbench.evaluate(el=>el.open)),'Research explorer closed by default');
+          assert.equal(await page.locator('[data-research-card]').count(),5);
+          await workbench.locator('> summary').tap();
           await page.locator('[data-evidence-result]').waitFor({state:'visible'});
           const metricLabels=await page.locator('.mcb-story .highlight > strong').evaluateAll(els=>els.map(el=>el.innerText.trim()));
           assert.ok(expectedMcb,'A reviewed matched cohort must be present');
@@ -127,6 +131,7 @@ try {
             const url=new URL(await page.locator('[data-experiment-tab][data-track-id="model-capability"]').getAttribute('data-result-url'),page.url()).href;
             await page.route(url,route=>route.abort());
             await page.reload({waitUntil:'networkidle'});
+            await workbench.locator('> summary').tap();
             await page.locator('[data-evidence-error]').waitFor({state:'visible'});
             assert.ok(await page.locator('[data-evidence-error-source]').getAttribute('href'));
             await page.unroute(url);
@@ -134,6 +139,7 @@ try {
             await page.locator('[data-evidence-result]').waitFor({state:'visible'});
           }
         }
+        if(await page.locator('[data-research-workbench]').evaluate(el=>el.open)) await page.locator('[data-research-workbench] > summary').click();
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.screenshot({path:path.join(output,width+'-'+theme+'-home.png'),fullPage:true});
         await page.locator('#latest').screenshot({path:path.join(output,width+'-'+theme+'-research.png')});

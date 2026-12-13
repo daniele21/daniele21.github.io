@@ -1496,7 +1496,20 @@ const selectorLabelFor = (track: Track) => {
         tabs.find((tab) => tab instanceof HTMLButtonElement && tab.getAttribute('aria-selected') === 'true') ??
         tabs.find((tab) => tab instanceof HTMLButtonElement && Boolean(tab.dataset.resultUrl)) ??
         tabs[0];
-      if (initial instanceof HTMLButtonElement) selectTab(initial);
+      const workbench = root.closest('details[data-research-workbench]');
+      if (workbench instanceof HTMLDetailsElement) {
+        if (requestedTrack || window.location.hash === '#research-workbench') workbench.open = true;
+        if (workbench.open) {
+          if (initial instanceof HTMLButtonElement) selectTab(initial);
+        } else {
+          const startOnOpen = () => {
+            if (!workbench.open) return;
+            workbench.removeEventListener('toggle', startOnOpen);
+            if (initial instanceof HTMLButtonElement) selectTab(initial);
+          };
+          workbench.addEventListener('toggle', startOnOpen);
+        }
+      } else if (initial instanceof HTMLButtonElement) selectTab(initial);
     });
   };
 

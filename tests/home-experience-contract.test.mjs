@@ -481,3 +481,16 @@ test('research highlights use an isolated Deep Navy palette in both themes', () 
   assert.match(highlights, /published && <time class="lab-date" datetime="2026-12"/);
   assert.match(highlights, /\.lab-feature\{border-color:var\(--lab-feature-border\);display:grid;grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.18fr\)/);
 });
+
+
+test('MEASURE research overview precedes the opt-in benchmark explorer and derives figures from evidence', () => {
+  const stage = read('src/components/landing/EvidenceStage.astro');
+  const hub = read('src/components/landing/ResearchHub.astro');
+  assert.ok(stage.indexOf('<ResearchHub tracks=') < stage.indexOf('<details class="research-workbench"'));
+  assert.match(stage, /<details class="research-workbench" data-research-workbench id="research-workbench">/);
+  assert.match(hub, /selectLatestLocalCohort\(overview\)/);
+  assert.match(hub, /summary\.pairedGain/);
+  assert.match(hub, /overview\.source\.published_runs/);
+  assert.match(hub, /data-research-card="image-generation"/);
+  assert.match(hub, /No published results yet/);
+});

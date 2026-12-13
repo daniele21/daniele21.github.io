@@ -2,6 +2,7 @@
 /** Plane 04: reproducible experiments / MEASURE. */
 import { landingData } from '../../content/locales/en/landing';
 import StageRail from './StageRail.astro';
+import ResearchHub from './ResearchHub.astro';
 import ExperimentResultsExplorer from './ExperimentResultsExplorer.astro';
 
 const { measureStage } = landingData;
@@ -20,11 +21,14 @@ const experiments = measureStage.systems[0];
     <div class="stage-layout evidence-layout">
       <header class="stage-copy evidence-hero">
         <p class="stage-kicker evidence-kicker"><span class="evidence-desktop-copy">{measureStage.kicker}</span><span class="evidence-mobile-copy">RESEARCH EVIDENCE</span></p>
-        <h2 id="evidence-title" class="stage-heading evidence-heading"><span class="evidence-desktop-copy">{measureStage.title}</span><span class="evidence-mobile-copy">Benchmark results</span></h2>
-        <p class="stage-intro evidence-intro"><span class="evidence-desktop-copy">{measureStage.intro}</span><span class="evidence-mobile-copy">Real measurements, with sources and limitations.</span></p>
+        <h2 id="evidence-title" class="stage-heading evidence-heading"><span class="evidence-desktop-copy">{measureStage.title}</span><span class="evidence-mobile-copy">Evidence over assumptions.</span></h2>
+        <p class="stage-intro evidence-intro"><span class="evidence-desktop-copy">{measureStage.intro}</span><span class="evidence-mobile-copy">What AI systems can actually do, measured on real workloads.</span></p>
       </header>
 
       <div class="experiments-surface">
+        <ResearchHub tracks={experiments.tracks || []} />
+        <details class="research-workbench" data-research-workbench id="research-workbench">
+          <summary><span><strong>Open the benchmark explorer</strong><small>All measurements, interactive comparisons and methodology</small></span><span class="workbench-chevron" aria-hidden="true">+</span></summary>
         <div class="experiments-toolbar">
           <div class="experiments-toolbar__context">
             <span class="experiments-toolbar__eyebrow">{experiments.title}</span>
@@ -38,6 +42,7 @@ const experiments = measureStage.systems[0];
         </div>
 
         <ExperimentResultsExplorer tracks={experiments.tracks || []} />
+        </details>
       </div>
     </div>
   </div>
@@ -218,4 +223,15 @@ const experiments = measureStage.systems[0];
     .evidence-intro{margin-top:7px}
     .experiments-toolbar{display:none}
   }
+  .research-workbench{margin-top:20px;min-width:0;scroll-margin-top:calc(var(--header-height) + 18px);border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:0 16px}
+  .research-workbench>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;cursor:pointer;padding:12px 0;color:var(--ink-display)}
+  .research-workbench>summary::-webkit-details-marker{display:none}
+  .research-workbench>summary>span:first-child{display:grid;gap:4px}
+  .research-workbench>summary strong{font-size:1rem;font-family:var(--font-display)}
+  .research-workbench>summary small{font-size:var(--text-caption);color:var(--ink-muted)}
+  .workbench-chevron{font-size:1.45rem;color:var(--accent-blue-dark)}
+  .research-workbench[open]>.workbench-chevron,.research-workbench[open]>summary .workbench-chevron{transform:rotate(45deg)}
+  .research-workbench[open]{padding-bottom:18px}
+  .research-workbench[open]>summary{border-bottom:1px solid var(--border-subtle);margin-bottom:16px}
+  @media(max-width:640px){.research-workbench{padding-inline:10px}.research-workbench>summary{padding-inline:4px}}
 </style>
