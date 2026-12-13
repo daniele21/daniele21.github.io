@@ -44,3 +44,14 @@
   .method-journey #evidence .ig-compare{padding:10px}
   .about-signal-section{border-top:0}
 }
+
+/* Phone editorial density: content, not a smaller desktop. */
+@media(max-width:640px){
+ .method-journey #evidence,.method-journey #strategy{padding-block:20px}
+ .method-journey #infrastructure{padding:20px 0 8px}.method-journey #applications{padding:8px 0 16px}
+ .method-journey .stage-shell .plane-layout,.method-journey .stage-shell .evidence-layout{gap:10px}
+ .mobile-section-title{font-size:1.45rem;margin-bottom:6px}
+ .method-journey #evidence .evidence-kicker{display:none}
+ .method-journey #evidence .evidence-heading{font-size:1.45rem}
+ .method-journey #evidence .evidence-intro{font-size:.9375rem}
+}

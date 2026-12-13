@@ -22,11 +22,11 @@ const experiments = measureStage.systems[0];
       <header class="stage-copy evidence-hero">
         <p class="stage-kicker evidence-kicker"><span class="evidence-desktop-copy">{measureStage.kicker}</span><span class="evidence-mobile-copy">RESEARCH EVIDENCE</span></p>
         <h2 id="evidence-title" class="stage-heading evidence-heading"><span class="evidence-desktop-copy">{measureStage.title}</span><span class="evidence-mobile-copy">Evidence over assumptions.</span></h2>
-        <p class="stage-intro evidence-intro"><span class="evidence-desktop-copy">{measureStage.intro}</span><span class="evidence-mobile-copy">What AI systems can actually do, measured on real workloads.</span></p>
+        <p class="stage-intro evidence-intro"><span class="evidence-desktop-copy">{measureStage.intro}</span><span class="evidence-mobile-copy">Real experiments. Measured results.</span></p>
       </header>
 
       <div class="experiments-surface">
-        <ResearchHub tracks={experiments.tracks || []} />
+        <ResearchHub tracks={experiments.tracks || []} homepage />
         <a class="research-library-link" href={import.meta.env.BASE_URL.replace(/\/$/, "") + "/research/"}>Browse all research <span aria-hidden="true">→</span></a>
         <details class="research-workbench" data-research-workbench id="research-workbench">
           <summary><span><strong>Open the benchmark explorer</strong><small>All measurements, interactive comparisons and methodology</small></span><span class="workbench-chevron" aria-hidden="true">+</span></summary>
@@ -248,4 +248,5 @@ const experiments = measureStage.systems[0];
 .evidence-intro{font-size:var(--text-body-sm);margin-top:8px}
 @media(max-width:980px){.evidence-stage{--plane-rail-inset:30px;padding:30px 0}.evidence-layout{padding-left:42px;padding-right:24px;gap:16px}}
 @media(max-width:640px){.evidence-layout{padding:0}}
+@media(max-width:640px){.evidence-stage .research-workbench{margin-top:8px}.evidence-stage .research-workbench>summary{min-height:48px;padding:8px 4px}.evidence-stage .research-workbench>summary small{display:none}.research-library-link{margin-top:8px;min-height:44px}}
 </style>

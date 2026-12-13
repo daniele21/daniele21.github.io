@@ -7,8 +7,8 @@ import { researchTracks } from '../../content/research/researchTracks';
 import { summary, scope } from '../../content/research/inferenceEfficiency';
 
 interface Track { id?: string; title: string; resultUrl?: string }
-interface Props { tracks: Track[] }
-const { tracks } = Astro.props;
+interface Props { tracks: Track[]; homepage?: boolean }
+const { tracks, homepage=false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (id: string) => base + '/research/' + (researchTracks.find(t=>t.id===id)?.slug || id) + '/';
 const cohort = selectLatestLocalCohort(overview);
@@ -24,12 +24,12 @@ const pretty = (key:string) => key.replace(/^lfm2\.5-(\d+b)(?:-a\d+b)?-.*/i,'LFM
 const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
 const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 ---
-<div class="research-hub" data-research-hub>
+<div class:list={['research-hub',homepage&&'research-hub--home']} data-research-hub>
   <div class="research-overview" data-evidence-surface="proof">
   <div class="research-summary" aria-label="Published research scope">
-    <div><strong>{published.length}</strong><span>Research tracks with evidence</span></div>
-    <div><strong>{overview.source.published_models}</strong><span>Model configurations tested</span></div>
-    <div><strong>{overview.source.published_runs}</strong><span>Published benchmark runs</span></div>
+    <div><strong>{published.length}</strong><span><span class="research-long-label">Research tracks with evidence</span><span class="research-short-label">Research tracks</span></span></div>
+    <div><strong>{overview.source.published_models}</strong><span><span class="research-long-label">Model configurations tested</span><span class="research-short-label">Model configs</span></span></div>
+    <div><strong>{overview.source.published_runs}</strong><span><span class="research-long-label">Published benchmark runs</span><span class="research-short-label">Benchmark runs</span></span></div>
   </div>
   <p class="research-scope">Model and run counts: Model Capability Benchmark · {date} snapshot.</p>
   </div>
@@ -47,7 +47,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
         <div><span>Korgis Native · M6-tuned</span><strong>{summary.after}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+Number(summary.after)/maxThroughput*100+'%'}></b></i></div>
       </div>
       <p class="research-context">{summary.n} matched pairs · {scope}. Mean includes two slow baseline trials.</p>
-      <a class="research-action" href={base+'/research/inference-efficiency/'}>Explore inference research <span aria-hidden="true">→</span></a>
+      <a class="research-action" href={base+'/research/inference-efficiency/'} aria-label="Explore inference research"><span class="research-long-label">Explore inference research</span><span aria-hidden="true">→</span></a>
     </article>
     <article class="research-card research-card--lead" data-research-card="model-capability">
       <p class="research-topic">MODEL CAPABILITY</p>
@@ -61,7 +61,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
         <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. '}</p>
         <p class="research-context">{cohort.hardware} · {cohort.capabilities} benchmark entries · {cohort.cases} cases/model. Runtime configurations differ.</p>
       </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
-      <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
+      <a class="research-action" href={href('model-capability')} aria-label="Compare measured models"><span class="research-long-label">Compare measured models</span><span aria-hidden="true">→</span></a>
     </article>
   </div>
   </section>
@@ -74,7 +74,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <div class="research-image"><img src={base+'/evidence/image-generation/v1/'+poster} alt="Real local image super-resolution comparison from the published experiment" loading="lazy" decoding="async" width="432" height="540"/></div>
       <p class="research-description">Compare native output, Lanczos and generative enhancement on five selected examples.</p>
       <p class="research-context">Visual evidence · not a measured quality ranking.</p>
-      <a class="research-action" href={href('image-generation')}>Inspect visual evidence <span aria-hidden="true">→</span></a>
+      <a class="research-action" href={href('image-generation')} aria-label="Inspect visual evidence"><span class="research-long-label">Inspect visual evidence</span><span aria-hidden="true">→</span></a>
     </article>}
     <article class="research-card" data-research-card="redactguard-local-anonymization">
       <p class="research-topic">PRIVACY ENGINEERING</p>
@@ -85,7 +85,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       </div>
       <p class="research-description">Evaluate local anonymization across published datasets, including inference failures.</p>
       <p class="research-context">Dataset-specific evidence · no universal privacy guarantee.</p>
-      <a class="research-action" href={href('redactguard-local-anonymization')}>Explore privacy results <span aria-hidden="true">→</span></a>
+      <a class="research-action" href={href('redactguard-local-anonymization')} aria-label="Explore privacy results"><span class="research-long-label">Explore privacy results</span><span aria-hidden="true">→</span></a>
     </article>
     <article class="research-card" data-research-card="jev-vs-llm-routing">
       <p class="research-topic">DECISION SYSTEMS</p>
@@ -97,7 +97,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       </div>
       <p class="research-description">Compare intent classification and explore separate local routing benchmarks.</p>
       <p class="research-context">Partial evidence · distinct benchmark suites.</p>
-      <a class="research-action" href={href('jev-vs-llm-routing')}>Explore decision benchmarks <span aria-hidden="true">→</span></a>
+      <a class="research-action" href={href('jev-vs-llm-routing')} aria-label="Explore decision benchmarks"><span class="research-long-label">Explore decision benchmarks</span><span aria-hidden="true">→</span></a>
     </article>
   </div>
   </section>
@@ -170,4 +170,26 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 .research-pending{background:var(--section-band-secondary);border:1px dashed var(--section-divider);border-radius:var(--radius-sm);padding:10px 14px}
 @media(max-width:1050px){.research-grid--secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:640px){.research-hub{gap:14px}.research-overview{padding:14px 12px}.research-summary{gap:6px}.research-summary>div{padding-inline:6px}.research-band{padding:10px;gap:10px}.research-band-heading span{display:none}.research-grid--featured,.research-grid--secondary{grid-template-columns:minmax(0,1fr)}.research-grid .research-card,.research-grid--featured .research-card{padding:13px;gap:9px}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:auto}.research-hero-metric{padding:10px 12px}}
+.research-short-label{display:none}
+@media(max-width:640px){
+.research-hub--home{gap:8px}
+.research-hub--home .research-overview{padding:10px 8px;gap:6px}
+.research-hub--home .research-summary{padding:0;gap:4px}
+.research-hub--home .research-summary strong{font-size:1.5rem}
+.research-hub--home .research-summary span{font-size:.875rem;line-height:1.3}
+.research-hub--home .research-long-label{display:none}.research-hub--home .research-short-label{display:inline}
+.research-hub--home .research-scope{font-size:.875rem;padding-top:6px}
+.research-hub--home .research-band{padding:0;border:1px solid var(--section-divider);border-radius:8px;gap:0;overflow:hidden;background:var(--surface-card)}
+.research-hub--home .research-band-heading{padding:8px 12px;border-bottom:1px solid var(--section-divider);background:var(--section-band)}
+.research-hub--home .research-band-heading strong{font-size:.875rem}
+.research-hub--home .research-grid{gap:0}
+.research-hub--home .research-grid .research-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto;gap:3px 8px;position:relative;padding:10px 10px 10px 12px;border:0;border-bottom:1px solid var(--section-divider);border-radius:0;box-shadow:none;background:var(--surface-card)}
+.research-hub--home .research-grid .research-card:last-child{border-bottom:0}
+.research-hub--home .research-topic{grid-column:1;font-size:.875rem;letter-spacing:0}
+.research-hub--home .research-card h3{grid-column:1;font-size:1rem;line-height:1.3;margin:0}
+.research-hub--home .research-card :is(.research-description,.research-hero-metric,.research-bars,.research-context,.research-implication,.research-image,.research-diagram){display:none}
+.research-hub--home .research-action{grid-column:2;grid-row:1/3;min-height:44px;justify-content:center;align-self:stretch;border:0;margin:0;padding:0}
+.research-hub--home .research-action:after{content:'';position:absolute;inset:0}
+.research-hub--home .research-pending{padding:8px 12px;font-size:.875rem}
+}
 </style>

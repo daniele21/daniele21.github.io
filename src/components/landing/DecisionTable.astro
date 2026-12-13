@@ -82,26 +82,19 @@ const modes: DeploymentMode[] = [
 ---
 
 <div class="mobile-method" data-mobile-method>
-  <p class="mobile-section-kicker">THE METHOD</p>
-  <h2 class="mobile-section-title">From a workload to evidence.</h2>
-  <p class="mobile-section-intro">A practical loop: decide where AI belongs, build the runtime, test in products and measure the result.</p>
+  <h2 class="mobile-section-title">How I work</h2>
   <nav class="mobile-method-steps" aria-label="Research methodology">
-    <a href="#strategy"><span>01</span><strong>Decide</strong><small>Workload &amp; constraints</small></a>
-    <a href="#infrastructure"><span>02</span><strong>Build</strong><small>Reusable infrastructure</small></a>
-    <a href="#applications"><span>03</span><strong>Test</strong><small>Real applications</small></a>
-    <a href="#evidence"><span>04</span><strong>Measure</strong><small>Reproducible evidence</small></a>
+    <a href="#strategy"><span>01</span><strong>Decide</strong></a>
+    <a href="#infrastructure"><span>02</span><strong>Build</strong></a>
+    <a href="#applications"><span>03</span><strong>Test</strong></a>
+    <a href="#evidence"><span>04</span><strong>Measure</strong></a>
   </nav>
-  <div class="research-questions" data-research-questions>
-  <h3>The questions driving my research</h3>
-  <div class="question-grid">
-    {researchQuestions.map((question,index)=><div class="research-question"><span aria-hidden="true">0{index+1}</span><p>{question}</p></div>)}
-  </div>
-</div>
+  <p class="mobile-decision-brief">Privacy, capability and performance guide my choices.</p>
   <h3 class="mobile-mode-heading">Where should AI run?</h3>
   <div class="mobile-mode-list">
     {modes.map(mode => (
       <details>
-        <summary><span><strong>{mode.name}</strong><small>{mode.headline}</small></span><span class="mode-expand" aria-hidden="true">+</span></summary>
+        <summary><span><strong>{mode.name}</strong><small>{mode.id==='local'?'Privacy & control':mode.id==='hybrid'?'Local + cloud':'Capability & scale'}</small></span><span class="mode-expand" aria-hidden="true">+</span></summary>
         <div class="mobile-mode-detail">
           <p>{mode.description}</p>
           <dl>{mode.factors.map(factor => <div><dt>{factor.label}</dt><dd>{factor.value}</dd></div>)}</dl>
@@ -773,4 +766,11 @@ const modes: DeploymentMode[] = [
 .mode-detail-description{margin-bottom:8px}
 @container(max-width:700px){.question-grid{grid-template-columns:1fr;gap:8px}}
 @media(max-width:640px){.research-questions{margin:12px 0 18px;padding:12px}.question-grid{grid-template-columns:1fr;gap:8px}.mobile-mode-heading{margin-top:12px}}
+@media(max-width:640px){
+.mobile-method-steps{grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--section-divider);border-radius:8px;margin:10px 0 12px;background:var(--surface-card)}
+.mobile-method-steps a,.mobile-method-steps a:nth-child(even),.mobile-method-steps a:nth-child(n+3){min-height:54px;padding:7px 4px;gap:3px;align-content:center;justify-items:center;border:0;border-left:1px solid var(--section-divider)}
+.mobile-method-steps a:first-child{border-left:0}.mobile-method-steps strong{font-size:.875rem}.mobile-decision-brief{font-size:.875rem;line-height:1.45;color:var(--ink-muted);margin:0 0 12px}
+.mobile-mode-list summary{min-height:48px;padding:6px 0}.mobile-mode-list summary>span:first-child{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.mobile-mode-list summary strong{font-size:.95rem}.mobile-mode-list summary small{font-size:.875rem}.mobile-mode-heading{font-size:1rem}
+}
 </style>

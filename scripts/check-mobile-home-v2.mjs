@@ -115,6 +115,17 @@ try {
           const workbench=page.locator('[data-research-workbench]');
           assert.ok(!(await workbench.evaluate(el=>el.open)),'Research explorer closed by default');
           assert.equal(await page.locator('[data-research-card]').count(),5);
+          assert.equal(await page.locator('[data-research-card] .research-action:visible').count(),5);
+          assert.equal(await page.locator('[data-research-card] .research-bars:visible').count(),0,'Homepage uses compact research navigation on phones');
+          assert.equal(await page.locator('.mobile-product-preview:visible').count(),3);
+          const productDetails=page.locator('.mobile-research-details');
+          assert.ok(!(await productDetails.evaluate(el=>el.open)));
+          await productDetails.locator('summary').tap();
+          assert.equal(await productDetails.locator('.mobile-research-question:visible').count(),3);
+          await productDetails.locator('summary').tap();
+          assert.ok(!(await productDetails.evaluate(el=>el.open)));
+          assert.ok(snapshot.sectionHeights['#applications']<400,'Compact product list: '+JSON.stringify(snapshot.sectionHeights));
+          assert.ok(snapshot.sectionHeights['#evidence']<1100,'Compact research index: '+JSON.stringify(snapshot.sectionHeights));
           await workbench.locator('> summary').tap();
           await page.locator('[data-evidence-result]').waitFor({state:'visible'});
           const metricLabels=await page.locator('.mcb-story .highlight > strong').evaluateAll(els=>els.map(el=>el.innerText.trim()));

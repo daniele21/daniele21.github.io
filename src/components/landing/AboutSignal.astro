@@ -32,10 +32,11 @@ const proofPoints = [
         <h2 id="about-title">
           <span class="about-desktop-title">AI strategy. Hands-on engineering. <span>Local AI.</span></span><span class="about-mobile-title">AI strategy &amp; engineering.</span>
         </h2>
-        <p class="about-summary">
+        <p class="about-summary about-desktop-summary">
           I lead enterprise AI systems and build AI on real devices to understand what should run{' '}
           <strong>Local, Hybrid</strong> or <strong>Cloud.</strong>
         </p>
+        <p class="about-summary about-mobile-summary">I lead enterprise AI and build local AI systems.</p>
 
         <div class="about-actions">
           <a class="primary-button" href={`${baseUrl}/about`}>
@@ -439,4 +440,6 @@ const proofPoints = [
     .social-icon-btn{border:0;background:transparent;box-shadow:none}
     .proof-item,.proof-item:first-child{padding:13px 0;gap:10px}
   }
+.about-mobile-summary{display:none}
+@media(max-width:640px){.about-signal-section{padding:20px 0}.about-desktop-summary,.proof-list,.about-actions .profile-links{display:none}.about-mobile-summary{display:block;font-size:.9375rem;margin-top:8px}.about-actions{margin-top:8px}.about-content h2{font-size:1.25rem}}
 </style>
