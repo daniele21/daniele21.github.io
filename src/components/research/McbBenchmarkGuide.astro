@@ -63,7 +63,7 @@ document.querySelectorAll<HTMLElement>('[data-benchmark-guide]').forEach(root=>{
  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target as Node))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active>=0)close(root.contains(document.activeElement))});
  window.addEventListener('resize',()=>{if(active>=0)open(active,pinned)});
- window.addEventListener('scroll',()=>{if(active>=0&&matchMedia('(hover:hover) and (pointer:fine)').matches)close()},{passive:true});
+ window.addEventListener('scroll',()=>{if(active<0||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(pinned)open(active,true);else close()},{passive:true});
 });
 </script>
 <style>
