@@ -9,6 +9,20 @@ try{
  for(const width of [1440,768,430,390,320]){
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(base+'/korgis/?theme=light',{waitUntil:'domcontentloaded'});
+  const family=page.locator('[data-korgis-family]');
+  await family.waitFor({state:'visible'});
+  assert.equal(await family.locator('a').count(),2);
+  assert.match(await family.locator('[aria-current="page"]').innerText(),/Serving infrastructure/);
+  assert.match(await family.innerText(),/Inference engine research/);
+  assert.ok(await family.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.project-hero-visual').getBoundingClientRect().top),'comparison must precede hero visual');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'Korgis hero overflow '+width);
+  await page.locator('.project-hero').screenshot({path:dir+'/korgis-hero-'+width+'.png',animations:'disabled'});
+  await family.locator('a:not([aria-current])').click();
+  await page.waitForURL('**/korgis/native/');
+  assert.match(await page.locator('[data-korgis-family] [aria-current="page"]').innerText(),/Inference engine research/);
+  await page.locator('[data-korgis-family] a:not([aria-current])').click();
+  await page.waitForURL('**/korgis/');
   for(const route of ['korgis/native','research/inference-efficiency']){
    await page.goto(base+'/'+route+'/?theme=light',{waitUntil:'domcontentloaded'});
    assert.equal(await page.locator('main').count(),1);
