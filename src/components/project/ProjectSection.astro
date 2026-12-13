@@ -41,12 +41,12 @@ const titleId = `${id}-title`;
 <style>
   .project-section {
     scroll-margin-top: 68px;
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--section-divider);
     padding: clamp(58px, 7vw, 92px) 0;
   }
 
   .project-section--canvas { background: var(--surface-canvas); }
-  .project-section--subtle { background: var(--surface-subtle); }
+  .project-section--subtle { background: var(--section-band); }
 
   .project-section-shell {
     display: flex;
@@ -106,4 +106,7 @@ const titleId = `${id}-title`;
       font-size: clamp(2rem, 10vw, 2.8rem);
     }
   }
+
+  .project-section-header{border-left:3px solid var(--section-divider);padding-left:clamp(12px,2vw,22px)}
+  .project-section--subtle .project-section-header{border-left-color:var(--accent-blue)}
 </style>

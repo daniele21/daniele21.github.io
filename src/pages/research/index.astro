@@ -9,7 +9,7 @@ const experiments=landingData.measureStage.systems[0];
 <BaseLayout title="Research & Evidence — Daniele Moltisanti" description="Published local AI benchmarks, experimental findings, reproducible measurements and limitations.">
  <div class="shell research-library">
   <ResearchNavigation/>
-  <header><p>RESEARCH &amp; EVIDENCE</p><h1>Evidence over assumptions.</h1><p>Explore what local AI systems can actually do, measured on real workloads. Each study makes its findings, scope and limitations explicit.</p></header>
+  <header class="library-hero"><p>RESEARCH &amp; EVIDENCE</p><h1>Evidence over assumptions.</h1><p>Explore what local AI systems can actually do, measured on real workloads. Each study makes its findings, scope and limitations explicit.</p></header>
   <ResearchHub tracks={experiments.tracks || []}/>
   <footer><a href={base+'/#evidence'}>← Back to portfolio</a><a href={experiments.href} target="_blank" rel="noopener noreferrer">Experiments repository ↗</a></footer>
  </div>
@@ -23,4 +23,8 @@ header p:last-child{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55;color:va
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:22px;border-top:1px solid var(--border-subtle);padding-top:10px}
 footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none}
 footer a:hover{text-decoration:underline}
+ 
+.library-hero{max-width:none;padding-bottom:22px;border-bottom:1px solid var(--section-divider);margin-bottom:20px}
+.library-hero h1{max-width:850px;font-size:clamp(1.9rem,4.2vw,3rem)}
+.research-library footer{margin-top:24px;border-color:var(--section-divider)}
 </style>

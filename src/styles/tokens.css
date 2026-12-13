@@ -1,5 +1,15 @@
 :root {
   /* Palette - Light Mode Colors (Primary / Editorial White Canvas) */
+  /* Editorial hierarchy: a section boundary, a work surface and a proof accent. */
+  --section-band: #eaf0fa;
+  --section-band-secondary: #f0f3f8;
+  --section-divider: #b6c7df;
+  --section-evidence: #e7efff;
+  --proof-surface: #101e3b;
+  --proof-ink: #f4f7ff;
+  --proof-muted: #c0cde3;
+  --proof-accent: #a8e8d8;
+  --proof-divider: #425779;
   --surface-canvas: #ffffff;
   --surface-subtle: #f8fafc;
   --surface-muted: #f1f5f9;
@@ -154,6 +164,12 @@
 html[data-theme='dark'] {
   color-scheme: dark;
 
+  --section-band: #142640;
+  --section-band-secondary: #111f34;
+  --section-divider: #456185;
+  --section-evidence: #192f54;
+  --proof-surface: #203858;
+  --proof-divider: #59769b;
   --surface-canvas: #07101f;
   --surface-subtle: #0b1628;
   --surface-muted: #101d31;

@@ -53,7 +53,7 @@ for(const cap of overview.capabilities){
 }
 const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(overview.source.generated_at_utc));
 ---
-<section class="frontier" data-frontier data-groups={JSON.stringify(groups)} aria-labelledby="frontier-title">
+<section class="frontier" data-evidence-surface="featured" data-frontier data-groups={JSON.stringify(groups)} aria-labelledby="frontier-title">
  <header><div><h2 id="frontier-title">Quality vs response time</h2><p>Closer to the upper left is better. Select a point to inspect its configuration.</p></div><a href={overview.source.url} target="_blank" rel="noopener noreferrer">Snapshot · {date} ↗</a></header>
  <McbBenchmarkGuide/>
  <div class="frontier-controls"><label>View configurations <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
@@ -160,4 +160,15 @@ init();document.addEventListener('astro:page-load',init);
  .frontier-missing{font-size:var(--text-caption);color:var(--ink-muted)}
  .frontier-missing summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
  .frontier-missing li{overflow-wrap:anywhere}
+
+.frontier{background:var(--section-band);border-color:var(--section-divider);border-top:3px solid var(--accent-blue);gap:16px}
+.frontier-chart{background:var(--surface-card);border:1px solid var(--section-divider);border-radius:var(--radius-md);padding:12px}
+.frontier-inspector{background:var(--proof-surface);border:1px solid var(--proof-divider);color:var(--proof-ink);padding:16px}
+.frontier-inspector>strong,.frontier-inspector .frontier-values b{color:var(--proof-ink)}
+.frontier-inspector p,.frontier-inspector .frontier-values span,.frontier-inspector .frontier-status{color:var(--proof-muted)}
+.frontier-inspector .frontier-status[data-status=best]{color:var(--proof-accent)}
+.frontier-inspector select{background:var(--proof-surface);border-color:var(--proof-divider);color:var(--proof-ink);color-scheme:dark}
+.frontier-controls{border-block:1px solid var(--section-divider);padding-block:10px}
+.frontier-caveat{border-color:var(--section-divider)}
+@media(max-width:760px){.frontier-chart{padding:6px}.frontier-inspector{padding:12px}.frontier{gap:12px}}
 </style>

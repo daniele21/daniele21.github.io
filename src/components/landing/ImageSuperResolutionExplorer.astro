@@ -172,10 +172,11 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
   .ig-panel[data-standalone=true] .ig-heading h3{font-size:clamp(1.25rem,2vw,1.6rem)}
   .ig-panel[data-standalone=true] .ig-kicker,.ig-panel[data-standalone=true] .ig-compare small,.ig-panel[data-standalone=true] .ig-heading a,.ig-panel[data-standalone=true] .ig-watch small{font-size:var(--text-caption)}
   @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context" "watch"}}
-  .ig-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:center;gap:22px;padding:16px 22px;background:var(--surface-subtle);border:1px solid var(--border-medium);border-radius:12px;margin:12px 0 24px}
-  .ig-demo h3{font:var(--weight-display) clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display);color:var(--ink-display);margin:0}
+  .ig-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:center;gap:22px;padding:16px 22px;background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:12px;margin:12px 0 24px}
+  .ig-demo h3{font:var(--weight-display) clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display);color:var(--proof-ink);margin:0}
+  .ig-demo p{color:var(--proof-muted)}
   .ig-demo video{display:block;width:100%;max-height:500px;aspect-ratio:4/5;object-fit:contain;background:#131619;border-radius:8px}
-  .ig-demo a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+  .ig-demo a{min-height:44px;display:inline-flex;align-items:center;color:var(--proof-accent);font-weight:var(--weight-heading)}
   #ig-interactive{scroll-margin-top:calc(var(--header-height) + 18px)}
   @media(max-width:640px){.ig-demo{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.ig-demo video{max-width:340px;margin:auto}}
 </style>

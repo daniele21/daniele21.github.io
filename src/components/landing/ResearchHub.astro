@@ -25,15 +25,19 @@ const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
 const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 ---
 <div class="research-hub" data-research-hub>
+  <div class="research-overview" data-evidence-surface="proof">
   <div class="research-summary" aria-label="Published research scope">
     <div><strong>{published.length}</strong><span>Research tracks with evidence</span></div>
     <div><strong>{overview.source.published_models}</strong><span>Model configurations tested</span></div>
     <div><strong>{overview.source.published_runs}</strong><span>Published benchmark runs</span></div>
   </div>
   <p class="research-scope">Model and run counts: Model Capability Benchmark · {date} snapshot.</p>
-  <div class="research-grid">
+  </div>
+  <section class="research-band research-band--featured" data-evidence-surface="featured" aria-label="Featured research">
+  <div class="research-band-heading"><strong>Featured research</strong><span>Measured performance</span></div>
+  <div class="research-grid research-grid--featured">
     <article class="research-card research-card--lead" data-research-card="inference-efficiency">
-      <p class="research-topic">01 / Runtime engineering</p>
+      <p class="research-topic">RUNTIME ENGINEERING</p>
       <h3>Can local inference run faster?</h3>
       <p class="research-description">Optimizing Qwen4 execution without changing the model weights.</p>
       <div class="research-hero-metric"><strong>{summary.pairedGain}</strong><span>Median paired decode gain</span></div>
@@ -60,8 +64,13 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
       <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
     </article>
+  </div>
+  </section>
+  <section class="research-band research-band--secondary" data-evidence-surface="secondary" aria-label="More research">
+  <div class="research-band-heading"><strong>More research</strong><span>Visual evidence &amp; system evaluation</span></div>
+  <div class="research-grid research-grid--secondary">
     {imagePublished && <article class="research-card" data-research-card="image-generation">
-      <p class="research-topic">03 / Image generation</p>
+      <p class="research-topic">IMAGE GENERATION</p>
       <h3>From 1K to 4K, fully local.</h3>
       <div class="research-image"><img src={base+'/evidence/image-generation/v1/'+poster} alt="Real local image super-resolution comparison from the published experiment" loading="lazy" decoding="async" width="432" height="540"/></div>
       <p class="research-description">Compare native output, Lanczos and generative enhancement on five selected examples.</p>
@@ -69,7 +78,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <a class="research-action" href={href('image-generation')}>Inspect visual evidence <span aria-hidden="true">→</span></a>
     </article>}
     <article class="research-card" data-research-card="redactguard-local-anonymization">
-      <p class="research-topic">04 / Privacy engineering</p>
+      <p class="research-topic">PRIVACY ENGINEERING</p>
       <h3>Can AI protect sensitive data?</h3>
       <div class="research-diagram" aria-label="Privacy evaluation dimensions">
         <div><span class="research-mark">↑</span><strong>Recall</strong><small>Detect sensitive information</small></div>
@@ -80,7 +89,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <a class="research-action" href={href('redactguard-local-anonymization')}>Explore privacy results <span aria-hidden="true">→</span></a>
     </article>
     <article class="research-card" data-research-card="jev-vs-llm-routing">
-      <p class="research-topic">05 / Decision systems</p>
+      <p class="research-topic">DECISION SYSTEMS</p>
       <h3>Do simple decisions need an LLM?</h3>
       <div class="research-diagram decision-diagram" aria-label="Specialized and general model comparison">
         <div><strong>JEV</strong><small>Specialized decision model</small></div>
@@ -92,6 +101,7 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <a class="research-action" href={href('jev-vs-llm-routing')}>Explore decision benchmarks <span aria-hidden="true">→</span></a>
     </article>
   </div>
+  </section>
   {pending.length > 0 && <div class="research-pending"><strong>Research in progress</strong><span>{pending.map(t=>t.title.replace(' Benchmark','')).join(' · ')}</span><small>No published results yet.</small></div>}
 </div>
 <style>
@@ -136,4 +146,29 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 .research-pending strong{color:var(--ink-display)}
 @media(max-width:1050px){.research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-card,.research-card--lead{grid-column:auto}.research-card:last-child:nth-child(odd){grid-column:1/-1}.research-card:last-child:nth-child(odd) .research-diagram{min-height:96px}}
 @media(max-width:640px){.research-grid{grid-template-columns:minmax(0,1fr);gap:10px}.research-card,.research-card--lead{padding:16px;gap:9px}.research-card:last-child:nth-child(odd){grid-column:auto}.research-summary{gap:7px;padding:12px 0}.research-summary>div{padding-inline:7px}.research-summary strong{font-size:1.8rem}.research-summary span{overflow-wrap:anywhere}.research-image{height:180px}.research-diagram{min-height:94px}.research-pending{display:grid}.research-hero-metric{padding-block:3px}}
+ 
+/* Section boundaries and metric hierarchy, shared by the library and homepage. */
+.research-hub{gap:20px}
+.research-overview{background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);padding:16px 20px;display:grid;gap:10px}
+.research-summary{border:0;padding:0;gap:14px}
+.research-summary>div{border-color:var(--proof-divider)}
+.research-summary strong{color:var(--proof-ink)}
+.research-summary span,.research-overview .research-scope{color:var(--proof-muted)}
+.research-overview .research-scope{border-top:1px solid var(--proof-divider);padding-top:10px;margin:0}
+.research-band{min-width:0;display:grid;gap:14px;padding:18px;border:1px solid var(--section-divider);border-radius:var(--radius-lg)}
+.research-band--featured{background:var(--section-band);border-top:3px solid var(--accent-blue)}
+.research-band--secondary{background:var(--section-band-secondary)}
+.research-band-heading{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.research-band-heading strong{font:var(--weight-heading) 1.15rem/1.3 var(--font-display);color:var(--ink-display)}
+.research-band-heading span{font-size:var(--text-caption);color:var(--ink-muted)}
+.research-grid--featured{grid-template-columns:repeat(2,minmax(0,1fr))}
+.research-grid--secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.research-grid .research-card{grid-column:auto;border:1px solid var(--section-divider);box-shadow:var(--shadow-sm)}
+.research-grid--featured .research-card{padding:18px;gap:12px}
+.research-hero-metric{background:var(--section-evidence);border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 14px}
+.research-implication{background:var(--section-band-secondary);border:0;border-radius:var(--radius-sm);padding:10px 12px}
+.research-action{border-color:var(--section-divider)}
+.research-pending{background:var(--section-band-secondary);border:1px dashed var(--section-divider);border-radius:var(--radius-sm);padding:10px 14px}
+@media(max-width:1050px){.research-grid--secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:640px){.research-hub{gap:14px}.research-overview{padding:14px 12px}.research-summary{gap:6px}.research-summary>div{padding-inline:6px}.research-band{padding:10px;gap:10px}.research-band-heading span{display:none}.research-grid--featured,.research-grid--secondary{grid-template-columns:minmax(0,1fr)}.research-grid .research-card,.research-grid--featured .research-card{padding:13px;gap:9px}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:auto}.research-hero-metric{padding:10px 12px}}
 </style>

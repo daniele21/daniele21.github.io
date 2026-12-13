@@ -22,9 +22,9 @@ const {
 
 <style>
   .project-proof {
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
-    background: color-mix(in srgb, var(--surface-blue-subtle) 42%, var(--surface-canvas));
+    border-top: 1px solid var(--proof-divider);
+    border-bottom: 1px solid var(--proof-divider);
+    background: var(--proof-surface);
   }
 
   .project-proof-shell {
@@ -39,7 +39,7 @@ const {
 
   .project-proof-label {
     margin: 5px 0 0;
-    color: var(--accent-blue-dark);
+    color: var(--proof-accent);
     font-family: var(--font-display);
     font-size: var(--text-caption);
     font-weight: 820;
@@ -50,7 +50,7 @@ const {
   .project-proof-statement {
     margin: 0;
     max-width: 900px;
-    color: var(--ink-display);
+    color: var(--proof-ink);
     font-family: var(--font-display);
     font-size: clamp(1.35rem, 2.5vw, 2.15rem);
     font-weight: 760;
@@ -63,7 +63,7 @@ const {
     grid-column: 2;
     margin: 0;
     max-width: 740px;
-    color: var(--ink-muted);
+    color: var(--proof-muted);
     font-size: var(--text-body-sm);
     line-height: 1.6;
   }

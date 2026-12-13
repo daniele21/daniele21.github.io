@@ -21,6 +21,9 @@ try{
   };
   await page.goto(base+'/research/?theme='+theme,{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('[data-research-card]').count(),5);
+  const surfaces=await page.locator('[data-research-hub] [data-evidence-surface]').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
+  assert.equal(surfaces.length,3);
+  assert.equal(new Set(surfaces).size,3,'Research overview, featured and secondary surfaces must be visually distinct');
   await check();
   await page.screenshot({path:dir+'/library-'+width+'-'+theme+'.png',fullPage:true});
   // External evidence can fail; dedicated pages must preserve clear error states and original source links.
@@ -34,6 +37,8 @@ try{
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
+    const colors=await page.locator('[data-frontier] .frontier-chart, [data-frontier] .frontier-inspector').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
+    assert.notEqual(colors[0],colors[1],'Chart and model inspector should have distinct surfaces');
     assert.equal(await page.locator('[data-frontier] [data-point]').count(),plotted.length);
     assert.equal(await page.locator('[data-frontier-model] option').count(),overview.models.length);
     assert.ok(await page.locator('[data-point][data-frontier-status="best"]').count()>0);
