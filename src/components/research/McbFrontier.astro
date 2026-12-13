@@ -62,8 +62,8 @@ const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'nu
  <McbBenchmarkGuide/>
  <div class="frontier-controls"><label>View configurations <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
  <div class="frontier-body">
-  <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Pareto frontier</span><span><i class="dominated"></i> Dominated</span><span data-frontier-context-legend><i class="context"></i> Partial coverage / other conditions</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
-  <div class="frontier-inspector"><p>Selected configuration</p><span class="frontier-status" data-frontier-status></span><strong data-frontier-name></strong><div class="frontier-values"><div><span>Quality / 100</span><b data-frontier-quality></b></div><div><span>Median latency</span><b data-frontier-latency></b></div></div><p data-frontier-note></p><label>Inspect model <select data-frontier-model></select></label></div>
+  <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Pareto frontier</span><span><i class="dominated"></i> Dominated</span><span data-frontier-context-legend><i class="context"></i> Partial coverage (fewer than 5 categories)</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
+  <div class="frontier-inspector"><p>Selected configuration</p><span class="frontier-status" data-frontier-inspector-status></span><strong data-frontier-name></strong><div class="frontier-values"><div><span>Quality / 100</span><b data-frontier-quality></b></div><div><span>Median latency</span><b data-frontier-latency></b></div></div><p data-frontier-note></p><label>Inspect model <select data-frontier-model></select></label></div>
  </div>
  <details class="frontier-missing" data-frontier-missing><summary>{unplotted.length} configurations without plottable metrics</summary><ul>{unplotted.map(m=><li>{m.name} <small>· {m.id.slice(-8)}</small></li>)}</ul><p>These configurations remain in the inventory but cannot be placed on a quality–latency chart.</p></details>
  <p class="frontier-caveat">All-configurations view: equal weight per category; when both math versions exist, their scores are averaged. Exploratory frontiers are separated by hardware or API; dataset versions, sample counts and timing coverage can differ. Use strict-match groups for controlled comparisons. Latency is the published observed p50.</p>
@@ -91,7 +91,7 @@ function init(){
  q('[data-frontier-latency]').textContent=p?fmt(p.ms):'—';
  const s=p?status(p):'missing';
  const label=s==='best'?'On Pareto frontier':s==='other'?'Dominated in cohort':s==='context'?(p.coverage<p.total?'Partial category coverage':'Different test conditions'):'Metrics unavailable';
- q('[data-frontier-status]').textContent=label;q('[data-frontier-status]').dataset.status=s;
+ q('[data-frontier-inspector-status]').textContent=label;q('[data-frontier-inspector-status]').dataset.status=s;
  q('[data-frontier-note]').textContent=p?[p.cohortLabel,p.cases+' cases',p.metric,group.all&&p.coverage!=null?p.coverage+'/'+p.total+' categories':null,group.all&&p.missingCategories?.length?'Missing: '+p.missingCategories.join(', '):null,group.all?p.profile:null].filter(Boolean).join(' · '):'No published pair of quality and latency metrics for this configuration.';
  svg.querySelectorAll('[data-point]').forEach(el=>{el.setAttribute('aria-pressed',String(el.getAttribute('data-point')===id));el.classList.toggle('selected',el.getAttribute('data-point')===id)})
  }

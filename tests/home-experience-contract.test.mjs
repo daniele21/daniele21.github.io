@@ -267,7 +267,8 @@ test('MEASURE is published-first and preserves all evidence provenance on mobile
   assert.match(explorer, /selectLatestLocalCohort\(data\)/);
   assert.match(explorer, /COHORT QUALITY/);
   assert.match(explorer, /COHORT LATENCY/);
-  assert.match(explorer, /PARTIAL COVERAGE/);
+  assert.match(explorer, /DIFFERENT BENCHMARK COVERAGE/);
+  assert.match(explorer, /not necessarily missing a category/);
   assert.match(explorer, /<span>Lowest p50 in matched cohort<\/span>/);
   assert.match(explorer, /data-mcb-cohort-rows/);
   assert.doesNotMatch(explorer, /QUALITY RANK/);

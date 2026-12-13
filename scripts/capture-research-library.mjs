@@ -41,12 +41,14 @@ try{
     assert.notEqual(colors[0],colors[1],'Chart and model inspector should have distinct surfaces');
     assert.equal(await page.locator('[data-frontier] [data-point]').count(),plotted.length);
     assert.equal(await page.locator('[data-frontier-model] option').count(),overview.models.length);
+    assert.equal(await page.locator('[data-point] circle.dot').count(),plotted.length,'Inspector updates must preserve all plotted marks');
+    assert.equal(await page.locator('[data-point][data-category-coverage="5"][data-frontier-status="context"]').count(),0,'All fully covered configurations in this snapshot must participate in a frontier');
     assert.equal(await page.locator('[data-point][data-category-coverage="5"]').count(),plotted.filter(p=>getMcbCategoryCoverage(overview,p.model_signature).complete).length);
     assert.ok(await page.locator('[data-point][data-frontier-status="best"]').count()>0);
     assert.ok(await page.locator('[data-point][data-frontier-status="context"]').count()>0);
     const missingOption=page.locator('[data-frontier-model] option').last();
     await page.locator('[data-frontier-model]').selectOption(await missingOption.getAttribute('value'));
-    assert.equal(await page.locator('[data-frontier-status]:not([data-point])').innerText(),'Metrics unavailable');
+    assert.equal(await page.locator('[data-frontier-inspector-status]').innerText(),'Metrics unavailable');
     assert.equal(await page.locator('[data-guide-trigger]').count(),6);
     const chip=page.locator('[data-guide-trigger]').first();
     await chip.click();
