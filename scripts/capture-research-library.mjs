@@ -78,6 +78,14 @@ try{
     await page.locator('[data-image-evidence]').waitFor({state:'visible'});
     assert.ok(await page.locator('[data-ig-inline-video]').isVisible());
     assert.ok(await page.locator('[data-ig-inline-video]').evaluate(v=>v.muted&&v.loop));
+    const demo=await page.locator('.ig-demo').evaluate(el=>{
+      const r=el.getBoundingClientRect(),v=el.querySelector('video').getBoundingClientRect(),h=el.querySelector('header').getBoundingClientRect(),a=el.querySelector('a').getBoundingClientRect();
+      return {offset:Math.abs(r.left+r.width/2-v.left-v.width/2),width:v.width,ratio:v.width/v.height,ordered:h.bottom<=v.top&&v.bottom<=a.top};
+    });
+    assert.ok(demo.offset<=2,'Hero video must be horizontally centered');
+    assert.ok(demo.ordered,'Video must be between intro and interactive CTA');
+    assert.ok(Math.abs(demo.ratio-.8)<.03,'Preserve full portrait frame');
+    if(width>=1440)assert.ok(demo.width>=440,'Desktop video must be prominent');
     await page.locator('[data-ig-item]').nth(1).click();
     assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
     await page.locator('[data-ig-base="control"]').click();
