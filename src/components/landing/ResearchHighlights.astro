@@ -3,6 +3,7 @@
 // published link share the same manifest gate as the MEASURE explorer.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import InferenceEvidencePreview from '../evidence/InferenceEvidencePreview.astro';
 import { landingData } from '../../content/locales/en/landing';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -26,14 +27,7 @@ const secondary = [
     external: !modelTrack?.resultUrl,
     action: 'Explore benchmark',
   },
-  {
-    category: 'INFERENCE RESEARCH · IN PROGRESS',
-    title: 'Pushing the limits of local inference',
-    description: 'Memory management, expert loading and runtime optimization.',
-    href: 'https://github.com/daniele21/experiments/tree/main/experiments/local-inference-efficiency',
-    external: true,
-    action: 'Explore research',
-  },
+
 ];
 ---
 <section id="latest" class="lab-strip" aria-labelledby="latest-title">
@@ -45,7 +39,13 @@ const secondary = [
       </div>
       <a class="lab-link" href="#evidence">All experiments <span aria-hidden="true">↓</span></a>
     </header>
-    <div class="lab-layout">
+    <div class="lab-layout lab-layout--research">
+      <div class="lab-native-feature">
+        <p class="lab-kicker">FEATURED · INFERENCE ENGINEERING</p>
+        <h3>Pushing the limits of local inference.</h3>
+        <InferenceEvidencePreview compact={true} dark={true}/>
+      </div>
+      <div class="lab-other-research">
       <div class="lab-feature-wrap" data-lab-preview>
       <a class:list={['lab-feature', {'lab-feature--pending': !published}]} href={published ? evidenceHref('image-generation') : source} target={published ? undefined : '_blank'} rel={published ? undefined : 'noopener noreferrer'}>
         <div class="lab-visual">
@@ -57,7 +57,7 @@ const secondary = [
           {hasVideo && <video data-lab-video data-src={mediaBase+videoFile} poster={mediaBase+poster} muted loop playsinline preload="none" aria-hidden="true"></video>}
         </div>
         <div class="lab-feature-copy">
-          <p class="lab-kicker">FEATURED · IMAGE GENERATION</p>
+          <p class="lab-kicker">IMAGE GENERATION</p>
           {published && <time class="lab-date" datetime="2026-12">DEC 2026</time>}
           <h3>From 1K to 4K. Entirely local.</h3>
           <p>FLUX, Qwen and Kandinsky ImageSR 2.0. Generative detail enhancement on-device.</p>
@@ -76,6 +76,7 @@ const secondary = [
             <span class="lab-action">{item.action} <span aria-hidden="true">{item.external ? '↗' : '→'}</span></span>
           </a>
         ))}
+      </div>
       </div>
     </div>
   </div>
@@ -166,4 +167,7 @@ const secondary = [
     .lab-kicker,.lab-meta,.lab-date,.lab-action{font-size:.875rem;overflow-wrap:anywhere}
   }
   @media(prefers-reduced-motion:reduce){.lab-feature,.lab-note{transition:none}}
+  .lab-native-feature{min-width:0;display:grid;align-content:start;gap:8px}.lab-native-feature>h3{font-family:var(--font-display);font-size:clamp(1.3rem,2.1vw,1.8rem);font-weight:800;line-height:1.2;color:var(--lab-title)}.lab-other-research{min-width:0;display:grid;gap:12px;align-content:start}.lab-other-research .lab-feature{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.lab-other-research .lab-feature-copy{padding:14px}.lab-other-research .lab-feature-copy h3{font-size:1.1rem}.lab-other-research .lab-visual{min-height:180px}.lab-other-research .lab-secondary{display:grid;grid-template-columns:1fr}
+  @media(max-width:760px){.lab-layout--research{grid-template-columns:1fr}.lab-other-research .lab-feature{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+  @media(max-width:400px){.lab-other-research .lab-feature{grid-template-columns:1fr}.lab-other-research .lab-visual{min-height:180px}}
 </style>
