@@ -477,6 +477,7 @@ try {
             theme: document.documentElement.dataset.theme,
             pageOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
             selected: tabs.find(t => t.getAttribute('aria-selected') === 'true')?.dataset.trackId,
+            imagePublished: tabs.some(t => t.dataset.trackId === 'image-generation' && t.dataset.published === 'true'),
             published: tabs.filter(t => t.dataset.published === 'true').length,
             unpublished: tabs.filter(t => t.dataset.published === 'false').length,
             resultVisible: !result.hidden,
@@ -569,7 +570,7 @@ try {
           initial.theme !== theme ||
           initial.pageOverflowPx > 0 ||
           initial.selected !== 'model-capability' ||
-          initial.published !== 3 || initial.unpublished !== 3 ||
+          initial.published !== (initial.imagePublished ? 5 : 4) || initial.unpublished !== (initial.imagePublished ? 2 : 3) ||
           !initial.resultVisible || !initial.findingVisible ||
           !initial.headline || !initial.detail || initial.headlineSize < 19 ||
           initial.findingBackground === initial.panelBackground ||
