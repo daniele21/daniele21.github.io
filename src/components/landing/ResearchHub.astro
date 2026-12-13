@@ -54,13 +54,13 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <p class="research-topic">MODEL CAPABILITY</p>
       <h3>Quality vs response time</h3>
       {cohort ? <>
-        <div class="research-hero-metric"><strong>{cohort.highest.overall_quality_score.toFixed(1)}<small> / 100</small></strong><span>Best quality · matched local cohort</span></div>
+        <div class="research-hero-metric"><strong>{cohort.highest.overall_quality_score.toFixed(1)}<small> / 100</small></strong><span>Published quality · matched local cohort</span></div>
         <div class="research-bars" aria-label="Matched local quality scores and observed median latency">
           <p>Quality score / 100 <span>Observed p50</span></p>
           {cohort.members.map((model:any)=><div class="model-bar" data-research-model={model.model_signature}><span>{pretty(model.model_key)}</span><strong>{model.overall_quality_score.toFixed(1)} · {seconds(model.latency_p50_ms)}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+model.overall_quality_score+'%'}></b></i></div>)}
         </div>
         <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. '}</p>
-        <p class="research-context">{cohort.hardware} · {cohort.capabilities} capabilities · {cohort.cases} cases/model. Runtime configurations differ.</p>
+        <p class="research-context">{cohort.hardware} · {cohort.capabilities} benchmark entries · {cohort.cases} cases/model. Runtime configurations differ.</p>
       </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
       <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
     </article>

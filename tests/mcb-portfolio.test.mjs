@@ -55,3 +55,16 @@ test('partial coverage, changed dataset signatures and changed sample counts can
   }
   assert.throws(()=>projectMcbBundle({schema_version:'1'},{}),/incomplete/);
 });
+
+test('category coverage treats math versions as one category without double-weighting', async () => {
+  const {getMcbCategoryCoverage}=await import('../src/scripts/mcbPortfolio.mjs');
+  const capabilities=['intent-classification','mathematical-reasoning','mathematical-reasoning-v2','oos-calibration','qa-abstention','structured-output'];
+  const row=(capability_id,normalized_quality_score)=>({model_signature:'m',capability_id,normalized_quality_score,sample_count:40});
+  const base=[row(capabilities[0],100),row(capabilities[1],50),row(capabilities[3],100),row(capabilities[4],100),row(capabilities[5],100)];
+  const calc=rows=>getMcbCategoryCoverage({capabilities,decision:{capability_summaries:rows}},'m');
+  assert.equal(calc(base).complete,true);
+  assert.equal(calc(base).count,5);
+  assert.equal(calc(base).quality,90);
+  assert.equal(calc([...base,row(capabilities[2],100)]).quality,95);
+  assert.equal(calc(base.filter(r=>r.capability_id!==capabilities[1])).complete,false);
+});

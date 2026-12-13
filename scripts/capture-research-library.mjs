@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
+import { selectLatestLocalCohort,getMcbCategoryCoverage } from '../src/scripts/mcbPortfolio.mjs';
 const base=process.env.VISUAL_REVIEW_BASE_URL||'http://127.0.0.1:4321';
 const dir='visual-review-research';
 await mkdir(dir,{recursive:true});
@@ -41,6 +41,7 @@ try{
     assert.notEqual(colors[0],colors[1],'Chart and model inspector should have distinct surfaces');
     assert.equal(await page.locator('[data-frontier] [data-point]').count(),plotted.length);
     assert.equal(await page.locator('[data-frontier-model] option').count(),overview.models.length);
+    assert.equal(await page.locator('[data-point][data-category-coverage="5"]').count(),plotted.filter(p=>getMcbCategoryCoverage(overview,p.model_signature).complete).length);
     assert.ok(await page.locator('[data-point][data-frontier-status="best"]').count()>0);
     assert.ok(await page.locator('[data-point][data-frontier-status="context"]').count()>0);
     const missingOption=page.locator('[data-frontier-model] option').last();

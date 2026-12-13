@@ -453,7 +453,7 @@ const selectorLabelFor = (track: Track) => {
 
             <p data-mcb-snapshot-date></p>
             <p data-mcb-partial-note></p>
-            <p>Aggregate quality is reported by the published Model Capability Benchmark. The headline cohort matches host CPU, memory, full core capability coverage, benchmark signatures, sample counts and primary metrics. Latency is the reported median (p50); runtimes and generation configurations can differ, and not every task has timing data.</p>
+            <p>Aggregate quality in this detailed explorer is the original benchmark-entry score reported by the published Model Capability Benchmark. The main Pareto chart uses category-weighted scores. The headline cohort matches host CPU, memory, full core capability coverage, benchmark signatures, sample counts and primary metrics. Latency is the reported median (p50); runtimes and generation configurations can differ, and not every task has timing data.</p>
             <p>These figures describe the published snapshot, not a controlled hardware-normalized leaderboard. Use the linked source for benchmark signatures, tasks and reproducibility details.</p>
           </div>
         </details>
@@ -579,8 +579,8 @@ const selectorLabelFor = (track: Track) => {
           const key = pointKey(point);
           if (key === pointKey(cohort?.highest)) return {role:'COHORT QUALITY',insight:'Highest quality in the matched local cohort.'};
           if (key === pointKey(cohort?.fastest)) return {role:'COHORT LATENCY',insight:'Lowest observed p50 in the matched local cohort.'};
-          if (cohortKeys.has(key)) return {role:'MATCHED COHORT',insight:'Same full core capability coverage and host.'};
-          if (point.coverage_complete !== true) return {role:'PARTIAL COVERAGE',insight:'Observed score only. Excluded from the full-cohort comparison.'};
+          if (cohortKeys.has(key)) return {role:'MATCHED COHORT',insight:'Same benchmark entries and host.'};
+          if (point.coverage_complete !== true) return {role:'DIFFERENT BENCHMARK COVERAGE',insight:'Published benchmark-level score. Excluded from the strict six-entry cohort, not necessarily missing a category.'};
           return {role:'OBSERVED SCORE',insight:'Different benchmark or execution cohort; not a common ranking.'};
         };
 
@@ -623,7 +623,7 @@ const selectorLabelFor = (track: Track) => {
           model.textContent = shortModel(point.model_key);
           const explanation = document.createElement('span');
           explanation.className = 'mcb-model-card__insight';
-          explanation.textContent = insight + (point.coverage != null ? ' ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases.' : '');
+          explanation.textContent = insight + (point.coverage != null ? ' ' + point.coverage + '/' + point.total_coverage + ' benchmark entries · ' + point.case_count + ' cases.' : '');
           identity.append(model, explanation);
 
           const metrics = document.createElement('span');
@@ -675,7 +675,7 @@ const selectorLabelFor = (track: Track) => {
           point.qualityNumber.toFixed(1) + ' / 100 quality · ' +
             formatSeconds(point.latencyNumber) + ' p50 · ' +
             (point.deployment === 'api' ? 'API' : 'Local') +
-            (point.coverage != null ? ' · ' + point.coverage + '/' + point.total_coverage + ' capabilities · ' + point.case_count + ' cases' : ''),
+            (point.coverage != null ? ' · ' + point.coverage + '/' + point.total_coverage + ' benchmark entries · ' + point.case_count + ' cases' : ''),
         );
         root.querySelectorAll('[data-mcb-point]').forEach((group) => {
           const selected = group.getAttribute('data-mcb-point') === mcbState.selected;
@@ -872,14 +872,14 @@ const selectorLabelFor = (track: Track) => {
         setText('[data-mcb-run-count]', String(data.source?.published_runs ?? '—'));
         setText('[data-mcb-snapshot-date]', 'Published ' + formattedDate + ' · ' + models.length + ' model configurations · ' + cells.length + ' current evaluation cells · ' + (data.source?.published_runs ?? '—') + ' historical runs.');
         const partial = (data.decision?.model_summaries || []).filter(model => !model.quality_coverage_complete);
-        setText('[data-mcb-partial-note]', partial.length + ' model configurations have incomplete capability coverage and are not eligible for the full-cohort headline. Their observed results remain available in the explorer.');
+        setText('[data-mcb-partial-note]', partial.length + ' model configurations have different benchmark-entry coverage and are not eligible for the strict headline cohort. Their observed results remain available in the explorer.');
         const rows = root.querySelector('[data-mcb-cohort-rows]');
         const template = root.querySelector('[data-mcb-cohort-template]');
         rows?.replaceChildren();
         setHidden(root.querySelector('[data-mcb-cohort-empty]'), Boolean(cohort));
         if (cohort && rows instanceof HTMLElement && template instanceof HTMLTemplateElement) {
           const sameWinner = cohort.highest.model_signature === cohort.fastest.model_signature;
-          setText('[data-mcb-cohort-scope]', cohort.hardware + ' · ' + cohort.capabilities + '/' + cohort.capabilities + ' capabilities · ' + cohort.cases + ' cases/model');
+          setText('[data-mcb-cohort-scope]', cohort.hardware + ' · ' + cohort.capabilities + '/' + cohort.capabilities + ' benchmark entries · ' + cohort.cases + ' cases/model');
           setText('[data-readout-title]', sameWinner
             ? shortModel(cohort.highest.model_key) + ' leads this matched local cohort.'
             : cohort.latencyRatio.toFixed(1) + '× lower observed p50, ' + cohort.qualityGap.toFixed(1) + ' points less quality.');
