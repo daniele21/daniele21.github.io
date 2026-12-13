@@ -1,0 +1,47 @@
+---
+import { summary, scope, researchPath } from '../../content/research/inferenceEfficiency';
+interface Props { compact?: boolean; link?: boolean; dark?: boolean; }
+const {compact=false,link=true,dark=false}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<div class:list={['inference-proof',compact&&'compact',dark&&'on-navy']}>
+  <div class="proof-main">
+    <div><p class="proof-kicker">MEAN GENERATION SPEED</p><p class="proof-value">{summary.after}<small> tok/s</small></p><p class="proof-gain">{summary.meanGain} <span>vs frozen DwarfStar</span></p></div>
+    <div class="proof-bars">
+      {[['DwarfStar',summary.before],['Korgis Native',summary.after]].map(([label,value],i)=><div class="proof-bar"><div><span>{label}</span><strong>{value} tok/s</strong></div><div class="proof-track" aria-hidden="true"><i class:list={[i?'candidate':'control']} style={`width:${Number(value)/22*100}%`}></i></div></div>)}
+    </div>
+  </div>
+  <div class="proof-secondary">
+    <div><strong>{summary.pairedGain}</strong><span>Median paired decode gain</span></div>
+    <div><strong>{summary.slowBefore}/{summary.n} → {summary.slowAfter}/{summary.n}</strong><span>Trials below 15 tok/s</span></div>
+    {!compact&&<div><strong>{summary.prefillGain}</strong><span>Median paired prefill gain</span></div>}
+  </div>
+  <p class="proof-scope">{scope} · Same checkpoint · {summary.n} matched pairs. The mean includes two slow reference trials; the paired median is the conservative comparison.</p>
+  {link&&<a class="proof-link" href={base+researchPath}>Explore inference research <span aria-hidden="true">→</span></a>}
+</div>
+<style>
+  .inference-proof{--proof-accent:var(--accent-blue-dark);--proof-control:#94a3b8;--proof-ink:var(--ink-display);--proof-muted:var(--ink-muted);--proof-line:var(--border-subtle);--proof-track:var(--surface-muted);padding:clamp(20px,3vw,32px);border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);color:var(--proof-ink);box-shadow:var(--shadow-md);min-width:0}
+  .on-navy{--proof-accent:#a6bfff;--proof-control:#7185a6;--proof-ink:#fff;--proof-muted:#bbc7dc;--proof-line:#34496d;--proof-track:#273858;background:#142342;border-color:#597bb5;box-shadow:none}
+  .proof-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:24px}
+  .proof-kicker{color:var(--proof-muted);font-size:var(--text-caption);font-weight:700;letter-spacing:.055em}
+  .proof-value{font-family:var(--font-display);font-size:clamp(2.8rem,6vw,4.7rem);font-weight:800;letter-spacing:-.07em;line-height:1.13;color:var(--proof-accent);font-variant-numeric:tabular-nums}
+  .proof-value small{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--proof-muted)}
+  .proof-gain{font-size:1.3rem;font-weight:800;color:var(--proof-accent)}
+  .proof-gain span{font-size:var(--text-body-sm);font-weight:500;color:var(--proof-muted)}
+  .proof-bars{display:grid;gap:12px}
+  .proof-bar>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;font-size:var(--text-caption)}
+  .proof-bar strong{font-variant-numeric:tabular-nums}
+  .proof-track{margin-top:5px;height:13px;border-radius:4px;background:var(--proof-track);overflow:hidden}
+  .proof-track i{display:block;height:100%;border-radius:4px;background:var(--proof-control)}
+  .proof-track i.candidate{background:var(--accent-blue)}.on-navy .proof-track i.candidate{background:#6492ff}
+  .proof-secondary{display:flex;flex-wrap:wrap;gap:16px 28px;border-top:1px solid var(--proof-line);margin-top:20px;padding-top:16px}
+  .proof-secondary>div{flex:1 1 130px;display:grid;gap:2px}
+  .proof-secondary strong{font-family:var(--font-display);font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:800;letter-spacing:-.035em;color:var(--proof-ink)}
+  .proof-secondary span,.proof-scope{font-size:var(--text-caption);color:var(--proof-muted)}
+  .proof-scope{margin-top:14px;line-height:1.55}
+  .proof-link{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--proof-accent);font-weight:700;font-size:var(--text-body-sm);text-decoration:none;margin-top:8px}
+  .proof-link:hover{text-decoration:underline}
+  .compact .proof-main{grid-template-columns:1fr;gap:12px}.compact .proof-value{font-size:clamp(2.6rem,4vw,3.8rem)}
+  .compact .proof-secondary{gap:12px}.compact .proof-secondary>div{flex-basis:100px}
+  @media(max-width:640px){.proof-main{grid-template-columns:1fr;gap:16px}.inference-proof{padding:16px}.proof-secondary{gap:10px 14px}.proof-secondary>div{flex-basis:110px}}
+</style>
