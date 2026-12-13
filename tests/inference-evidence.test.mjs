@@ -27,3 +27,18 @@ test('site entry points reuse a single evidence presentation and native project 
  const page=readFileSync('src/pages/research/inference-efficiency.astro','utf8');
  assert.match(page,/data-cache-explorer/);assert.doesNotMatch(page,/<iframe\b/);assert.doesNotMatch(page,/<main\b/);
 });
+
+test('both project heroes communicate complementary objectives before the main visual',()=>{
+ const hero=readFileSync('src/components/project/ProjectHero.astro','utf8');
+ assert.match(hero,/<slot name="context" \/>/);
+ assert.ok(hero.indexOf('<slot name="context"')<hero.indexOf('class="project-hero-visual"'));
+ const family=readFileSync('src/components/project/KorgisFamily.astro','utf8');
+ assert.match(family,/Serving infrastructure/);
+ assert.match(family,/Inference engine research/);
+ assert.match(family,/integration into Korgis Server is not yet qualified/);
+ assert.match(family,/aria-current=\{p\.id===current\?'page':undefined\}/);
+ for(const [path,current] of [['src/pages/korgis.astro','server'],['src/pages/korgis/native.astro','native']]){
+   const page=readFileSync(path,'utf8');
+   assert.match(page,new RegExp('<KorgisFamily slot="context" current="'+current+'"'));
+ }
+});
