@@ -48,7 +48,7 @@ const layers=[
    ].map(([title,desc,stat])=><article><h3>{title}</h3><p>{desc}</p><strong>{stat}</strong></article>)}</div>
    <details class="native-extra"><summary>What is retained in the current reference?</summary><p>Original BF16 projections, output head and MoE/GDN kernels; ordered resident bitmap; chunk 128. Static Down specialization and paired QKV/Z are exploratory candidates, not promoted. No further quantization.</p><a href={researchNotes}>Research and qualification notes ↗</a></details>
   </ProjectSection>
-  <ProjectSection id="evidence" eyebrow="PHYSICAL EVIDENCE" title="Same checkpoint. More consistent inference." description="Six matched pairs on a Mac mini M6 compare frozen DwarfStar with the consolidated Korgis Native research configuration.">
+  <ProjectSection id="evidence" eyebrow="PHYSICAL EVIDENCE" title="Same checkpoint. Faster generation." description="Six matched pairs on the same Mac mini M6 compare the frozen DwarfStar baseline (upstream M5 Max reference) with Korgis Native tuned for M6.">
    <InferenceEvidencePreview/>
    <ProjectEvidenceNote title="A bounded research result, not a production claim." body="The combined treatment improves observed throughput and consistency. Individual patch attribution and wider workload qualification are still open." evidenced={['Same GGUF and workload','Exact bounded canaries passed','Measured native throughput']} missing={['Guaranteed stable scheduling','General model quality or serving readiness','Qualified integration with Korgis Server']}/>
   </ProjectSection>

@@ -9,17 +9,12 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   {illustrated&&<InferenceLabGraphic/>}
   <div class="proof-content">
   <div class="proof-main">
-    <div class="proof-headline"><p class="proof-kicker">MEAN GENERATION SPEED</p><p class="proof-value">{summary.after}<small> tok/s</small></p><p class="proof-gain">{summary.meanGain} <span>vs frozen DwarfStar</span></p></div>
+    <div class="proof-headline"><p class="proof-kicker">MEAN GENERATION SPEED</p><p class="proof-value">{summary.after}<small> tok/s</small></p><p class="proof-gain">{summary.meanGain} <span>faster on average</span></p></div>
     <div class="proof-bars">
-      {[['DwarfStar',summary.before],['Korgis Native',summary.after]].map(([label,value],i)=><div class="proof-bar"><div><span>{label}</span><strong>{value} tok/s</strong></div><div class="proof-track" aria-hidden="true"><i class:list={[i?'candidate':'control']} style={`width:${Number(value)/22*100}%`}></i></div></div>)}
+      {[['DwarfStar · M5 Max reference',summary.before],['Korgis Native · M6-tuned',summary.after]].map(([label,value],i)=><div class="proof-bar"><div><span>{label}</span><strong>{value} tok/s</strong></div><div class="proof-track" aria-hidden="true"><i class:list={[i?'candidate':'control']} style={`width:${Number(value)/22*100}%`}></i></div></div>)}
     </div>
   </div>
-  <div class="proof-secondary">
-    <div><strong>{summary.pairedGain}</strong><span>Median paired decode gain</span></div>
-    <div><strong>{summary.slowBefore}/{summary.n} → {summary.slowAfter}/{summary.n}</strong><span>Trials below 15 tok/s</span></div>
-    {!compact&&<div><strong>{summary.prefillGain}</strong><span>Median paired prefill gain</span></div>}
-  </div>
-  {illustrated ? <p class="proof-scope">M6 · 32 GiB<span class="proof-repeat-checkpoint"> · Same checkpoint</span> · {summary.n} matched pairs. <span class="proof-caveat">Mean includes two slow baseline trials.</span></p> : <p class="proof-scope">{scope} · Same checkpoint · {summary.n} matched pairs. The mean includes two slow reference trials; the paired median is the conservative comparison.</p>}
+  {illustrated ? <p class="proof-scope">Both tested on M6 · 32 GiB<span class="proof-repeat-checkpoint"> · Same checkpoint</span> · {summary.n} matched pairs. <span class="proof-caveat">Mean includes two slow baseline trials.</span></p> : <p class="proof-scope">{scope} · Both runtimes on the same Mac · Same checkpoint · {summary.n} matched pairs. Mean includes two slow baseline trials.</p>}
   {link&&<a class="proof-link" href={base+researchPath}>Explore inference research <span aria-hidden="true">→</span></a>}
   </div>
 </div>

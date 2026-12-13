@@ -490,7 +490,10 @@ test('MEASURE research overview precedes the opt-in benchmark explorer and deriv
   assert.ok(stage.indexOf('<ResearchHub tracks=') < stage.indexOf('<details class="research-workbench"'));
   assert.match(stage, /<details class="research-workbench" data-research-workbench id="research-workbench">/);
   assert.match(hub, /selectLatestLocalCohort\(overview\)/);
-  assert.match(hub, /summary\.pairedGain/);
+  assert.match(hub, /summary\.meanGain/);
+  assert.match(hub, /Both runtimes tested on the same Mac mini M6/);
+  assert.match(hub, /DwarfStar · M5 Max reference/);
+  assert.match(hub, /Korgis Native · M6-tuned/);
   assert.match(hub, /overview\.source\.published_runs/);
   assert.match(hub, /data-research-card="image-generation"/);
   assert.match(hub, /No published results yet/);
