@@ -42,3 +42,16 @@ test('both project heroes communicate complementary objectives before the main v
    assert.match(page,new RegExp('<KorgisFamily slot="context" current="'+current+'"'));
  }
 });
+
+test('native brand assets are byte-identical to the pinned engine repository',()=>{
+ const dir='public/images/korgis-native/brand/';
+ const source=JSON.parse(readFileSync(dir+'source.json','utf8'));
+ assert.equal(source.repository,'daniele21/korgis-native');
+ assert.match(source.commit,/^[a-f0-9]{40}$/);
+ for(const [name,blob] of Object.entries(source.blobs)){
+   const content=readFileSync(dir+name);
+   assert.equal(createHash('sha1').update('blob '+content.length+'\0').update(content).digest('hex'),blob,name);
+ }
+ const native=readFileSync('src/pages/korgis/native.astro','utf8');
+ assert.equal((native.match(/logoPath="images\/korgis-native\/brand\/icon\.svg"/g)||[]).length,2);
+});
