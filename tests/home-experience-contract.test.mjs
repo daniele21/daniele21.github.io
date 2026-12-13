@@ -131,6 +131,10 @@ test('BUILD Architecture Studio preserves device-first hierarchy and shared proj
   assert.match(showcase, /href=\{hrefFor\(project\.href, project\.external\)\}/);
   assert.match(showcase, /project\.logoPath/);
   assert.match(data, /id: 'korgis'/);
+  assert.match(data, /id: 'korgis-native'/);
+  assert.match(showcase, /data-system="korgis-native"/);
+  assert.match(showcase, /nativeProject\.href/);
+  assert.match(showcase, /not a qualified integration/);
   assert.match(data, /id: 'harnex'/);
   assert.match(data, /id: 'decisio'/);
   assert.match(data, /id: 'local-asr-server'/);

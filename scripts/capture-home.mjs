@@ -621,11 +621,14 @@ try {
           const showcase = document.querySelector('#infrastructure .systems-showcase');
           const runtimes = Array.from(showcase?.querySelectorAll('.runtime-card') ?? []);
           const primitives = Array.from(showcase?.querySelectorAll('.primitive') ?? []);
+          const native = showcase?.querySelector('.native-research-card');
           return {
             theme: document.documentElement.dataset.theme,
             runtimeIds: runtimes.map((card) => card.getAttribute('data-system')),
             primitiveIds: primitives.map((card) => card.getAttribute('data-system')),
-            validLinks: [...runtimes, ...primitives].every(
+            nativeHref: native?.getAttribute('href'),
+            nativeLogo: native?.querySelector('img')?.getAttribute('src'),
+            validLinks: [...runtimes, ...primitives, ...(native ? [native] : [])].every(
               (card) => card.getAttribute('href')?.startsWith('/') && card.getAttribute('href') !== '/'
             ),
             horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
@@ -649,6 +652,8 @@ try {
           diagnostics.theme !== theme ||
           diagnostics.runtimeIds.join(',') !== 'korgis,harnex' ||
           diagnostics.primitiveIds.join(',') !== 'decisio,local-asr-server' ||
+          !diagnostics.nativeHref?.endsWith('/korgis/native') ||
+          !diagnostics.nativeLogo?.endsWith('/korgis-native/brand/icon.svg') ||
           !diagnostics.validLinks ||
           diagnostics.horizontalOverflowPx !== 0 ||
           diagnostics.narrowText.length > 0
