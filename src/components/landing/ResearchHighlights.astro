@@ -39,11 +39,14 @@ const secondary = [
       </div>
       <a class="lab-link" href="#evidence">All experiments <span aria-hidden="true">↓</span></a>
     </header>
+    <div class="lab-native-heading">
+      <p class="lab-kicker">FEATURED · INFERENCE ENGINEERING</p>
+      <h3>Qwen4, tuned from a DwarfStar baseline.</h3>
+      <p class="lab-native-subtitle">Measured on Apple M6 · Same checkpoint · Native inference research</p>
+    </div>
     <div class="lab-layout lab-layout--research">
       <div class="lab-native-feature">
-        <p class="lab-kicker">FEATURED · INFERENCE ENGINEERING</p>
-        <h3>Pushing the limits of local inference.</h3>
-        <InferenceEvidencePreview compact={true} dark={true}/>
+        <InferenceEvidencePreview compact={true} dark={true} illustrated={true}/>
       </div>
       <div class="lab-other-research">
       <div class="lab-feature-wrap" data-lab-preview>
@@ -167,7 +170,19 @@ const secondary = [
     .lab-kicker,.lab-meta,.lab-date,.lab-action{font-size:.875rem;overflow-wrap:anywhere}
   }
   @media(prefers-reduced-motion:reduce){.lab-feature,.lab-note{transition:none}}
-  .lab-native-feature{min-width:0;display:grid;align-content:start;gap:8px}.lab-native-feature>h3{font-family:var(--font-display);font-size:clamp(1.3rem,2.1vw,1.8rem);font-weight:800;line-height:1.2;color:var(--lab-title)}.lab-other-research{min-width:0;display:grid;gap:12px;align-content:start}.lab-other-research .lab-feature{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.lab-other-research .lab-feature-copy{padding:14px}.lab-other-research .lab-feature-copy h3{font-size:1.1rem}.lab-other-research .lab-visual{min-height:180px}.lab-other-research .lab-secondary{display:grid;grid-template-columns:1fr}
-  @media(max-width:760px){.lab-layout--research{grid-template-columns:1fr}.lab-other-research .lab-feature{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
-  @media(max-width:400px){.lab-other-research .lab-feature{grid-template-columns:1fr}.lab-other-research .lab-visual{min-height:180px}}
+  .lab-native-heading{display:grid;gap:4px;margin-bottom:16px;max-width:100%}
+  .lab-native-heading h3{font-family:var(--font-display);font-size:clamp(1.35rem,2.25vw,1.9rem);font-weight:800;line-height:1.2;color:var(--lab-title);letter-spacing:-.03em}
+  .lab-native-subtitle{color:var(--lab-body);font-size:var(--text-body-sm);line-height:1.5;margin:0}
+  .lab-layout--research{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch}
+  .lab-native-feature{min-width:0;display:grid;grid-template-rows:1fr}
+  .lab-other-research{min-width:0;display:grid;grid-template-rows:minmax(min-content,1.45fr) minmax(min-content,1fr);gap:16px;align-items:stretch}
+  .lab-other-research .lab-feature{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+  .lab-other-research .lab-feature-copy{padding:clamp(14px,1.7vw,22px)}
+  .lab-other-research .lab-feature-copy h3{font-size:clamp(1.1rem,1.55vw,1.4rem)}
+  .lab-other-research .lab-visual{min-height:180px}
+  .lab-other-research .lab-secondary{display:grid;grid-template-columns:1fr;grid-template-rows:1fr}
+  .lab-other-research .lab-note{padding:clamp(16px,2vw,24px);gap:9px}
+  .lab-other-research .lab-note h3{font-size:clamp(1.15rem,1.7vw,1.55rem)}
+  @media(max-width:820px){.lab-layout--research{grid-template-columns:1fr}.lab-other-research{grid-template-rows:auto auto;gap:12px}}
+  @media(max-width:540px){.lab-other-research .lab-feature{grid-template-columns:1fr}.lab-other-research .lab-visual{min-height:0}.lab-native-heading{margin-bottom:12px}}
 </style>
