@@ -42,7 +42,7 @@ const secondary = [
     <div class="lab-native-heading">
       <p class="lab-kicker">FEATURED · INFERENCE ENGINEERING</p>
       <h3>Qwen4, tuned from a DwarfStar baseline.</h3>
-      <p class="lab-native-subtitle">Measured on Apple M6 · Same checkpoint · Native inference research</p>
+      <p class="lab-native-subtitle">Measured on Apple M6 · Same checkpoint<span class="lab-native-extra"> · Native inference research</span></p>
     </div>
     <div class="lab-layout lab-layout--research">
       <div class="lab-native-feature">
@@ -195,13 +195,14 @@ const secondary = [
   .lab-other-research .lab-note h3{font-size:clamp(1.15rem,1.7vw,1.55rem)}
   @media(max-width:820px){.lab-layout--research{grid-template-columns:1fr}.lab-other-research{grid-template-rows:auto auto;gap:12px}.lab-other-research .lab-feature{grid-template-columns:minmax(0, min(42%, 260px)) minmax(0,1fr)}}
   @media(max-width:540px){
-    .lab-strip{padding:20px 0 24px}
+    .lab-strip{padding:16px 0 18px}
     .lab-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px;margin-bottom:12px}
     .lab-heading h2{font-size:clamp(1.25rem,5.5vw,1.5rem);line-height:1.15}
     .lab-heading .lab-link{white-space:normal;text-align:right;max-width:94px;justify-content:flex-end;line-height:1.25}
-    .lab-native-heading{margin-bottom:10px;gap:4px}
+    .lab-native-heading{margin-bottom:8px;gap:3px}
     .lab-native-heading h3{font-size:clamp(1.25rem,5.3vw,1.45rem);line-height:1.2}
     .lab-native-subtitle{font-size:14px;line-height:1.35}
+    .lab-native-extra{display:none}
     .lab-layout--research,.lab-other-research{gap:10px}
     .lab-other-research .lab-feature{grid-template-columns:minmax(0,48%) minmax(0,1fr);align-items:center;min-height:0}
     .lab-other-research .lab-media-stack{grid-row:1;grid-column:1;align-self:start;background:#131619}
