@@ -41,6 +41,12 @@ try{
     assert.ok(await panel.isVisible());
     assert.match(await panel.innerText(),/154/);
     assert.match(await panel.innerText(),/77 labels/);
+    const more=panel.locator('[data-guide-more]');
+    assert.equal(await more.evaluate(el=>el.open),false);
+    assert.equal(await panel.locator('.guide-example').isVisible(),false);
+    await more.locator('summary').click();
+    assert.ok(await panel.locator('.guide-example').isVisible());
+    await more.locator('summary').click();
     await panel.locator('[data-guide-close]').click();
     assert.equal(await chip.getAttribute('aria-expanded'),'false');
     const group=page.locator('[data-frontier-group]');
