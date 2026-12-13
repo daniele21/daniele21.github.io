@@ -5,7 +5,7 @@
  * Mobile: native snap-scrolling rail, with optional arrow enhancement.
  * Desktop: three simultaneous project cards.
  */
-import { landingData } from '../../content/locales/en/landing';
+import { landingData, applicationResearchFocus } from '../../content/locales/en/landing';
 
 const { testStage } = landingData;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -71,7 +71,7 @@ const applicationId = (name: string) =>
               </div>
 
               <h4 class="value-headline">{app.valueHeadline}</h4>
-              <p class="product-question">{app.question}</p>
+              
             </div>
 
             <div class="product-preview" data-preview={applicationId(app.name)}>
@@ -89,7 +89,9 @@ const applicationId = (name: string) =>
             </div>
 
             <div class="card-evidence">
-              <p class="meta-label">WORKLOAD UNDER TEST</p>
+              <p class="meta-label">RESEARCH QUESTION</p>
+              <p class="product-question">{app.question}</p>
+              <p class="research-focus">Focus: {applicationResearchFocus[app.name]}</p>
               <div class="feature-list" aria-label={'Test focus for ' + app.name}>
                 {app.features.map((feature) => <span class="feature-chip">{feature.label}</span>)}
               </div>
@@ -615,4 +617,9 @@ const applicationId = (name: string) =>
 .gallery-handoff{margin-top:6px;padding:6px 0 0;border:0;justify-content:flex-end}
 .gallery-handoff>div{display:none}.handoff-link{border:0;background:transparent;padding:0;min-height:44px}
 @container(max-width:350px){.preview-window{height:158px}}
+.card-evidence{display:block;margin:0 12px 12px;padding:10px 12px;border:1px solid var(--section-divider);border-radius:var(--radius-md);background:var(--section-band-secondary);flex:0}
+.product-question{display:block;margin:5px 0;font-size:var(--text-body-sm)}
+.research-focus{margin:5px 0 0;color:var(--accent-blue-dark);font-size:var(--text-caption);font-weight:var(--weight-heading)}
+.feature-list{display:none}.meta-label{font-size:var(--text-caption)}.card-copy{flex:1}
+@container(max-width:350px){.card-evidence{padding:9px;margin:0 8px 8px}}
 </style>

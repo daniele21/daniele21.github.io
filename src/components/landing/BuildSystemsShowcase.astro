@@ -6,7 +6,6 @@
  */
 import { landingData } from '../../content/locales/en/landing';
 
-import { summary } from '../../content/research/inferenceEfficiency';
 const { buildStage } = landingData;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -31,8 +30,8 @@ const scopeFor = (id: string) =>
 
 <section class="systems-showcase" aria-label="Reusable local AI infrastructure">
   <div class="showcase-head">
-    <h3 class="showcase-heading">Execution environments</h3>
-    <p>Two platforms. Serving and engine research.</p>
+    <h3 class="showcase-heading">Core AI infrastructure</h3>
+    <p>Execution environments and independent engine research.</p>
   </div>
 
   <div class="runtime-grid">
@@ -71,7 +70,7 @@ const scopeFor = (id: string) =>
                 )}
                 <h4>{project.title}</h4>
               </div>
-              {project.layer && <p class="runtime-card__role">{project.layer}</p>}
+              <p class="runtime-card__role">{project.id==='korgis'?'Model serving & orchestration':'Mobile AI infrastructure'}</p>
               <p class="runtime-card__summary">{project.summary}</p>
             </div>
 
@@ -123,10 +122,9 @@ const scopeFor = (id: string) =>
           <div class="native-research-copy">
             <span class="native-research-role">ENGINE · APPLE SILICON</span>
             <h4>{nativeProject.title}</h4>
-            <p>{nativeProject.summary}</p>
+            <p class="native-capability">Inference engineering</p><p>{nativeProject.summary}</p>
             <span class="native-research-status">Experimental · Independent engine</span>
           </div>
-          <div class="native-result"><strong>{summary.meanGain}</strong><small>Mean generation speed · M6</small><small>{summary.n} matched pairs · both on M6</small></div>
           <span class="native-research-arrow" aria-hidden="true">↗</span>
         </a>
       )}
@@ -160,7 +158,7 @@ const scopeFor = (id: string) =>
           </span>
           <span class="primitive__copy">
             <span class="primitive__title">{project.title}</span>
-            <span class="primitive__summary">{project.summary}</span>
+            <span class="primitive__summary">{project.id==='decisio'?'Efficient, stateful AI decisions.':'Private speech recognition.'}</span>
             {project.status && (
               <span class="primitive__status">{project.status.toLowerCase()}</span>
             )}
@@ -181,7 +179,7 @@ const scopeFor = (id: string) =>
   </div>
 
   <p class="showcase-disclaimer">
-    Korgis serves applications; Korgis Native is independent engine research, not a qualified integration. Mean speed includes two slow baseline trials.
+    Korgis serves applications; Korgis Native is independent engine research, not a qualified integration.
   </p>
 </section>
 
@@ -681,4 +679,8 @@ const scopeFor = (id: string) =>
 .primitive+.primitive{border-color:var(--section-divider)}.primitive__status{display:none}
 .showcase-disclaimer{margin-top:8px}
 @container(max-width:740px){.native-research-card{grid-template-columns:44px minmax(0,1fr) 18px}.native-result{grid-column:2/3;border:0;padding:4px 0}.native-research-arrow{grid-column:3;grid-row:1}.runtime-card__layout{min-height:0}.primitive+.primitive{padding:10px;border-top:1px solid var(--section-divider)}}
+.runtime-card__role{display:block;color:var(--proof-accent);margin:0 0 6px;font-size:var(--text-body-sm)}
+.native-research-card{grid-template-columns:48px minmax(0,1fr) 18px}
+.native-research-copy .native-capability{color:var(--proof-accent);font-weight:var(--weight-heading);font-size:var(--text-body-sm)}
+@container(max-width:740px){.native-research-card{grid-template-columns:44px minmax(0,1fr) 18px}}
 </style>

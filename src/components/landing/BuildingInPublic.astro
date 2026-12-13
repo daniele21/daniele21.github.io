@@ -1,0 +1,38 @@
+---
+import { landingData } from '../../content/locales/en/landing';
+import LinkedInIcon from '../icons/LinkedInIcon.astro';
+import GitHubIcon from '../icons/GitHubIcon.astro';
+const { aboutSignal }=landingData;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const channels=[
+  {id:'linkedin',name:'LinkedIn',detail:'AI insights & perspectives',href:aboutSignal.linkedinUrl,external:true},
+  {id:'github',name:'GitHub',detail:'Open-source engineering',href:aboutSignal.githubUrl,external:true},
+  {id:'research',name:'Research Library',detail:'Experiments & evidence',href:base+'/research/',external:false},
+];
+---
+<section id="building-in-public" class="public-section" aria-labelledby="public-title">
+  <div class="shell public-shell">
+    <header><p class="public-kicker">BUILDING IN PUBLIC</p><h2 id="public-title">Research. Build. Share.</h2><p class="public-intro">I share what I learn while exploring the boundaries of AI through experiments, technical insights and real products.</p></header>
+    <div class="public-links">
+      {channels.map(channel=><a href={channel.href} target={channel.external?'_blank':undefined} rel={channel.external?'noopener noreferrer':undefined}>
+        <span class="public-icon" aria-hidden="true">{channel.id==='linkedin'?<LinkedInIcon size={22}/>:channel.id==='github'?<GitHubIcon size={22}/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg>}</span>
+        <span class="public-channel"><strong>{channel.name}</strong><small>{channel.detail}</small></span><span class="public-arrow" aria-hidden="true">↗</span>
+      </a>)}
+    </div>
+  </div>
+</section>
+<style>
+.public-section{padding:clamp(24px,3vw,40px) 0;background:var(--surface-canvas);border-top:1px solid var(--section-divider);scroll-margin-top:calc(var(--header-height) + 12px)}
+.public-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px}
+.public-kicker{font-size:var(--text-caption);font-weight:var(--weight-heading);letter-spacing:.065em;color:var(--accent-blue-dark);margin:0 0 6px}
+.public-shell h2{font:var(--weight-display) clamp(1.55rem,2.6vw,2.15rem)/1.2 var(--font-display);letter-spacing:-.035em;color:var(--ink-display);margin:0 0 8px}
+.public-intro{font-size:var(--text-body-sm);line-height:1.55;margin:0;color:var(--ink-muted);max-width:60ch}
+.public-links{border:1px solid var(--section-divider);border-radius:var(--radius-lg);background:var(--surface-card);padding:0 14px}
+.public-links a{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:10px 0;min-height:58px;color:var(--ink-display);text-decoration:none}
+.public-links a+a{border-top:1px solid var(--border-subtle)}
+.public-icon,.public-arrow{color:var(--accent-blue-dark)}
+.public-icon svg{display:block;width:22px;height:22px}
+.public-channel{display:grid;gap:3px}.public-channel strong{font:var(--weight-heading) var(--text-body-sm) var(--font-display)}.public-channel small{font-size:var(--text-caption);color:var(--ink-muted)}
+.public-links a:hover .public-channel strong{text-decoration:underline}
+@media(max-width:760px){.public-shell{grid-template-columns:1fr;gap:14px}}
+</style>

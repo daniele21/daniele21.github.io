@@ -512,3 +512,22 @@ test('Research library provides dedicated detail routes without losing the legac
   assert.match(explorer, /data-standalone/);
   assert.match(explorer, /data-research-workbench/);
 });
+
+
+test('method journey connects research questions, capabilities, products and public sharing', () => {
+  const page=read('src/pages/index.astro');
+  const decide=read('src/components/landing/DecisionTable.astro');
+  const build=read('src/components/landing/BuildSystemsShowcase.astro');
+  const gallery=read('src/components/landing/TestProductGallery.astro');
+  const mobile=read('src/components/landing/MobileProjectList.astro');
+  assert.match(decide,/The questions driving my research/);
+  assert.match(decide,/How capable can AI become on everyday hardware/);
+  assert.match(build,/Model serving & orchestration/);
+  assert.match(build,/Inference engineering/);
+  assert.doesNotMatch(build,/summary\.meanGain/);
+  assert.match(gallery,/applicationResearchFocus\[app.name\]/);
+  assert.match(mobile,/mobile-research-question/);
+  assert.match(read('src/components/landing/LoopClosure.astro'),/href="#strategy"/);
+  assert.match(read('src/components/landing/BuildingInPublic.astro'),/Research\. Build\. Share\./);
+  assert.ok(page.indexOf('<EvidenceStage />')<page.indexOf('<LoopClosure />')&&page.indexOf('<LoopClosure />')<page.indexOf('<BuildingInPublic />')&&page.indexOf('<BuildingInPublic />')<page.indexOf('<AboutSignal />'));
+});

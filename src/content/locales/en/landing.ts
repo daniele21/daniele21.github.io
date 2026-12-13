@@ -289,7 +289,7 @@ export const landingData: LandingPageData = {
         valueHeadline: 'Sensitive documents. Local processing.',
         infrastructureLabel: 'Korgis · Harnex',
         tag: 'WEB & DESKTOP · PII REDACTION',
-        question: 'Can sensitive document processing stay local?',
+        question: 'Can sensitive documents be processed without exposing their contents?',
         description:
           'Local LLM inference on structured documents with zero cloud transmission.',
         href: '/redact-guard',
@@ -310,7 +310,7 @@ export const landingData: LandingPageData = {
         valueHeadline: 'Understand transactions on-device.',
         infrastructureLabel: 'Harnex · Integration target',
         tag: 'MOBILE · ON-DEVICE PARSING',
-        question: 'Can personal transactions be categorized on-device?',
+        question: 'Can personal intelligence operate directly on a smartphone?',
         description:
           'On-device semantic extraction coupled with deterministic financial math.',
         href: '/aura-finance',
@@ -331,7 +331,7 @@ export const landingData: LandingPageData = {
         valueHeadline: 'Meeting intelligence. Private by default.',
         infrastructureLabel: 'Korgis + Local ASR',
         tag: 'MACOS · MEETING INTELLIGENCE',
-        question: 'Can meeting intelligence stay inside the room?',
+        question: 'Can an entire AI workflow run privately from audio to insight?',
         description:
           'Multi-primitive orchestration (Audio + ASR + LLM) within a local trust boundary.',
         href: '/closedroom',
@@ -454,9 +454,9 @@ export const landingData: LandingPageData = {
 
   loopClosure: {
     kicker: 'THE LOOP',
-    title: 'Evidence changes the next decision.',
+    title: 'Evidence shapes the next decision.',
     body:
-      "What I learn from real hardware and real products feeds back into the next decision. That's the loop.",
+      "Every experiment informs the next architectural choice.",
     loopSequence: 'DECIDE → BUILD → TEST → MEASURE → DECIDE AGAIN',
     payoff: 'That\'s what "Local AI first ≠ Local AI only" looks like in practice.',
     outcomes: [
@@ -578,4 +578,12 @@ export const landingData: LandingPageData = {
       },
     },
   },
+};
+
+
+/** Hypotheses, not claims of completed validation. Shared across desktop and phone. */
+export const applicationResearchFocus: Record<string,string> = {
+  RedactGuard: 'Privacy & accuracy',
+  'Aura Finance': 'Mobile feasibility · Integration target',
+  ClosedRoom: 'End-to-end integration',
 };
