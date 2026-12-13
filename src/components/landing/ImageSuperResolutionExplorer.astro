@@ -10,8 +10,8 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
 <article class="ig-panel" data-image-evidence data-standalone={standalone ? "true" : "false"} hidden data-base={base} data-manifest={JSON.stringify(manifest)}>
   <header class="ig-heading">
     <div>
-      <p class="ig-kicker">IMAGE GENERATION · VISUAL EVIDENCE</p>
-      <h3>From 1K to 4K. Entirely local.</h3>
+      {!standalone && <p class="ig-kicker">IMAGE GENERATION · VISUAL EVIDENCE</p>}
+      {!standalone && <h3>From 1K to 4K. Entirely local.</h3>}
       <p>Generate at 1024 × 1024, then use a specialized AI model to enhance detail. Explore five selected results from the local benchmark.</p>
     </div>
     <a href={source} target="_blank" rel="noopener noreferrer">Method &amp; source ↗</a>

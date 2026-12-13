@@ -4728,4 +4728,6 @@ const selectorLabelFor = (track: Track) => {
   .experiment-explorer[data-standalone="true"] .rg-dataset-picker{display:flex;flex-wrap:wrap;overflow:visible;gap:8px}
   .experiment-explorer[data-standalone="true"] :global(.rg-dataset-pill){white-space:normal;min-height:44px}
   @media(max-width:640px){.experiment-explorer[data-standalone="true"] .evidence-panel__header{gap:4px}.experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{padding:12px}}
+  :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header h3,
+  :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header p{display:none}
 </style>

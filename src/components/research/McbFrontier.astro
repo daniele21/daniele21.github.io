@@ -52,7 +52,7 @@ function init(){
   const W=Math.max(240,Math.round(svg.getBoundingClientRect().width)||600),H=W<420?310:340,L=39,R=20,T=26,B=42;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
   const pts=group.points;const low=Math.log10(Math.min(...pts.map((p:any)=>p.ms)))-.15,high=Math.log10(Math.max(...pts.map((p:any)=>p.ms)))+.15;
-  const minQ=Math.max(0,Math.floor((Math.min(...pts.map((p:any)=>p.quality))-6)/10)*10),maxQ=100;
+  const minQ=Math.min(90,Math.max(0,Math.floor((Math.min(...pts.map((p:any)=>p.quality))-6)/10)*10)),maxQ=100;
   const x=(v:number)=>L+(Math.log10(v)-low)/(high-low)*(W-L-R),y=(v:number)=>T+(maxQ-v)/(maxQ-minQ)*(H-T-B);
   const step=(100-minQ)>50?20:10;
   for(let v=minQ;v<=100;v+=step){svg.append(node('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),class:'gridline'}),node('text',{x:L-6,y:y(v)+4,'text-anchor':'end',class:'axis'},String(v)))}

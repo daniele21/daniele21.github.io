@@ -36,6 +36,7 @@ const secondary = [
       <div>
         
         <h2 id="latest-title">Latest from the Lab</h2>
+        <p class="lab-kicker lab-status"><span aria-hidden="true" class="lab-status-dot"></span>ACTIVE RESEARCH</p>
       </div>
       <a class="lab-link" href="#evidence"><span class="lab-desktop-link">All experiments</span><span class="lab-mobile-link">Benchmarks</span> <span aria-hidden="true">↓</span></a>
     </header>
@@ -235,6 +236,9 @@ const secondary = [
   .lab-native-subtitle{font-size:var(--text-caption)}
   .lab-native-brand img{width:18px;height:18px}
   .lab-heading h2{margin:0}
+  .lab-heading>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .lab-heading .lab-status{font-size:var(--text-caption);font-weight:var(--weight-label);letter-spacing:0}
+  @media(max-width:640px){.lab-heading .lab-status{display:none}}
   .lab-expand{position:absolute;z-index:3;top:8px;left:8px;width:44px;height:44px;background:#131619d9;border:1px solid #ffffff80;border-radius:8px;color:white;font-size:22px;cursor:pointer}
   .lab-video-dialog{position:fixed;inset:0;margin:auto;background:#131619;color:white;padding:8px;border:1px solid #597bb5;border-radius:12px;max-width:92vw;max-height:92dvh;z-index:1000}
   .lab-video-dialog video{display:block;width:auto;height:min(78dvh,720px);max-width:88vw;object-fit:contain}
