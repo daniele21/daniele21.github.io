@@ -406,9 +406,9 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
 
       stageStates.forEach(({ stage, nodeLength }) => {
         const distancePastNode = drawnLength - nodeLength;
-        const nodeProgress = reducedMotion ? 1 : smoothstep(0, 34, distancePastNode);
-        const copyProgress = reducedMotion ? 1 : smoothstep(12, 132, distancePastNode);
-        const visualProgress = reducedMotion ? 1 : smoothstep(56, 230, distancePastNode);
+        const nodeProgress = reducedMotion ? 1 : 0.65 + 0.35 * smoothstep(0, 34, distancePastNode);
+        const copyProgress = 1;
+        const visualProgress = 1;
         const copyDirection = stage.classList.contains('stage-left') ? -1 : 1;
 
         stage.style.setProperty('--node-opacity', nodeProgress.toFixed(4));

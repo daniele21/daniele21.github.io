@@ -241,4 +241,11 @@ const experiments = measureStage.systems[0];
   .research-workbench{border-color:var(--section-divider);background:var(--section-band-secondary)}
   .research-workbench[open]{background:var(--surface-card)}
   .research-library-link{padding-inline:12px;background:var(--surface-card);border:1px solid var(--section-divider);border-radius:var(--radius-sm)}
+/* Align the research stage with the compact journey; preserve the full hub. */
+.evidence-stage{--plane-rail-inset:36px;padding:36px 0;background:var(--section-band-secondary);border-top:1px solid var(--section-divider)}
+.evidence-layout{gap:20px;padding-inline:clamp(38px,4vw,58px)}
+.evidence-heading{font-size:clamp(1.7rem,3vw,2.55rem)}
+.evidence-intro{font-size:var(--text-body-sm);margin-top:8px}
+@media(max-width:980px){.evidence-stage{--plane-rail-inset:30px;padding:30px 0}.evidence-layout{padding-left:42px;padding-right:24px;gap:16px}}
+@media(max-width:640px){.evidence-layout{padding:0}}
 </style>

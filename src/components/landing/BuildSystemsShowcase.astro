@@ -6,6 +6,7 @@
  */
 import { landingData } from '../../content/locales/en/landing';
 
+import { summary } from '../../content/research/inferenceEfficiency';
 const { buildStage } = landingData;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -114,20 +115,21 @@ const scopeFor = (id: string) =>
           <span class="runtime-card__cta">Explore <span aria-hidden="true">↗</span></span>
         </div>
       </a>
-      {project.id === 'korgis' && nativeProject && (
+      </div>
+    ))}
+    {nativeProject && (
         <a class="native-research-card" data-system="korgis-native" href={hrefFor(nativeProject.href)} aria-label="Explore Korgis Native: independent engine research">
           <img src={hrefFor(nativeProject.logoPath!)} alt="" width="58" height="58" loading="lazy" decoding="async" />
           <div class="native-research-copy">
             <span class="native-research-role">ENGINE · APPLE SILICON</span>
             <h4>{nativeProject.title}</h4>
             <p>{nativeProject.summary}</p>
-            <span class="native-research-status">Experimental · Separate engine</span>
+            <span class="native-research-status">Experimental · Independent engine</span>
           </div>
+          <div class="native-result"><strong>{summary.meanGain}</strong><small>Mean generation speed · M6</small><small>{summary.n} matched pairs · both on M6</small></div>
           <span class="native-research-arrow" aria-hidden="true">↗</span>
         </a>
       )}
-      </div>
-    ))}
   </div>
 
   <div class="primitives">
@@ -179,7 +181,7 @@ const scopeFor = (id: string) =>
   </div>
 
   <p class="showcase-disclaimer">
-    Korgis serves applications; Korgis Native researches how models execute on hardware. They are complementary, not a qualified integration. Real product integrations follow in TEST.
+    Korgis serves applications; Korgis Native is independent engine research, not a qualified integration. Mean speed includes two slow baseline trials.
   </p>
 </section>
 
@@ -653,4 +655,30 @@ const scopeFor = (id: string) =>
     }
     .runtime-card:hover { transform: none; }
   }
+.showcase-head{margin-bottom:10px}.showcase-head p,.platform-counter,.device-stage,.runtime-card__role,.primitives__foot,.primitives__head p{display:none}
+.runtime-grid{padding:14px;background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);gap:10px}
+.runtime-card,.runtime-group--desktop>.runtime-card{min-height:0;background:var(--proof-surface);color:var(--proof-ink);border-color:var(--proof-divider);box-shadow:none}
+.runtime-card__body{padding:14px;gap:10px}.runtime-card__layout{display:block;min-height:0}.runtime-card__copy{padding:0}.runtime-card__identity{margin:0 0 8px}
+.runtime-card__identity h4{font-size:1.4rem;color:var(--proof-ink)}
+.runtime-card__summary,.runtime-card__platform,.runtime-card__footer{color:var(--proof-muted)}
+.runtime-card__footer{padding:8px 14px;min-height:44px;border-color:var(--proof-divider);background:transparent}
+.runtime-card__footer>span:first-child{display:none}
+.runtime-card__cta,.platform-info svg{color:var(--proof-accent)}
+.runtime-card:hover{background:color-mix(in srgb,var(--proof-surface) 86%,var(--proof-accent))}
+.native-research-card{grid-column:1/-1;grid-template-columns:48px minmax(0,1fr) minmax(0,auto) 18px;background:color-mix(in srgb,var(--proof-surface) 88%,var(--proof-accent));border-color:var(--proof-divider);color:var(--proof-ink);padding:14px}
+.native-research-card img{width:48px;height:48px}
+.native-research-role,.native-research-copy p,.native-research-status{color:var(--proof-muted)}
+.native-research-arrow{color:var(--proof-accent)}
+.native-result{padding-left:14px;border-left:1px solid var(--proof-divider);display:grid;gap:4px}
+.native-result strong{color:var(--proof-accent);font:var(--weight-display) 1.65rem var(--font-display)}
+.native-result small{font-size:var(--text-caption);color:var(--proof-muted)}
+.primitives{margin-top:12px;padding:14px;background:var(--section-band-secondary);color:var(--ink-display);border:1px solid var(--section-divider)}
+.primitives__head{padding-bottom:8px;border-color:var(--section-divider)}
+.primitives__head h3,.primitive,.primitive__title{color:var(--ink-display)}
+.primitive__summary,.primitive__status{color:var(--ink-muted)}
+.primitive__icon,.primitive__arrow{color:var(--accent-blue-dark)}
+.primitive-grid{padding:8px 0 0}.primitive{min-height:0;padding:8px 10px}
+.primitive+.primitive{border-color:var(--section-divider)}.primitive__status{display:none}
+.showcase-disclaimer{margin-top:8px}
+@container(max-width:740px){.native-research-card{grid-template-columns:44px minmax(0,1fr) 18px}.native-result{grid-column:2/3;border:0;padding:4px 0}.native-research-arrow{grid-column:3;grid-row:1}.runtime-card__layout{min-height:0}.primitive+.primitive{padding:10px;border-top:1px solid var(--section-divider)}}
 </style>

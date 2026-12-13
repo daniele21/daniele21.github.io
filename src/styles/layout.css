@@ -175,14 +175,16 @@ main [data-project-page][data-project-archetype] .flow-step > span {
   /* Homepage-only surfaces: stronger than the global neutrals, but still quiet
      enough to keep the continuous method path as the primary visual signal. */
   --journey-surface-canvas: var(--surface-canvas);
-  --journey-surface-tint: color-mix(in srgb, var(--accent-blue) 7%, var(--surface-canvas));
+  --journey-surface-tint: var(--section-band);
+  --method-path-width: 2px;
+  --method-path-glow: none;
   --journey-transition-size: clamp(88px, 10vw, 152px);
   position: relative;
   isolation: isolate;
 }
 
 html[data-theme='dark'] .method-journey {
-  --journey-surface-tint: color-mix(in srgb, var(--accent-blue) 11%, var(--surface-canvas));
+  --journey-surface-tint: var(--section-band);
 }
 
 html[data-method-path-ready='true'] .method-journey .rail-guide,

@@ -87,6 +87,7 @@ const modes: DeploymentMode[] = [
     <a href="#evidence"><span>04</span><strong>Measure</strong><small>Reproducible evidence</small></a>
   </nav>
   <h3>Where should AI run?</h3>
+  <div class="decision-criteria"><strong>Workload requirements</strong><div>{['Privacy','Latency','Capability','Hardware','Cost','Control'].map(label=><span>{label}</span>)}</div></div>
   <div class="mobile-mode-list">
     {modes.map(mode => (
       <details>
@@ -102,13 +103,8 @@ const modes: DeploymentMode[] = [
 </div>
 
 <div class="decision-surface" data-decision-cards>
-  <div class="decision-rail-heading">
-    <div>
-      <p class="decision-overline">THREE WAYS TO RUN AI</p>
-      <h3 class="decision-lead">The right architecture depends on the workload.</h3>
-    </div>
-    <p class="decision-hint">Swipe to compare <span aria-hidden="true">→</span></p>
-  </div>
+  <div class="decision-criteria"><strong>Workload requirements</strong><div>{['Privacy','Latency','Capability','Hardware','Cost','Control'].map(label=><span>{label}</span>)}</div></div>
+  <div class="decision-branches" aria-hidden="true"></div>
 
   <div
     class="decision-rail"
@@ -159,11 +155,9 @@ const modes: DeploymentMode[] = [
             </div>
 
             <h4 class="card-headline">{mode.headline}</h4>
-            <p class="card-description">{mode.description}</p>
+            <p class="card-description">{mode.bestFor}</p>
 
-            <div class="card-divider" aria-hidden="true"></div>
-
-            <p class="factors-label">THE TRADE-OFFS</p>
+            <details class="mode-tradeoffs"><summary>THE TRADE-OFFS</summary>
             <dl class="factors">
               {mode.factors.map((factor) => (
                 <div class="factor">
@@ -174,12 +168,12 @@ const modes: DeploymentMode[] = [
                   </dd>
                 </div>
               ))}
-            </dl>
+            </dl></details>
           </div>
 
           <div class="card-conclusion">
             <span class="conclusion-label">BEST WHEN</span>
-            <p>{mode.bestFor}</p>
+            <p>{mode.description}</p>
           </div>
         </li>
       ))}
@@ -733,4 +727,25 @@ const modes: DeploymentMode[] = [
     .mobile-mode-detail dt{font-weight:var(--weight-label);color:var(--ink-display)}
     .mobile-mode-detail dd{margin:0}
   }
+.decision-criteria{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--section-divider);border-radius:var(--radius-md);background:var(--surface-card);font-size:var(--text-body-sm)}
+.decision-criteria>div{display:flex;flex-wrap:wrap;gap:6px}
+.decision-criteria span{background:var(--section-band);border-radius:var(--radius-sm);padding:4px 8px;color:var(--ink-display);font-size:var(--text-caption)}
+.decision-branches{height:22px;width:66.666%;margin:0 auto;border:1px solid var(--section-divider);border-bottom:0;border-radius:4px 4px 0 0;position:relative}
+.decision-branches:before{content:'';position:absolute;left:50%;top:-1px;height:100%;border-left:1px solid var(--section-divider)}
+.card-main{padding:16px;gap:8px;background:var(--surface-card)}
+.card-headline{font-size:clamp(1.12rem,2cqw,1.4rem);line-height:1.25;margin:5px 0 0;letter-spacing:-.025em}
+.card-number,.card-eyebrow,.card-conclusion{display:none}
+.card-description{line-height:1.45}
+.mode-tradeoffs{margin-top:auto;border-top:1px solid var(--border-subtle);font-size:var(--text-caption)}
+.mode-tradeoffs summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+.mode-tradeoffs summary:after{content:'+';margin-left:auto;font-size:1.2rem}
+.mode-tradeoffs[open] summary:after{content:'−'}
+.mode-tradeoffs .factor{padding:6px 0}
+.decision-card[data-mode='local']{border-color:var(--accent-blue);background:var(--section-evidence)}
+.decision-card[data-mode='local'] .card-main{background:var(--section-evidence)}
+.decision-transition{margin-top:8px;padding-top:8px;border:0;justify-content:flex-end}
+.decision-transition>div{display:none}
+.transition-link{background:transparent;border:0;padding:0;min-height:44px}
+@container(max-width:899px){.decision-branches{height:12px;border:0}.decision-branches:before{display:none}}
+@media(max-width:640px){.decision-criteria{padding:10px 12px;margin:10px 0;gap:8px}.mobile-method-steps{margin:12px 0 18px}.mobile-method-steps a{min-height:64px;padding-block:9px}}
 </style>
