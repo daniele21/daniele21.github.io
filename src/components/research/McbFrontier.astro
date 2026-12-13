@@ -7,7 +7,35 @@ const byModel=new Map(overview.decision.model_summaries.map(m=>[m.model_signatur
 const cohort=selectLatestLocalCohort(overview);
 const point=(m:any,q:number,t:number,cases:number,metric:string)=>({id:m.model_signature,name:m.model_key,quality:q,ms:t,cases,metric});
 const groups:any[]=[];
+// Aggregate frontiers are comparable only within complete, matched core cohorts.
+const fullGroups=new Map<string,any[]>();
+for(const m of overview.decision.model_summaries){
+ if(m.execution_profile!=='core'||!m.quality_coverage_complete||m.quality_coverage_capabilities!==overview.capabilities.length||!Number.isFinite(m.overall_quality_score)||!Number.isFinite(m.latency_p50_ms)||m.latency_p50_ms<=0)continue;
+ if(m.deployment==='local'&&(!m.hardware?.cpu_model||!m.hardware?.total_memory_bytes))continue;
+ const cells=overview.decision.capability_summaries.filter(c=>c.model_signature===m.model_signature).sort((a,b)=>a.capability_id.localeCompare(b.capability_id));
+ if(cells.length!==overview.capabilities.length||new Set(cells.map(c=>c.capability_id)).size!==overview.capabilities.length||cells.some(c=>!c.benchmark_signature||!Number.isInteger(c.sample_count)||c.sample_count<=0)||cells.reduce((sum,c)=>sum+c.sample_count,0)!==m.observed_case_count)continue;
+ const key=JSON.stringify([m.deployment,m.deployment==='local'?m.hardware:null,m.result_policy,cells.map(c=>[c.capability_id,c.benchmark_signature,c.sample_count,c.primary_metric])]);
+ const rows=fullGroups.get(key)||[];rows.push(m);fullGroups.set(key,rows);
+}
+const comparable=[...fullGroups.values()].filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+const cohortById=new Map<string,{id:string;label:string}>();
+for(const [i,rows] of comparable.entries()){
+ const first=rows[0];const label=first.deployment==='local' ? first.hardware.cpu_model+' · '+Math.round(first.hardware.total_memory_bytes/1073741824)+' GiB' : 'API · matched core';
+ for(const m of rows)cohortById.set(m.model_signature,{id:'full-'+i,label});
+}
+const measured=overview.frontier.points.filter(p=>Number.isFinite(p.quality)&&Number.isFinite(p.latency_p50_ms)&&p.latency_p50_ms>0);
+const measuredIds=new Set(measured.map(p=>p.model_signature));
+const unplotted=overview.models.filter(m=>!measuredIds.has(m.model_signature)).map(m=>({id:m.model_signature,name:m.model_key}));
+groups.push({id:'all',label:'All configurations ('+overview.models.length+')',scope:measured.length+' plotted · '+unplotted.length+' without both metrics · frontier calculated separately for matched cohorts',all:true,missing:unplotted,points:measured.map(p=>{
+ const m=byModel.get(p.model_signature);const match=cohortById.get(p.model_signature);
+ return {...point(p,p.quality,p.latency_p50_ms,m?.observed_case_count??0,'Aggregate quality'),cohort:match?.id,cohortLabel:match?.label,coverage:m?.quality_coverage_capabilities,profile:m?.execution_profile,deployment:p.deployment};
+})});
 if(cohort)groups.push({id:'matched',label:'Overall · matched local cohort',scope:cohort.hardware+' · '+cohort.capabilities+' tasks · '+cohort.cases+' cases/model',points:cohort.members.map((m:any)=>point(m,m.overall_quality_score,m.latency_p50_ms,m.observed_case_count,'Aggregate quality'))});
+for(const [i,rows] of comparable.entries()){
+ if(cohort&&rows.length===cohort.members.length&&rows.every(m=>cohort.members.some(c=>c.model_signature===m.model_signature)))continue;
+ const label=cohortById.get(rows[0].model_signature)?.label;
+ groups.push({id:'overall-'+i,label:'Overall · '+label+' ('+rows.length+' configs)',scope:label+' · '+rows[0].observed_case_count+' cases/model · matched complete core',points:rows.map(m=>point(m,m.overall_quality_score,m.latency_p50_ms,m.observed_case_count,'Aggregate quality'))});
+}
 for(const cap of overview.capabilities){
  const grouped=new Map<string,any[]>();
  for(const c of overview.decision.capability_summaries.filter(c=>c.capability_id===cap)){
@@ -28,12 +56,13 @@ const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'nu
 <section class="frontier" data-frontier data-groups={JSON.stringify(groups)} aria-labelledby="frontier-title">
  <header><div><h2 id="frontier-title">Quality vs response time</h2><p>Closer to the upper left is better. Select a point to inspect its configuration.</p></div><a href={overview.source.url} target="_blank" rel="noopener noreferrer">Snapshot · {date} ↗</a></header>
  <McbBenchmarkGuide/>
- <div class="frontier-controls"><label>Compare a matched group <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
+ <div class="frontier-controls"><label>View configurations <select data-frontier-group>{groups.map(g=><option value={g.id}>{g.label}</option>)}</select></label><p data-frontier-scope></p></div>
  <div class="frontier-body">
-  <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Non-dominated</span><span><i class="dominated"></i> Other measured configuration</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
-  <div class="frontier-inspector"><p>Selected configuration</p><strong data-frontier-name></strong><div class="frontier-values"><div><span>Quality / 100</span><b data-frontier-quality></b></div><div><span>Median latency</span><b data-frontier-latency></b></div></div><p data-frontier-note></p><label>Inspect model <select data-frontier-model></select></label></div>
+  <div class="frontier-chart"><svg data-frontier-svg role="group" aria-label="Interactive Pareto frontier, quality score and observed median latency"></svg><p class="frontier-legend"><span><i></i> Pareto frontier</span><span><i class="dominated"></i> Dominated</span><span data-frontier-context-legend><i class="context"></i> Different / incomplete coverage</span></p><p>Observed median response time (seconds, log scale) · lower is better</p></div>
+  <div class="frontier-inspector"><p>Selected configuration</p><span class="frontier-status" data-frontier-status></span><strong data-frontier-name></strong><div class="frontier-values"><div><span>Quality / 100</span><b data-frontier-quality></b></div><div><span>Median latency</span><b data-frontier-latency></b></div></div><p data-frontier-note></p><label>Inspect model <select data-frontier-model></select></label></div>
  </div>
- <p class="frontier-caveat">The Pareto frontier is computed only within the selected matched group: higher quality, lower latency. Timing is observational; runtime settings and API infrastructure may differ. No mixed-coverage leaderboard.</p>
+ <details class="frontier-missing" data-frontier-missing><summary>{unplotted.length} configurations without plottable metrics</summary><ul>{unplotted.map(m=><li>{m.name} <small>· {m.id.slice(-8)}</small></li>)}</ul><p>These configurations remain in the inventory but cannot be placed on a quality–latency chart.</p></details>
+ <p class="frontier-caveat">In the all-configurations view, blue points are non-dominated within their matched cohort; separate dashed lines never connect different cohorts. Hollow points are context only. Timing is observational, not hardware-normalized.</p>
 </section>
 <script>
 const NS='http://www.w3.org/2000/svg';
@@ -46,9 +75,22 @@ function init(){
  const svg=root.querySelector('svg')!;
  let group=groups[0], selected=group.points[0]?.id;
  const fmt=(ms:number)=>(ms/1000).toFixed(ms<1000?3:2)+' s';
- const frontier=(p:any)=>!group.points.some((o:any)=>o.id!==p.id&&o.quality>=p.quality&&o.ms<=p.ms&&(o.quality>p.quality||o.ms<p.ms));
+ const frontier=(p:any)=>(!group.all||!!p.cohort)&&!group.points.some((o:any)=>o.id!==p.id&&(!group.all||o.cohort===p.cohort)&&o.quality>=p.quality&&o.ms<=p.ms&&(o.quality>p.quality||o.ms<p.ms));
+ const status=(p:any)=>group.all&&!p.cohort?'context':frontier(p)?'best':'other';
  function node(tag:string,attrs:Record<string,any>,content?:string){const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(content)e.textContent=content;return e}
- function inspect(id:string){const p=group.points.find((p:any)=>p.id===id);if(!p)return;selected=id;modelSelect.value=id;q('[data-frontier-name]').textContent=p.name;q('[data-frontier-quality]').textContent=p.quality.toFixed(1);q('[data-frontier-latency]').textContent=fmt(p.ms);q('[data-frontier-note]').textContent=(frontier(p)?'On the observed Pareto frontier. ':'Dominated within this group. ')+p.cases+' cases · '+p.metric;svg.querySelectorAll('[data-point]').forEach(el=>{el.setAttribute('aria-pressed',String(el.getAttribute('data-point')===id));el.classList.toggle('selected',el.getAttribute('data-point')===id)})}
+ function inspect(id:string){
+ const p=group.points.find((p:any)=>p.id===id);
+ const missing=group.missing?.find((p:any)=>p.id===id);
+ if(!p&&!missing)return;selected=id;modelSelect.value=id;
+ q('[data-frontier-name]').textContent=(p||missing).name;
+ q('[data-frontier-quality]').textContent=p?p.quality.toFixed(1):'—';
+ q('[data-frontier-latency]').textContent=p?fmt(p.ms):'—';
+ const s=p?status(p):'missing';
+ const label=s==='best'?'On Pareto frontier':s==='other'?'Dominated in cohort':s==='context'?'Context only':'Metrics unavailable';
+ q('[data-frontier-status]').textContent=label;q('[data-frontier-status]').dataset.status=s;
+ q('[data-frontier-note]').textContent=p?[p.cohortLabel,p.cases+' cases',p.metric,group.all&&p.coverage!=null?p.coverage+'/6 capabilities':null,group.all?p.profile:null].filter(Boolean).join(' · '):'No published pair of quality and latency metrics for this configuration.';
+ svg.querySelectorAll('[data-point]').forEach(el=>{el.setAttribute('aria-pressed',String(el.getAttribute('data-point')===id));el.classList.toggle('selected',el.getAttribute('data-point')===id)})
+ }
  function draw(){
   const W=Math.max(240,Math.round(svg.getBoundingClientRect().width)||600),H=W<420?310:340,L=39,R=20,T=26,B=42;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
@@ -60,16 +102,26 @@ function init(){
   const tickCount=W<400?3:5;
   for(let i=0;i<tickCount;i++){const v=10**(low+(high-low)*i/(tickCount-1));svg.append(node('line',{x1:x(v),x2:x(v),y1:T,y2:H-B,class:'gridline'}),node('text',{x:x(v),y:H-B+21,'text-anchor':'middle',class:'axis'},fmt(v).replace(' s','')))}
   svg.append(node('text',{x:L,y:15,class:'axis'},'Quality / 100'));
-  const best=pts.filter(frontier).sort((a:any,b:any)=>a.ms-b.ms||a.quality-b.quality);
-  if(best.length>1)svg.append(node('polyline',{points:best.map((p:any)=>x(p.ms)+','+y(p.quality)).join(' '),class:'frontier-line',fill:'none'}));
+  const frontiers=group.all?[...new Set(pts.filter(frontier).map((p:any)=>p.cohort))].map(id=>pts.filter((p:any)=>p.cohort===id&&frontier(p))):[pts.filter(frontier)];
+  for(const rows of frontiers){const best=rows.sort((a:any,b:any)=>a.ms-b.ms||a.quality-b.quality);if(best.length>1)svg.append(node('polyline',{points:best.map((p:any)=>x(p.ms)+','+y(p.quality)).join(' '),class:'frontier-line',fill:'none'}));}
   for(const p of [...pts].sort((a,b)=>Number(frontier(a))-Number(frontier(b)))){
-   const g=node('g',{class:'frontier-point '+(frontier(p)?'best':'other'),role:'button',tabindex:0,'aria-label':p.name+' · '+p.quality.toFixed(1)+' / 100 · '+fmt(p.ms),'data-point':p.id});
-   g.append(node('circle',{cx:x(p.ms),cy:y(p.quality),r:18,class:'hit'}),node('circle',{cx:x(p.ms),cy:y(p.quality),r:6,class:'dot'}),node('title',{},p.name));
+   const g=node('g',{class:'frontier-point '+status(p),role:'button',tabindex:0,'aria-label':p.name+' · '+p.quality.toFixed(1)+' / 100 · '+fmt(p.ms),'data-point':p.id,'data-frontier-status':status(p)});
+   g.append(node('circle',{cx:x(p.ms),cy:y(p.quality),r:18,class:'hit'}),node('circle',{cx:x(p.ms),cy:y(p.quality),r:frontier(p)?7:5,class:'dot'}),node('title',{},p.name));
    g.addEventListener('pointerenter',()=>inspect(p.id));g.addEventListener('click',()=>inspect(p.id));g.addEventListener('focus',()=>inspect(p.id));g.addEventListener('keydown',(e:any)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(p.id)}});svg.append(g);
   }
   inspect(selected);
  }
- function change(){group=groups.find((g:any)=>g.id===groupSelect.value)||groups[0];q('[data-frontier-scope]').textContent=group.scope;modelSelect.replaceChildren(...group.points.map((p:any)=>new Option(p.name,p.id)));selected=[...group.points].sort((a,b)=>b.quality-a.quality)[0].id;draw()}
+ function change(){
+ group=groups.find((g:any)=>g.id===groupSelect.value)||groups[0];
+ q('[data-frontier-scope]').textContent=group.scope;
+ q('[data-frontier-context-legend]').hidden=!group.all;
+ q('[data-frontier-missing]').hidden=!group.all;
+ const opts=[...group.points].sort((a,b)=>a.name.localeCompare(b.name)).map((p:any)=>new Option(p.name,p.id));
+ const missing=(group.missing||[]).map((p:any)=>new Option(p.name+' · no metrics · '+p.id.slice(-8),p.id));
+ modelSelect.replaceChildren(...opts,...missing);
+ selected=[...group.points].filter(frontier).sort((a,b)=>b.quality-a.quality)[0]?.id||group.points[0]?.id;
+ draw()
+ }
  groupSelect.addEventListener('change',change);modelSelect.addEventListener('change',()=>inspect(modelSelect.value));change();
  let lastWidth=svg.getBoundingClientRect().width;const ro=new ResizeObserver(()=>{const width=svg.getBoundingClientRect().width;if(Math.abs(width-lastWidth)>1){lastWidth=width;draw()}});ro.observe(svg.parentElement!);
  });
@@ -98,4 +150,14 @@ init();document.addEventListener('astro:page-load',init);
 .frontier-values{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frontier-values>div{display:grid;gap:4px}.frontier-values span{font-size:var(--text-caption);color:var(--ink-muted)}.frontier-values b{font-size:1.5rem;color:var(--ink-display);font-variant-numeric:tabular-nums}
 .frontier-caveat{border-top:1px solid var(--border-subtle);padding-top:10px}
 @media(max-width:760px){.frontier{padding:12px;gap:10px}.frontier-body{grid-template-columns:minmax(0,1fr);gap:12px}.frontier-controls label{width:100%}.frontier-inspector{padding:12px}}
+ .frontier :global(.context .dot){fill:var(--surface-card);stroke:var(--ink-subtle);stroke-width:1.6}
+ .frontier :global(.best .dot){fill:var(--accent-blue);stroke:var(--surface-card);stroke-width:2}
+ .frontier :global(.selected .dot){stroke:var(--ink-display);stroke-width:3}
+ .frontier-legend i.context{background:transparent;border:1.5px solid var(--ink-subtle)}
+ .frontier-legend [hidden],.frontier-missing[hidden]{display:none}
+ .frontier-status{width:fit-content;font-size:var(--text-caption);font-weight:var(--weight-heading);color:var(--ink-muted)}
+ .frontier-status[data-status=best]{color:var(--accent-blue-dark)}
+ .frontier-missing{font-size:var(--text-caption);color:var(--ink-muted)}
+ .frontier-missing summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+ .frontier-missing li{overflow-wrap:anywhere}
 </style>

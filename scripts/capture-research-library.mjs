@@ -5,7 +5,9 @@ import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
 const base=process.env.VISUAL_REVIEW_BASE_URL||'http://127.0.0.1:4321';
 const dir='visual-review-research';
 await mkdir(dir,{recursive:true});
-const expected=selectLatestLocalCohort(JSON.parse(await readFile(new URL('../public/evidence/model-capability/v1/overview.json',import.meta.url),'utf8')));
+const overview=JSON.parse(await readFile(new URL('../public/evidence/model-capability/v1/overview.json',import.meta.url),'utf8'));
+const expected=selectLatestLocalCohort(overview);
+const plotted=overview.frontier.points.filter(p=>Number.isFinite(p.quality)&&Number.isFinite(p.latency_p50_ms)&&p.latency_p50_ms>0);
 const browser=await chromium.launch({headless:true});
 try{
  for(const width of [1440,768,390,320]) for(const theme of ['light','dark']){
@@ -32,7 +34,13 @@ try{
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
-    assert.equal(await page.locator('[data-frontier] [data-point]').count(),expected.members.length);
+    assert.equal(await page.locator('[data-frontier] [data-point]').count(),plotted.length);
+    assert.equal(await page.locator('[data-frontier-model] option').count(),overview.models.length);
+    assert.ok(await page.locator('[data-point][data-frontier-status="best"]').count()>0);
+    assert.ok(await page.locator('[data-point][data-frontier-status="context"]').count()>0);
+    const missingOption=page.locator('[data-frontier-model] option').last();
+    await page.locator('[data-frontier-model]').selectOption(await missingOption.getAttribute('value'));
+    assert.equal(await page.locator('[data-frontier-status]:not([data-point])').innerText(),'Metrics unavailable');
     assert.equal(await page.locator('[data-guide-trigger]').count(),6);
     const chip=page.locator('[data-guide-trigger]').first();
     await chip.click();
@@ -51,8 +59,8 @@ try{
     assert.equal(await chip.getAttribute('aria-expanded'),'false');
     const group=page.locator('[data-frontier-group]');
     assert.ok(await group.locator('option').count()>1);
-    await group.selectOption({index:1});
-    assert.ok(await page.locator('[data-frontier] [data-point]').count()>1);
+    await group.selectOption('matched');
+    assert.equal(await page.locator('[data-frontier] [data-point]').count(),expected.members.length);
     await group.selectOption({index:0});
     await page.locator('[data-evidence-result]').waitFor({state:'visible'});
     assert.deepEqual(await page.locator('[data-mcb-cohort-quality]').allTextContents(),expected.members.map(x=>x.overall_quality_score.toFixed(1)));
