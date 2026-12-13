@@ -46,7 +46,7 @@ try {
             links:links.map(el=>({name:el.querySelector('strong').textContent.trim(),href:el.getAttribute('href'),visible:visible(el),...rect(el)})),
             methodSteps:[...document.querySelectorAll('.mobile-method-steps a')].map(el=>el.getAttribute('href')),
             modeDetails:method.map(el=>({label:el.querySelector('summary strong').textContent.trim(),open:el.open,visible:visible(el),factors:el.querySelectorAll('dt').length})),
-            preview:rect(visual),copy:rect(copy),play:rect(q('[data-lab-toggle]')),
+            nativeProof:rect(q('.lab-native-feature')),preview:rect(visual),copy:rect(copy),play:rect(q('[data-lab-toggle]')),
             projectSurfaces:['#infrastructure','#applications'].map(s=>getComputedStyle(q(s)).backgroundColor),
             sectionHeights:Object.fromEntries(['#latest','#infrastructure','#applications','#strategy','#evidence','#about'].map(s=>[s,rect(q(s)).height])),
             fullHeight:document.documentElement.scrollHeight,
@@ -56,7 +56,7 @@ try {
         assert.equal(snapshot.viewport,width);
         assert.equal(snapshot.theme,theme);
         assert.ok(snapshot.overflow<=1,'Horizontal overflow: '+JSON.stringify(snapshot));
-        assert.equal(snapshot.links.length,7);
+        assert.equal(snapshot.links.length,8);
         assert.deepEqual(snapshot.stageOrder,phone?['evidence','infrastructure','applications','strategy']:['strategy','infrastructure','applications','evidence']);
         assert.deepEqual(snapshot.legacyProjectShowcases,phone?[false,false]:[true,true]);
         assert.equal(snapshot.mobileHero,phone);
@@ -67,13 +67,13 @@ try {
           assert.ok(!snapshot.railVisible&&!snapshot.pathVisible,'No desktop path gutter on phones');
           assert.ok(snapshot.header.height<=62,'Compact header');
           assert.ok(snapshot.lab.top-snapshot.hero.top<330,'Research is too far below the fold');
-          assert.ok(Math.min(snapshot.preview.bottom,844)-Math.max(snapshot.preview.top,0)>=200, 'At least 200px of the portrait research must appear in the first screen: '+JSON.stringify(snapshot.preview));
+          assert.ok(Math.min(snapshot.nativeProof.bottom,844)-Math.max(snapshot.nativeProof.top,0)>=180, 'Featured inference research must appear in the first screen: '+JSON.stringify(snapshot.nativeProof));
           assert.ok(snapshot.play.height>=44&&snapshot.play.width>=44&&snapshot.play.top>=snapshot.preview.top&&snapshot.play.bottom<=snapshot.preview.bottom&&snapshot.play.right<=snapshot.preview.right,'Play control must be inside the media');
           assert.equal(snapshot.projectSurfaces[0],snapshot.projectSurfaces[1],'One continuous project catalog surface');
           assert.ok(snapshot.copy.height<250,'Keep research caption compact');
-          assert.ok(snapshot.preview.bottom<=snapshot.copy.top+1,'Visual evidence must come first');
+          assert.ok(snapshot.preview.right<=snapshot.copy.left+1,'Portrait media and copy must align side by side');
           assert.ok(Math.abs(snapshot.preview.height-snapshot.preview.width*1.25)<=2,'Native portrait media ratio');
-          assert.deepEqual(snapshot.links.map(x=>x.name),['Korgis','Harnex','Decisio','Local ASR','RedactGuard','Aura Finance','ClosedRoom']);
+          assert.deepEqual(snapshot.links.map(x=>x.name),['Korgis','Korgis Native','Harnex','Decisio','Local ASR','RedactGuard','Aura Finance','ClosedRoom']);
           assert.ok(snapshot.links.every(x=>x.visible&&x.height>=44&&x.left>=15&&x.right<=width-15&&x.href.startsWith('/')));
           assert.deepEqual(snapshot.methodSteps,['#strategy','#infrastructure','#applications','#evidence']);
           assert.deepEqual(snapshot.modeDetails.map(x=>x.label),['Local AI','Hybrid','Cloud']);
@@ -109,7 +109,7 @@ try {
               return {src:img.getAttribute('src'),width:img.naturalWidth};
             }));
           });
-          assert.equal(logoStatus.length,6);
+          assert.equal(logoStatus.length,7);
           assert.ok(logoStatus.every(img=>img.width>0),'Broken catalog logo: '+JSON.stringify(logoStatus));
           snapshot.logoStatus=logoStatus;
           await page.locator('[data-evidence-result]').waitFor({state:'visible'});

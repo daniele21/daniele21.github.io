@@ -17,8 +17,9 @@ const hrefFor = (href: string, external?: boolean) => {
 const runtimeProjects = buildStage.projects.filter(
   (project) => project.id === 'korgis' || project.id === 'harnex',
 );
+const nativeProject = buildStage.projects.find(project => project.id === 'korgis-native');
 const specializedProjects = buildStage.projects.filter(
-  (project) => project.id !== 'korgis' && project.id !== 'harnex',
+  (project) => project.id !== 'korgis' && project.id !== 'harnex' && project.id !== 'korgis-native',
 );
 
 const platformFor = (id: string) =>
@@ -30,11 +31,12 @@ const scopeFor = (id: string) =>
 <section class="systems-showcase" aria-label="Reusable local AI infrastructure">
   <div class="showcase-head">
     <h3 class="showcase-heading">Execution environments</h3>
-    <p>Two platforms. Dedicated runtimes.</p>
+    <p>Two platforms. Serving and engine research.</p>
   </div>
 
   <div class="runtime-grid">
     {runtimeProjects.map((project, index) => (
+      <div class:list={['runtime-group',project.id === 'korgis' && 'runtime-group--desktop']}>
       <a
         class="runtime-card"
         data-system={project.id}
@@ -57,7 +59,7 @@ const scopeFor = (id: string) =>
               )}
               {platformFor(project.id)}
             </span>
-            <span class="platform-counter">0{index + 1} / 04</span>
+            <span class="platform-counter">0{index + 1} / 02</span>
           </div>
 
           <div class="runtime-card__layout">
@@ -112,6 +114,19 @@ const scopeFor = (id: string) =>
           <span class="runtime-card__cta">Explore <span aria-hidden="true">↗</span></span>
         </div>
       </a>
+      {project.id === 'korgis' && nativeProject && (
+        <a class="native-research-card" data-system="korgis-native" href={hrefFor(nativeProject.href)} aria-label="Explore Korgis Native: independent engine research">
+          <img src={hrefFor(nativeProject.logoPath!)} alt="" width="58" height="58" loading="lazy" decoding="async" />
+          <div class="native-research-copy">
+            <span class="native-research-role">ENGINE · APPLE SILICON</span>
+            <h4>{nativeProject.title}</h4>
+            <p>{nativeProject.summary}</p>
+            <span class="native-research-status">Experimental · Separate engine</span>
+          </div>
+          <span class="native-research-arrow" aria-hidden="true">↗</span>
+        </a>
+      )}
+      </div>
     ))}
   </div>
 
@@ -159,11 +174,12 @@ const scopeFor = (id: string) =>
       {String(runtimeProjects.length).padStart(2, '0')} execution environments
       <span aria-hidden="true"> · </span>
       {String(specializedProjects.length).padStart(2, '0')} specialized components
+      {nativeProject && <><span aria-hidden="true"> · </span>01 engine research project</>}
     </p>
   </div>
 
   <p class="showcase-disclaimer">
-    Each system solves a different execution problem. Real product integrations are shown in the following TEST stage.
+    Korgis serves applications; Korgis Native researches how models execute on hardware. They are complementary, not a qualified integration. Real product integrations follow in TEST.
   </p>
 </section>
 
@@ -208,6 +224,19 @@ const scopeFor = (id: string) =>
     gap: 16px;
   }
 
+  .runtime-group{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .runtime-group>.runtime-card{flex:1}
+  .runtime-group--desktop>.runtime-card{min-height:0}
+  .native-research-card{display:grid;grid-template-columns:58px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:14px 16px;min-width:0;border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-blue-subtle);text-decoration:none;color:var(--ink-display)}
+  .native-research-card:hover{border-color:var(--accent-blue)}
+  .native-research-card:focus-visible{outline:2px solid var(--border-focus);outline-offset:3px}
+  .native-research-card img{width:58px;height:58px;border-radius:12px}
+  .native-research-copy{display:grid;gap:4px;min-width:0}
+  .native-research-copy h4{font-family:var(--font-display);font-weight:var(--weight-display);font-size:clamp(1.2rem,2cqw,1.5rem);line-height:1.2;letter-spacing:-.03em;margin:0}
+  .native-research-copy p,.native-research-status,.native-research-role{font-size:var(--text-caption);line-height:1.4;margin:0;color:var(--ink-muted)}
+  .native-research-role{font-weight:var(--weight-heading);color:var(--accent-blue-dark)}
+  .native-research-arrow{color:var(--accent-blue-dark);font-size:18px}
+  @container(max-width:420px){.native-research-card{grid-template-columns:44px minmax(0,1fr) 14px;gap:8px;padding:12px}.native-research-card img{width:44px;height:44px}}
   .runtime-card {
     --system-accent: var(--accent-blue);
     --system-soft: var(--surface-blue-subtle);

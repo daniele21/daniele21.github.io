@@ -20,7 +20,8 @@ test('image evidence stays gated on real exported assets and preserves the other
   assert.match(parent,/Incomplete image-generation evidence export/);
   assert.match(parent,/track.id === 'image-generation' && imageManifest/);
   assert.match(parent,/initializeImageEvidence\(imagePanel\)/);
-  assert.match(parent,/setHidden\(standardPanel, isImage\)/);
+  assert.match(parent,/setHidden\(standardPanel, isImage \|\| isInference\)/);
+  assert.match(parent,/setHidden\(inferencePanel, !isInference\)/);
   assert.match(parent,/renderMcbOverview\(data, tab\)/);
   assert.match(parent,/renderRedactGuard\(data, tab\)/);
 });

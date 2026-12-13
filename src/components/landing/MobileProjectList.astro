@@ -4,7 +4,8 @@ interface Props { kind: 'infrastructure' | 'applications' }
 const { kind } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const shortLabels: Record<string,string> = {
-  Korgis: 'Local AI models via one API',
+  Korgis: 'Local AI serving via one API',
+  'Korgis Native': 'Experimental hardware-aware inference engine',
   Harnex: 'On-device AI for Android',
   Decisio: 'Stateful local AI decisions',
   'Local ASR': 'Private speech-to-text',

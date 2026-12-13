@@ -70,8 +70,8 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
 
       <div class="hero-system-summary" aria-label="AI systems portfolio at a glance">
         <a href="#infrastructure">
-          <span class="summary-number">04</span>
-          <span><strong>Reusable primitives</strong><small>Korgis · Harnex · Decisio · Local ASR</small></span>
+          <span class="summary-number">{String(landingData.buildStage.projects.length).padStart(2, '0')}</span>
+          <span><strong>Infrastructure &amp; engines</strong><small>Korgis · Korgis Native · Harnex · Decisio · Local ASR</small></span>
         </a>
         <a href="#applications">
           <span class="summary-number">03</span>

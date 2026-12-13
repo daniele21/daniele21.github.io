@@ -476,6 +476,7 @@ try {
             pageOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
             selected: tabs.find(t => t.getAttribute('aria-selected') === 'true')?.dataset.trackId,
             imageEvidencePublished: Boolean(root.querySelector('[data-image-evidence]')),
+            imagePublished: tabs.some(t => t.dataset.trackId === 'image-generation' && t.dataset.published === 'true'),
             published: tabs.filter(t => t.dataset.published === 'true').length,
             unpublished: tabs.filter(t => t.dataset.published === 'false').length,
             resultVisible: !result.hidden,
@@ -568,7 +569,7 @@ try {
           initial.theme !== theme ||
           initial.pageOverflowPx > 0 ||
           initial.selected !== 'model-capability' ||
-          initial.published !== 3 + Number(initial.imageEvidencePublished) || initial.unpublished !== 3 - Number(initial.imageEvidencePublished) ||
+          initial.published !== 4 + Number(initial.imageEvidencePublished) || initial.unpublished !== 3 - Number(initial.imageEvidencePublished) ||
           !initial.resultVisible || !initial.findingVisible ||
           !initial.headline || !initial.detail || initial.headlineSize < 19 ||
           initial.findingBackground === initial.panelBackground ||
@@ -620,11 +621,14 @@ try {
           const showcase = document.querySelector('#infrastructure .systems-showcase');
           const runtimes = Array.from(showcase?.querySelectorAll('.runtime-card') ?? []);
           const primitives = Array.from(showcase?.querySelectorAll('.primitive') ?? []);
+          const native = showcase?.querySelector('.native-research-card');
           return {
             theme: document.documentElement.dataset.theme,
             runtimeIds: runtimes.map((card) => card.getAttribute('data-system')),
             primitiveIds: primitives.map((card) => card.getAttribute('data-system')),
-            validLinks: [...runtimes, ...primitives].every(
+            nativeHref: native?.getAttribute('href'),
+            nativeLogo: native?.querySelector('img')?.getAttribute('src'),
+            validLinks: [...runtimes, ...primitives, ...(native ? [native] : [])].every(
               (card) => card.getAttribute('href')?.startsWith('/') && card.getAttribute('href') !== '/'
             ),
             horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
@@ -648,6 +652,8 @@ try {
           diagnostics.theme !== theme ||
           diagnostics.runtimeIds.join(',') !== 'korgis,harnex' ||
           diagnostics.primitiveIds.join(',') !== 'decisio,local-asr-server' ||
+          !diagnostics.nativeHref?.endsWith('/korgis/native') ||
+          !diagnostics.nativeLogo?.endsWith('/korgis-native/brand/icon.svg') ||
           !diagnostics.validLinks ||
           diagnostics.horizontalOverflowPx !== 0 ||
           diagnostics.narrowText.length > 0

@@ -16,6 +16,7 @@ interface Props {
 }
 
 import '../../styles/redactguardInsights.css';
+import InferenceEvidencePreview from '../evidence/InferenceEvidencePreview.astro';
 import ImageSuperResolutionExplorer from './ImageSuperResolutionExplorer.astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -44,6 +45,7 @@ const selectorLabelFor = (track: Track) => {
   const labels: Record<string, string> = {
     'jev-vs-llm-routing': 'JEV vs LLM',
     'model-capability': 'Model Capability',
+    'inference-efficiency': 'Inference Efficiency',
     'redactguard-local-anonymization': 'RedactGuard',
     'vlm-capability': 'VLM',
     'image-generation': 'Image Gen',
@@ -114,6 +116,7 @@ const selectorLabelFor = (track: Track) => {
   </div>
 
   {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} />}
+  <section data-inference-evidence hidden aria-label="Inference efficiency evidence"><InferenceEvidencePreview/></section>
   <section class="evidence-panel" aria-live="polite" aria-label="Selected experiment evidence" data-standard-evidence>
     <div class="evidence-panel__loading" data-evidence-loading hidden>
       Loading published evidence…
@@ -493,6 +496,7 @@ const selectorLabelFor = (track: Track) => {
 
       const imagePanel = root.querySelector('[data-image-evidence]');
       const standardPanel = root.querySelector('[data-standard-evidence]');
+      const inferencePanel = root.querySelector('[data-inference-evidence]');
       let imageReady = false;
       let requestId = 0;
 
@@ -1386,8 +1390,11 @@ const selectorLabelFor = (track: Track) => {
 
         const currentRequest = ++requestId;
         const isImage = tab.dataset.trackId === 'image-generation' && imagePanel instanceof HTMLElement;
+        const isInference = tab.dataset.trackId === 'inference-efficiency';
+        setHidden(inferencePanel, !isInference);
         setHidden(imagePanel, !isImage);
-        setHidden(standardPanel, isImage);
+        setHidden(standardPanel, isImage || isInference);
+        if (isInference) return;
         if (isImage) {
           showOnly('image');
           if (!imageReady) {
