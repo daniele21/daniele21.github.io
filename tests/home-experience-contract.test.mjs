@@ -494,3 +494,17 @@ test('MEASURE research overview precedes the opt-in benchmark explorer and deriv
   assert.match(hub, /data-research-card="image-generation"/);
   assert.match(hub, /No published results yet/);
 });
+
+
+test('Research library provides dedicated detail routes without losing the legacy workbench', () => {
+  const library = read('src/pages/research/index.astro');
+  const detail = read('src/pages/research/[track].astro');
+  const tracks = read('src/content/research/researchTracks.ts');
+  const explorer = read('src/components/landing/ExperimentResultsExplorer.astro');
+  assert.match(library, /<ResearchHub/);
+  assert.match(detail, /getStaticPaths\(/);
+  assert.match(detail, /standalone=\{true\}/);
+  for(const slug of ['model-capability','image-generation','privacy-anonymization','decision-benchmarks','inference-efficiency']) assert.ok(tracks.includes("slug:'"+slug+"'"));
+  assert.match(explorer, /data-standalone/);
+  assert.match(explorer, /data-research-workbench/);
+});

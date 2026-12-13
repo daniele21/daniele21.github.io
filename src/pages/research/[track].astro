@@ -41,10 +41,10 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 <style>
 .research-page{max-width:1120px;padding-block:clamp(20px,4vw,54px) 72px;min-width:0}
 .research-header{max-width:850px;display:grid;gap:12px;padding-bottom:24px}
-.research-kicker{font-size:var(--text-caption);color:var(--accent-blue-dark);font-weight:750;letter-spacing:.045em;text-transform:uppercase;margin:0}
+.research-kicker{font-size:var(--text-caption);color:var(--accent-blue-dark);font-weight:var(--weight-heading);letter-spacing:.045em;text-transform:uppercase;margin:0}
 .research-header h1{font:var(--weight-display) clamp(2rem,5vw,3.8rem)/1.12 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);margin:0}
 .research-lede{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55;color:var(--ink-muted);margin:0;max-width:68ch}
-.research-jump,.research-footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--accent-blue-dark);font-weight:700;text-decoration:none;width:fit-content}
+.research-jump,.research-footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none;width:fit-content}
 .research-jump:hover,.research-footer a:hover{text-decoration:underline}
 .research-statline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 0;border-block:1px solid var(--border-medium);margin-bottom:28px}
 .research-statline>div{display:grid;gap:6px;min-width:0}
