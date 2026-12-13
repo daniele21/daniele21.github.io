@@ -17,6 +17,7 @@ const viewports = [
 const selectExperiment = async (page, id) => {
   const workbench = page.locator('[data-research-workbench]');
   if (!(await workbench.evaluate(el=>el.open))) await workbench.locator('> summary').click();
+  await page.waitForFunction(()=>document.querySelector('[data-experiment-explorer]')?.dataset.ready==='true');
   const tab = page.locator('[data-experiment-tab][data-track-id="' + id + '"]');
   if (await tab.isVisible()) {
     await tab.click();

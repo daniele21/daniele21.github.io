@@ -1,4 +1,5 @@
 ---
+import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../../components/project/ProjectHero.astro';
@@ -28,6 +29,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
 ---
 <BaseLayout title="Inference Efficiency — Korgis Native research" description="Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.">
  <ProductSubHeader title="Inference Efficiency" badge="Measured research" links={links}/>
+ <div class="shell" style="padding-top:18px"><ResearchNavigation current="inference-efficiency"/></div>
  <div id="top" class="inference-case" data-project-page data-project-archetype="experiment">
   <ProjectHero eyebrow="RESEARCH · INFERENCE EFFICIENCY" title="Faster Qwen4 inference. Same model, same Mac." lede="Optimizing DwarfStar for Apple Silicon — improving observed throughput and consistency without further quantizing the checkpoint." status="Exploratory evidence" meta={[scope,'11 Dec 2026']} actions={[{label:'Explore the results ↓',href:'#evidence'},{label:'Source',href:sourceUrl,variant:'secondary'}]} visualLabel="Measured generation speed comparison">
    <InferenceEvidencePreview link={false}/>

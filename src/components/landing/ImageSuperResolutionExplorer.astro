@@ -1,12 +1,13 @@
 ---
 interface Props {
   manifest: any;
+  standalone?: boolean;
 }
-const { manifest } = Astro.props;
+const { manifest, standalone = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/';
 const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e780df1c50001e71b2fd694/experiments/image-generation-benchmark';
 ---
-<article class="ig-panel" data-image-evidence hidden data-base={base} data-manifest={JSON.stringify(manifest)}>
+<article class="ig-panel" data-image-evidence data-standalone={standalone ? "true" : "false"} hidden data-base={base} data-manifest={JSON.stringify(manifest)}>
   <header class="ig-heading">
     <div>
       <p class="ig-kicker">IMAGE GENERATION · VISUAL EVIDENCE</p>
@@ -166,4 +167,8 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
     .ig-watch img{width:42px;height:53px;flex:none}
   }
   @media(max-width:360px){.ig-samples button{gap:5px;padding:5px}.ig-samples img{width:24px;height:24px}.ig-facts strong{font-size:1rem}.ig-context{grid-template-columns:minmax(0,80px) minmax(0,1fr)}}
+  .ig-panel[data-standalone=true]{padding:0;border:0;background:transparent}
+  .ig-panel[data-standalone=true] .ig-heading h3{font-size:clamp(1.25rem,2vw,1.6rem)}
+  .ig-panel[data-standalone=true] .ig-kicker,.ig-panel[data-standalone=true] .ig-compare small,.ig-panel[data-standalone=true] .ig-heading a,.ig-panel[data-standalone=true] .ig-watch small{font-size:var(--text-caption)}
+  @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context" "watch"}}
 </style>

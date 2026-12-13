@@ -27,6 +27,7 @@ const experiments = measureStage.systems[0];
 
       <div class="experiments-surface">
         <ResearchHub tracks={experiments.tracks || []} />
+        <a class="research-library-link" href={import.meta.env.BASE_URL.replace(/\/$/, "") + "/research/"}>Browse all research <span aria-hidden="true">→</span></a>
         <details class="research-workbench" data-research-workbench id="research-workbench">
           <summary><span><strong>Open the benchmark explorer</strong><small>All measurements, interactive comparisons and methodology</small></span><span class="workbench-chevron" aria-hidden="true">+</span></summary>
         <div class="experiments-toolbar">
@@ -234,4 +235,6 @@ const experiments = measureStage.systems[0];
   .research-workbench[open]{padding-bottom:18px}
   .research-workbench[open]>summary{border-bottom:1px solid var(--border-subtle);margin-bottom:16px}
   @media(max-width:640px){.research-workbench{padding-inline:10px}.research-workbench>summary{padding-inline:4px}}
+  .research-library-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:12px;color:var(--accent-blue-dark);font-weight:700;text-decoration:none}
+  .research-library-link:hover{text-decoration:underline}
 </style>

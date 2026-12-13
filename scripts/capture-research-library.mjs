@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { selectLatestLocalCohort } from '../src/scripts/mcbPortfolio.mjs';
+const base=process.env.VISUAL_REVIEW_BASE_URL||'http://127.0.0.1:4321';
+const dir='visual-review-research';
+await mkdir(dir,{recursive:true});
+const expected=selectLatestLocalCohort(JSON.parse(await readFile(new URL('../public/evidence/model-capability/v1/overview.json',import.meta.url),'utf8')));
+const browser=await chromium.launch({headless:true});
+try{
+ for(const width of [1440,768,390,320]) for(const theme of ['light','dark']){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const routes=['model-capability','image-generation','privacy-anonymization','decision-benchmarks'];
+  const check=async()=>{
+   assert.equal(await page.locator('h1').count(),1);
+   assert.equal(await page.locator('main').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Research page overflow '+page.url());
+  };
+  await page.goto(base+'/research/?theme='+theme,{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('[data-research-card]').count(),5);
+  await check();
+  await page.screenshot({path:dir+'/library-'+width+'-'+theme+'.png',fullPage:true});
+  // External evidence can fail; dedicated pages must preserve clear error states and original source links.
+  await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
+  for(const slug of routes){
+   await page.goto(base+'/research/'+slug+'/?theme='+theme,{waitUntil:'domcontentloaded'});
+   await check();
+   assert.equal(await page.locator('[data-experiment-tab]').count(),1);
+   assert.equal(await page.locator('.experiment-selector-wrap').isVisible(),false);
+   assert.equal(await page.locator('.experiment-mobile-chooser').isVisible(),false);
+   assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
+   if(slug==='model-capability'){
+    await page.locator('[data-evidence-result]').waitFor({state:'visible'});
+    assert.deepEqual(await page.locator('[data-mcb-cohort-quality]').allTextContents(),expected.members.map(x=>x.overall_quality_score.toFixed(1)));
+    assert.equal(await page.locator('[data-mcb-explore-details]').evaluate(el=>el.open),false);
+    await page.locator('[data-mcb-explore-details] > summary').click();
+    assert.ok(await page.locator('[data-mcb-model-cards] [data-mcb-card]').count()>0);
+    await page.locator('[data-mcb-explore-details] > summary').click();
+   }else if(slug==='image-generation'){
+    await page.locator('[data-image-evidence]').waitFor({state:'visible'});
+    await page.locator('[data-ig-item]').nth(1).click();
+    assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
+    await page.locator('[data-ig-base="control"]').click();
+    assert.equal(await page.locator('[data-ig-base="control"]').getAttribute('aria-pressed'),'true');
+   }else{
+    await page.locator('[data-evidence-error]').waitFor({state:'visible'});
+    assert.match(await page.locator('[data-evidence-error-source]').getAttribute('href'),/^https:\/\//);
+   }
+   await check();
+   await page.screenshot({path:dir+'/'+slug+'-'+width+'-'+theme+'.png',fullPage:true});
+  }
+  assert.deepEqual(errors,[]);
+  await page.close();
+ }
+}finally{await browser.close()}

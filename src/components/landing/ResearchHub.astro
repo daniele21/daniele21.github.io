@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
+import { researchTracks } from '../../content/research/researchTracks';
 import { summary, scope } from '../../content/research/inferenceEfficiency';
 
 interface Track { id?: string; title: string; resultUrl?: string }
 interface Props { tracks: Track[] }
 const { tracks } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const href = (id: string) => base + '/?experiment=' + encodeURIComponent(id) + '#research-workbench';
+const href = (id: string) => base + '/research/' + (researchTracks.find(t=>t.id===id)?.slug || id) + '/';
 const cohort = selectLatestLocalCohort(overview);
 const dir = resolve(process.cwd(), 'public/evidence/image-generation/v1');
 const manifestPath = resolve(dir,'manifest.json');

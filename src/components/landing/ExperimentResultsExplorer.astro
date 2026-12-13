@@ -13,6 +13,7 @@ interface Track {
 
 interface Props {
   tracks: Track[];
+  standalone?: boolean;
 }
 
 import '../../styles/redactguardInsights.css';
@@ -32,7 +33,7 @@ if (imageManifest) {
 }
 const imageResultUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/manifest.json';
 
-const { tracks } = Astro.props;
+const { tracks, standalone = false } = Astro.props;
 const sortedTracks = tracks.map(track => track.id === 'image-generation' && imageManifest ? {
   ...track, status: 'PARTIAL PUBLIC EVIDENCE', resultUrl: imageResultUrl,
   question: 'Can a local two-stage pipeline produce useful high-resolution imagery?',
@@ -55,7 +56,7 @@ const selectorLabelFor = (track: Track) => {
 };
 ---
 
-<div class="experiment-explorer" data-experiment-explorer>
+<div class="experiment-explorer" data-experiment-explorer data-standalone={standalone ? "true" : "false"}>
   <div class="experiment-index-heading">
     <div>
       <h3>Benchmarks</h3>
@@ -115,7 +116,7 @@ const selectorLabelFor = (track: Track) => {
     </div>
   </div>
 
-  {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} />}
+  {imageManifest && <ImageSuperResolutionExplorer manifest={imageManifest} standalone={standalone} />}
   <section data-inference-evidence hidden aria-label="Inference efficiency evidence"><InferenceEvidencePreview/></section>
   <section class="evidence-panel" aria-live="polite" aria-label="Selected experiment evidence" data-standard-evidence>
     <div class="evidence-panel__loading" data-evidence-loading hidden>
@@ -499,6 +500,7 @@ const selectorLabelFor = (track: Track) => {
       const inferencePanel = root.querySelector('[data-inference-evidence]');
       let imageReady = false;
       let requestId = 0;
+      let hasSelected = false;
 
       const setHidden = (node, hidden) => {
         if (node instanceof HTMLElement) node.hidden = hidden;
@@ -1366,6 +1368,7 @@ const selectorLabelFor = (track: Track) => {
       };
 
       const selectTab = async (tab) => {
+        hasSelected = true;
         const index = tabs.indexOf(tab);
         if (mobileSelector instanceof HTMLSelectElement) mobileSelector.value = String(index);
         if (experimentPosition) experimentPosition.textContent =
@@ -1505,7 +1508,7 @@ const selectorLabelFor = (track: Track) => {
           const startOnOpen = () => {
             if (!workbench.open) return;
             workbench.removeEventListener('toggle', startOnOpen);
-            if (initial instanceof HTMLButtonElement) selectTab(initial);
+            if (!hasSelected && initial instanceof HTMLButtonElement) selectTab(initial);
           };
           workbench.addEventListener('toggle', startOnOpen);
         }
@@ -4707,4 +4710,22 @@ const selectorLabelFor = (track: Track) => {
     .mcb-story .benchmark-highlights.mcb-cohort-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
     .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-top:0;border-left:1px solid var(--border-subtle)}
   }
+  /* Dedicated research pages: no second research selector or nested dashboard frame. */
+  .experiment-explorer[data-standalone="true"] .experiment-index-heading,
+  .experiment-explorer[data-standalone="true"] .experiment-mobile-chooser,
+  .experiment-explorer[data-standalone="true"] .experiment-rail-guide,
+  .experiment-explorer[data-standalone="true"] .experiment-selector-wrap{display:none}
+  .experiment-explorer[data-standalone="true"] .evidence-panel{border:0;background:transparent;box-shadow:none;padding:0}
+  .experiment-explorer[data-standalone="true"] .evidence-panel__result{padding:0}
+  .experiment-explorer[data-standalone="true"] .evidence-panel__header h3{font-size:clamp(1.18rem,2vw,1.5rem)}
+  .experiment-explorer[data-standalone="true"] .evidence-takeaway{margin-top:14px;border:0;border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-md) var(--radius-md) 0}
+  .experiment-explorer[data-standalone="true"] .mcb-highlights-heading p{display:block}
+  .experiment-explorer[data-standalone="true"] .mcb-story .benchmark-highlights.mcb-cohort-rows{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row+.mcb-cohort-row{border-left:0;border-top:1px solid var(--border-subtle)}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{grid-template-areas:"name score" "label latency" "bar bar";padding:14px 16px}
+  .experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row>.mcb-cohort-latency{text-align:right}
+  .experiment-explorer[data-standalone="true"] .mcb-highlights-viewport{overflow:visible}
+  .experiment-explorer[data-standalone="true"] .rg-dataset-picker{display:flex;flex-wrap:wrap;overflow:visible;gap:8px}
+  .experiment-explorer[data-standalone="true"] :global(.rg-dataset-pill){white-space:normal;min-height:44px}
+  @media(max-width:640px){.experiment-explorer[data-standalone="true"] .evidence-panel__header{gap:4px}.experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{padding:12px}}
 </style>

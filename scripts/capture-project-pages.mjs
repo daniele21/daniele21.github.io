@@ -196,6 +196,13 @@ try {
           { timeout: 1500 },
         ).catch(() => null);
 
+        await page.waitForFunction(id=>{
+          const nav=document.querySelector('[data-product-subheader] .subheader-nav');
+          const link=document.querySelector('[data-product-subheader] [href="#'+id+'"]');
+          if(!nav||!link)return false;
+          const n=nav.getBoundingClientRect(), l=link.getBoundingClientRect();
+          return l.left>=n.left-1&&l.right<=n.right+1;
+        },phaseId,{timeout:1500}).catch(()=>null);
         await page.waitForTimeout(80);
         phaseNavigation.push(await page.evaluate((id) => {
           const nav = document.querySelector('[data-product-subheader] .subheader-nav');
