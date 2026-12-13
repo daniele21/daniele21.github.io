@@ -6,6 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
+import KorgisFamily from '../components/project/KorgisFamily.astro';
 import ProjectSection from '../components/project/ProjectSection.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
 import ProjectEvidenceNote from '../components/project/ProjectEvidenceNote.astro';
@@ -30,6 +31,7 @@ const { hero, mission, maturity } = localLlmServerData;
 
 const subheaderLinks = [
   { label: 'Overview', href: '#top' },
+  { label: 'Korgis Native', href: baseUrl+nativePath+'/' },
   { label: 'Architecture', href: '#architecture' },
   { label: 'Runtime', href: '#runtime-boundary' },
   { label: 'Evidence', href: '#evidence' },
@@ -67,18 +69,20 @@ const localLlmSchema = {
 
   <div id="top" data-project-page data-project-archetype="infrastructure">
     <ProjectHero
-      eyebrow="INFRASTRUCTURE · LOCAL AI"
+      eyebrow="SERVING INFRASTRUCTURE · LOCAL AI"
       title="Korgis"
-      lede="One stable local inference boundary for applications, while models, runtimes, routing and lifecycle can evolve underneath."
+      lede="Make local AI usable by any application through one stable API. Korgis manages models, backends, routing and lifecycle, independently of how inference is executed."
       status="Active development · v0.8.x"
       logoPath="images/local-llm-server/logo.svg"
       meta={['macOS & Linux', 'OpenAI-compatible', 'GGUF + MLX', 'Multi-model runtime']}
       actions={[
         { label: 'Explore architecture ↓', href: '#architecture' },
+        { label: 'Korgis Native →', href: nativePath+'/', variant: 'secondary' },
         { label: 'GitHub ↗', href: 'https://github.com/daniele21/local-llm-server', variant: 'secondary' },
       ]}
       visualLabel="Korgis interface"
     >
+      <KorgisFamily slot="context" current="server"/>
       <div class="hero-product-frame">
         <div class="hero-window-bar" aria-hidden="true">
           <span></span><span></span><span></span>
@@ -179,6 +183,12 @@ const localLlmSchema = {
           title: 'Korgis',
           current: true,
           note: 'Stable local inference boundary',
+        },
+        {
+          stage: 'BUILD · ENGINE RESEARCH',
+          title: 'Korgis Native',
+          href: nativePath,
+          note: 'Experimental hardware-aware inference engine',
         },
         {
           stage: 'TEST · PRODUCT',
