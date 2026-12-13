@@ -9,7 +9,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   {illustrated&&<InferenceLabGraphic/>}
   <div class="proof-content">
   <div class="proof-main">
-    <div><p class="proof-kicker">MEAN GENERATION SPEED</p><p class="proof-value">{summary.after}<small> tok/s</small></p><p class="proof-gain">{summary.meanGain} <span>vs frozen DwarfStar</span></p></div>
+    <div class="proof-headline"><p class="proof-kicker">MEAN GENERATION SPEED</p><p class="proof-value">{summary.after}<small> tok/s</small></p><p class="proof-gain">{summary.meanGain} <span>vs frozen DwarfStar</span></p></div>
     <div class="proof-bars">
       {[['DwarfStar',summary.before],['Korgis Native',summary.after]].map(([label,value],i)=><div class="proof-bar"><div><span>{label}</span><strong>{value} tok/s</strong></div><div class="proof-track" aria-hidden="true"><i class:list={[i?'candidate':'control']} style={`width:${Number(value)/22*100}%`}></i></div></div>)}
     </div>
@@ -19,7 +19,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
     <div><strong>{summary.slowBefore}/{summary.n} → {summary.slowAfter}/{summary.n}</strong><span>Trials below 15 tok/s</span></div>
     {!compact&&<div><strong>{summary.prefillGain}</strong><span>Median paired prefill gain</span></div>}
   </div>
-  {illustrated ? <p class="proof-scope">M6 · 32 GiB · Same checkpoint · {summary.n} matched pairs. Mean includes two slow baseline trials.</p> : <p class="proof-scope">{scope} · Same checkpoint · {summary.n} matched pairs. The mean includes two slow reference trials; the paired median is the conservative comparison.</p>}
+  {illustrated ? <p class="proof-scope">M6 · 32 GiB · Same checkpoint · {summary.n} matched pairs. <span class="proof-caveat">Mean includes two slow baseline trials.</span></p> : <p class="proof-scope">{scope} · Same checkpoint · {summary.n} matched pairs. The mean includes two slow reference trials; the paired median is the conservative comparison.</p>}
   {link&&<a class="proof-link" href={base+researchPath}>Explore inference research <span aria-hidden="true">→</span></a>}
   </div>
 </div>
@@ -64,5 +64,24 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   .illustrated .proof-scope{margin-top:10px;line-height:1.4}
   .illustrated .proof-link{align-self:flex-start;margin-top:3px;min-height:44px}
   @media(max-width:1100px) and (min-width:821px){.illustrated .proof-content{padding:14px}.illustrated .proof-main{grid-template-columns:1fr;gap:8px}}
-  @media(max-width:540px){.illustrated .proof-content{padding:14px 14px 8px}.illustrated .proof-main{grid-template-columns:1fr;gap:10px}}
+  @media(max-width:540px){
+    .illustrated{height:auto}
+    .illustrated .proof-content{padding:12px 12px 6px}
+    .illustrated .proof-main{grid-template-columns:1fr;gap:10px}
+    .illustrated .proof-headline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:end;column-gap:8px}
+    .illustrated .proof-kicker{grid-column:1/-1;font-size:14px;line-height:1.3}
+    .illustrated .proof-value{font-size:clamp(2rem,8vw,2.7rem);margin:4px 0 0;align-self:start}
+    .illustrated .proof-value small{font-size:14px}
+    .illustrated .proof-gain{font-size:clamp(1.35rem,5.4vw,1.65rem);line-height:1.15;justify-self:end;text-align:right}
+    .illustrated .proof-gain span{display:block;font-size:14px;line-height:1.3;margin-top:3px}
+    .illustrated .proof-bars{gap:7px}
+    .illustrated .proof-bar>div:first-child{font-size:14px;line-height:1.3}
+    .illustrated .proof-track{height:7px;margin-top:3px}
+    .illustrated .proof-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:9px}
+    .illustrated .proof-secondary>div{min-width:0;gap:2px}
+    .illustrated .proof-secondary strong{font-size:1.3rem;line-height:1.15}
+    .illustrated .proof-secondary span{font-size:14px;line-height:1.3}
+    .illustrated .proof-scope{font-size:14px;line-height:1.35;margin-top:9px}
+    .illustrated .proof-link{font-size:14px;margin-top:0;min-height:44px}
+  }
 </style>
