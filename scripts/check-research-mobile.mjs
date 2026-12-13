@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const base = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';
 const output = path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT || 'visual-review-home');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.RESEARCH_BROWSER_CHANNEL ? { channel: process.env.RESEARCH_BROWSER_CHANNEL } : {});
 const report = [];
 try {
   for (const width of [320, 390, 430, 768, 1440]) {
