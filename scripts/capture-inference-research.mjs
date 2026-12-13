@@ -6,7 +6,7 @@ const dir='visual-review-inference';
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true});
 try{
- for(const width of [1440,768,390,320]){
+ for(const width of [1440,768,430,390,320]){
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   for(const route of ['korgis/native','research/inference-efficiency']){
@@ -45,13 +45,22 @@ try{
     const bottom=rect('#latest .lab-other-research .lab-note');
     const media=rect('#latest .lab-visual');
     const hasPoster=!!document.querySelector('#latest .lab-visual img');
-    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,gridHeight:left.height,mediaWidth:media.width,mediaHeight:media.height,mediaRatioError:Math.abs(media.height-media.width*1.25),mediaShare:media.width/top.width,hasPoster};
+    const lab=rect('#latest');const graphic=rect('#latest .inference-lab-graphic');const copy=rect('#latest .lab-feature-copy');const metric=rect('#latest .proof-value');const gain=rect('#latest .proof-gain');
+    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,gridHeight:left.height,mediaWidth:media.width,mediaHeight:media.height,mediaRatioError:Math.abs(media.height-media.width*1.25),mediaShare:media.width/top.width,hasPoster,labHeight:lab.height,graphicHeight:graphic.height,imageCardHeight:top.height,sideBySide:media.right<=copy.left+1,metricsSideBySide:metric.right<=gain.left+1};
   });
   assert.ok(alignment.overflow<=1,'homepage overflow '+width);
   if(width>820)assert.ok(alignment.top<=2&&alignment.bottom<=2&&alignment.right<=2,'Lab grid misalignment '+JSON.stringify(alignment));
   if(alignment.hasPoster){
     assert.ok(alignment.mediaRatioError<=2,'native portrait media ratio '+JSON.stringify(alignment));
     if(width>820)assert.ok(alignment.mediaShare>=.46,'portrait media should use nearly half of card '+JSON.stringify(alignment));
+  }
+  if(width<=540){
+    assert.ok(alignment.graphicHeight<=100,'mobile graphic too tall '+JSON.stringify(alignment));
+    assert.ok(alignment.gridHeight<=440,'mobile inference card too tall '+JSON.stringify(alignment));
+    assert.ok(alignment.metricsSideBySide,'mobile metrics must be adjacent '+JSON.stringify(alignment));
+    assert.ok(alignment.sideBySide,'mobile image card must use two columns '+JSON.stringify(alignment));
+    if(alignment.hasPoster)assert.ok(alignment.mediaShare>=.42&&alignment.mediaShare<=.46,'mobile media share '+JSON.stringify(alignment));
+    assert.ok(alignment.labHeight<=1000,'mobile Lab section too tall '+JSON.stringify(alignment));
   }
   if(width===1440)assert.ok(alignment.gridHeight<=510,'desktop lab cards too tall '+JSON.stringify(alignment));
   console.log('Lab geometry '+width+'px '+JSON.stringify(alignment));
