@@ -54,7 +54,7 @@ try {
               videoFill: fittedWidth(video.videoWidth, video.videoHeight) / rect.width,
             };
           });
-          assert.ok(media.width/media.innerWidth >= .42 && media.width/media.innerWidth <= .46, 'preview must occupy its 44% column: ' + JSON.stringify(media));
+          assert.ok(media.width/media.innerWidth >= .47 && media.width/media.innerWidth <= .49, 'preview must occupy its 48% column: ' + JSON.stringify(media));
           assert.ok(Math.abs(media.height - media.width * media.videoHeight / media.videoWidth) <= 2, 'incorrect native aspect ratio: ' + JSON.stringify(media));
           assert.equal(media.videoFit, 'contain');
           assert.ok(media.posterFill >= .98 && media.videoFill >= .98, 'portrait media letterboxing: ' + JSON.stringify(media));
