@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const base='public/evidence/inference-efficiency/v1/';
+const bytes=readFileSync(base+'native-evidence.json');
+const e=JSON.parse(bytes);
+const s=JSON.parse(readFileSync(base+'source.json','utf8'));
+const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2};
+test('imported evidence is byte-identical to the pinned Experiments Git blob',()=>{
+ const sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ assert.equal(sha,s.blob);assert.match(s.commit,/^[a-f0-9]{40}$/);assert.equal(e.schema,'qwen4-native-evidence/v1');
+});
+test('executive numbers derive from matched physical trials',()=>{
+ const p=e.comparisons.find(c=>c.id===e.executive.baselineComparison).pairs;
+ assert.equal(p.length,6);assert.equal(mean(p.map(x=>x[0])).toFixed(2),'17.09');assert.equal(mean(p.map(x=>x[1])).toFixed(2),'20.09');
+ assert.equal((100*(median(p.map(x=>x[1]/x[0]))-1)).toFixed(2),'2.32');
+ assert.equal(p.filter(x=>x[0]<15).length,2);assert.equal(p.filter(x=>x[1]<15).length,0);
+ assert.equal(e.comparisons.reduce((a,c)=>a+c.pairs.length*2,0),76);
+ assert.equal(e.roofline.reduce((a,r)=>a+Number(r[3]),0),191);
+ assert.equal(e.cache[3].reads,e.cache[4].reads);
+});
+test('site entry points reuse a single evidence presentation and native project route',()=>{
+ for(const path of ['src/components/landing/ResearchHighlights.astro','src/components/landing/ExperimentResultsExplorer.astro','src/pages/korgis.astro','src/pages/korgis/native.astro','src/pages/research/inference-efficiency.astro'])
+   assert.match(readFileSync(path,'utf8'),/InferenceEvidencePreview/);
+ const page=readFileSync('src/pages/research/inference-efficiency.astro','utf8');
+ assert.match(page,/data-cache-explorer/);assert.doesNotMatch(page,/<iframe\b/);assert.doesNotMatch(page,/<main\b/);
+});
