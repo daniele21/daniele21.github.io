@@ -60,6 +60,10 @@ jobs:
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
         run: node scripts/check-research-mobile.mjs
 
+      - name: Capture and verify inference research routes
+        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
+        run: node scripts/capture-inference-research.mjs
+
       - name: Capture 7 featured project routes across 4 viewports
         if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
         run: node scripts/capture-project-pages.mjs
@@ -73,5 +77,6 @@ jobs:
             visual-review-home/
             visual-review/
             visual-review-connect/
+            visual-review-inference/
           if-no-files-found: error
           retention-days: 7
