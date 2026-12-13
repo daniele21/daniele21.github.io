@@ -358,13 +358,6 @@ export const landingData: LandingPageData = {
         metrics: [],
         tracks: [
           {
-            id: 'inference-efficiency',
-            title: 'Inference Efficiency',
-            question: 'Can hardware-aware runtime changes improve Qwen4 inference without changing weights?',
-            status: 'MEASURED RESULTS PUBLISHED',
-            resultUrl: '/evidence/inference-efficiency/v1/native-evidence.json',
-          },
-          {
             id: 'model-capability',
             title: 'Model Capability Benchmark',
             question: 'How do model capability and latency trade off across local and API runtimes?',
@@ -374,6 +367,13 @@ export const landingData: LandingPageData = {
             sourceUrl:
               'https://github.com/daniele21/experiments/blob/main/experiments/model-capability-benchmark/results/published/models-overview.json',
             resultKind: 'mcb-overview',
+          },
+          {
+            id: 'inference-efficiency',
+            title: 'Inference Efficiency',
+            question: 'Can hardware-aware runtime changes improve Qwen4 inference without changing weights?',
+            status: 'MEASURED RESULTS PUBLISHED',
+            resultUrl: '/evidence/inference-efficiency/v1/native-evidence.json',
           },
           {
             id: 'jev-vs-llm-routing',
