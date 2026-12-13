@@ -47,16 +47,15 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
       <a class="research-action" href={base+'/research/inference-efficiency/'}>Explore inference research <span aria-hidden="true">→</span></a>
     </article>
     <article class="research-card research-card--lead" data-research-card="model-capability">
-      <p class="research-topic">02 / Model selection</p>
-      <h3>Which model fits the workload?</h3>
-      <p class="research-description">Compare capability and observed response time across local models.</p>
+      <p class="research-topic">MODEL CAPABILITY</p>
+      <h3>Quality vs response time</h3>
       {cohort ? <>
-        <div class="research-hero-metric"><strong>{cohort.highest.overall_quality_score.toFixed(1)}<small> / 100</small></strong><span>Highest quality in matched local cohort</span></div>
+        <div class="research-hero-metric"><strong>{cohort.highest.overall_quality_score.toFixed(1)}<small> / 100</small></strong><span>Best quality · matched local cohort</span></div>
         <div class="research-bars" aria-label="Matched local quality scores and observed median latency">
           <p>Quality score / 100 <span>Observed p50</span></p>
           {cohort.members.map((model:any)=><div class="model-bar" data-research-model={model.model_signature}><span>{pretty(model.model_key)}</span><strong>{model.overall_quality_score.toFixed(1)} · {seconds(model.latency_p50_ms)}</strong><i aria-hidden="true"><b class="candidate" style={'width:'+model.overall_quality_score+'%'}></b></i></div>)}
         </div>
-        <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. Choose according to workload requirements.'}</p>
+        <p class="research-implication">{cohort.highest.model_signature===cohort.fastest.model_signature ? pretty(cohort.highest.model_key)+' leads on both measured axes in this cohort.' : pretty(cohort.fastest.model_key)+' has the lowest observed p50; '+pretty(cohort.highest.model_key)+' scores highest. '}</p>
         <p class="research-context">{cohort.hardware} · {cohort.capabilities} capabilities · {cohort.cases} cases/model. Runtime configurations differ.</p>
       </> : <p class="research-context">No full matched local cohort in the current snapshot. Individual measurements remain available.</p>}
       <a class="research-action" href={href('model-capability')}>Compare measured models <span aria-hidden="true">→</span></a>
@@ -104,8 +103,8 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 .research-summary span,.research-scope,.research-context,.research-pending small{font-size:var(--text-caption);color:var(--ink-muted);line-height:1.45}
 .research-scope{margin:0 0 4px}
 .research-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;align-items:stretch}
-.research-card{grid-column:span 2;display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:18px}
-.research-card--lead{grid-column:span 3;padding:22px;border-top:3px solid var(--accent-blue)}
+.research-card{grid-column:span 2;display:flex;flex-direction:column;gap:9px;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:18px}
+.research-card--lead{grid-column:span 3;padding:18px;border-top:3px solid var(--accent-blue)}
 .research-topic{font-size:var(--text-caption);font-weight:var(--weight-heading);color:var(--accent-blue-dark);margin:0;letter-spacing:.025em}
 .research-card h3{margin:0;color:var(--ink-display);font:var(--weight-display) clamp(1.18rem,2vw,1.55rem)/1.23 var(--font-display);letter-spacing:-.025em}
 .research-description{margin:0;color:var(--ink-muted);font-size:var(--text-body-sm);line-height:1.5}

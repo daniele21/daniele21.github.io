@@ -20,7 +20,7 @@ export function initializeLabPreviews() {
       icon.textContent = video.paused ? '▶' : 'Ⅱ';
     };
     const sync = async () => {
-      const play = !failed && shouldPlayPreview({visible, pageVisible: !document.hidden, paused, reducedMotion: motion.matches, manual});
+      const play = !root.querySelector('[data-lab-dialog]')?.open && !failed && shouldPlayPreview({visible, pageVisible: !document.hidden, paused, reducedMotion: motion.matches, manual});
       if (!play) {
         video.pause();
         updateButton();
@@ -40,6 +40,26 @@ export function initializeLabPreviews() {
         updateButton();
       }
     };
+    const dialog=root.querySelector('[data-lab-dialog]');
+    const large=root.querySelector('[data-lab-large-video]');
+    const expand=root.querySelector('[data-lab-expand]');
+    const visual=root.querySelector('.lab-visual');
+    let hovering=false;
+    const showLarge=(hover=false)=>{
+      if(!dialog||!large)return;
+      if(dialog.open){dialog.close();return;}
+      hovering=hover;dialog.toggleAttribute('data-hover',hover);
+      large.controls=!hover;large.muted=true;
+      if(!large.getAttribute('src'))large.src=large.dataset.src;
+      if(hover)dialog.show();else dialog.showModal();
+      video.pause();large.play().catch(()=>{});
+    };
+    visual?.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!motion.matches&&window.matchMedia('(hover: hover) and (pointer: fine)').matches)showLarge(true)});
+    visual?.addEventListener('pointerleave',()=>{if(hovering)dialog?.close()});
+    expand?.addEventListener('click',()=>showLarge(false));
+    root.querySelector('[data-lab-close]')?.addEventListener('click',()=>dialog?.close());
+    dialog?.addEventListener('close',()=>{hovering=false;large?.pause();dialog.removeAttribute('data-hover');sync()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog?.open)dialog.close()});
     button.hidden = false;
     button.addEventListener('click', () => {
       paused = !video.paused || pending;

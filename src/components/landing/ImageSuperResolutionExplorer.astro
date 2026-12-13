@@ -21,7 +21,8 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
     <div><strong>16×</strong><span>Output pixels</span></div>
     <div><strong>2 models</strong><span>Image generators</span></div>
   </div>
-  <p class="ig-kicker">Choose a visual example</p>
+  {standalone && <section class="ig-demo" aria-labelledby="ig-demo-title"><div><h3 id="ig-demo-title">See the experiment in motion.</h3><p>25 seconds · five examples · original vs AI-enhanced output.</p><p>Watch the detail change, then inspect the same images below.</p><a href="#ig-interactive">Try the interactive comparison ↓</a></div><video data-ig-inline-video src={base+manifest.video.file} poster={base+manifest.video.poster} muted loop playsinline controls preload="metadata"></video></section>}
+  <p class="ig-kicker" id="ig-interactive">Interactive comparison · choose an example</p>
   <div class="ig-samples" role="group" aria-label="Visual examples">
     {manifest.items.map((item: any, i: number) => (
       <button type="button" data-ig-item={i} aria-pressed={i===0}>
@@ -171,4 +172,20 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
   .ig-panel[data-standalone=true] .ig-heading h3{font-size:clamp(1.25rem,2vw,1.6rem)}
   .ig-panel[data-standalone=true] .ig-kicker,.ig-panel[data-standalone=true] .ig-compare small,.ig-panel[data-standalone=true] .ig-heading a,.ig-panel[data-standalone=true] .ig-watch small{font-size:var(--text-caption)}
   @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context" "watch"}}
+  .ig-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:center;gap:22px;padding:16px 22px;background:var(--surface-subtle);border:1px solid var(--border-medium);border-radius:12px;margin:12px 0 24px}
+  .ig-demo h3{font:var(--weight-display) clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display);color:var(--ink-display);margin:0}
+  .ig-demo video{display:block;width:100%;max-height:500px;aspect-ratio:4/5;object-fit:contain;background:#131619;border-radius:8px}
+  .ig-demo a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+  #ig-interactive{scroll-margin-top:calc(var(--header-height) + 18px)}
+  @media(max-width:640px){.ig-demo{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.ig-demo video{max-width:340px;margin:auto}}
 </style>
+<script>
+  document.querySelectorAll<HTMLVideoElement>('[data-ig-inline-video]').forEach(video=>{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let userPaused=false,started=false,visible=false;
+    video.addEventListener('pause',()=>{if(started && visible && !document.hidden)userPaused=true});
+    const sync=()=>{if(visible&&!document.hidden&&!userPaused){video.muted=true;video.play().then(()=>started=true).catch(()=>{})}else video.pause()};
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.35;sync()},{threshold:[.35]});
+    observer.observe(video);document.addEventListener('visibilitychange',sync);
+  });
+</script>

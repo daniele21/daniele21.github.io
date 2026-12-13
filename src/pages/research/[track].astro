@@ -20,15 +20,14 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
  <div class="shell research-page" data-research-page={entry.id}>
   <ResearchNavigation current={entry.id}/>
   <header class="research-header">
-    <p class="research-kicker">RESEARCH / {entry.topic}</p>
+    <p class="research-kicker">{entry.title}</p>
     <h1>{entry.question}</h1>
     <p class="research-lede">{entry.intro}</p>
-    <a class="research-jump" href="#results">Explore evidence <span aria-hidden="true">↓</span></a>
+
   </header>
   {cohort && <div class="research-statline" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
   <section id="results" class="research-results" aria-labelledby="results-title">
-    <p class="research-kicker">01 / Results</p>
-    <h2 id="results-title">Explore the evidence.</h2>
+    <h2 id="results-title">{entry.id === "model-capability" ? "Detailed measurements" : entry.id === "image-generation" ? "Visual evidence" : "Results"}</h2>
     <ExperimentResultsExplorer tracks={[track]} standalone={true}/>
   </section>
   <section class="research-reading" aria-labelledby="implication-title">
@@ -39,16 +38,16 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
  </div>
 </BaseLayout>
 <style>
-.research-page{max-width:1120px;padding-block:clamp(20px,4vw,54px) 72px;min-width:0}
-.research-header{max-width:850px;display:grid;gap:12px;padding-bottom:24px}
+.research-page{max-width:1120px;padding-block:clamp(16px,2.5vw,34px) 72px;min-width:0}
+.research-header{max-width:850px;display:grid;gap:8px;padding-bottom:12px}
 .research-kicker{font-size:var(--text-caption);color:var(--accent-blue-dark);font-weight:var(--weight-heading);letter-spacing:.045em;text-transform:uppercase;margin:0}
-.research-header h1{font:var(--weight-display) clamp(2rem,5vw,3.8rem)/1.12 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);margin:0}
+.research-header h1{font:var(--weight-display) clamp(1.75rem,3.7vw,2.7rem)/1.12 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);margin:0}
 .research-lede{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55;color:var(--ink-muted);margin:0;max-width:68ch}
 .research-jump,.research-footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none;width:fit-content}
 .research-jump:hover,.research-footer a:hover{text-decoration:underline}
-.research-statline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 0;border-block:1px solid var(--border-medium);margin-bottom:28px}
+.research-statline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;border-block:1px solid var(--border-medium);margin-bottom:16px}
 .research-statline>div{display:grid;gap:6px;min-width:0}
-.research-statline strong{font:var(--weight-display) clamp(1.7rem,3vw,2.4rem)/1.1 var(--font-display);color:var(--ink-display)}
+.research-statline strong{font:var(--weight-display) clamp(1.4rem,2.5vw,1.9rem)/1.1 var(--font-display);color:var(--ink-display)}
 .research-statline span{font-size:var(--text-caption);color:var(--ink-muted);overflow-wrap:anywhere}
 .research-results{min-width:0;scroll-margin-top:calc(var(--header-height) + 18px);display:grid;gap:12px}
 .research-results h2,.research-reading h2{font:var(--weight-display) clamp(1.3rem,2.5vw,1.85rem)/1.25 var(--font-display);letter-spacing:-.025em;color:var(--ink-display);margin:0}
