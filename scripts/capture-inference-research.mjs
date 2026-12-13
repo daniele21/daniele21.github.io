@@ -36,6 +36,18 @@ try{
   }
   await page.goto(base+'/?experiment=inference-efficiency#evidence',{waitUntil:'domcontentloaded'});
   await page.locator('[data-inference-evidence]').waitFor({state:'visible'});
+  assert.match(await page.locator('.lab-native-heading h3').innerText(),/Qwen4.*DwarfStar/);
+  assert.equal(await page.locator('#latest .inference-lab-graphic').count(),1);
+  const alignment=await page.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const left=rect('#latest .lab-native-feature .inference-proof');
+    const top=rect('#latest .lab-other-research .lab-feature');
+    const bottom=rect('#latest .lab-other-research .lab-note');
+    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+  });
+  assert.ok(alignment.overflow<=1,'homepage overflow '+width);
+  if(width>820)assert.ok(alignment.top<=2&&alignment.bottom<=2&&alignment.right<=2,'Lab grid misalignment '+JSON.stringify(alignment));
+  await page.locator('#latest').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
   assert.match(await page.locator('[data-inference-evidence] .proof-value').innerText(),/20\.09/);
   assert.equal(await page.locator('[data-standard-evidence]').isVisible(),false);
   assert.deepEqual(errors,[]);
