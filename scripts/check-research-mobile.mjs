@@ -21,7 +21,7 @@ try {
       try {
         await page.goto(base + '/?theme=' + theme + '&experiment=image-generation#evidence', { waitUntil: 'networkidle' });
         // Check the actual media content, not just the outer card bounds.
-        // The entire 4:5 frame must fill the mobile card without letterboxing.
+        // The entire 4:5 frame must fill its side-by-side media slot without letterboxing.
         if (width <= 540) {
           const preview = page.locator('.lab-visual');
           await preview.scrollIntoViewIfNeeded();
@@ -33,8 +33,10 @@ try {
           await toggle.tap();
           await page.waitForFunction(() => {
             const video = document.querySelector('[data-lab-video]');
-            return video?.videoWidth > 0 && video.videoHeight > 0;
+            return video?.videoWidth > 0 && video.videoHeight > 0 || !!video?.error;
           });
+          const playback = await page.locator('[data-lab-video]').evaluate(v=>({error:v.error?.message,code:v.error?.code,src:v.currentSrc,ready:v.readyState,width:v.videoWidth}));
+          assert.ok(!playback.error && playback.width>0,'preview playback failed: '+JSON.stringify(playback));
           const media = await page.evaluate(() => {
             const visual = document.querySelector('.lab-visual');
             const card = document.querySelector('.lab-feature');
@@ -52,7 +54,7 @@ try {
               videoFill: fittedWidth(video.videoWidth, video.videoHeight) / rect.width,
             };
           });
-          assert.ok(Math.abs(media.width - media.innerWidth) <= 2, 'preview does not fill card: ' + JSON.stringify(media));
+          assert.ok(media.width/media.innerWidth >= .42 && media.width/media.innerWidth <= .46, 'preview must occupy its 44% column: ' + JSON.stringify(media));
           assert.ok(Math.abs(media.height - media.width * media.videoHeight / media.videoWidth) <= 2, 'incorrect native aspect ratio: ' + JSON.stringify(media));
           assert.equal(media.videoFit, 'contain');
           assert.ok(media.posterFill >= .98 && media.videoFill >= .98, 'portrait media letterboxing: ' + JSON.stringify(media));
@@ -89,7 +91,7 @@ try {
         } else {
           assert.ok(layout.compare.right <= layout.controls.left + 1, 'desktop two-column workbench');
         }
-        if (width <= 540) assert.ok(layout.labCopy.bottom <= layout.labVisual.top + 1, 'mobile lab story before preview');
+        if (width <= 540) assert.ok(layout.labVisual.right <= layout.labCopy.left + 1, 'mobile Lab media and story must sit side by side');
 
         const sample = panel.locator('[data-ig-item="1"]');
         const act = async el => touch ? el.tap() : el.click();
