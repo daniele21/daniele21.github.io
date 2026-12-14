@@ -13,6 +13,8 @@ const routes = [
   'closedroom',
   'aura-finance',
   'redact-guard',
+  'redact-guard-android',
+  'korgis/native',
 ];
 
 const legacy = ['decide', 'build', 'test', 'measure', 'decide-again'];
@@ -21,13 +23,15 @@ const routeSections = {
   harnex: ['architecture','runtime','evidence','status'],
   korgis: ['architecture','runtime-boundary','evidence','status'],
   'local-asr-server': legacy, decisio: legacy,
-  closedroom: product, 'aura-finance': product, 'redact-guard': product,
+  closedroom: product, 'aura-finance': product, 'redact-guard': product, 'redact-guard-android': product,
+  'korgis/native': ['architecture','runtime','evidence','status'],
 };
 const viewports = [
   { name: 'desktop-1440', width: 1440, height: 1100 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
   { name: 'mobile-320', width: 320, height: 700 },
+  { name: 'mobile-430-dark', width: 430, height: 932, theme: 'dark' },
 ];
 
 const warmRenderedPage = async (page) => {
@@ -68,7 +72,7 @@ try {
       });
       page.on('pageerror', (error) => pageErrors.push(error.message));
 
-      const url = `${baseUrl}/${route}/`;
+      const url = `${baseUrl}/${route}/?theme=${viewport.theme || 'light'}`;
       const response = await page.goto(url, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts?.ready);
       await warmRenderedPage(page);
@@ -163,6 +167,8 @@ try {
           mainCount: document.querySelectorAll('main').length,
           missingPhases,
           unexpectedSections,
+          editorialChapters: [...document.querySelectorAll('[data-project-page] .project-section')].map(el=>({id:el.id, padding:parseFloat(getComputedStyle(el).paddingTop)})),
+          duplicateIds: [...document.querySelectorAll('[data-project-page] [id]')].map(el=>el.id).filter((id,i,all)=>all.indexOf(id)!==i),
           subheaderLinkCount: links.length,
           smallTargets,
           overflowingElements,
@@ -170,7 +176,7 @@ try {
         };
       }, phaseIds);
 
-      const screenshotPath = path.join(outputDir, `${route}__${viewport.name}.png`);
+      const screenshotPath = path.join(outputDir, `${route.replaceAll('/', '-')}__${viewport.name}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: true });
 
       // The production UI intentionally uses global smooth scrolling. For this
@@ -257,6 +263,7 @@ const failures = report.filter((item) =>
   item.mainCount !== 1 ||
   item.missingPhases.length > 0 ||
   item.unexpectedSections.length > 0 ||
+  (item.viewport.width <= 640 && item.editorialChapters.some(chapter => chapter.padding < 48)) ||
   item.smallTargets.length > 0 ||
   item.smallText.length > 0 ||
   item.phaseNavigation.some((state) => state.activeHref !== `#${state.phaseId}` || !state.activeVisible) ||
