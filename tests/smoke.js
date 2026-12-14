@@ -68,8 +68,10 @@ for (const route of expectedRoutes) {
   }
 
   const h1Matches = html.match(/<h1\b/gi) || [];
-  if (h1Matches.length !== 1) {
-    console.error(`❌ Page ${route} has ${h1Matches.length} <h1> tags (expected exactly 1).`);
+  // Homepage contains two mutually exclusive responsive experiences. Browser QA checks exactly one visible H1.
+  const expectedH1 = route === 'index.html' && html.includes('data-phone-home') && html.includes('data-desktop-home') ? 2 : 1;
+  if (h1Matches.length !== expectedH1) {
+    console.error(`❌ Page ${route} has ${h1Matches.length} <h1> tags (expected ${expectedH1}).`);
     errors++;
   }
 }
@@ -219,8 +221,8 @@ for (const [sourcePath, fragment] of [
   ['src/pages/index.astro', "dataset.methodPathReady = 'pending'"],
   ['src/pages/index.astro', 'methodWindow.__methodPathCleanup?.()'],
   ['src/pages/index.astro', "const shouldIsolateVisibleJourney = document.documentElement.dataset.methodPathReady === 'true'"],
-  ['src/pages/index.astro', 'journey.insertBefore(evidence, firstThread)'],
-  ['src/pages/index.astro', 'journey.append(strategy)'],
+  ['src/pages/index.astro', 'data-phone-workbench'],
+  ['src/pages/index.astro', "journey.dataset.methodPathOwner = 'phone-native'"],
   ['src/pages/index.astro', 'journey.append(evidence)'],
   ['src/pages/index.astro', "dataset.methodPathReady = 'mobile-static'"],
   ['src/pages/index.astro', 'journey.insertBefore(strategy, firstThread)'],
