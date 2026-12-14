@@ -29,6 +29,19 @@ try{
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('main details[open]').count(),0);
    if(route.startsWith('research')){
+    if(width<=640){
+     await page.locator('[data-product-subheader][data-section-ready]').waitFor();
+     assert.equal(await page.locator('.inference-research-navigation').isVisible(),false);
+     assert.equal(await page.locator('.subheader-nav').isVisible(),false);
+     const dimensions=await page.evaluate(()=>({header:document.querySelector('[data-product-subheader]').getBoundingClientRect().height,title:document.querySelector('h1').getBoundingClientRect().top}));
+     assert.ok(dimensions.header<=49&&dimensions.title<=260,'Article content must start in first third of phone viewport: '+JSON.stringify(dimensions));
+     const toggle=page.locator('[data-section-menu]');
+     await toggle.click();
+     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+     assert.ok(await page.locator('.subheader-nav a[href="#evidence"]').isVisible());
+     await page.keyboard.press('Escape');
+     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    }
     assert.match(await page.locator('.proof-value').innerText(),/20\.09/);
     assert.equal(await page.locator('.point').count(),12);
     await page.locator('[data-cache-button="4"]').click();
