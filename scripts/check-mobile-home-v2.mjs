@@ -3,12 +3,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 const base=process.env.VISUAL_REVIEW_BASE_URL||'http://127.0.0.1:4321';
-const output=path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT||'visual-review-home','mobile-v2');
+const output=path.resolve(process.env.HOME_VISUAL_REVIEW_OUTPUT||'visual-review-home','mobile-v3');
 await fs.mkdir(output,{recursive:true});
 const browser=await chromium.launch();
 const report=[];
 try{
- for(const width of [320,390,430,640,768,1440])for(const theme of ['light','dark']){
+ for(const width of [320,360,390,430,640,768,1440])for(const theme of ['light','dark']){
   const phone=width<=640;
   const context=await browser.newContext({viewport:{width,height:844},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:theme,reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -27,7 +27,13 @@ try{
     assert.equal(await root.locator('[data-phone-nav] a').count(),4);
     assert.match(await root.locator('[data-phone-inference]').innerText(),/M5 Max reference/);
     const dimensions=await root.evaluate(el=>({hero:el.querySelector('.phone-hero').getBoundingClientRect().height,lab:el.querySelector('.phone-lab').getBoundingClientRect().height,nav:[...el.querySelectorAll('.phone-nav a')].map(a=>a.getBoundingClientRect().height),rail:el.querySelector('.phone-app-rail').scrollWidth>el.querySelector('.phone-app-rail').clientWidth,fullHeight:document.documentElement.scrollHeight}));
-    assert.ok(dimensions.hero<440&&dimensions.lab<760,JSON.stringify(dimensions));
+    assert.ok(dimensions.hero<600, 'Hero must remain concise: '+JSON.stringify(dimensions));
+    const chapters=await root.locator('.phone-wrap').evaluateAll(sections=>sections.map(el=>({id:el.id,top:parseFloat(getComputedStyle(el).paddingTop),bottom:parseFloat(getComputedStyle(el).paddingBottom),surface:getComputedStyle(el).backgroundColor})));
+    assert.equal(chapters.length,7);
+    assert.ok(chapters.slice(1).every(s=>s.top>=48&&s.bottom>=48), 'Chapter spacing: '+JSON.stringify(chapters));
+    const apps=chapters.find(s=>s.id==='m-projects'),infra=chapters.find(s=>s.id==='m-infrastructure');
+    assert.notEqual(apps.surface,infra.surface,'Apps and infrastructure must be visually separate');
+    assert.ok(await root.locator('#m-infrastructure').isVisible());
     assert.ok(dimensions.nav.every(h=>h>=44)&&dimensions.rail);
     await root.locator('[data-phone-nav] a[href="#m-projects"]').tap();
     assert.equal(new URL(page.url()).hash,'#m-projects');

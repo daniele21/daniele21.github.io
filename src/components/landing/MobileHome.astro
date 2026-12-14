@@ -34,7 +34,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     <div class="phone-hero-actions"><a class="phone-primary" href="#m-lab">Explore my work <span aria-hidden="true">↓</span></a><a class="phone-social" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="Follow on LinkedIn"><LinkedInIcon size={22}/></a><a class="phone-social" href={aboutSignal.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon size={22}/></a></div>
   </section>
   <section class="phone-lab phone-wrap" id="m-lab" aria-labelledby="phone-lab-title">
-    <div class="phone-section-head"><h2 id="phone-lab-title">From the lab</h2><a href="#m-research">All research →</a></div>
+    <div class="phone-section-head"><div><p class="phone-chapter-kicker">LATEST DISCOVERIES</p><h2 id="phone-lab-title">From the lab</h2></div><a href="#m-research">All research →</a></div>
     <a class="phone-result" href={href('/research/inference-efficiency/')} data-phone-inference>
       <div class="phone-result-brand"><img src={href('/images/korgis-native/brand/icon.svg')} width="28" height="28" alt=""/>Qwen4 on Apple M6 <span aria-hidden="true">↗</span></div>
       <strong class="phone-gain">{summary.meanGain}</strong><p class="phone-metric-label">Faster average generation</p>
@@ -53,16 +53,17 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     </article>}
   </section>
   <section class="phone-work phone-wrap" id="m-projects" aria-labelledby="phone-work-title">
-    <div class="phone-section-head"><h2 id="phone-work-title">What I build</h2></div>
-    <h3 class="phone-group">Apps for everyday life</h3>
-    <div class="phone-app-rail" id="m-applications" tabindex="0" role="region" aria-label="Application projects, scroll horizontally">
+    <header class="phone-section-head" id="m-applications"><div><p class="phone-chapter-kicker">APPLICATIONS</p><h2 id="phone-work-title">AI in real products.</h2><p class="phone-section-intro">Apps for everyday life, built around real constraints.</p></div></header>
+    <div class="phone-app-rail" tabindex="0" role="region" aria-label="Application projects, scroll horizontally">
       {testStage.applications.map(app=><a class="phone-app" data-phone-project href={href(app.href)}>
         <div class="phone-app-image"><img src={href(app.imagePath)} alt={app.name+' interface'} width="400" height="230" loading="lazy" decoding="async"/></div>
         <div class="phone-app-body"><img src={href(app.logoPath)} alt="" width="30" height="30" loading="lazy"/><div><strong>{app.name}</strong><small>{appCopy[app.name]||app.valueHeadline}</small></div><span aria-hidden="true">↗</span></div>
       </a>)}
     </div>
     <p class="phone-swipe">Swipe to explore all 3 apps <span aria-hidden="true">↔</span></p>
-    <h3 class="phone-group" id="m-infrastructure">Technology behind the apps</h3>
+    </section>
+  <section class="phone-infrastructure phone-wrap" id="m-infrastructure" aria-labelledby="phone-infrastructure-title">
+    <header class="phone-section-head"><div><p class="phone-chapter-kicker">INFRASTRUCTURE</p><h2 id="phone-infrastructure-title">Building the foundations.</h2><p class="phone-section-intro">Reusable technology behind the apps, from desktop to Android.</p></div></header>
     <div class="phone-systems">
       {buildStage.projects.map(project=><a class="phone-system" data-phone-project href={href(project.href)}>
         {project.logoPath?<img src={href(project.logoPath)} alt="" width="32" height="32" loading="lazy"/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h3l2-7 4 14 4-11 3 6h4"/></svg>}
@@ -71,7 +72,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     </div>
   </section>
   <section class="phone-research phone-wrap" id="m-research" aria-labelledby="phone-research-title">
-    <div class="phone-section-head"><h2 id="phone-research-title">Research library</h2></div>
+    <div class="phone-section-head"><div><p class="phone-chapter-kicker">RESEARCH &amp; EVIDENCE</p><h2 id="phone-research-title">Evidence over assumptions.</h2></div></div>
     <p class="phone-section-intro">Real experiments. Measured results.</p>
     <div class="phone-research-list" data-phone-research-index>
       {researchTracks.map((track,index)=><a href={href('/research/'+track.slug+'/')} data-phone-research-link><span class="phone-index-icon" aria-hidden="true">{['↗','≋','▧','◇','⇄'][index]}</span><span>{trackCopy[track.slug]||track.title}</span><span aria-hidden="true">›</span></a>)}
@@ -80,13 +81,13 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     <div data-phone-workbench></div>
   </section>
   <section class="phone-method phone-wrap" id="m-strategy" aria-labelledby="phone-method-title">
-    <h2 id="phone-method-title">How I work</h2>
+    <p class="phone-chapter-kicker">MY APPROACH</p><h2 id="phone-method-title">How I work.</h2>
     <p class="phone-section-intro">Choose the right architecture. Build it. Test it. Measure it.</p>
     <div class="phone-method-flow" aria-label="Continuous research loop"><a href="#m-strategy">Decide</a><span aria-hidden="true">→</span><a href="#m-infrastructure">Build</a><span aria-hidden="true">→</span><a href="#m-applications">Test</a><span aria-hidden="true">→</span><a href="#m-research">Measure</a></div>
     <details class="phone-detail"><summary>Local, hybrid or cloud?</summary><dl><div><dt>Local</dt><dd>Privacy and control, limited by device capabilities.</dd></div><div><dt>Hybrid</dt><dd>Local when possible, cloud when needed.</dd></div><div><dt>Cloud</dt><dd>Frontier capability and elastic capacity.</dd></div></dl></details>
   </section>
   <section class="phone-about phone-wrap" id="m-about" aria-labelledby="phone-about-title">
-    <h2 id="phone-about-title">Research. Build. Share.</h2><p class="phone-section-intro">I lead enterprise AI and build local AI systems. Follow what I learn.</p>
+    <p class="phone-chapter-kicker">THE PERSON BEHIND THE WORK</p><h2 id="phone-about-title">Research. Build. Share.</h2><p class="phone-section-intro">I lead enterprise AI and build local AI systems. Follow what I learn.</p>
     <div class="phone-follow"><a class="phone-primary" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer"><LinkedInIcon size={19}/> Follow on LinkedIn ↗</a><a class="phone-outline" href={href('/about')}>About me →</a></div>
     <a class="phone-github" href={aboutSignal.githubUrl} target="_blank" rel="noopener noreferrer"><GitHubIcon size={19}/> Explore my GitHub ↗</a>
   </section>
@@ -167,5 +168,46 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
 .phone-nav svg{width:21px;height:21px}.phone-nav a[aria-current]{background:var(--section-band);color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
 .mobile-home a:focus-visible,.mobile-home summary:focus-visible,.phone-app-rail:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
 @media(max-width:350px){.mobile-home{--phone-pad:14px}.phone-result{padding:14px}.phone-image-story{grid-template-columns:40% minmax(0,1fr)}.phone-systems{gap:7px}.phone-system{padding:10px}.phone-method-flow{padding-inline:6px}}
+}
+/* Editorial V3: give each phone chapter a clear boundary and its own rhythm.
+   Keep the phone-native layout, navigation, product rail and shared workbench. */
+@media(max-width:640px){
+ .mobile-home{--phone-pad:clamp(16px,5.6vw,24px);--phone-chapter-space:clamp(48px,12vw,64px);--phone-content-gap:24px}
+ .phone-wrap{padding:var(--phone-chapter-space) var(--phone-pad);scroll-margin-top:70px}
+ .phone-hero{padding-top:clamp(36px,9vw,52px);padding-bottom:var(--phone-chapter-space)}
+ .phone-identity{gap:14px;margin-bottom:24px}
+ .phone-identity img{width:80px;height:80px}
+ .phone-hero h1{margin-bottom:16px;line-height:1.08}
+ .phone-hero-actions{margin-top:24px}
+ .phone-intro,.phone-section-intro{font-size:1rem;line-height:1.6}
+ .phone-chapter-kicker{font-size:.875rem;letter-spacing:.065em;font-weight:var(--weight-heading);color:var(--accent-blue-dark);margin:0 0 10px}
+ .phone-wrap h2{font-size:clamp(1.75rem,7.6vw,2.125rem);line-height:1.16}
+ .phone-section-head{align-items:flex-start;flex-wrap:wrap;gap:8px 16px;margin-bottom:var(--phone-content-gap)}
+ .phone-section-head>div{min-width:0}
+ .phone-section-head .phone-section-intro{margin:12px 0 0}
+ .phone-section-intro{margin:12px 0 var(--phone-content-gap)}
+ .phone-lab{background:#081333;color:#fff;border:0}
+ .phone-lab .phone-chapter-kicker,.phone-lab .phone-section-head>a{color:#a6bfff}
+ .phone-lab .phone-result{border-color:var(--proof-divider)}
+ .phone-image-story{margin-top:24px;color:var(--ink-display)}
+ .phone-work{background:var(--surface-blue-subtle);border-bottom:1px solid var(--section-divider)}
+ #m-applications{scroll-margin-top:70px}
+ .phone-app-rail{gap:16px;padding-bottom:12px}
+ .phone-app-image{height:clamp(160px,45vw,240px)}
+ .phone-swipe{margin:8px 0 0}
+ .phone-infrastructure{background:var(--surface-canvas);border-bottom:1px solid var(--section-divider)}
+ .phone-systems{gap:12px}
+ .phone-system{padding:16px;min-height:120px}
+ .phone-system:nth-child(-n+2){border-top:3px solid var(--accent-blue);background:var(--section-band)}
+ .phone-system strong{font-size:1.0625rem}
+ .phone-research{background:var(--surface-blue-subtle);border-block:0;border-bottom:1px solid var(--section-divider)}
+ .phone-research .phone-section-head{margin-bottom:0}
+ .phone-research-list{margin-bottom:16px}
+ .phone-research-list a{min-height:60px;padding-block:12px}
+ [data-phone-workbench]{margin-top:16px}
+ .phone-method{background:var(--surface-canvas)}
+ .phone-detail{margin-top:16px}
+ .phone-about{background:var(--surface-blue-subtle)}
+ .phone-follow{gap:12px}
 }
 </style>
