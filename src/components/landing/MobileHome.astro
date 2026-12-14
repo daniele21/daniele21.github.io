@@ -20,7 +20,7 @@ const mediaBase=base+'/evidence/image-generation/v1/';
 const appCopy:Record<string,string>={'RedactGuard':'Protect sensitive documents','Aura Finance':'Understand spending privately','ClosedRoom':'Private meeting notes'};
 const systemCopy:Record<string,string>={'Korgis':'Local model serving','Korgis Native':'Inference research','Harnex':'AI on Android','Decisio':'Stateful AI decisions','Local ASR':'Private speech-to-text'};
 const trackCopy:Record<string,string>={'inference-efficiency':'Faster local inference','model-capability':'Compare AI models','image-generation':'Local image generation','privacy-anonymization':'Protect sensitive data','decision-benchmarks':'Smarter AI decisions'};
-const nav=[['home','Home','m-home'],['lab','Research','m-research'],['work','Projects','m-projects'],['person','About','m-about']];
+const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Research','m-research'],['person','About','m-about']];
 ---
 <div class="mobile-home" data-phone-home>
   <section class="phone-hero phone-wrap" id="m-home" aria-labelledby="phone-title">
@@ -74,7 +74,7 @@ const nav=[['home','Home','m-home'],['lab','Research','m-research'],['work','Pro
     <div class="phone-section-head"><h2 id="phone-research-title">Research library</h2></div>
     <p class="phone-section-intro">Real experiments. Measured results.</p>
     <div class="phone-research-list" data-phone-research-index>
-      {researchTracks.map((track,index)=><a href={href('/research/'+track.slug+'/')} data-phone-research-link><span class="phone-index-icon" aria-hidden="true">{['↗','≋','▧','◇','⇄'][index]}</span><span>{trackCopy[track.id]}</span><span aria-hidden="true">›</span></a>)}
+      {researchTracks.map((track,index)=><a href={href('/research/'+track.slug+'/')} data-phone-research-link><span class="phone-index-icon" aria-hidden="true">{['↗','≋','▧','◇','⇄'][index]}</span><span>{trackCopy[track.slug]||track.title}</span><span aria-hidden="true">›</span></a>)}
     </div>
     <a class="phone-outline" href={href('/research/')}>All research &amp; methodology →</a>
     <div data-phone-workbench></div>

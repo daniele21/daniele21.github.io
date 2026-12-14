@@ -23,6 +23,7 @@ try{
     const root=page.locator('[data-phone-home]');
     assert.equal(await root.locator('[data-phone-project]').count(),8);
     assert.equal(await root.locator('[data-phone-research-link]').count(),5);
+    assert.ok((await root.locator('[data-phone-research-link] > span:nth-child(2)').allTextContents()).every(s=>s.trim().length>0));
     assert.equal(await root.locator('[data-phone-nav] a').count(),4);
     assert.match(await root.locator('[data-phone-inference]').innerText(),/M5 Max reference/);
     const dimensions=await root.evaluate(el=>({hero:el.querySelector('.phone-hero').getBoundingClientRect().height,lab:el.querySelector('.phone-lab').getBoundingClientRect().height,nav:[...el.querySelectorAll('.phone-nav a')].map(a=>a.getBoundingClientRect().height),rail:el.querySelector('.phone-app-rail').scrollWidth>el.querySelector('.phone-app-rail').clientWidth,fullHeight:document.documentElement.scrollHeight}));

@@ -578,9 +578,11 @@ import MobileHome from '../components/landing/MobileHome.astro';
       scheduled=false;if(!compact.matches||!phone)return;
       const links=Array.from(phone.querySelectorAll<HTMLAnchorElement>('[data-phone-nav] a'));
       let current=links[0];
+      let best=-Infinity;
       for(const link of links){
         const target=document.getElementById(link.hash.slice(1));
-        if(target&&target.getBoundingClientRect().top<=Math.max(100,window.innerHeight*.32))current=link;
+        const y=target?.getBoundingClientRect().top??Infinity;
+        if(y<=Math.max(100,window.innerHeight*.32)&&y>=best){current=link;best=y;}
       }
       for(const link of links){if(link===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
     };
