@@ -14,21 +14,25 @@ const shortLabels: Record<string,string> = {
   ClosedRoom: 'Private meeting intelligence',
 };
 const projects = kind === 'infrastructure'
-  ? landingData.buildStage.projects.map(p => ({ name:p.title, detail:p.layer, href:p.href, logo:p.logoPath }))
-  : landingData.testStage.applications.map(p => ({ name:p.name, detail:p.valueHeadline, href:p.href, logo:p.logoPath }));
+  ? landingData.buildStage.projects.map(p => ({ name:p.title, detail:p.layer, href:p.href, logo:p.logoPath, image:undefined as string | undefined }))
+  : landingData.testStage.applications.map(p => ({ name:p.name, detail:p.valueHeadline, href:p.href, logo:p.logoPath, image:p.imagePath }));
 const url = (value:string) => value.startsWith('http') ? value : base + '/' + value.replace(/^\//,'');
 ---
 <div class="mobile-project-list" data-mobile-project-list={kind}>
-  {kind === 'infrastructure' && <><p class="mobile-section-kicker">SYSTEMS IN PRACTICE</p><h2 class="mobile-section-title">Selected projects</h2><p class="mobile-section-intro">From local runtimes to real applications.</p></>}
-  <h3>{kind === 'infrastructure' ? 'Infrastructure' : 'Applications'}</h3>
+  <header class="project-chapter-heading">
+    <p class="mobile-section-kicker">{kind === 'infrastructure' ? 'INFRASTRUCTURE' : 'APPLICATIONS'}</p>
+    <h2 class="mobile-section-title">{kind === 'infrastructure' ? 'Building the foundations.' : 'AI in real products.'}</h2>
+    <p class="mobile-section-intro">{kind === 'infrastructure' ? 'Reusable systems for AI we can control, from desktop to Android.' : 'Real applications that test privacy, usability and integration.'}</p>
+  </header>
   <ul>
-    {projects.map(project => (
-      <li><a href={url(project.href)}>
+    {projects.map((project, index) => (
+      <li class:list={[{featured: kind === 'infrastructure' ? index < 2 : index === 0}]}><a href={url(project.href)}>
         <span class="project-mark" aria-hidden="true">
           {project.logo ? <img src={url(project.logo)} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h2l2-6 3 12 3-10 3 7 2-3h3" stroke-linecap="round" stroke-linejoin="round"/></svg>}
         </span>
         <span class="project-copy"><strong>{project.name}</strong><small>{shortLabels[project.name] ?? project.detail}</small></span>
         <span class="project-arrow" aria-hidden="true">↗</span>
+        {kind === 'applications' && index === 0 && project.image && <img class="project-preview" src={url(project.image)} alt={project.name + ' product interface screenshot'} loading="lazy" decoding="async" />}
       </a></li>
     ))}
   </ul>
@@ -50,5 +54,14 @@ const url = (value:string) => value.startsWith('http') ? value : base + '/' + va
  .project-copy strong{font:var(--weight-heading) 1rem/1.3 var(--font-display)}
  .project-copy small{color:var(--ink-muted);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
  .project-arrow{color:var(--ink-muted);font-size:1.15rem}
+}
+@media(max-width:640px){
+ .project-chapter-heading{margin-bottom:var(--home-content-gap)}
+ .mobile-project-list li.featured{border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-card);margin-bottom:12px}
+ .mobile-project-list li.featured a{padding:16px;gap:12px;min-height:84px}
+ .mobile-project-list li.featured .project-copy strong{font-size:1.2rem}
+ .mobile-project-list li.featured .project-copy small{font-size:.9375rem}
+ .mobile-project-list li:not(.featured) a{min-height:72px;padding-block:12px}
+ .project-preview{grid-column:1/-1;width:100%;height:auto;max-height:300px;object-fit:contain;display:block;border-radius:8px;background:var(--surface-muted);margin-top:4px}
 }
 </style>

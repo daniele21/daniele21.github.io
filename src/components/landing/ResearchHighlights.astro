@@ -247,4 +247,17 @@ const secondary = [
   .lab-video-dialog[data-hover]{inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;pointer-events:none;box-shadow:0 12px 50px #0009}
   .lab-video-dialog[data-hover] button{display:none}
   @media(max-width:540px){.lab-native-heading{display:grid;gap:3px}.lab-native-heading h3{font-size:1.15rem}}
+/* Keep the real portrait preview and its controls; change chapter rhythm, not evidence. */
+@media(max-width:640px){
+ .lab-strip{padding:var(--home-section-space) 0}
+ .lab-heading{margin-bottom:24px;gap:12px}
+ .lab-heading h2{font-size:var(--home-section-heading);line-height:1.16}
+ .lab-native-heading{margin-bottom:16px;gap:8px}
+ .lab-native-heading h3{font-size:clamp(1.25rem,5.5vw,1.5rem);line-height:1.25}
+ .lab-layout--research,.lab-other-research{gap:20px}
+}
+@media(max-width:540px){
+ .lab-heading{grid-template-columns:minmax(0,1fr);align-items:start}
+ .lab-heading .lab-link{justify-self:start;min-height:44px}
+}
 </style>
