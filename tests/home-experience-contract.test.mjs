@@ -531,3 +531,9 @@ test('method journey connects research questions, capabilities, products and pub
   assert.match(read('src/components/landing/BuildingInPublic.astro'),/Research\. Build\. Share\./);
   assert.ok(page.indexOf('<EvidenceStage />')<page.indexOf('<LoopClosure />')&&page.indexOf('<LoopClosure />')<page.indexOf('<BuildingInPublic />')&&page.indexOf('<BuildingInPublic />')<page.indexOf('<AboutSignal />'));
 });
+
+
+test('phone homepage is an independent editorial layout with shared evidence',()=>{
+ const page=read('src/pages/index.astro');const mobile=read('src/components/landing/MobileHome.astro');
+ assert.match(page,/<MobileHome \/>/);assert.match(page,/data-desktop-home/);assert.match(page,/data-phone-workbench/);assert.match(mobile,/summary\.meanGain/);assert.match(mobile,/testStage\.applications\.map/);assert.match(mobile,/buildStage\.projects\.map/);assert.match(mobile,/researchTracks\.map/);assert.match(mobile,/data-phone-nav/);assert.match(mobile,/playsinline/);
+});

@@ -19,6 +19,7 @@ import EvidenceStage from '../components/landing/EvidenceStage.astro';
 import AboutSignal from '../components/landing/AboutSignal.astro';
 import LoopClosure from '../components/landing/LoopClosure.astro';
 import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
+import MobileHome from '../components/landing/MobileHome.astro';
 ---
 
 <BaseLayout
@@ -34,6 +35,7 @@ import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
 
   <LandingHeader slot="header" />
 
+  <div data-desktop-home>
   <LandingHero />
   <ResearchHighlights />
 
@@ -70,6 +72,8 @@ import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
   <LoopClosure />
   <BuildingInPublic />
   <AboutSignal />
+  </div>
+  <MobileHome />
 </BaseLayout>
 
 <script>
@@ -110,15 +114,9 @@ import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
     const evidence = journey.querySelector<HTMLElement>('#evidence');
     const firstThread = journey.querySelector<HTMLElement>('[data-method-thread]');
     if (window.matchMedia('(max-width: 640px)').matches) {
-      // DOM reading order (including keyboard focus) matches the mobile visual flow.
-      if (strategy && evidence && firstThread) {
-        // Research evidence directly follows the Lab; the methodology closes the portfolio.
-        journey.append(strategy);
-        journey.insertBefore(evidence, firstThread);
-      }
       document.documentElement.dataset.methodPathReady = 'mobile-static';
       journey.dataset.checkpointState = 'mobile-static';
-      journey.dataset.methodPathOwner = 'mobile-editorial-v2';
+      journey.dataset.methodPathOwner = 'phone-native';
       return;
     }
     // Restore the original desktop method order without cloning interactive controls.
@@ -547,13 +545,48 @@ import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
   }
 
   function initHomeExperience() {
-    initMethodPath();
     const compact = window.matchMedia('(max-width: 640px)');
-    compact.addEventListener('change', initMethodPath);
-    // Initial hash links must remain accurate after the mobile DOM reorder.
-    if (compact.matches && ['#strategy','#infrastructure','#applications','#evidence'].includes(location.hash)) {
-      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'}));
-    }
+    const desktop=document.querySelector<HTMLElement>('[data-desktop-home]');
+    const phone=document.querySelector<HTMLElement>('[data-phone-home]');
+    const workbench=document.querySelector<HTMLElement>('[data-research-workbench]');
+    const originalParent=workbench?.parentElement;
+    const destination=phone?.querySelector<HTMLElement>('[data-phone-workbench]');
+    const anchors:Record<string,string>={latest:'m-lab',evidence:'m-research',infrastructure:'m-infrastructure',applications:'m-applications',strategy:'m-strategy',about:'m-about','loop-closure':'m-strategy','building-in-public':'m-about'};
+    const scrollHash=()=>{
+      const hash=location.hash.slice(1);
+      if(!hash)return;
+      const inverse=Object.entries(anchors).find(([,v])=>v===hash)?.[0];
+      const id=compact.matches?(anchors[hash]||hash):(inverse||hash);
+      requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'}));
+    };
+    const sync=()=>{
+      document.documentElement.dataset.homeMode=compact.matches?'mobile':'desktop';
+      if(workbench&&destination&&originalParent){
+        const target=compact.matches?destination:originalParent;
+        if(workbench.parentElement!==target)target.append(workbench);
+      }
+      if(desktop)desktop.inert=compact.matches;
+      if(phone)phone.inert=!compact.matches;
+      initMethodPath();scrollHash();
+    };
+    sync();
+    compact.addEventListener('change',sync);
+    window.addEventListener('hashchange',scrollHash);
+    // Native scroll, anchored links and a read-only active indicator.
+    let scheduled=false;
+    const updateNav=()=>{
+      scheduled=false;if(!compact.matches||!phone)return;
+      const links=Array.from(phone.querySelectorAll<HTMLAnchorElement>('[data-phone-nav] a'));
+      let current=links[0];
+      for(const link of links){
+        const target=document.getElementById(link.hash.slice(1));
+        if(target&&target.getBoundingClientRect().top<=Math.max(100,window.innerHeight*.32))current=link;
+      }
+      for(const link of links){if(link===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+    };
+    window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateNav)}},{passive:true});
+    compact.addEventListener('change',updateNav);updateNav();
+    if(compact.matches&&location.hash==='#research-workbench'&&workbench){(workbench as HTMLDetailsElement).open=true;}
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initHomeExperience, { once: true });

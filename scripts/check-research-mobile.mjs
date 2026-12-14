@@ -25,46 +25,15 @@ try {
         await page.goto(base + '/?theme=' + theme + '&experiment=image-generation#evidence', { waitUntil: 'networkidle' });
         // Check the actual media content, not just the outer card bounds.
         // The entire 4:5 frame must fill its side-by-side media slot without letterboxing.
-        if (width <= 540) {
-          const preview = page.locator('.lab-visual');
+        if(width<=640){
+          const preview=page.locator('[data-phone-video]');
           await preview.scrollIntoViewIfNeeded();
-          await page.waitForFunction(() => {
-            const poster = document.querySelector('.lab-visual img');
-            return poster?.complete && poster.naturalWidth > 0;
-          });
-          const toggle = page.locator('[data-lab-toggle]');
-          await toggle.tap();
-          await page.waitForFunction(() => {
-            const video = document.querySelector('[data-lab-video]');
-            return video?.videoWidth > 0 && video.videoHeight > 0 || !!video?.error;
-          });
-          const playback = await page.locator('[data-lab-video]').evaluate(v=>({error:v.error?.message,code:v.error?.code,src:v.currentSrc,ready:v.readyState,width:v.videoWidth}));
-          assert.ok(!playback.error && playback.width>0,'preview playback failed: '+JSON.stringify(playback));
-          const media = await page.evaluate(() => {
-            const visual = document.querySelector('.lab-visual');
-            const card = document.querySelector('.lab-feature');
-            const video = visual.querySelector('video');
-            const poster = visual.querySelector('img');
-            const rect = visual.getBoundingClientRect();
-            const style = getComputedStyle(card);
-            const innerWidth = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            const fittedWidth = (w, h) => Math.min(rect.width, rect.height * w / h);
-            return {
-              width: rect.width, height: rect.height, innerWidth,
-              videoWidth: video.videoWidth, videoHeight: video.videoHeight,
-              videoFit: getComputedStyle(video).objectFit,
-              posterFill: fittedWidth(poster.naturalWidth, poster.naturalHeight) / rect.width,
-              videoFill: fittedWidth(video.videoWidth, video.videoHeight) / rect.width,
-            };
-          });
-          assert.ok(media.width/media.innerWidth >= .47 && media.width/media.innerWidth <= .49, 'preview must occupy its 48% column: ' + JSON.stringify(media));
-          assert.ok(Math.abs(media.height - media.width * media.videoHeight / media.videoWidth) <= 2, 'incorrect native aspect ratio: ' + JSON.stringify(media));
-          assert.equal(media.videoFit, 'contain');
-          assert.equal(media.videoWidth, nativeVideo.width);
-          assert.equal(media.videoHeight, nativeVideo.height);
-          assert.ok(media.posterFill >= .98 && media.videoFill >= .98, 'portrait media letterboxing: ' + JSON.stringify(media));
-          await preview.screenshot({path: path.join(output, 'lab-portrait-' + width + '-' + theme + '.png')});
-          report.push({width, theme, portraitMedia: media});
+          await preview.evaluate(v=>v.play());
+          await page.waitForFunction(()=>document.querySelector('[data-phone-video]')?.videoWidth>0);
+          const media=await preview.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,fit:getComputedStyle(v).objectFit}));
+          assert.equal(media.width,nativeVideo.width);assert.equal(media.height,nativeVideo.height);assert.equal(media.fit,'contain');
+          await preview.evaluate(v=>v.pause());
+          await preview.screenshot({path:path.join(output,'lab-portrait-'+width+'-'+theme+'.png')});
         }
         const panel = page.locator('[data-image-evidence]');
         // Published-first contract: this check must exercise real artifacts, not placeholders.
@@ -81,7 +50,7 @@ try {
           });
           return { viewport: innerWidth, theme: document.documentElement.dataset.theme, overflow: document.documentElement.scrollWidth - innerWidth,
             panel: box('.ig-panel'), controls: box('.ig-controls'), compare: box('.ig-compare'), photo: box('.ig-photo'),
-            labCopy: box('.lab-feature-copy'), labVisual: box('.lab-visual'), targets };
+            labCopy: box(innerWidth<=640?'.phone-image-story>div:last-child':'.lab-feature-copy'), labVisual: box(innerWidth<=640?'.phone-video-frame':'.lab-visual'), targets };
         });
         assert.equal(layout.viewport, width, 'viewport meta / device width');
         assert.equal(layout.theme, theme);
@@ -118,7 +87,7 @@ try {
         await panel.locator('[data-ig-dialog]').waitFor({ state: 'visible' });
         await act(panel.locator('[data-ig-close]'));
         await panel.locator('[data-ig-dialog]').waitFor({ state: 'hidden' });
-        await page.locator('#latest').screenshot({ path: path.join(output, 'lab-' + width + '-' + theme + '.png') });
+        await page.locator(width<=640?'#m-lab':'#latest').screenshot({ path: path.join(output, 'lab-' + width + '-' + theme + '.png') });
         report.push({width, theme, layout, interactions: 'passed'});
       } finally {
         await context.close();

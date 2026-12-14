@@ -50,6 +50,14 @@ try{
   }
   await page.goto(base+'/?experiment=inference-efficiency#evidence',{waitUntil:'domcontentloaded'});
   await page.locator('[data-inference-evidence]').waitFor({state:'visible'});
+  if(width<=640){
+    const proof=page.locator('[data-phone-inference]');
+    assert.match(await proof.innerText(),/\+17\.6%/);
+    assert.match(await proof.innerText(),/M5 Max reference/);
+    assert.match(await proof.innerText(),/Both on M6/);
+    assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().height<480));
+    await page.locator('#m-lab').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
+  }else{
   assert.match(await page.locator('.lab-native-heading h3').innerText(),/Qwen4.*DwarfStar/);
   assert.equal(await page.locator('#latest .inference-lab-graphic').count(),1);
   const alignment=await page.evaluate(()=>{
@@ -88,6 +96,7 @@ try{
   if(width===1440)assert.ok(alignment.gridHeight<=510,'desktop lab cards too tall '+JSON.stringify(alignment));
   console.log('Lab geometry '+width+'px '+JSON.stringify(alignment));
   await page.locator('#latest').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
+  }
   assert.match(await page.locator('[data-inference-evidence] .proof-value').innerText(),/20\.09/);
   assert.equal(await page.locator('[data-standard-evidence]').isVisible(),false);
   assert.deepEqual(errors,[]);

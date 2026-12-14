@@ -55,3 +55,23 @@
  .method-journey #evidence .evidence-heading{font-size:1.45rem}
  .method-journey #evidence .evidence-intro{font-size:.9375rem}
 }
+
+/* The phone homepage is its own document flow, not a responsive stage stack. */
+[data-desktop-home]{display:contents}
+@media(max-width:640px){
+ [data-desktop-home]{display:none}
+ html:has([data-phone-home]){--header-height:60px;scroll-padding-bottom:72px}
+ body:has([data-phone-home]){padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+ body:has([data-phone-home]) .site-header{background:var(--surface-card);backdrop-filter:none;box-shadow:none}
+ body:has([data-phone-home]) .site-header .shell{width:calc(100% - 32px)}
+ body:has([data-phone-home]) .site-header .theme-toggle,body:has([data-phone-home]) .site-header .menu-toggle{background:transparent;border-color:transparent;border-radius:8px}
+ body:has([data-phone-home]) .site-header .header-actions{gap:2px}
+ body:has(dialog[open]) .phone-nav{visibility:hidden}
+ [data-phone-workbench] .research-workbench{padding:0 10px;border:1px solid var(--section-divider);border-radius:10px;background:var(--surface-card);margin-top:8px}
+ [data-phone-workbench] .research-workbench>summary{min-height:48px;font-size:.9375rem}
+ [data-phone-workbench] .research-workbench>summary small,[data-phone-workbench] .experiments-toolbar{display:none}
+ [data-phone-workbench] .experiment-explorer{min-width:0}
+ [data-phone-workbench] .evidence-panel{border:0;background:transparent;box-shadow:none}
+ [data-phone-workbench] .evidence-panel__result{padding:0}
+ [data-phone-workbench] .ig-panel{border:0;padding:0;background:transparent}
+}

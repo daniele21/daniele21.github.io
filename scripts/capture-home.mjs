@@ -111,7 +111,7 @@ const readDiagnostics = async (page) => page.evaluate(() => {
     innerWidth: window.innerWidth,
     scrollWidth: Math.max(root.scrollWidth, body.scrollWidth),
     horizontalOverflowPx: Math.max(0, Math.max(root.scrollWidth, body.scrollWidth) - window.innerWidth),
-    h1Count: document.querySelectorAll('h1').length,
+    h1Count: [...document.querySelectorAll('h1')].filter(el=>el.getBoundingClientRect().height>0).length,
     mainCount: document.querySelectorAll('main').length,
     methodPathReady: root.dataset.methodPathReady || null,
     checkpointState: journey?.getAttribute('data-checkpoint-state') || null,
@@ -441,13 +441,14 @@ try {
       try {
         await page.goto(baseUrl + '/?theme=' + theme, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts?.ready);
-        const hub = page.locator('[data-research-hub]');
+        const phone = viewport.width<=640;
+        const hub = page.locator(phone?'[data-phone-research-index]':'[data-research-hub]');
         const workbench = page.locator('[data-research-workbench]');
         if (await workbench.evaluate(el=>el.open)) throw new Error('Research explorer must be closed by default');
-        if (await hub.locator('[data-research-card]').count() !== 5) throw new Error('Missing published research track');
+        if (await hub.locator(phone?'[data-phone-research-link]':'[data-research-card]').count() !== 5) throw new Error('Missing published research track');
         await hub.screenshot({path:path.join(outputDir,'research-hub__'+viewport.name+'__'+theme+'.png')});
         await workbench.locator('> summary').click();
-        const stage = page.locator('#evidence .experiment-explorer');
+        const stage = page.locator('.experiment-explorer');
         await stage.scrollIntoViewIfNeeded();
         await page.waitForFunction(() => {
           const root = document.querySelector('[data-experiment-explorer]');
@@ -457,7 +458,7 @@ try {
         }, { timeout: 15000 });
 
         const initial = await page.evaluate(() => {
-          const root = document.querySelector('#evidence [data-experiment-explorer]');
+          const root = document.querySelector('[data-experiment-explorer]');
           const visible = node => node && node.getBoundingClientRect().width > 0 &&
             node.getBoundingClientRect().height > 0 &&
             getComputedStyle(node).visibility !== 'hidden';
@@ -524,7 +525,7 @@ try {
           };
         });
 
-        await page.locator('#evidence').screenshot({
+        await page.locator(phone?'#m-research':'#evidence').screenshot({
           path: path.join(outputDir, 'measure__' + viewport.name + '__' + theme + '.png'),
         });
 
@@ -1076,7 +1077,7 @@ try {
 
 await fs.writeFile(path.join(outputDir, 'report.json'), JSON.stringify(report, null, 2));
 
-const hiddenReducedStages = (item) => item.mode === 'reduced-motion' && item.stageVisibility.some((stage) =>
+const hiddenReducedStages = (item) => item.viewport.width>640 && item.mode === 'reduced-motion' && item.stageVisibility.some((stage) =>
   (item.viewport.width > 640 && stage.copyDisplay === 'none') ||
   stage.copyVisibility === 'hidden' ||
   (stage.copyOpacity !== null && stage.copyOpacity < 0.99) ||

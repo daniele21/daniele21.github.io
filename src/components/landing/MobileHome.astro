@@ -1,0 +1,171 @@
+---
+/** Phone-native editorial homepage. Shared source data, independent hierarchy. */
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { landingData } from '../../content/locales/en/landing';
+import { summary } from '../../content/research/inferenceEfficiency';
+import { researchTracks } from '../../content/research/researchTracks';
+import LinkedInIcon from '../icons/LinkedInIcon.astro';
+import GitHubIcon from '../icons/GitHubIcon.astro';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const href=(value:string)=>value.startsWith('http')?value:base+'/'+value.replace(/^\//,'');
+const { aboutSignal, hero, buildStage, testStage }=landingData;
+const dir=resolve(process.cwd(),'public/evidence/image-generation/v1');
+const manifest=existsSync(resolve(dir,'manifest.json'))?JSON.parse(readFileSync(resolve(dir,'manifest.json'),'utf8')):null;
+const poster=manifest?.video?.poster;
+const video=manifest?.video?.file;
+const hasPoster=typeof poster==='string'&&/^[a-z0-9-]+\.webp$/.test(poster)&&existsSync(resolve(dir,poster));
+const hasVideo=hasPoster&&typeof video==='string'&&/^[a-z0-9-]+\.mp4$/.test(video)&&existsSync(resolve(dir,video));
+const mediaBase=base+'/evidence/image-generation/v1/';
+const appCopy:Record<string,string>={'RedactGuard':'Protect sensitive documents','Aura Finance':'Understand spending privately','ClosedRoom':'Private meeting notes'};
+const systemCopy:Record<string,string>={'Korgis':'Local model serving','Korgis Native':'Inference research','Harnex':'AI on Android','Decisio':'Stateful AI decisions','Local ASR':'Private speech-to-text'};
+const trackCopy:Record<string,string>={'inference-efficiency':'Faster local inference','model-capability':'Compare AI models','image-generation':'Local image generation','privacy-anonymization':'Protect sensitive data','decision-benchmarks':'Smarter AI decisions'};
+const nav=[['home','Home','m-home'],['lab','Research','m-research'],['work','Projects','m-projects'],['person','About','m-about']];
+---
+<div class="mobile-home" data-phone-home>
+  <section class="phone-hero phone-wrap" id="m-home" aria-labelledby="phone-title">
+    <div class="phone-identity">
+      <img src={href(hero.identity.portraitPath)} alt="Daniele Moltisanti" width="64" height="64" loading="eager" decoding="async"/>
+      <div><p class="phone-name">Daniele Moltisanti</p><p class="phone-role">AI engineering &amp; strategy</p></div>
+    </div>
+    <h1 id="phone-title">AI that runs<br/> <span>closer to you.</span></h1>
+    <p class="phone-thesis">Local AI first ≠ Local AI only.</p>
+    <p class="phone-intro">I build and test what AI can do on your own devices — and when the cloud makes sense.</p>
+    <div class="phone-hero-actions"><a class="phone-primary" href="#m-lab">Explore my work <span aria-hidden="true">↓</span></a><a class="phone-social" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="Follow on LinkedIn"><LinkedInIcon size={22}/></a><a class="phone-social" href={aboutSignal.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon size={22}/></a></div>
+  </section>
+  <section class="phone-lab phone-wrap" id="m-lab" aria-labelledby="phone-lab-title">
+    <div class="phone-section-head"><h2 id="phone-lab-title">From the lab</h2><a href="#m-research">All research →</a></div>
+    <a class="phone-result" href={href('/research/inference-efficiency/')} data-phone-inference>
+      <div class="phone-result-brand"><img src={href('/images/korgis-native/brand/icon.svg')} width="28" height="28" alt=""/>Qwen4 on Apple M6 <span aria-hidden="true">↗</span></div>
+      <strong class="phone-gain">{summary.meanGain}</strong><p class="phone-metric-label">Faster average generation</p>
+      <div class="phone-bars">
+        <div><span>DwarfStar · M5 Max reference</span><strong>{summary.before} tok/s</strong><i><b style={'width:'+Number(summary.before)/Number(summary.after)*100+'%'}></b></i></div>
+        <div><span>Korgis Native · M6-tuned</span><strong>{summary.after} tok/s</strong><i><b class="phone-candidate" style="width:100%"></b></i></div>
+      </div>
+      <p class="phone-result-note">Both on M6 · Same checkpoint · {summary.n} matched pairs.<br/>Mean includes two slow baseline trials.</p>
+      <span class="phone-result-cta">See the experiment →</span>
+    </a>
+    {hasPoster&&<article class="phone-image-story">
+      <div class="phone-video-frame">
+        {hasVideo?<video data-phone-video controls muted playsinline preload="none" poster={mediaBase+poster} src={mediaBase+video} aria-label="Local image upscaling demo"></video>:<img src={mediaBase+poster} width="432" height="540" alt="Local image upscaling comparison"/>}
+      </div>
+      <div><p class="phone-overline">IMAGE GENERATION</p><h3>From 1K to 4K. Fully local.</h3><a href={href('/research/image-generation/')}>See visual proof →</a></div>
+    </article>}
+  </section>
+  <section class="phone-work phone-wrap" id="m-projects" aria-labelledby="phone-work-title">
+    <div class="phone-section-head"><h2 id="phone-work-title">What I build</h2></div>
+    <h3 class="phone-group">Apps for everyday life</h3>
+    <div class="phone-app-rail" id="m-applications" tabindex="0" role="region" aria-label="Application projects, scroll horizontally">
+      {testStage.applications.map(app=><a class="phone-app" data-phone-project href={href(app.href)}>
+        <div class="phone-app-image"><img src={href(app.imagePath)} alt={app.name+' interface'} width="400" height="230" loading="lazy" decoding="async"/></div>
+        <div class="phone-app-body"><img src={href(app.logoPath)} alt="" width="30" height="30" loading="lazy"/><div><strong>{app.name}</strong><small>{appCopy[app.name]||app.valueHeadline}</small></div><span aria-hidden="true">↗</span></div>
+      </a>)}
+    </div>
+    <p class="phone-swipe">Swipe to explore all 3 apps <span aria-hidden="true">↔</span></p>
+    <h3 class="phone-group" id="m-infrastructure">Technology behind the apps</h3>
+    <div class="phone-systems">
+      {buildStage.projects.map(project=><a class="phone-system" data-phone-project href={href(project.href)}>
+        {project.logoPath?<img src={href(project.logoPath)} alt="" width="32" height="32" loading="lazy"/>:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h3l2-7 4 14 4-11 3 6h4"/></svg>}
+        <div><strong>{project.title}</strong><small>{systemCopy[project.title]||project.layer}</small>{project.status==='EXPERIMENTAL'&&<small class="phone-experimental">Experimental</small>}</div><span aria-hidden="true">↗</span>
+      </a>)}
+    </div>
+  </section>
+  <section class="phone-research phone-wrap" id="m-research" aria-labelledby="phone-research-title">
+    <div class="phone-section-head"><h2 id="phone-research-title">Research library</h2></div>
+    <p class="phone-section-intro">Real experiments. Measured results.</p>
+    <div class="phone-research-list" data-phone-research-index>
+      {researchTracks.map((track,index)=><a href={href('/research/'+track.slug+'/')} data-phone-research-link><span class="phone-index-icon" aria-hidden="true">{['↗','≋','▧','◇','⇄'][index]}</span><span>{trackCopy[track.id]}</span><span aria-hidden="true">›</span></a>)}
+    </div>
+    <a class="phone-outline" href={href('/research/')}>All research &amp; methodology →</a>
+    <div data-phone-workbench></div>
+  </section>
+  <section class="phone-method phone-wrap" id="m-strategy" aria-labelledby="phone-method-title">
+    <h2 id="phone-method-title">How I work</h2>
+    <p class="phone-section-intro">Choose the right architecture. Build it. Test it. Measure it.</p>
+    <div class="phone-method-flow" aria-label="Continuous research loop"><a href="#m-strategy">Decide</a><span aria-hidden="true">→</span><a href="#m-infrastructure">Build</a><span aria-hidden="true">→</span><a href="#m-applications">Test</a><span aria-hidden="true">→</span><a href="#m-research">Measure</a></div>
+    <details class="phone-detail"><summary>Local, hybrid or cloud?</summary><dl><div><dt>Local</dt><dd>Privacy and control, limited by device capabilities.</dd></div><div><dt>Hybrid</dt><dd>Local when possible, cloud when needed.</dd></div><div><dt>Cloud</dt><dd>Frontier capability and elastic capacity.</dd></div></dl></details>
+  </section>
+  <section class="phone-about phone-wrap" id="m-about" aria-labelledby="phone-about-title">
+    <h2 id="phone-about-title">Research. Build. Share.</h2><p class="phone-section-intro">I lead enterprise AI and build local AI systems. Follow what I learn.</p>
+    <div class="phone-follow"><a class="phone-primary" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer"><LinkedInIcon size={19}/> Follow on LinkedIn ↗</a><a class="phone-outline" href={href('/about')}>About me →</a></div>
+    <a class="phone-github" href={aboutSignal.githubUrl} target="_blank" rel="noopener noreferrer"><GitHubIcon size={19}/> Explore my GitHub ↗</a>
+  </section>
+  <nav class="phone-nav" data-phone-nav aria-label="Explore the mobile homepage">
+    {nav.map(([icon,label,id],i)=><a href={'#'+id} aria-current={i===0?'location':undefined}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {icon==='home'?<path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/>:icon==='lab'?<><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></>:icon==='work'?<><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V4h8v3M3 13h18"/></>:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>}
+      </svg><span>{label}</span></a>)}
+  </nav>
+</div>
+<style>
+.mobile-home{display:none}
+@media(max-width:640px){
+.mobile-home{display:block;color:var(--ink-display);background:var(--surface-canvas);--phone-pad:18px}
+.phone-wrap{padding:24px var(--phone-pad);min-width:0;scroll-margin-top:70px}
+.phone-hero{padding-top:20px;padding-bottom:24px}
+.phone-identity{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.phone-identity img{width:64px;height:64px;object-fit:cover;object-position:50% 20%;border-radius:50%;border:2px solid var(--section-divider)}
+.phone-name{font:var(--weight-heading) 1rem/1.3 var(--font-display);margin:0}
+.phone-role,.phone-intro,.phone-section-intro{font-size:.9375rem;color:var(--ink-muted);line-height:1.5;margin:3px 0 0}
+.phone-hero h1{font:var(--weight-display) clamp(2.15rem,9.1vw,3.3rem)/1.04 var(--font-display);letter-spacing:-.055em;margin:0 0 10px}
+.phone-hero h1 span{color:var(--accent-blue-dark)}
+.phone-thesis{font:var(--weight-heading) 1rem/1.4 var(--font-display);margin:0 0 6px}
+.phone-intro{max-width:38ch}
+.phone-hero-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+.phone-primary,.phone-outline,.phone-social,.phone-github{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font:var(--weight-heading) .9375rem/1.3 var(--font-display);border-radius:9px}
+.phone-primary{background:var(--proof-surface);color:var(--proof-ink);padding:10px 14px;flex:1}
+.phone-outline,.phone-social,.phone-github{color:var(--accent-blue-dark);border:1px solid var(--section-divider);background:var(--surface-card);padding:10px 12px}
+.phone-social{width:44px;flex:none;padding:0}
+.phone-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.phone-wrap h2{font:var(--weight-display) clamp(1.45rem,6.1vw,1.9rem)/1.18 var(--font-display);letter-spacing:-.035em;margin:0}
+.phone-section-head>a,.phone-image-story a{color:var(--accent-blue-dark);font-size:.875rem;font-weight:var(--weight-heading);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.phone-lab{background:var(--section-band);border-block:1px solid var(--section-divider)}
+.phone-result{display:block;padding:18px;background:var(--proof-surface);color:var(--proof-ink);border:1px solid var(--proof-divider);border-radius:16px;text-decoration:none}
+.phone-result-brand{display:flex;align-items:center;gap:8px;font-size:.9375rem;font-weight:var(--weight-heading)}
+.phone-result-brand img{border-radius:6px}.phone-result-brand span{margin-left:auto;color:var(--proof-muted)}
+.phone-gain{display:block;font:var(--weight-display) clamp(2.8rem,13vw,4rem)/1.12 var(--font-display);letter-spacing:-.055em;color:var(--proof-accent);margin-top:12px}
+.phone-metric-label{font-size:1rem;line-height:1.4;color:var(--proof-ink);margin:0 0 16px}
+.phone-bars{display:grid;gap:10px}.phone-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:.875rem}
+.phone-bars span{color:var(--proof-muted);line-height:1.35}.phone-bars strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.phone-bars i{grid-column:1/-1;height:7px;background:var(--proof-divider);border-radius:8px;overflow:hidden}.phone-bars b{display:block;height:100%;background:#90a4bf;border-radius:8px}.phone-bars .phone-candidate{background:var(--proof-accent)}
+.phone-result-note{font-size:.875rem;line-height:1.4;color:var(--proof-muted);margin:12px 0 0}.phone-result-cta{font-size:.9375rem;display:block;font-weight:var(--weight-heading);color:var(--proof-accent);margin-top:12px}
+.phone-image-story{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:12px;margin-top:12px;border:1px solid var(--section-divider);background:var(--surface-card);border-radius:12px;overflow:hidden}
+.phone-video-frame{aspect-ratio:4/5;background:#131619;min-width:0}.phone-video-frame video,.phone-video-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.phone-image-story>div:last-child{padding:10px 10px 10px 0}.phone-overline{font-size:.875rem;font-weight:var(--weight-heading);color:var(--accent-blue-dark);margin:0 0 6px}
+.phone-image-story h3{font:var(--weight-heading) 1.1rem/1.25 var(--font-display);margin:0}
+.phone-group{font:var(--weight-heading) 1rem/1.3 var(--font-display);margin:14px 0 10px;scroll-margin-top:70px}
+.phone-app-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;padding:0 0 8px;scroll-margin-top:70px}
+.phone-app{flex:0 0 83%;min-width:0;scroll-snap-align:start;background:var(--surface-card);border:1px solid var(--section-divider);border-radius:14px;overflow:hidden;color:var(--ink-display);text-decoration:none}
+.phone-app-image{height:142px;display:grid;place-items:center;background:var(--section-band-secondary);overflow:hidden}.phone-app-image img{width:100%;height:100%;object-fit:contain}
+.phone-app-body{display:grid;grid-template-columns:30px minmax(0,1fr) 14px;align-items:center;gap:8px;padding:12px}.phone-app-body img{object-fit:contain;border-radius:5px}
+.phone-app-body strong,.phone-system strong{display:block;font:var(--weight-heading) 1rem/1.25 var(--font-display)}
+.phone-app-body small,.phone-system small{display:block;font-size:.875rem;line-height:1.35;color:var(--ink-muted);margin-top:3px}
+.phone-app-body>span,.phone-system>span{color:var(--accent-blue-dark)}
+.phone-swipe{font-size:.875rem;color:var(--ink-muted);margin:0 0 20px}
+.phone-systems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.phone-system{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start;padding:12px;min-height:108px;border:1px solid var(--section-divider);border-radius:12px;background:var(--surface-card);text-decoration:none;color:var(--ink-display)}
+.phone-system>img,.phone-system>svg{grid-column:1;grid-row:1;width:32px;height:32px;object-fit:contain}.phone-system>div{grid-column:1/-1;min-width:0}.phone-system>span{grid-column:2;grid-row:1}.phone-system .phone-experimental{color:var(--accent-blue-dark)}
+.phone-system:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:32px minmax(0,1fr) auto;min-height:60px;align-items:center}.phone-system:last-child:nth-child(odd)>div{grid-column:2;grid-row:1}.phone-system:last-child:nth-child(odd)>span{grid-column:3}
+.phone-research{background:var(--section-band-secondary);border-block:1px solid var(--section-divider)}
+.phone-section-intro{margin:6px 0 12px}
+.phone-research-list{border:1px solid var(--section-divider);border-radius:12px;overflow:hidden;background:var(--surface-card);margin-bottom:10px}
+.phone-research-list a{display:grid;grid-template-columns:30px minmax(0,1fr) 15px;align-items:center;gap:10px;padding:10px 12px;min-height:52px;color:var(--ink-display);font-size:.9375rem;font-weight:var(--weight-heading);text-decoration:none}
+.phone-research-list a+a{border-top:1px solid var(--section-divider)}
+.phone-index-icon{display:grid;place-items:center;width:30px;height:30px;background:var(--section-band);border-radius:8px;color:var(--accent-blue-dark);font-size:1.15rem}
+.phone-research-list a>span:last-child{color:var(--accent-blue-dark);font-size:1.25rem}
+[data-phone-workbench]{min-width:0;margin-top:8px}
+.phone-method-flow{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;border:1px solid var(--section-divider);border-radius:10px;background:var(--surface-card)}
+.phone-method-flow a{display:flex;align-items:center;min-height:44px;color:var(--accent-blue-dark);font-size:.875rem;font-weight:var(--weight-heading);text-decoration:none}
+.phone-method-flow>span{color:var(--ink-muted)}
+.phone-detail{margin-top:8px;border-bottom:1px solid var(--section-divider);font-size:.9375rem}
+.phone-detail summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:var(--weight-heading)}
+.phone-detail summary:after{content:'+'}.phone-detail[open] summary:after{content:'−'}.phone-detail dl{margin:0 0 12px}.phone-detail dl div{padding:8px 0;border-top:1px solid var(--border-subtle)}.phone-detail dt{font-weight:var(--weight-heading)}.phone-detail dd{margin:3px 0 0;color:var(--ink-muted)}
+.phone-about{border-top:1px solid var(--section-divider);background:var(--section-band)}
+.phone-follow{display:flex;flex-direction:column;gap:8px}.phone-github{margin-top:8px;background:transparent;border:0}
+.phone-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:var(--surface-card);border-top:1px solid var(--section-divider);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:0 -3px 14px #0000000a}
+.phone-nav a{min-height:48px;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--ink-muted);font-size:.875rem;text-decoration:none;font-weight:var(--weight-label);border-radius:8px}
+.phone-nav svg{width:21px;height:21px}.phone-nav a[aria-current]{background:var(--section-band);color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
+.mobile-home a:focus-visible,.mobile-home summary:focus-visible,.phone-app-rail:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+@media(max-width:350px){.mobile-home{--phone-pad:14px}.phone-result{padding:14px}.phone-image-story{grid-template-columns:40% minmax(0,1fr)}.phone-systems{gap:7px}.phone-system{padding:10px}.phone-method-flow{padding-inline:6px}}
+}
+</style>
