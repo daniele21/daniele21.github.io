@@ -395,16 +395,16 @@ const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'lin
     }
   }
   @media(max-width:640px){
-    .hero-section{padding:24px 0 22px;background:var(--surface-canvas)}
+    .hero-section{padding:clamp(40px,10vw,56px) 0 var(--home-section-space);background:var(--surface-canvas)}
     .hero-section::before{display:none}
     .hero-main{padding:0}
     .hero-mobile-kicker{display:block;color:var(--ink-muted);font-size:var(--text-caption);font-weight:var(--weight-label);letter-spacing:.045em;margin:0 0 12px}
-    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,8.5vw,2.4rem);line-height:1.13;letter-spacing:-.045em;margin:0 0 12px}
+    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,9.5vw,2.75rem);line-height:1.12;letter-spacing:-.045em;margin:0 0 16px}
     .hero-heading>span{display:block}
     .hero-heading::after{display:none}
     .hero-challenge,.hero-explanation,.hero-actions,.hero-system-summary,.hero-trust,.hero-position{display:none}
     .hero-mobile-intro{display:block;font-size:1rem;line-height:1.5;color:var(--ink-muted);margin:0;max-width:38ch}
-    .hero-mobile-actions{display:flex;align-items:center;gap:8px;margin-top:18px}
+    .hero-mobile-actions{display:flex;align-items:center;gap:8px;margin-top:24px}
     .hero-mobile-actions>.primary-button{flex:1;min-width:0;min-height:48px;justify-content:space-between;font-size:1rem;box-shadow:none;padding-inline:12px}
     .hero-mobile-socials{display:flex;flex-shrink:0;justify-content:center;gap:2px}
     .hero-mobile-socials a{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;border:1px solid var(--border-subtle);border-radius:10px;color:var(--ink-muted);font-weight:var(--weight-label);font-size:.875rem;text-decoration:none}

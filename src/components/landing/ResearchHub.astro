@@ -7,8 +7,8 @@ import { researchTracks } from '../../content/research/researchTracks';
 import { summary, scope } from '../../content/research/inferenceEfficiency';
 
 interface Track { id?: string; title: string; resultUrl?: string }
-interface Props { tracks: Track[] }
-const { tracks } = Astro.props;
+interface Props { tracks: Track[]; editorialMobile?: boolean }
+const { tracks, editorialMobile = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (id: string) => base + '/research/' + (researchTracks.find(t=>t.id===id)?.slug || id) + '/';
 const cohort = selectLatestLocalCohort(overview);
@@ -24,7 +24,10 @@ const pretty = (key:string) => key.replace(/^lfm2\.5-(\d+b)(?:-a\d+b)?-.*/i,'LFM
 const seconds = (ms:number) => (ms/1000).toFixed(2)+'s';
 const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 ---
-<div class="research-hub" data-research-hub>
+<div class:list={['research-hub', {'research-hub--editorial': editorialMobile}]} data-research-hub>
+  {editorialMobile && <nav class="research-mobile-index" aria-label="Research topics">
+    <ul>{researchTracks.map(track => <li><a href={href(track.id)}><span><strong>{track.title}</strong><small>{track.question}</small>{track.id === 'jev-vs-llm-routing' && <small class="research-mobile-status">Partial published evidence</small>}{!published.some(t=>t.id===track.id) && <small class="research-mobile-status">Research in progress</small>}</span><span aria-hidden="true">→</span></a></li>)}</ul>
+  </nav>}
   <div class="research-overview" data-evidence-surface="proof">
   <div class="research-summary" aria-label="Published research scope">
     <div><strong>{published.length}</strong><span>Research tracks with evidence</span></div>
@@ -170,4 +173,17 @@ const maxThroughput = Math.max(Number(summary.before),Number(summary.after),1);
 .research-pending{background:var(--section-band-secondary);border:1px dashed var(--section-divider);border-radius:var(--radius-sm);padding:10px 14px}
 @media(max-width:1050px){.research-grid--secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:640px){.research-hub{gap:14px}.research-overview{padding:14px 12px}.research-summary{gap:6px}.research-summary>div{padding-inline:6px}.research-band{padding:10px;gap:10px}.research-band-heading span{display:none}.research-grid--featured,.research-grid--secondary{grid-template-columns:minmax(0,1fr)}.research-grid .research-card,.research-grid--featured .research-card{padding:13px;gap:9px}.research-grid--secondary .research-card:last-child:nth-child(odd){grid-column:auto}.research-hero-metric{padding:10px 12px}}
+.research-mobile-index{display:none}
+@media(max-width:640px){
+ .research-hub--editorial .research-overview,.research-hub--editorial .research-band,.research-hub--editorial .research-pending{display:none}
+ .research-hub--editorial .research-mobile-index{display:block}
+ .research-mobile-index ul{list-style:none;padding:0;margin:0;border-top:1px solid var(--border-subtle)}
+ .research-mobile-index li{border-bottom:1px solid var(--border-subtle)}
+ .research-mobile-index a{min-height:68px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 0;color:var(--ink-display);text-decoration:none}
+ .research-mobile-index a>span:first-child{display:grid;gap:5px}
+ .research-mobile-index strong{font:var(--weight-heading) 1.08rem/1.3 var(--font-display)}
+ .research-mobile-index small{font-size:.9375rem;line-height:1.45;color:var(--ink-muted)}
+ .research-mobile-index a>span:last-child,.research-mobile-index .research-mobile-status{color:var(--accent-blue-dark)}
+ .research-mobile-index a:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+}
 </style>
