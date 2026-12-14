@@ -593,8 +593,7 @@ try {
           initial.contentOrder.join(',') !== 'finding,highlights,explore,methods' ||
           !initial.explorerClosed || !initial.chartClosed || !initial.methodsClosed ||
           !initial.comparisonWithinDisclosure || !initial.scopeWithinMethods ||
-          (isPhone && (!initial.experimentSelectVisible || initial.experimentRailVisible)) ||
-          (!isPhone && (!initial.experimentRailVisible || initial.experimentSelectVisible)) ||
+          (!initial.experimentSelectVisible || initial.experimentRailVisible) ||
           !initial.headerBrand || initial.headerBrand.right > viewport.width ||
           !initial.headerMenuVisible ||
           !switchWorks || !exploreOpen || !filterWorks || !showAllWorks ||

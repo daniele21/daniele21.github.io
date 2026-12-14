@@ -46,7 +46,13 @@ try{
     const workbench=root.locator('[data-research-workbench]');
     assert.equal(await workbench.count(),1);
     assert.ok(!(await workbench.evaluate(el=>el.open)));
+    assert.ok(await workbench.locator('.workbench-action-open').isVisible());
+    assert.equal(await workbench.locator('.workbench-action-close').isVisible(),false);
+    assert.ok(await workbench.locator('> summary').evaluate(el=>el.getBoundingClientRect().width>=innerWidth-52),'Feature must use the available phone column');
     await workbench.locator('> summary').tap();
+    assert.ok(await workbench.locator('.workbench-action-close').isVisible());
+    assert.ok(await workbench.locator('[data-experiment-mobile-select]').isVisible());
+    assert.equal(await workbench.locator('.experiment-selector-wrap').isVisible(),false);
     await root.locator('[data-evidence-result]').waitFor({state:'visible'});
     await page.goto(base+'/?theme='+theme+'&experiment=image-generation#evidence',{waitUntil:'networkidle'});
     await root.locator('[data-image-evidence]').waitFor({state:'visible'});

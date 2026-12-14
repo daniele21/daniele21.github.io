@@ -29,7 +29,19 @@ const experiments = measureStage.systems[0];
         <ResearchHub tracks={experiments.tracks || []} homepage />
         <a class="research-library-link" href={import.meta.env.BASE_URL.replace(/\/$/, "") + "/research/"}>Browse all research <span aria-hidden="true">→</span></a>
         <details class="research-workbench" data-research-workbench id="research-workbench">
-          <summary><span><strong>Open the benchmark explorer</strong><small>All measurements, interactive comparisons and methodology</small></span><span class="workbench-chevron" aria-hidden="true">+</span></summary>
+          <summary class="workbench-trigger">
+          <span class="workbench-feature">
+            <span class="workbench-kicker">INTERACTIVE RESEARCH</span>
+            <strong class="workbench-title">Explore the benchmarks.</strong>
+            <span class="workbench-description">Compare model quality, speed and privacy. Inspect the measurements behind the conclusions.</span>
+          </span>
+          <span class="workbench-action">
+            <span class="workbench-action-open">Explore benchmarks <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="workbench-action-close">Close explorer <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8" stroke-linecap="round"/></svg></span>
+            <span class="workbench-scope">{experiments.tracks?.length || 0} research tracks · published evidence where available</span>
+          </span>
+        </summary>
+        <div class="workbench-content">
         <div class="experiments-toolbar">
           <div class="experiments-toolbar__context">
             <span class="experiments-toolbar__eyebrow">{experiments.title}</span>
@@ -43,6 +55,7 @@ const experiments = measureStage.systems[0];
         </div>
 
         <ExperimentResultsExplorer tracks={experiments.tracks || []} />
+        </div>
         </details>
       </div>
     </div>
@@ -224,22 +237,9 @@ const experiments = measureStage.systems[0];
     .evidence-intro{margin-top:7px}
     .experiments-toolbar{display:none}
   }
-  .research-workbench{margin-top:20px;min-width:0;scroll-margin-top:calc(var(--header-height) + 18px);border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:0 16px}
-  .research-workbench>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;cursor:pointer;padding:12px 0;color:var(--ink-display)}
-  .research-workbench>summary::-webkit-details-marker{display:none}
-  .research-workbench>summary>span:first-child{display:grid;gap:4px}
-  .research-workbench>summary strong{font-size:1rem;font-family:var(--font-display)}
-  .research-workbench>summary small{font-size:var(--text-caption);color:var(--ink-muted)}
-  .workbench-chevron{font-size:1.45rem;color:var(--accent-blue-dark)}
-  .research-workbench[open]>.workbench-chevron,.research-workbench[open]>summary .workbench-chevron{transform:rotate(45deg)}
-  .research-workbench[open]{padding-bottom:18px}
-  .research-workbench[open]>summary{border-bottom:1px solid var(--border-subtle);margin-bottom:16px}
-  @media(max-width:640px){.research-workbench{padding-inline:10px}.research-workbench>summary{padding-inline:4px}}
   .research-library-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:12px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none}
   .research-library-link:hover{text-decoration:underline}
 
-  .research-workbench{border-color:var(--section-divider);background:var(--section-band-secondary)}
-  .research-workbench[open]{background:var(--surface-card)}
   .research-library-link{padding-inline:12px;background:var(--surface-card);border:1px solid var(--section-divider);border-radius:var(--radius-sm)}
 /* Align the research stage with the compact journey; preserve the full hub. */
 .evidence-stage{--plane-rail-inset:36px;padding:36px 0;background:var(--section-band-secondary);border-top:1px solid var(--section-divider)}
@@ -248,5 +248,63 @@ const experiments = measureStage.systems[0];
 .evidence-intro{font-size:var(--text-body-sm);margin-top:8px}
 @media(max-width:980px){.evidence-stage{--plane-rail-inset:30px;padding:30px 0}.evidence-layout{padding-left:42px;padding-right:24px;gap:16px}}
 @media(max-width:640px){.evidence-layout{padding:0}}
-@media(max-width:640px){.evidence-stage .research-workbench{margin-top:8px}.evidence-stage .research-workbench>summary{min-height:48px;padding:8px 4px}.evidence-stage .research-workbench>summary small{display:none}.research-library-link{margin-top:8px;min-height:44px}}
+@media(max-width:640px){.research-library-link{margin-top:8px;min-height:44px}}
+/* A landing-page feature, not a settings accordion. The native details element
+   preserves keyboard support, deep links and the existing lazy evidence loader. */
+.research-workbench{
+  margin-top:32px;min-width:0;scroll-margin-top:calc(var(--header-height) + 18px);
+}
+.workbench-trigger{
+  list-style:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);
+  align-items:center;gap:clamp(24px,5vw,56px);padding:clamp(26px,4vw,48px);
+  border:1px solid #304873;border-radius:20px;cursor:pointer;
+  background:radial-gradient(ellipse at 100% 0%,#254879 0%,transparent 68%),#0c1934;
+  color:#f4f7ff;
+}
+.workbench-trigger::-webkit-details-marker{display:none}
+.workbench-trigger::marker{content:""}
+.workbench-trigger:focus-visible{outline:2px solid var(--border-focus);outline-offset:4px}
+.workbench-feature,.workbench-action{display:grid;gap:12px;min-width:0}
+.workbench-kicker{font-size:.875rem;letter-spacing:.075em;font-weight:var(--weight-heading);color:#afc9ff}
+.workbench-title{font:var(--weight-display) clamp(1.7rem,3.2vw,2.7rem)/1.14 var(--font-display);letter-spacing:-.04em}
+.workbench-description{color:#c6d6ef;font-size:1rem;line-height:1.55;max-width:49ch}
+.workbench-action{justify-items:start;gap:12px}
+.workbench-action-open,.workbench-action-close{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-height:48px;padding:12px 18px;border-radius:9px;font:var(--weight-heading) 1rem/1.3 var(--font-display);
+  background:#f4f7ff;color:#102448;transition:background var(--duration-fast) ease;
+}
+.workbench-action-open svg,.workbench-action-close svg{width:20px;height:20px;flex-shrink:0}
+.workbench-trigger:hover .workbench-action-open{background:#dce9ff}
+.workbench-action-close{display:none}
+.workbench-scope{font-size:.875rem;line-height:1.45;color:#afc2e0;max-width:30ch}
+.workbench-content{min-width:0;padding:24px 0 0}
+.research-workbench[open] .workbench-trigger{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:16px 20px;background:var(--surface-card);color:var(--ink-display);
+  border:1px solid var(--section-divider);border-radius:12px;
+}
+.research-workbench[open] .workbench-feature{gap:4px}
+.research-workbench[open] .workbench-kicker{color:var(--accent-blue-dark);font-size:.875rem}
+.research-workbench[open] .workbench-title{font-size:clamp(1.15rem,2vw,1.45rem);letter-spacing:-.025em}
+.research-workbench[open] :is(.workbench-description,.workbench-scope,.workbench-action-open){display:none}
+.research-workbench[open] .workbench-action-close{display:inline-flex;background:var(--surface-blue-subtle);color:var(--accent-blue-dark);padding:8px 12px;font-size:.875rem}
+.research-workbench .experiments-toolbar{justify-content:flex-end;margin-bottom:8px}
+.research-workbench .experiments-toolbar__context{display:none}
+@media(max-width:760px){
+  .workbench-trigger{grid-template-columns:minmax(0,1fr);gap:22px;padding:26px}
+  .workbench-title{font-size:clamp(1.65rem,6.8vw,2.15rem)}
+  .workbench-action{justify-items:stretch}
+  .workbench-action-open{width:100%;justify-content:space-between}
+  .workbench-scope{max-width:none}
+}
+@media(max-width:640px){
+  .research-workbench{margin-top:24px}
+  .workbench-trigger{padding:22px 18px;border-radius:16px;gap:20px}
+  .workbench-feature{gap:9px}
+  .workbench-content{padding-top:20px}
+  .research-workbench[open] .workbench-trigger{padding:12px;gap:8px}
+  .research-workbench[open] .workbench-kicker{display:none}
+  .research-workbench[open] .workbench-action-close{padding:8px;min-height:44px;gap:4px;white-space:nowrap}
+}
 </style>

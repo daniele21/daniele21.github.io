@@ -64,7 +64,7 @@ const selectorLabelFor = (track: Track) => {
     <span class="experiment-index-heading__count">{sortedTracks.filter((track) => Boolean(track.resultUrl)).length} / {sortedTracks.length} published</span>
   </div>
   <div class="experiment-mobile-chooser">
-    <label for="measure-benchmark-select">Choose a benchmark</label>
+    <label for="measure-benchmark-select">Benchmark</label>
     <select id="measure-benchmark-select" data-experiment-mobile-select>
       {sortedTracks.map((track, index) => (
         <option value={index} selected={index === initialIndex}>
@@ -4730,4 +4730,39 @@ const selectorLabelFor = (track: Track) => {
   @media(max-width:640px){.experiment-explorer[data-standalone="true"] .evidence-panel__header{gap:4px}.experiment-explorer[data-standalone="true"] .mcb-story .mcb-cohort-row{padding:12px}}
   :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header h3,
   :global([data-research-page="model-capability"]) .experiment-explorer[data-standalone="true"] .evidence-panel__header p{display:none}
+  /* Homepage workbench: one task-focused control rather than a second
+     navigation layer. Keep tabs as the underlying selection state. */
+  .experiment-explorer[data-standalone="false"] .experiment-selector-wrap,
+  .experiment-explorer[data-standalone="false"] .experiment-rail-guide{display:none}
+  .experiment-explorer[data-standalone="false"] .experiment-index-heading{
+    position:static;display:flex;align-items:center;justify-content:flex-end;
+    margin:0 0 6px;pointer-events:none;
+  }
+  .experiment-explorer[data-standalone="false"] .experiment-index-heading h3{display:none}
+  .experiment-explorer[data-standalone="false"] .experiment-index-heading__count{font-size:.875rem}
+  .experiment-explorer[data-standalone="false"] .experiment-mobile-chooser{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 24px;
+  }
+  .experiment-explorer[data-standalone="false"] .experiment-mobile-chooser label{
+    padding:0;font:var(--weight-heading) .875rem/1.4 var(--font-body);color:var(--ink-muted);
+  }
+  .experiment-explorer[data-standalone="false"] .experiment-mobile-chooser select{
+    display:block;min-height:50px;width:100%;padding:12px 14px;border:1px solid var(--section-divider);
+    border-radius:10px;background:var(--surface-card);color:var(--ink-display);
+    font:var(--weight-heading) 1rem/1.4 var(--font-body);cursor:pointer;
+  }
+  .experiment-explorer[data-standalone="false"] .evidence-panel{
+    padding:0;border:0;box-shadow:none;background:transparent;
+  }
+  .experiment-explorer[data-standalone="false"] .evidence-panel__result{padding:0}
+  .experiment-explorer[data-standalone="false"] .evidence-panel__header{margin-bottom:20px}
+  @media(min-width:761px){
+    .experiment-explorer[data-standalone="false"] .experiment-mobile-chooser{
+      grid-template-columns:110px minmax(0,1fr);align-items:center;
+    }
+  }
+  @media(max-width:640px){
+    .experiment-explorer[data-standalone="false"] .experiment-index-heading{justify-content:flex-start}
+    .experiment-explorer[data-standalone="false"] .experiment-mobile-chooser{margin-bottom:20px}
+  }
 </style>

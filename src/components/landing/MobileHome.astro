@@ -77,7 +77,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     <div class="phone-research-list" data-phone-research-index>
       {researchTracks.map((track,index)=><a href={href('/research/'+track.slug+'/')} data-phone-research-link><span class="phone-index-icon" aria-hidden="true">{['↗','≋','▧','◇','⇄'][index]}</span><span>{trackCopy[track.slug]||track.title}</span><span aria-hidden="true">›</span></a>)}
     </div>
-    <a class="phone-outline" href={href('/research/')}>All research &amp; methodology →</a>
+    <a class="phone-research-library-link" href={href('/research/')}>All research &amp; methodology →</a>
     <div data-phone-workbench></div>
   </section>
   <section class="phone-method phone-wrap" id="m-strategy" aria-labelledby="phone-method-title">
@@ -209,5 +209,9 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
  .phone-detail{margin-top:16px}
  .phone-about{background:var(--surface-blue-subtle)}
  .phone-follow{gap:12px}
+}
+@media(max-width:640px){
+ .phone-research-library-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-blue-dark);font-size:.9375rem;font-weight:var(--weight-heading);text-decoration:none}
+ .phone-research-library-link:hover{text-decoration:underline}
 }
 </style>
