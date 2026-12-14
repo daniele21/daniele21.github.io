@@ -77,6 +77,8 @@ try {
       await page.evaluate(() => document.fonts?.ready);
       await warmRenderedPage(page);
 
+      const compactMenu = viewport.width <= 640 ? page.locator('[data-section-menu]') : null;
+      if (compactMenu) await compactMenu.click();
       const diagnostics = await page.evaluate((expectedPhaseIds) => {
         const root = document.documentElement;
         const body = document.body;
@@ -167,6 +169,8 @@ try {
           mainCount: document.querySelectorAll('main').length,
           missingPhases,
           unexpectedSections,
+          heroTop: document.querySelector('[data-project-page] h1')?.getBoundingClientRect().top ?? null,
+          subheaderHeight: document.querySelector('[data-product-subheader]')?.getBoundingClientRect().height ?? null,
           editorialChapters: [...document.querySelectorAll('[data-project-page] .project-section')].map(el=>({id:el.id, padding:parseFloat(getComputedStyle(el).paddingTop)})),
           duplicateIds: [...document.querySelectorAll('[data-project-page] [id]')].map(el=>el.id).filter((id,i,all)=>all.indexOf(id)!==i),
           subheaderLinkCount: links.length,
@@ -176,6 +180,7 @@ try {
         };
       }, phaseIds);
 
+      if (compactMenu) await compactMenu.click();
       const screenshotPath = path.join(outputDir, `${route.replaceAll('/', '-')}__${viewport.name}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: true });
 
@@ -202,6 +207,7 @@ try {
           { timeout: 1500 },
         ).catch(() => null);
 
+        if (compactMenu) await compactMenu.click();
         await page.waitForFunction(id=>{
           const nav=document.querySelector('[data-product-subheader] .subheader-nav');
           const link=document.querySelector('[data-product-subheader] [href="#'+id+'"]');
@@ -226,6 +232,7 @@ try {
             activeVisible,
           };
         }, phaseId));
+        if (compactMenu) await compactMenu.click();
       }
 
       await page.evaluate(() => {
@@ -263,7 +270,7 @@ const failures = report.filter((item) =>
   item.mainCount !== 1 ||
   item.missingPhases.length > 0 ||
   item.unexpectedSections.length > 0 ||
-  (item.viewport.width <= 640 && item.editorialChapters.some(chapter => chapter.padding < 48)) ||
+  (item.viewport.width <= 640 && (item.editorialChapters.some(chapter => chapter.padding < 48) || item.subheaderHeight > 49 || item.heroTop > 340)) ||
   item.smallTargets.length > 0 ||
   item.smallText.length > 0 ||
   item.phaseNavigation.some((state) => state.activeHref !== `#${state.phaseId}` || !state.activeVisible) ||

@@ -4,7 +4,7 @@ interface Props { current?: string }
 const {current}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<nav class="research-nav" aria-label="Research navigation">
+<nav class:list={['research-nav', current ? 'research-nav--detail' : 'research-nav--library']} aria-label="Research navigation">
   <a class="research-back" href={base+'/research/'} aria-current={!current?'page':undefined}>All research</a>
   <div class="research-links">
     {researchTracks.map(t=><a href={base+'/research/'+t.slug+'/'} aria-current={current===t.id?'page':undefined}>{t.topic}</a>)}
@@ -17,5 +17,5 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 .research-links{display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0}
 .research-nav a[aria-current=page]{color:var(--accent-blue-dark);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .research-nav a:hover{text-decoration:underline;text-underline-offset:5px}
-@media(max-width:640px){.research-nav{gap:0;display:block;margin-bottom:20px}.research-links{gap:4px 12px}.research-links a{min-height:44px}}
+@media(max-width:640px){.research-nav{gap:0;display:block;margin-bottom:8px;padding:0;border:0}.research-nav--library{display:none}.research-nav .research-links{display:none}.research-nav--detail .research-back:before{content:"←";margin-right:8px}}
 </style>

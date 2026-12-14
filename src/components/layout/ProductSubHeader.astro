@@ -15,6 +15,7 @@ export interface Props {
   badge?: string;
   logoPath?: string;
   links: SubHeaderLink[];
+  mobileBack?: { label: string; href: string };
   cta?: {
     label: string;
     href: string;
@@ -34,6 +35,7 @@ const {
   badge,
   logoPath,
   links,
+  mobileBack,
   cta,
   underSiteHeader = true,
 } = Astro.props;
@@ -65,7 +67,11 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
       {badge && <span class="subheader-badge">{badge}</span>}
     </div>
 
-    <nav class="subheader-nav" aria-label={`${title} sections`}>
+    <div class="subheader-mobile-controls">
+      <a class="subheader-back" href={mobileBack?.href ?? baseUrl + '/'}>← {mobileBack?.label ?? 'Portfolio'}</a>
+      <button type="button" class="subheader-menu-toggle" data-section-menu aria-expanded="false" aria-controls="project-section-navigation">On this page <span aria-hidden="true">⌄</span></button>
+    </div>
+    <nav id="project-section-navigation" class="subheader-nav" aria-label={`${title} sections`}>
       <ul class="subheader-links">
         {links.map((link, index) => (
           <li>
@@ -375,6 +381,27 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
     }
   }
 
+  .subheader-mobile-controls { display: none; }
+  @media(max-width:640px) {
+    .product-subheader.under-site-header { min-height:44px; }
+    .product-subheader.under-site-header .subheader-inner { display:block; min-height:44px; }
+    .product-subheader.under-site-header .subheader-brand { display:none; }
+    .under-site-header .subheader-mobile-controls { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .subheader-back,.subheader-menu-toggle { min-height:44px; display:inline-flex; align-items:center; gap:8px; color:var(--ink-muted); font:var(--weight-heading) .875rem/1.3 var(--font-body); text-decoration:none; }
+    .subheader-menu-toggle { border:0; background:transparent; color:var(--accent-blue-dark); cursor:pointer; padding:0 2px; }
+    .under-site-header[data-section-ready] .subheader-nav { display:none; }
+    .under-site-header[data-section-ready][data-section-open] .subheader-nav {
+      display:block; position:absolute; top:100%; right:16px; left:16px;
+      width:auto; margin:0; max-height:min(65vh,440px); overflow:auto;
+      background:var(--surface-card); border:1px solid var(--section-divider);
+      border-radius:0 0 12px 12px; box-shadow:var(--shadow-md);
+      mask-image:none; -webkit-mask-image:none;
+    }
+    .under-site-header[data-section-ready] .subheader-links { display:grid; white-space:normal; padding:4px 12px; gap:0; }
+    .under-site-header[data-section-ready] .subheader-link { width:100%; min-height:48px; padding:8px 12px; }
+    .under-site-header[data-section-ready] .subheader-link::after { display:none; }
+    .under-site-header[data-section-ready] .subheader-link.is-active { background:var(--surface-blue-subtle); border-radius:8px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .subheader-title,
     .subheader-link,
@@ -390,6 +417,19 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
     if (!root) return;
 
     const nav = root.querySelector<HTMLElement>('.subheader-nav');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-section-menu]');
+    const compact = window.matchMedia('(max-width:640px)');
+    const setMenu = (open: boolean) => {
+      root.toggleAttribute('data-section-open', open);
+      toggle?.setAttribute('aria-expanded', String(open));
+    };
+    if (toggle && root.classList.contains('under-site-header')) {
+      root.dataset.sectionReady = 'true';
+      toggle.addEventListener('click', () => setMenu(!root.hasAttribute('data-section-open')));
+      root.addEventListener('keydown', event => { if(event.key === 'Escape' && root.hasAttribute('data-section-open')) { setMenu(false); toggle.focus(); } });
+      document.addEventListener('click', event => { if(event.target instanceof Node && !root.contains(event.target)) setMenu(false); });
+      compact.addEventListener('change', () => setMenu(false));
+    }
     const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-sublink]'));
     if (!links.length) return;
 
@@ -408,7 +448,7 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
     let currentActive = links.find((link) => link.classList.contains('is-active'));
 
     const keepActiveLinkVisible = (activeLink: HTMLAnchorElement | undefined) => {
-      if (!activeLink || !nav) return;
+      if (!activeLink || !nav || (compact.matches && root.classList.contains('under-site-header'))) return;
 
       const navRect = nav.getBoundingClientRect();
       const linkRect = activeLink.getBoundingClientRect();
@@ -478,6 +518,7 @@ const isIconOnly = Boolean(isGitHub || isLinkedIn);
 
     links.forEach((link) => link.addEventListener('click', () => {
       setActive(link);
+      if(compact.matches) { setMenu(false); }
       window.requestAnimationFrame(() => keepActiveLinkVisible(link));
     }));
     window.addEventListener('scroll', requestUpdate, { passive: true });

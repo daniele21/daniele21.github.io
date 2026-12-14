@@ -63,7 +63,7 @@
   main [data-project-page] .section-head { margin-bottom: var(--editorial-content-gap); }
   main [data-project-page] .project-anchor { min-width: 0; }
   main [data-project-page] :is(.project-anchor[id], .project-section[id], .project-phase[id], section.section[id]) {
-    scroll-margin-top: calc(var(--header-height) + 100px);
+    scroll-margin-top: calc(var(--header-height) + 52px);
   }
 
   /* Quiet legacy blocks; alternating surfaces make the architecture journey scannable. */
@@ -112,11 +112,7 @@
   main :is(.research-library, .research-page) :is(.library-hero, .research-header) h1 {
     font-size: var(--editorial-title); line-height: 1.12; text-wrap: pretty;
   }
-  main :is(.research-library, .research-page) .research-nav { margin-bottom: 28px; }
-  main :is(.research-library, .research-page) .research-links {
-    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; gap: 16px;
-  }
-  main :is(.research-library, .research-page) .research-links a { flex-shrink: 0; white-space: nowrap; }
+  main :is(.research-library, .research-page) .research-nav { margin-bottom: 8px; }
   main .research-library .research-hub { gap: 32px; }
   main .research-library .research-band { padding: 12px; gap: 18px; }
   main .research-library .research-band-heading strong { font-size: 1.25rem; }
@@ -182,4 +178,12 @@
     mask-image: none; -webkit-mask-image: none;
   }
   main .product-subheader.under-site-header .subheader-links { padding-inline: 16px; }
+}
+
+@media(max-width:640px){
+  main .inference-research-navigation { display:none; }
+  main [data-project-page] .project-hero { padding-top:24px; }
+  main .research-page { padding-top:12px; }
+  main .research-library { padding-top:24px; }
+  main .product-subheader.under-site-header[data-section-open] .subheader-nav { width:auto; margin:0; }
 }

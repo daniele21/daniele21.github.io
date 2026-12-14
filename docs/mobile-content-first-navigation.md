@@ -1,0 +1,3 @@
+# Content-first mobile navigation
+The screenshot review exposed three stacked navigation layers before the inference article. At <=640px the secondary bar is a single 44px contextual row (back link and a disclosure for the existing section links). The experiment's duplicate research navigation is hidden on phones. Other research articles retain a single return link, and the library removes its redundant topic rail on phones. Desktop navigation and all anchor destinations are preserved. No new data or claims.
+QA: open the disclosure to test touch targets and section state; capture the closed default view; check secondary bar height and hero entry position.
