@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../../components/insights/EntityInsights.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../../components/project/ProjectHero.astro';
@@ -58,6 +59,7 @@ const layers=[
   </ProjectSection>
   <ProjectRelations items={[{stage:'BUILD · INFRASTRUCTURE',title:'Korgis',href:'/korgis',note:'Stable local inference boundary; related system'},{stage:'BUILD · ENGINE',title:'Korgis Native',current:true,note:'Experimental hardware-aware engine'},{stage:'MEASURE · EVIDENCE',title:'Inference Efficiency',href:researchPath,note:'Physical benchmark results'}]}/>
  </div>
+  <EntityInsights kind="project" id="korgis-native" />
 </BaseLayout>
 <style>
 .native-map{max-width:900px;margin:auto;background:var(--surface-subtle);border:1px solid var(--border-medium);border-radius:var(--radius-xl);padding:clamp(16px,4vw,36px);display:grid;gap:12px;box-shadow:var(--shadow-md)}

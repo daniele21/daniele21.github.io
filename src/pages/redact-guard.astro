@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * redact-guard.astro
  * RedactGuard Desktop product page using the current archetype-based project UX.
@@ -187,6 +188,7 @@ const redactGuardSchema = {
       buttonLabel="Explore Desktop"
     />
   </div>
+  <EntityInsights kind="project" id="redact-guard" />
 </BaseLayout>
 
 <style>

@@ -121,3 +121,5 @@
 .preview-related .editorial-chart{max-width:420px}
 .preview-entry-featured .preview-no-cover{grid-template-columns:minmax(0,1fr)}
 @media(max-width:640px){.preview-filter-mobile{position:relative;display:block;margin:0;flex:none}.preview-filter-mobile summary{display:grid;place-items:center;min-height:44px;min-width:44px;border:1px solid var(--border-medium);border-radius:var(--radius-sm);cursor:pointer;list-style:none}.preview-filter-mobile summary::-webkit-details-marker{display:none}.preview-filter-mobile label{position:absolute;top:50px;right:0;width:180px;padding:8px;background:var(--surface-card);z-index:3}.preview-filter-mobile select{position:absolute;top:80px;right:0;width:180px;z-index:3}.editorial-filter-row{margin-bottom:14px}.preview-list .preview-no-cover{grid-template-columns:minmax(0,1fr)}}
+
+.editorial-markdown>table{display:block;max-width:100%;overflow:auto}.editorial-table-scroll>table{display:table}.editorial-image-link{display:block;width:fit-content;max-width:100%;margin-inline:auto}.editorial-markdown .preview-anchor{text-decoration:none}.editorial-markdown .preview-anchor:hover{text-decoration:underline}
