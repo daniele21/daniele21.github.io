@@ -1,0 +1,11 @@
+---
+import PreviewList from './PreviewList.astro';
+import {previewHref} from '../../content/insights-preview';
+import '../../styles/insights-preview.css';
+---
+<section class="preview-home" aria-label="Latest insights design preview">
+  <div class="preview-shell">
+    <div class="preview-section-head"><div><p class="preview-meta">EDITORIAL PREVIEW</p><h2>Latest insights</h2><p class="preview-description">Ideas, experiments and perspectives on AI.</p></div><a href={previewHref()}>All insights →</a></div>
+    <PreviewList compact={true}/>
+  </div>
+</section>

@@ -1,0 +1,5 @@
+---
+const {art='phone'} = Astro.props;
+const base=import.meta.env.BASE_URL;
+---
+<img class="mock-cover" src={base+'images/insights-preview/'+art+'.svg'} alt={art==='phone'?'Concept illustration of a model running on a personal device':art==='chart'?'Illustrative quality and speed trade-off, not measured data':'Conceptual layers of an AI system'} width="640" height="360" loading="lazy" decoding="async" />

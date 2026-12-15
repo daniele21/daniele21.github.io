@@ -7,6 +7,7 @@ import { summary } from '../../content/research/inferenceEfficiency';
 import { researchTracks } from '../../content/research/researchTracks';
 import LinkedInIcon from '../icons/LinkedInIcon.astro';
 import GitHubIcon from '../icons/GitHubIcon.astro';
+import LatestInsightsPreview from '../insights/LatestInsightsPreview.astro';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const href=(value:string)=>value.startsWith('http')?value:base+'/'+value.replace(/^\//,'');
 const { aboutSignal, hero, buildStage, testStage }=landingData;
@@ -86,6 +87,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     <div class="phone-method-flow" aria-label="Continuous research loop"><a href="#m-strategy">Decide</a><span aria-hidden="true">→</span><a href="#m-infrastructure">Build</a><span aria-hidden="true">→</span><a href="#m-applications">Test</a><span aria-hidden="true">→</span><a href="#m-research">Measure</a></div>
     <details class="phone-detail"><summary>Local, hybrid or cloud?</summary><dl><div><dt>Local</dt><dd>Privacy and control, limited by device capabilities.</dd></div><div><dt>Hybrid</dt><dd>Local when possible, cloud when needed.</dd></div><div><dt>Cloud</dt><dd>Frontier capability and elastic capacity.</dd></div></dl></details>
   </section>
+  <LatestInsightsPreview />
   <section class="phone-about phone-wrap" id="m-about" aria-labelledby="phone-about-title">
     <p class="phone-chapter-kicker">THE PERSON BEHIND THE WORK</p><h2 id="phone-about-title">Research. Build. Share.</h2><p class="phone-section-intro">I lead enterprise AI and build local AI systems. Follow what I learn.</p>
     <div class="phone-follow"><a class="phone-primary" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer"><LinkedInIcon size={19}/> Follow on LinkedIn ↗</a><a class="phone-outline" href={href('/about')}>About me →</a></div>

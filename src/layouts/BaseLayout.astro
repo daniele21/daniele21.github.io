@@ -31,6 +31,7 @@ interface Props {
   ogImageHeight?: number;
   jsonLd?: Record<string, any> | Array<Record<string, any>>;
   favicon?: string | Partial<FaviconConfig>;
+  noindex?: boolean;
 }
 
 const {
@@ -45,6 +46,7 @@ const {
   ogImageHeight = ogImage === siteMetadata.ogImage ? 630 : undefined,
   jsonLd,
   favicon,
+  noindex = false,
 } = Astro.props;
 
 const activeFavicon = resolveFavicon(Astro.url.pathname, favicon);
@@ -67,7 +69,7 @@ const ogImageType = computedOgImage.toLowerCase().endsWith('.png')
  * Only production builds (without ASTRO_BASE) are indexed by search engines.
  */
 const isPreview = !!import.meta.env.ASTRO_BASE;
-const robotsContent = isPreview
+const robotsContent = isPreview || noindex
   ? 'noindex,nofollow'
   : 'index,follow,max-image-preview:large';
 
