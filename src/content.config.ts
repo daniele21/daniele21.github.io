@@ -11,7 +11,7 @@ const insights=defineCollection({
   description:z.string().min(1), category:z.enum(categories), language:z.enum(['en','it']).default('en'),
   publishedAt:z.coerce.date().optional(), updatedAt:z.coerce.date().optional(),
   draft:z.boolean().default(true), demo:z.boolean().default(false), featured:z.boolean().default(false),
-  tags:z.array(z.string()).default([]), summary:z.string().optional(), cover:path.optional(), coverAlt:z.string().min(1).optional(),
+  tags:z.array(z.string()).default([]), summary:z.string().optional(), cover:path.optional(), coverAlt:z.string().min(1).optional(), socialImage:path.refine(p=>p.endsWith('.png'),'Use PNG social card').optional(),
   relatedProjects:z.array(z.string().refine(x=>Object.hasOwn(projectLinks,x),'Unknown project')).default([]),
   relatedResearch:z.array(z.string().refine(x=>Object.hasOwn(researchLinks,x),'Unknown research')).default([]),
   externalUrl:z.url().refine(x=>x.startsWith('https://')).optional()

@@ -2,7 +2,8 @@
 import {render} from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import ArticleRelations from '../components/insights/ArticleRelations.astro';
-import {archiveHref,formatDate,readMinutes,type Insight} from '../lib/insights';
+import {archiveHref,formatDate,readMinutes,base,projectLinks,researchLinks,type Insight} from '../lib/insights';
+import {articleSchema,breadcrumbs,blogId,url} from '../lib/seo.mjs';
 import '../styles/insights-preview.css';
 interface Props {post:Insight;posts:Insight[]}
 const {post,posts}=Astro.props;
@@ -10,15 +11,17 @@ const d=post.data;
 const {Content,headings}=await render(post);
 const toc=headings.filter(h=>h.depth===2);
 const canonical='https://daniele21.github.io/insights/'+d.slug+'/';
-const schema=d.demo?undefined:{'@context':'https://schema.org','@type':'BlogPosting',headline:d.title,description:d.description,datePublished:d.publishedAt?.toISOString(),dateModified:(d.updatedAt||d.publishedAt)?.toISOString(),inLanguage:d.language,author:{'@type':'Person',name:'Daniele Moltisanti',url:'https://daniele21.github.io/'},mainEntityOfPage:canonical,...(d.cover?{image:new URL(d.cover,canonical).href}:{})};
+const ogPath=base+'/og/insights/'+(d.demo?'demo-':'')+d.slug+'.png';
+const ogImage=url(ogPath);
+const schema=d.demo?undefined:[articleSchema(d,{image:url('/og/insights/'+d.slug+'.png'),projects:d.relatedProjects.map(id=>projectLinks[id]),research:d.relatedResearch.map(id=>researchLinks[id])}),{'@context':'https://schema.org','@type':'Blog','@id':blogId,name:'Insights',url:url('/insights/')},breadcrumbs([['Home','/'],['Insights','/insights/'],[d.title,canonical]])];
 ---
-<BaseLayout title={d.title+' — Daniele Moltisanti'} description={d.description} lang={d.language} ogType={d.demo?'website':'article'} canonical={d.demo?undefined:canonical} ogImage={d.cover} ogImageAlt={d.coverAlt} jsonLd={schema} noindex={d.demo}>
+<BaseLayout title={d.title+' — Daniele Moltisanti'} description={d.description} lang={d.language} ogType={d.demo?'website':'article'} canonical={d.demo?undefined:canonical} ogImage={ogImage} ogImageAlt={d.title+' — Insights'} ogImageWidth={1200} ogImageHeight={630} articlePublished={!d.demo?d.publishedAt?.toISOString():undefined} articleModified={!d.demo?(d.updatedAt||d.publishedAt)?.toISOString():undefined} articleSection={!d.demo?d.category:undefined} articleTags={!d.demo?d.tags:[]} jsonLd={schema} noindex={d.demo}>
  <div class="preview-progress" data-reading-progress hidden aria-hidden="true"><div></div></div>
  <article class="preview-article preview-shell" data-reader>
   <header class="preview-article-header">
    <a class="preview-back" href={archiveHref(d.demo)}>← All insights</a>
    <p class="preview-meta">{d.category}{d.demo?' · Design preview':''}</p><h1>{d.title}</h1><p class="preview-deck">{d.description}</p>
-   <div class="preview-byline"><div><strong>Daniele Moltisanti</strong><p class="preview-meta">{d.publishedAt&&<time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt,d.language)}</time>} · {readMinutes(post.body)} min read</p></div><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label="Reading text size">Aa</summary><div class="preview-size-menu" role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Decrease text size">A−</button><button type="button" data-size="0" aria-label="Reset text size">Aa</button><button type="button" data-size="1" aria-label="Increase text size">A+</button></div></details></div>
+   <div class="preview-byline"><div><a class="editorial-author" rel="author" href={base+'/about/'}><strong>Daniele Moltisanti</strong></a><p class="preview-meta">{d.publishedAt&&<time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt,d.language)}</time>} · {readMinutes(post.body)} min read</p></div><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label="Reading text size">Aa</summary><div class="preview-size-menu" role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Decrease text size">A−</button><button type="button" data-size="0" aria-label="Reset text size">Aa</button><button type="button" data-size="1" aria-label="Increase text size">A+</button></div></details></div>
    {d.summary&&<aside class="preview-summary"><p class="preview-meta">{d.language==='it'?'In breve':'In brief'}</p><p>{d.summary}</p></aside>}
   </header>
   <div class="preview-reading-grid">

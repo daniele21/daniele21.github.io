@@ -12,6 +12,7 @@ import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import ImageZoomModal from '../components/common/ImageZoomModal.astro';
 import { siteMetadata } from '../content/site';
+import { personId, websiteId, jsonLd as encodeJsonLd } from '../lib/seo.mjs';
 import { resolveFavicon, type FaviconConfig } from '../config/favicons';
 
 import '../styles/tokens.css';
@@ -34,6 +35,10 @@ interface Props {
   noindex?: boolean;
   lang?: string;
   ogType?: 'website'|'article';
+  articlePublished?: string;
+  articleModified?: string;
+  articleSection?: string;
+  articleTags?: string[];
 }
 
 const {
@@ -51,6 +56,10 @@ const {
   noindex = false,
   lang = 'en',
   ogType = 'website',
+  articlePublished,
+  articleModified,
+  articleSection,
+  articleTags = [],
 } = Astro.props;
 
 const activeFavicon = resolveFavicon(Astro.url.pathname, favicon);
@@ -58,9 +67,10 @@ const activeFavicon = resolveFavicon(Astro.url.pathname, favicon);
 /**
  * Dynamically construct canonical URL for every page to avoid duplicate canonical issues.
  */
-const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const prefix = import.meta.env.BASE_URL.replace(/\/$/, '');
+const currentPath = (prefix && Astro.url.pathname.startsWith(prefix+'/') ? Astro.url.pathname.slice(prefix.length) : Astro.url.pathname).replace(/\/$/, '');
 const siteBase = siteMetadata.canonical.replace(/\/$/, '');
-const computedCanonical = canonical || `${siteBase}${currentPath || '/'}`;
+const computedCanonical = canonical || `${siteBase}${currentPath || ''}/`;
 const computedOgImage = new URL(ogImage, `${siteBase}/`).href;
 const ogImageType = computedOgImage.toLowerCase().endsWith('.png')
   ? 'image/png'
@@ -81,6 +91,7 @@ const defaultSchemas = [
   {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": personId,
     "name": "Daniele Moltisanti",
     "url": siteMetadata.canonical,
     "image": `${siteMetadata.canonical}images/profile-photo.jpg`,
@@ -88,7 +99,7 @@ const defaultSchemas = [
       "https://github.com/daniele21",
       "https://www.linkedin.com/in/daniele-moltisanti/"
     ],
-    "jobTitle": "Principal AI Engineer & AI Strategy Lead",
+    "jobTitle": "Principal Data Scientist & AI Strategy Lead",
     "knowsAbout": [
       "Local AI & On-device LLMs", "Edge & Local AI Architecture", "AI Strategy & Technical Leadership",
       "On-device inference", "Privacy-first product design", "Large language models", "Speech recognition"
@@ -97,12 +108,10 @@ const defaultSchemas = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": websiteId,
     "name": siteMetadata.title,
     "url": siteMetadata.canonical,
-    "author": {
-      "@type": "Person",
-      "name": "Daniele Moltisanti"
-    }
+    "author": { "@id": personId }
   }
 ];
 
@@ -153,7 +162,13 @@ const allSchemas = jsonLd
   <link rel="alternate" type="application/rss+xml" title="Insights" href={`${import.meta.env.BASE_URL}rss.xml`}>
   <meta property="og:title" content={ogTitle}>
   <meta property="og:description" content={ogDescription}>
-  <meta property="og:url" content={computedCanonical}>
+  <meta property="og:url" content={isPreview || noindex ? new URL(Astro.url.pathname, siteBase).href : computedCanonical}>
+  <meta property="og:locale" content={lang === "it" ? "it_IT" : "en_US"}>
+  {articlePublished && <meta property="article:published_time" content={articlePublished}>}
+  {articleModified && <meta property="article:modified_time" content={articleModified}>}
+  {articleSection && <meta property="article:section" content={articleSection}>}
+  {articleTags.map(tag => <meta property="article:tag" content={tag}/>)}
+  {ogType === "article" && <meta property="article:author" content={`${siteBase}/about/`}>}
   <meta property="og:image" content={computedOgImage}>
   <meta property="og:image:secure_url" content={computedOgImage}>
   {ogImageType && <meta property="og:image:type" content={ogImageType}>}
@@ -168,7 +183,7 @@ const allSchemas = jsonLd
 
   <!-- Structured Data (JSON-LD for SEO & GEO) -->
   {allSchemas.map((schema) => (
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={encodeJsonLd(schema)} />
   ))}
 </head>
 <body>
