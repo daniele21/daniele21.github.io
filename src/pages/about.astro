@@ -12,6 +12,7 @@ const route = (href: string) => href.startsWith('/') ? `${baseUrl}${href}` : hre
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': 'https://daniele21.github.io/#person',
   name: profile.name,
   jobTitle: profile.headline,
   worksFor: { '@type': 'Organization', name: profile.affiliation },
@@ -22,7 +23,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={aboutData.metaTitle} description={aboutData.metaDescription} jsonLd={jsonLd}>
+<BaseLayout title={aboutData.metaTitle} description={aboutData.metaDescription} jsonLd={[jsonLd,{'@context':'https://schema.org','@type':'ProfilePage','@id':'https://daniele21.github.io/about/#profile',url:'https://daniele21.github.io/about/',mainEntity:{'@id':'https://daniele21.github.io/#person'}}]}>
   <div class="about-page">
     <div class="about-shell">
       <section class="about-hero" aria-labelledby="about-title">

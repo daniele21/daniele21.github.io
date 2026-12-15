@@ -16,9 +16,12 @@ const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id)
 if(!track)throw new Error('Missing research track '+entry.id);
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):null;
+const researchUrl='https://daniele21.github.io/research/'+entry.slug+'/';
+const schema:any[]=[{'@context':'https://schema.org','@type':'Article','@id':researchUrl+'#article',url:researchUrl,headline:entry.question,description:entry.intro,author:{'@id':'https://daniele21.github.io/#person'}}];
+if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@type':'Dataset','@id':researchUrl+'#dataset',name:'Model Capability Benchmark — published aggregate snapshot',description:entry.intro+' '+entry.boundary,url:researchUrl,creator:{'@id':'https://daniele21.github.io/#person'},dateModified:overview.source.generated_at_utc,distribution:{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:'https://daniele21.github.io/evidence/model-capability/v1/overview.json'},isBasedOn:overview.source.url});
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
-<BaseLayout title={entry.title+' — Research'} description={entry.intro}>
+<BaseLayout title={entry.title+' — Research'} description={entry.intro} jsonLd={schema}>
  <div class="shell research-page" data-research-page={entry.id}>
   <ResearchNavigation current={entry.id}/>
   <header class="research-header">

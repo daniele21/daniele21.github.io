@@ -5,8 +5,9 @@ import {entries,base} from '../lib/insights';
 import {landingData} from '../content/locales/en/landing';
 import {principles,journeyLinks} from '../content/locales/en/principles';
 const posts=await entries();
+const schema={'@context':'https://schema.org','@type':'Blog','@id':'https://daniele21.github.io/insights/#blog',url:'https://daniele21.github.io/insights/',name:'Insights',author:{'@id':'https://daniele21.github.io/#person'}};
 ---
-<BaseLayout title="Insights — Daniele Moltisanti" description="Research, experiments and perspectives on AI engineering and strategy.">
+<BaseLayout title="Insights — Daniele Moltisanti" description="Research, experiments and perspectives on AI engineering and strategy." jsonLd={schema}>
  <InsightArchive posts={posts}>
   <section class="editorial-legacy"><h2>Field notes</h2><p>Earlier research topics and summaries.</p>{landingData.fieldNotes.notes.map(note=><article><p class="preview-meta">{note.date}</p><h3>{note.title}</h3><p>{note.excerpt}</p></article>)}</section>
   <section class="editorial-legacy"><h2>Core architectural principles</h2>{principles.map(p=><article><h3 set:html={p.title}/><p>{p.description}</p></article>)}</section>

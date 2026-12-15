@@ -20,6 +20,7 @@ try{
   assert.ok(!rss.includes('the-future-of-ai-is-personal'));
   await assert.rejects(access('dist/insights-preview/the-future-of-ai-is-personal/index.html'));
   const og=await sharp('dist/og/insights/ci-approved-article.png').metadata();assert.equal(og.width,1200);assert.equal(og.height,630);assert.match(html,/BreadcrumbList/);assert.match(html,/article:published_time/);
+  const llms=await readFile('dist/llms.txt','utf8');if(!base)assert.ok(llms.includes(title));else assert.ok(!llms.includes(title));
   const sitemap=await readFile('dist/sitemap-0.xml','utf8').catch(()=> '');
   if(!base){assert.ok(sitemap.includes('/insights/ci-approved-article/'));assert.ok(!sitemap.includes('/insights-preview/'))}else assert.ok(!sitemap.includes('/dev/'));
  }

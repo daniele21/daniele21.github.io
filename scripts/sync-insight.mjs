@@ -29,7 +29,8 @@ export function metadata(page,source){
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
  const cover=get('Cover path').trim(),coverAlt=get('Cover alt').trim();
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
- return {title,slug,description,category,language,publishedAt,draft:false,demo:false,featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
+ return {title,slug,description,category,language,publishedAt,...(socialImage?{socialImage}:{}),draft:false,demo:false,featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
 export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');return '---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n'}
 export async function blocksToMarkdown(blocks,{children,media},depth=0){
