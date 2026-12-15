@@ -22,3 +22,5 @@ export type MockInsight = typeof mockInsights[number];
 export const readTime = (post:MockInsight) => Math.max(1,Math.ceil(post.sections.flatMap(s=>s.paragraphs).join(' ').trim().split(/\s+/).length/220));
 export const previewHref = (slug='') => import.meta.env.BASE_URL.replace(/\/$/,'')+'/insights-preview/'+(slug?slug+'/':'');
 export const sectionId=(title:string)=>title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+export const formatDate=(date:string)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});

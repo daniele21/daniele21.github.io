@@ -1,12 +1,18 @@
 ---
 import MockCover from './MockCover.astro';
-import {mockInsights,previewHref,readTime} from '../../content/insights-preview';
-const {compact=false}=Astro.props;
+import {mockInsights,previewHref,readTime,formatDate} from '../../content/insights-preview';
+const {compact=false,featured=false}=Astro.props;
 ---
 <div class:list={['preview-list',{'preview-list-compact':compact}]} data-preview-list>
-  {mockInsights.map(p=><article class="preview-entry" data-preview-entry data-category={p.category} data-search={p.title+' '+p.description+' '+p.tags}>
+  {mockInsights.map((p,i)=><article class:list={['preview-entry',{'preview-entry-featured':featured&&i===0}]} data-preview-entry data-category={p.category} data-search={p.title+' '+p.description+' '+p.tags}>
     <a class="preview-entry-link" href={previewHref(p.slug)}>
-      <div class="preview-entry-copy"><p class="preview-meta">{p.category} <span aria-hidden="true">·</span> {readTime(p)} min read</p><h3>{p.title}</h3><p class="preview-description">{p.description}</p></div>
+      <div class="preview-entry-copy">
+        {featured&&i===0&&<p class="preview-feature-label">Featured essay</p>}
+        <p class="preview-meta">{p.category} <span aria-hidden="true">·</span> {readTime(p)} min read</p>
+        <h3>{p.title}</h3>
+        <p class="preview-description">{p.description}</p>
+        <time class="preview-entry-date" datetime={p.date}>{formatDate(p.date)}</time>
+      </div>
       <MockCover art={p.art}/>
     </a>
   </article>)}
