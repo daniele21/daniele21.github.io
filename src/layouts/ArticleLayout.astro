@@ -3,7 +3,7 @@ import {render} from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import ArticleRelations from '../components/insights/ArticleRelations.astro';
 import {archiveHref,formatDate,readMinutes,type Insight} from '../lib/insights';
-import '../../styles/insights-preview.css';
+import '../styles/insights-preview.css';
 interface Props {post:Insight;posts:Insight[]}
 const {post,posts}=Astro.props;
 const d=post.data;
