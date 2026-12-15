@@ -55,6 +55,7 @@ jobs:
           folder: ./dist
           clean-exclude: |
             dev/**
+            pr-preview/**
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Summary - Production Deployment
