@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../../components/insights/EntityInsights.astro';
 import McbFrontier from '../../components/research/McbFrontier.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
@@ -40,6 +41,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
   </section>
   <footer class="research-footer"><a href={base+'/research/'}>← All research</a><a href={base+'/research/'+next.slug+'/'}>Next: {next.title} →</a></footer>
  </div>
+  <EntityInsights kind="research" id={entry.slug} />
 </BaseLayout>
 <style>
 .research-page{max-width:1120px;padding-block:clamp(16px,2.5vw,34px) 72px;min-width:0}

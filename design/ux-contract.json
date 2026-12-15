@@ -217,5 +217,16 @@
       "flow": "Overview -> project-specific architecture/workflow/method -> technical depth -> evidence -> status/consequence -> related project or GitHub",
       "targetComprehensionSec": 120
     }
-  ]
+  ],
+  "editorial": {
+    "principle": "Reading first, visual evidence not decoration",
+    "bodyWidth": "70ch / max 720px",
+    "bodyFont": "17–19px default",
+    "lineHeight": 1.75,
+    "firstParagraph": "first viewport",
+    "touchTargetPx": 44,
+    "archive": "single featured result; search and mobile filter before list",
+    "privacy": "local text preferences, no tracking, no accounts",
+    "publication": "approved non-demo content only"
+  }
 }

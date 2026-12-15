@@ -1,0 +1,14 @@
+---
+import {articleHref,base,projectLinks,researchLinks,rankRelated,type Insight} from '../../lib/insights';
+import EvidenceThumbnail from './EvidenceThumbnail.astro';
+interface Props {post:Insight;posts:Insight[]}
+const {post,posts}=Astro.props;
+const related=rankRelated(posts,post);
+const projects=post.data.relatedProjects.slice(0,2).map(id=>projectLinks[id]);
+const research=post.data.relatedResearch.map(id=>researchLinks[id]);
+---
+<footer class="preview-related">
+ {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{post.data.relatedResearch.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href}><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
+ {projects.length>0&&<section><h2>Related projects</h2>{projects.map(p=><a href={base+p.href}><strong>{p.title} ↗</strong></a>)}</section>}
+ {related.length>0&&<section><h2>Continue reading</h2>{related.map(p=><a href={articleHref(p)}><strong>{p.data.title}</strong><span>{p.data.category}</span></a>)}</section>}
+</footer>

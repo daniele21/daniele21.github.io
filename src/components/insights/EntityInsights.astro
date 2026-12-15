@@ -1,0 +1,8 @@
+---
+import {entries,forEntity,articleHref} from '../../lib/insights';
+import '../../styles/insights-preview.css';
+interface Props {kind:'project'|'research'; id:string}
+const {kind,id}=Astro.props;
+const posts=forEntity(await entries(),kind,id).slice(0,3);
+---
+{posts.length>0&&<section class="preview-shell editorial-entity-links" aria-label="Related insights"><h2>Related insights</h2>{posts.map(p=><p><a href={articleHref(p)}>{p.data.title} →</a></p>)}</section>}

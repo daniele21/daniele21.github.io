@@ -32,6 +32,8 @@ interface Props {
   jsonLd?: Record<string, any> | Array<Record<string, any>>;
   favicon?: string | Partial<FaviconConfig>;
   noindex?: boolean;
+  lang?: string;
+  ogType?: 'website'|'article';
 }
 
 const {
@@ -47,6 +49,8 @@ const {
   jsonLd,
   favicon,
   noindex = false,
+  lang = 'en',
+  ogType = 'website',
 } = Astro.props;
 
 const activeFavicon = resolveFavicon(Astro.url.pathname, favicon);
@@ -108,7 +112,7 @@ const allSchemas = jsonLd
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -145,7 +149,8 @@ const allSchemas = jsonLd
   </script>
 
   <!-- Open Graph & Social Cards -->
-  <meta property="og:type" content="website">
+  <meta property="og:type" content={ogType}>
+  <link rel="alternate" type="application/rss+xml" title="Insights" href={`${import.meta.env.BASE_URL}rss.xml`}>
   <meta property="og:title" content={ogTitle}>
   <meta property="og:description" content={ogDescription}>
   <meta property="og:url" content={computedCanonical}>

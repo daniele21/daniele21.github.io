@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {isPublished,rankRelated,readMinutes,xml} from '../src/lib/insights-model.mjs';
+test('only approved dated non-demo content is public',()=>{const now=new Date('2026-12-15');const d={draft:false,publishedAt:'2026-12-14'};assert.equal(isPublished(d,now),true);for(const x of [{...d,draft:true},{...d,demo:true},{...d,publishedAt:'2026-12-16'},{draft:false}])assert.equal(isPublished(x,now),false)});
+test('related entries require overlap',()=>{const a={data:{slug:'a',category:'Local AI',tags:['privacy'],relatedProjects:['harnex'],relatedResearch:[]}};const b={data:{...a.data,slug:'b'}};const c={data:{slug:'c',category:'Research',tags:[],relatedProjects:[],relatedResearch:[]}};assert.deepEqual(rankRelated([a,b,c],a),[b])});
+test('reading time and XML encoding',()=>{assert.equal(readMinutes('one two'),1);assert.equal(xml('<A & B>'),'&lt;A &amp; B&gt;')});

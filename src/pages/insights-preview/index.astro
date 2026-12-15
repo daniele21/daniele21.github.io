@@ -1,40 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PreviewList from '../../components/insights/PreviewList.astro';
-import {categories} from '../../content/insights-preview';
-import '../../styles/insights-preview.css';
+import InsightArchive from '../../components/insights/InsightArchive.astro';
+import {entries,previewEnabled,archiveHref} from '../../lib/insights';
+if(!previewEnabled)return Astro.redirect(archiveHref());
+const posts=await entries(true);
 ---
-<BaseLayout title="Insights — design preview" description="Editorial design preview. Sample content only." noindex={true}>
-  <div class="preview-archive preview-shell">
-    <header class="preview-intro"><p class="preview-meta">DESIGN PREVIEW · SAMPLE CONTENT</p><h1>Insights</h1><p>Ideas, experiments and perspectives on building AI systems we can understand and control.</p></header>
-    <div data-preview-filters hidden><label class="preview-search-label" for="insight-search">Search articles</label><input id="insight-search" type="search" placeholder="Search title, topic or tag…" autocomplete="off"/><div class="preview-filters" role="group" aria-label="Filter by category">{['All',...categories].map(c=><button type="button" aria-pressed={c==='All'?'true':'false'} data-filter={c}>{c}</button>)}</div><div class="preview-filter-mobile"><label for="insight-category">Category</label><select id="insight-category">{['All',...categories].map(c=><option value={c}>{c==='All'?'All categories':c}</option>)}</select></div></div>
-    <h2 class="sr-only">All articles</h2>
-    <PreviewList featured={true}/>
-    <p data-preview-empty hidden role="status">No matching articles.</p>
-    <p class="preview-demo-note">Design fixtures only. These are not published articles or benchmark results.</p>
-  </div>
-</BaseLayout>
-<script>
-  const controls=document.querySelector<HTMLElement>('[data-preview-filters]');
-  if(controls){
-    const search=controls.querySelector<HTMLInputElement>('input')!;
-    const buttons=Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-    const entries=Array.from(document.querySelectorAll<HTMLElement>('[data-preview-entry]'));
-    const empty=document.querySelector<HTMLElement>('[data-preview-empty]');
-    const select=controls.querySelector<HTMLSelectElement>('#insight-category')!;
-    let category='All';
-    function setCategory(value:string){category=value;select.value=value;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===value)));update()}
-    function update(){
-      let visible=0;
-      for(const entry of entries){
-        const match=(category==='All'||entry.dataset.category===category)&&(entry.dataset.search||'').toLowerCase().includes(search.value.trim().toLowerCase());
-        entry.hidden=!match;if(match)visible++;
-      }
-      if(empty)empty.hidden=visible!==0;
-    }
-    search.addEventListener('input',update);
-    buttons.forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.filter||'All')));
-    select.addEventListener('change',()=>setCategory(select.value));
-    controls.hidden=false;
-  }
-</script>
+<BaseLayout title="Insights — design preview" description="Editorial design preview. Sample content only." noindex={true}><InsightArchive posts={posts} demo={true}/></BaseLayout>

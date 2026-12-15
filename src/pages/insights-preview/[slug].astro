@@ -1,31 +1,7 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import {mockInsights,previewHref,sectionId,readTime,formatDate,type MockInsight} from '../../content/insights-preview';
-import '../../styles/insights-preview.css';
-export function getStaticPaths(){return mockInsights.map(post=>({params:{slug:post.slug},props:{post}}))}
-const {post}=Astro.props as {post:MockInsight};
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
-const related=mockInsights.filter(p=>p.slug!==post.slug);
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import {entries,type Insight} from '../../lib/insights';
+export async function getStaticPaths(){const posts=await entries(true);return posts.filter(p=>!p.data.externalUrl).map(post=>({params:{slug:post.data.slug},props:{post,posts}}))}
+const {post,posts}=Astro.props as {post:Insight;posts:Insight[]};
 ---
-<BaseLayout title={post.title+' — design preview'} description={post.description} noindex={true}>
-  <div class="preview-progress" data-reading-progress hidden aria-hidden="true"><div></div></div>
-  <article class="preview-article preview-shell" data-reader>
-    <header class="preview-article-header">
-      <a class="preview-back" href={previewHref()}>← All insights</a>
-      <p class="preview-meta">{post.category} · Design preview</p><h1>{post.title}</h1><p class="preview-deck">{post.description}</p>
-      <div class="preview-byline"><div><strong>Daniele Moltisanti</strong><p class="preview-meta"><time datetime={post.date}>{formatDate(post.date)}</time> · {readTime(post)} min read</p></div><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label="Reading text size">Aa</summary><div class="preview-size-menu" role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Decrease text size">A−</button><button type="button" data-size="0" aria-label="Reset text size">Aa</button><button type="button" data-size="1" aria-label="Increase text size">A+</button></div></details></div>
-      <aside class="preview-summary"><p class="preview-meta">In brief</p><p>{post.summary}</p></aside>
-    </header>
-    <div class="preview-reading-grid">
-      <aside class="preview-toc"><nav aria-label="On this page" class="preview-toc-desktop"><p class="preview-meta">ON THIS PAGE</p>{post.sections.map(s=><a href={'#'+sectionId(s.title)}>{s.title}</a>)}</nav><details class="preview-toc-mobile"><summary>On this page</summary><nav aria-label="Article sections">{post.sections.map(s=><a href={'#'+sectionId(s.title)}>{s.title}</a>)}</nav></details></aside>
-      <div class="preview-prose" data-reading-body>
-        {post.sections.map((s,i)=><section><h2 id={sectionId(s.title)}>{s.title} <a class="preview-anchor" href={'#'+sectionId(s.title)} aria-label={'Link to '+s.title}>#</a></h2>{s.paragraphs.map(p=><p>{p}</p>)}{i===1&&<details class="preview-technical"><summary>Technical perspective</summary><p>Model capability is one part of the decision. Consider the runtime, hardware constraints, evaluation method and product requirements together.</p></details>}{i===0&&<figure><a href={import.meta.env.BASE_URL+'images/insights-preview/'+post.art+'.svg'}><img data-zoomable src={import.meta.env.BASE_URL+'images/insights-preview/'+post.art+'.svg'} width="640" height="360" loading="lazy" alt="Conceptual illustration for the article" /></a><figcaption>Conceptual illustration, not experimental data. Select to enlarge.</figcaption></figure>}</section>)}
-        <footer class="preview-related"><h2>Related projects</h2>{post.projects.map(p=><a href={base+p.href}><strong>{p.name} ↗</strong><span>{p.description}</span></a>)}<h2>Continue reading</h2>{related.map(p=><a href={previewHref(p.slug)}><strong>{p.title}</strong><span>{p.category} · {readTime(p)} min read</span></a>)}</footer>
-        <p class="preview-demo-note">Design fixture. Not an approved publication.</p>
-      </div>
-    </div>
-  </article>
-</BaseLayout>
-<script>
-  import '../../scripts/insights-preview-reader';
-</script>
+<ArticleLayout post={post} posts={posts}/>

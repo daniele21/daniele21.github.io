@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
@@ -201,6 +202,7 @@ const localLlmSchema = {
 
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
+  <EntityInsights kind="project" id="korgis" />
 </BaseLayout>
 
 <style>

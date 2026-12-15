@@ -1,11 +1,9 @@
 ---
-import PreviewList from './PreviewList.astro';
-import {previewHref} from '../../content/insights-preview';
+import InsightList from './InsightList.astro';
+import {entries,archiveHref,previewEnabled} from '../../lib/insights';
 import '../../styles/insights-preview.css';
+const published=await entries();
+const demo=published.length===0&&previewEnabled;
+const posts=(demo?await entries(true):published).slice(0,3);
 ---
-<section class="preview-home" aria-label="Latest insights design preview">
-  <div class="preview-shell">
-    <div class="preview-section-head"><div><p class="preview-meta">EDITORIAL PREVIEW</p><h2>Latest insights</h2><p class="preview-description">Ideas, experiments and perspectives on AI.</p></div><a href={previewHref()}>All insights →</a></div>
-    <PreviewList compact={true}/>
-  </div>
-</section>
+{posts.length>0&&<section class="preview-home" aria-label="Latest insights"><div class="preview-shell"><div class="preview-section-head"><div>{demo&&<p class="preview-meta">EDITORIAL PREVIEW</p>}<h2>Latest insights</h2></div><a href={archiveHref(demo)}>All insights →</a></div><InsightList posts={posts} compact={true}/></div></section>}

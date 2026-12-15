@@ -21,7 +21,7 @@ try {
       await page.locator('#insight-search').fill('benchmark');
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.locator('#insight-search').fill('');
-      if(width<=640)await page.locator('#insight-category').selectOption('Engineering');
+      if(width<=640){await page.getByLabel('Filter by category',{exact:true}).click();await page.locator('#insight-category').selectOption('Engineering')};
       else await page.getByRole('button',{name:'Engineering',exact:true}).click();
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/insights-preview/the-future-of-ai-is-personal/?theme='+theme);
@@ -30,7 +30,7 @@ try {
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Reader must not overflow');
       assert.equal(await page.locator('.preview-article-header img').count(),0,'No decorative cover above prose');
-      assert.ok(await page.locator('[data-reading-body] section p').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Prose must start in first viewport');
+      assert.ok(await page.locator('.editorial-markdown > p').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Prose must start in first viewport');
       await page.screenshot({path:dir+'/article-'+width+'-'+theme+'.png',fullPage:true});
       await page.screenshot({path:dir+'/article-top-'+width+'-'+theme+'.png'});
       await page.getByLabel('Reading text size').click();
