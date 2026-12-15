@@ -21,7 +21,7 @@ try {
       await page.locator('#insight-search').fill('benchmark');
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.locator('#insight-search').fill('');
-      if(width<=640){await page.getByLabel('Filter by category',{exact:true}).click();await page.locator('#insight-category').selectOption('Engineering')};
+      if(width<=640){await page.getByLabel('Filter by category',{exact:true}).click();await page.locator('#insight-category').selectOption('Engineering')}
       else await page.getByRole('button',{name:'Engineering',exact:true}).click();
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/insights-preview/the-future-of-ai-is-personal/?theme='+theme);
