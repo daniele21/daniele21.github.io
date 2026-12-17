@@ -126,7 +126,7 @@ try {
           }
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
           if(slug==='privacy-anonymization'){
-            await page.locator('#full-benchmark summary').click();
+            await page.locator('#full-benchmark > summary').click();
             await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
             assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Expanded workbench must not overflow');
