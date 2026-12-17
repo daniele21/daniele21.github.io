@@ -1,48 +1,48 @@
 {
   "version": 1,
   "target": "inference-efficiency",
-  "sourceCommit": "0af7c8c93645769ab8f77be7a46e944c54610636",
+  "sourceCommit": "f50323d3109db66b47d765651e9f10c791a6fd09",
   "datasetSha256": "6a86e0e6cde3ddee0d0183a16d357441ba8f1a02c9303ee0203614dc4dec2447",
   "images": [
     {
       "id": "overview",
       "caption": "Evidence preview: overview — Matched generation speed comparison",
       "file": "overview.png",
-      "sha256": "7f0ac23535594cbb2779a3d9b62dd45e42c5bc4877d1ad82e944bd0f5c8fc1dd",
-      "width": 1575,
-      "height": 416
+      "sha256": "30f05d14667d31594db04b69f827c4571ff3b3d0918b480b01de651ca677f80b",
+      "width": 1116,
+      "height": 423
     },
     {
       "id": "performance-comparison",
       "caption": "Evidence preview: performance-comparison — All twelve matched trials",
       "file": "performance-comparison.png",
-      "sha256": "68d05694d044329e4b1110189e32c85db2c0ddd425194dc9d78c4bab39de334d",
-      "width": 1575,
-      "height": 687
+      "sha256": "cc34031671cc6cddcac48260ee93cca00683d2cc042af53f7a33a0862455886c",
+      "width": 1116,
+      "height": 734
     },
     {
       "id": "method",
       "caption": "Evidence preview: method — Memory, lookup and scheduling",
       "file": "method.png",
-      "sha256": "35a7b29708f33dfaa4d7f9ede6761d0a4647ab263e820fe3e7e65a064a63831d",
-      "width": 1575,
-      "height": 1620
+      "sha256": "7ea3160d87bcae93bee444c0e529070d2d408f4232a41a08c7800402394e9a3f",
+      "width": 1116,
+      "height": 1791
     },
     {
       "id": "cache-explorer",
       "caption": "Evidence preview: cache-explorer — Cache capacity and GPU profile",
       "file": "cache-explorer.png",
-      "sha256": "8f27d0bdf3ab53284210fc14923ab1bd172e6252837d82a7b50302150b28431b",
-      "width": 932,
-      "height": 1310
+      "sha256": "69163e8c00b6d89edb42a33ab66740416f4ad8e5df883d3858f6ec0ae2151885",
+      "width": 656,
+      "height": 1580
     },
     {
       "id": "reproducibility",
       "caption": "Evidence preview: reproducibility — Reference profile and evidence boundary",
       "file": "reproducibility.png",
-      "sha256": "b3c245614aa8a372e1d97897588f0581306b064c2f48ca23576fb02d750a9362",
-      "width": 1575,
-      "height": 666
+      "sha256": "ce7223e57975e1a340f3a759cf7b166a009b44e66e96d105a8900e2ffa8576d4",
+      "width": 1116,
+      "height": 792
     }
   ]
 }
