@@ -110,6 +110,21 @@ try{
     assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
     await page.locator('[data-ig-base="control"]').click();
     assert.equal(await page.locator('[data-ig-base="control"]').getAttribute('aria-pressed'),'true');
+   }else if(slug==='privacy-anonymization'){
+    assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
+    assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
+    await page.locator('#full-benchmark > summary').click();
+    await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
+    assert.match(await page.locator('[data-result-source]').getAttribute('href'),/blob\/[0-9a-f]{40}\//);
+    const pinned='**/evidence/privacy-anonymization/v1/portfolio-summary.json';
+    await page.route(pinned,r=>r.abort());
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#full-benchmark > summary').click();
+    await page.locator('[data-evidence-error]').waitFor({state:'visible'});
+    assert.match(await page.locator('[data-evidence-error-source]').getAttribute('href'),/blob\/[0-9a-f]{40}\//);
+    await page.unroute(pinned);
+    await page.reload({waitUntil:'domcontentloaded'});
    }else{
     await page.locator('[data-evidence-error]').waitFor({state:'visible'});
     assert.match(await page.locator('[data-evidence-error-source]').getAttribute('href'),/^https:\/\//);
