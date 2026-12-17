@@ -1,16 +1,16 @@
 {
   "version": 1,
   "target": "image-generation",
-  "sourceCommit": "1f295dd7893aff10c873d7c710377b33cb192df9",
+  "sourceCommit": "558a33cee70809dfa13da5b27a8293dcb0c597be",
   "datasetSha256": "80bd729aec9c4ba58c16600a5b7b2baceb5d6f0c4f644d9dda84dbc4ede10aa2",
   "images": [
     {
       "id": "overview",
-      "caption": "Evidence preview: overview — Matched image detail triplet",
+      "caption": "Evidence preview: overview — Local AI upscaling video",
       "file": "overview.png",
-      "sha256": "8fcb9d6a4955c47daf167871e64c8241ed743155d8c9ac1b4097277181a34ac7",
+      "sha256": "9bcdedb7effc61360805fbd0cc37ec99d178a3d4c0bc3133a56ec860de2e337c",
       "width": 1116,
-      "height": 657
+      "height": 1271
     }
   ]
 }
