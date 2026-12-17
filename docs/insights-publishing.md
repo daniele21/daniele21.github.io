@@ -16,6 +16,22 @@ For a changed existing article, use --replace with --dry-run first, then --repla
 
 No real draft text should be committed to this public repository. Demo fixtures are explicitly marked demo/draft and only render with INSIGHTS_PREVIEW=1 or Astro dev. Normal builds omit their detail routes, RSS entries and homepage cards. Public Updates preserves old field-note summaries; no fake full articles. Ordinary canonical published URL: https://daniele21.github.io/updates/<slug>/. Integrated research editions keep their existing /research/<id>/ canonical path. Old /insights/ links redirect. The existing npm command and content collection names are intentionally stable.
 
+## Incremental refresh of all local article previews
+
+With the existing `NOTION_TOKEN` and `NOTION_WEBSITE_DATA_SOURCE_ID` exported, there is no need to specify a page ID:
+
+```bash
+npm run updates:sync-all -- --dry-run  # inspect changes without writing
+npm run updates:sync-all
+npm run dev
+```
+
+Open http://localhost:4321/updates-preview/ for ordinary articles, or the canonical research route for a research edition. After editing any article in Notion, rerun `npm run updates:sync-all` and reload the local page if necessary. The command queries all pages in Website Articles (including pagination), reads the eligible articles, and compares their generated Markdown with the current local files. It writes new or changed files only, leaving identical files untouched even if the Notion edit timestamp changed. Registered research preview images do not affect the generated narrative.
+
+The report lists created, updated, unchanged, skipped and failed articles. Missing or renamed slugs leave old local previews in place and list them as retained; remove them manually after review. Duplicate slugs, invalid metadata and unsupported content fail for the affected article without overwriting its preview; the batch continues and exits nonzero if any articles failed. Private uploaded images remain unsupported for ordinary local previews.
+
+This command operates **only** on git-ignored local previews, including when a page has already been published. It never writes to Notion, updates tracked articles, changes publication state or deploys anything. The explicit approval and individual release workflow above remains separate.
+
 ## Validation
 npm test includes metadata, approval, draft/future/demo exclusion and exporter unit tests. Visual CI sets INSIGHTS_PREVIEW=1. The live Notion API requires a separately configured integration token and access to the data source; unit tests do not prove live credentials or export. Existing /dev/ base path needs verification. No extra CMS service is used at runtime.
 

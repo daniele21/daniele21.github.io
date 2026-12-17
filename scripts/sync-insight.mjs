@@ -1,13 +1,17 @@
-import {readFile,mkdir,writeFile,rename,stat} from 'node:fs/promises';
+import {readFile,mkdir,writeFile,rename,stat,readdir} from 'node:fs/promises';
 import {resolve,dirname,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
 import {categories,contentTypes,defaultContentType,hasRequiredRelations,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
 
 import {researchEditorialTargets,parseResearchBlocks,researchMarkdown} from '../src/lib/research-editorial.mjs';
 
 const VERSION='2025-09-03';
+const previewStatuses=['Draft','In review','Review','Approved for website','Published'];
+const uuid=s=>typeof s==='string'&&/^([a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(s);
+const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const id=s=>String(s||'').replace(/-/g,'').toLowerCase();
 const text=xs=>(xs||[]).map(x=>x.plain_text??x.text?.content??'').join('');
 const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
@@ -25,11 +29,11 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  if(page.archived||page.in_trash||page.parent?.type!=='data_source_id'||id(page.parent.data_source_id)!==id(source))throw Error('Page is outside Website Articles or archived');
  const p=page.properties||{},get=k=>text(p[k]?.rich_text),sel=k=>p[k]?.select?.name;
  const status=sel('Status');
- if(preview){if(!['Draft','In review','Review','Approved for website','Published'].includes(status))throw Error('Page status is not eligible for local preview');if(releaseDate)throw Error('Release date is not used in local preview')}
+ if(preview){if(!previewStatuses.includes(status))throw Error('Page status is not eligible for local preview');if(releaseDate)throw Error('Release date is not used in local preview')}
  else if(status!=='Approved for website')throw Error('Only explicitly Approved for website pages can be exported');
  const title=text(p.Title?.title).trim(),slug=get('Slug').trim(),description=get('Description').trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
  if(actualDate&&releaseDate&&actualDate!==releaseDate)throw Error('Release date conflicts with actual Published date');
- if(!title||!description||!(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)))throw Error('Invalid required website metadata');
+ if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)))throw Error('Invalid required website metadata');
  const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
  const relatedProjects=split(get('Related projects')),relatedResearch=split(get('Related research'));
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
@@ -65,17 +69,49 @@ export async function blocksToMarkdown(blocks,{children,media},depth=0){
  }
  return out.join('\n\n');
 }
-async function run(){
- const {values}=parseArgs({options:{page:{type:'string'},'dry-run':{type:'boolean',default:false},replace:{type:'boolean',default:false},preview:{type:'boolean',default:false},'release-date':{type:'string'}},strict:true});
- const token=process.env.NOTION_TOKEN,source=process.env.NOTION_WEBSITE_DATA_SOURCE_ID;
- if(!token||!source||!values.page||!/^([a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(values.page))throw Error('Set NOTION_TOKEN and NOTION_WEBSITE_DATA_SOURCE_ID; pass --page <Notion UUID>');
- const api=async path=>{const r=await fetch('https://api.notion.com/v1/'+path,{headers:{Authorization:'Bearer '+token,'Notion-Version':VERSION},signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('Notion API '+r.status);return r.json()};
- const page=await api('pages/'+values.page),meta=metadata(page,source,{preview:values.preview,releaseDate:values['release-date']});
- if(meta.cover){const info=await stat(resolve('public'+meta.cover));if(!info.isFile())throw Error('Missing cover')}
- async function children(block){let cursor,all=[];do{const r=await api('blocks/'+block+'/children?page_size=100'+(cursor?'&start_cursor='+encodeURIComponent(cursor):''));all.push(...r.results);cursor=r.has_more?r.next_cursor:null;if(all.length>1000)throw Error('Too many blocks')}while(cursor);return all}
+export function createNotionApi(token,{fetcher=fetch,sleep=delay}={}){
+ let last=0;
+ return async(path,{method='GET',json}={})=>{
+  for(let tries=0;tries<4;tries++){
+   await sleep(Math.max(0,380-(Date.now()-last)));last=Date.now();
+   const r=await fetcher('https://api.notion.com/v1/'+path,{method,headers:{Authorization:'Bearer '+token,'Notion-Version':VERSION,...(json?{'Content-Type':'application/json'}:{})},body:json?JSON.stringify(json):undefined,redirect:'error',signal:AbortSignal.timeout(30000)});
+   if(r.status===429&&tries<3){const retry=Number(r.headers.get('retry-after')||1);await sleep(Math.max(1000,Math.min(60000,1000*(Number.isFinite(retry)?retry:1))));continue}
+   if(!r.ok){
+    const details=await r.json().catch(()=>null);
+    const message=typeof details?.message==='string'?details.message.replaceAll(token,'[redacted]').slice(0,800):'';
+    throw Error('Notion API '+r.status+' during '+method+' '+path.split('/')[0]+(details?.code?' ('+details.code+')':'')+(message?': '+message:''));
+   }
+   return r.json();
+  }
+ };
+}
+async function collectPages(fetchPage,limit){
+ const all=[],seen=new Set();let cursor;
+ do{
+  const result=await fetchPage(cursor);
+  if(!Array.isArray(result.results))throw Error('Invalid Notion list response');
+  all.push(...result.results);
+  if(all.length>limit)throw Error('Notion list exceeds '+limit+' items; no silent truncation');
+  if(!result.has_more)break;
+  cursor=result.next_cursor;
+  if(typeof cursor!=='string'||!cursor||seen.has(cursor))throw Error('Invalid Notion pagination cursor');
+  seen.add(cursor);
+ }while(true);
+ return all;
+}
+export async function listWebsitePages(api,source){
+ if(!uuid(source))throw Error('Set NOTION_WEBSITE_DATA_SOURCE_ID to the Website Articles data-source UUID');
+ return collectPages(cursor=>api('data_sources/'+source+'/query',{method:'POST',json:{page_size:100,...(cursor?{start_cursor:cursor}:{})}}),10000);
+}
+export async function syncPage({page,api,source,preview=false,releaseDate,replace=false,dryRun=false,root=process.cwd()}){
+ const meta=metadata(page,source,{preview,releaseDate});
+ for(const path of [meta.cover,meta.socialImage].filter(Boolean)){
+  const info=await stat(resolve(root,'public'+path));if(!info.isFile())throw Error('Missing local media: '+path);
+ }
+ const children=block=>collectPages(cursor=>api('blocks/'+block+'/children?page_size=100'+(cursor?'&start_cursor='+encodeURIComponent(cursor):'')),1000);
  const assets=new Map();
  async function media(v){
-  if(values.preview)throw Error('Local preview does not export private uploaded media; use existing public assets or plain text');
+  if(preview)throw Error('Local preview does not export private uploaded media; use existing public assets or plain text');
   if(v.type==='external'){const url=v.external?.url;throw Error('External image not imported; upload it to Notion or use an approved local Markdown asset: '+String(url||'').split('?')[0])}
   if(v.type!=='file'||!v.file?.url)throw Error('Only uploaded Notion images supported');
   const url=new URL(v.file.url);
@@ -93,13 +129,70 @@ async function run(){
  }
  const blocks=await children(page.id);
  let body;if(meta.canonicalResearch){meta.researchSections=parseResearchBlocks(blocks,meta.canonicalResearch);body=researchMarkdown(meta.researchSections)}else body=await blocksToMarkdown(blocks,{children,media});
- const output=encodeMarkdown(meta,body),target='src/content/insights/'+(values.preview?'local-preview/':'')+meta.slug+'.md';
- let old;try{old=await readFile(target,'utf8')}catch(e){if(e.code!=='ENOENT')throw e}
- if(old!==undefined&&old!==output&&!values.replace)throw Error('Existing article differs. Review with --dry-run --replace, then use --replace explicitly.');
- console.log(JSON.stringify({slug:meta.slug,target,assets:[...assets.keys()],changed:old!==output,dryRun:values['dry-run']},null,2));
+
+ const output=encodeMarkdown(meta,body),target='src/content/insights/'+(preview?'local-preview/':'')+meta.slug+'.md',destination=resolve(root,target);
+ let old;try{old=await readFile(destination,'utf8')}catch(e){if(e.code!=='ENOENT')throw e}
+ const changed=old!==output;
+ if(old!==undefined&&changed&&!replace)throw Error('Existing article differs. Review with --dry-run --replace, then use --replace explicitly.');
+ const action=old===undefined?'created':changed?'updated':'unchanged';
+ if(!dryRun){
+  for(const [path,buf] of assets){
+   const file=resolve(root,path);let previous;
+   try{previous=await readFile(file)}catch(e){if(e.code!=='ENOENT')throw e}
+   if(!previous?.equals(buf)){await mkdir(dirname(file),{recursive:true});await writeFile(file,buf)}
+  }
+  if(changed){
+   await mkdir(dirname(destination),{recursive:true});
+   const tmp=destination+'.tmp';await writeFile(tmp,output,{flag:'w'});await rename(tmp,destination);
+  }
+ }
+ return {slug:meta.slug,target,assets:[...assets.keys()],changed,action,dryRun,output};
+}
+export async function syncAllPreviews({api,source,dryRun=false,root=process.cwd()}){
+ const pages=await listWebsitePages(api,source);
+ const slugs=new Map(),eligible=[],outcomes=[];
+ for(const page of pages){
+  if(page.object!=='page'||page.archived||page.in_trash||!previewStatuses.includes(page.properties?.Status?.select?.name)){
+   outcomes.push({action:'skipped',reason:'Not an eligible Website Articles page',pageId:page.id});continue;
+  }
+  const slug=text(page.properties?.Slug?.rich_text).trim();
+  eligible.push({page,slug});
+  if(slugPattern.test(slug))slugs.set(slug,(slugs.get(slug)||0)+1);
+ }
+ for(const {page,slug} of eligible){
+  try{
+   if(page.parent?.type!=='data_source_id'||id(page.parent.data_source_id)!==id(source)||!uuid(page.id))throw Error('Page is outside Website Articles or has an invalid ID');
+   if(slugs.get(slug)>1)throw Error('Duplicate Notion slug; no article with this slug was overwritten');
+   const result=await syncPage({page,api,source,preview:true,replace:true,dryRun,root});
+   const {output,...summary}=result;
+   outcomes.push({...summary,pageId:page.id});
+  }catch(e){outcomes.push({slug,pageId:page.id,action:'failed',reason:e.message})}
+ }
+ let files=[];try{files=await readdir(resolve(root,'src/content/insights/local-preview'))}catch(e){if(e.code!=='ENOENT')throw e}
+ // Stable slugs are the file identity. Never delete locally retained previews automatically.
+ const retained=files.filter(name=>name.endsWith('.md')&&!slugs.has(name.slice(0,-3))).sort();
+ const counts={};
+ for(const action of ['created','updated','unchanged','skipped','failed'])counts[action]=outcomes.filter(x=>x.action===action).length;
+ return {source,dryRun,counts,retained,outcomes};
+}
+async function run(){
+ const {values}=parseArgs({options:{page:{type:'string'},all:{type:'boolean',default:false},'dry-run':{type:'boolean',default:false},replace:{type:'boolean',default:false},preview:{type:'boolean',default:false},'release-date':{type:'string'}},strict:true});
+ const token=process.env.NOTION_TOKEN,source=process.env.NOTION_WEBSITE_DATA_SOURCE_ID;
+ if(!token||!uuid(source))throw Error('Set NOTION_TOKEN and NOTION_WEBSITE_DATA_SOURCE_ID');
+ const api=createNotionApi(token);
+ if(values.all){
+  if(values.page||values['release-date'])throw Error('--all is local preview only and cannot be combined with --page or --release-date');
+  const result=await syncAllPreviews({api,source,dryRun:values['dry-run']});
+  console.log(JSON.stringify(result,null,2));
+  console.log(values['dry-run']?'Dry-run only. No files written.':'Local previews updated only where content changed. No public files, Notion writes, commit or deploy.');
+  if(result.counts.failed)process.exitCode=1;
+  return;
+ }
+ if(!uuid(values.page))throw Error('Pass --page <Notion UUID> or --all for local previews');
+ const page=await api('pages/'+values.page),result=await syncPage({page,api,source,preview:values.preview,releaseDate:values['release-date'],replace:values.replace,dryRun:values['dry-run']});
+ const {output,...summary}=result;
+ console.log(JSON.stringify(summary,null,2));
  if(values['dry-run']){console.log(output);return}
- for(const [path,buf] of assets){await mkdir(dirname(path),{recursive:true});await writeFile(path,buf)}
- await mkdir(dirname(target),{recursive:true});const tmp=target+'.tmp';await writeFile(tmp,output,{flag:'w'});await rename(tmp,target);
  console.log(values.preview?'Local draft exported to ignored directory. Open the local dev server; no commit or deploy.':'Export complete. Review git diff and test. No commit or deploy performed.');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)run().catch(e=>{console.error(e.message);process.exitCode=1});

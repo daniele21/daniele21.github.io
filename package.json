@@ -19,7 +19,8 @@
     "insights:sync": "node scripts/sync-insight.mjs",
     "updates:sync": "node scripts/sync-insight.mjs",
     "updates:capture-evidence": "node scripts/capture-research-previews.mjs",
-    "updates:sync-evidence": "node scripts/sync-research-previews.mjs"
+    "updates:sync-evidence": "node scripts/sync-research-previews.mjs",
+    "updates:sync-all": "node scripts/sync-insight.mjs --all"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

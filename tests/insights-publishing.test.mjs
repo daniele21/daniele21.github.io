@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {metadata,encodeMarkdown,blocksToMarkdown} from '../scripts/sync-insight.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {metadata,encodeMarkdown,blocksToMarkdown,syncAllPreviews,syncPage,listWebsitePages,createNotionApi} from '../scripts/sync-insight.mjs';
 const rt=s=>[{type:'text',plain_text:s}];const prop=s=>({rich_text:rt(s)});const sel=s=>({select:{name:s}});
 const p={parent:{type:'data_source_id',data_source_id:'abc'},properties:{Title:{title:rt('Example')},Slug:prop('example'),Description:prop('A description'),Status:sel('Approved for website'),Category:sel('Local AI'),Language:sel('en'),'Published date':{date:{start:'2026-12-15'}}}};
 test('explicit approval and source boundary',()=>{assert.equal(metadata(p,'abc').draft,false);assert.throws(()=>metadata(p,'other'));assert.throws(()=>metadata({...p,properties:{...p.properties,Status:sel('Draft')}},'abc'));assert.throws(()=>metadata({...p,properties:{...p.properties,Slug:prop('../unsafe')}},'abc'))});
@@ -33,7 +33,7 @@ test('research markers are ordered, exhaustive and never executable',()=>{
 
 import {parseResearchDocument,researchVisuals} from '../src/lib/research-editorial.mjs';
 import {previewPlan,imageBlock,imageUpdate,readPreviewManifest} from '../scripts/sync-research-previews.mjs';
-import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
+import {mkdtemp,writeFile,readFile,rm,stat,utimes,mkdir,access} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
 const target='inference-efficiency',visuals=researchVisuals[target];
 const blockId=i=>i.toString(16).padStart(32,'0');
 const testBlock=(type,value,i)=>({id:blockId(i),type,[type]:{rich_text:rt(value)}});
@@ -80,4 +80,93 @@ test('local preview manifest validates ordering, exact captions, hash and image 
   manifest.images[0].caption='arbitrary';
   await writeFile(path,JSON.stringify(manifest));await assert.rejects(readPreviewManifest(path,target),/Invalid preview entry/);
  }finally{await rm(dir,{recursive:true,force:true})}
+});
+
+const batchSource='437b6061-c38a-81de-86d7-000bf804ca6d';
+const batchPage=(slug,i,status='Draft',extra={})=>({object:'page',id:blockId(100+i),last_edited_time:'2026-12-17T10:00:00.000Z',parent:{type:'data_source_id',data_source_id:batchSource},properties:{...p.properties,Slug:prop(slug),Title:{title:rt('Article '+slug)},Status:sel(status),'Published date':{date:status==='Published'?{start:'2026-12-15'}:null},...extra}});
+const batchBlocks=body=>[{type:'paragraph',paragraph:{rich_text:rt(body)}}];
+function batchApi(pages,bodies,requests=[]){
+ return async(path,options)=>{
+  requests.push({path,options});
+  if(path==='data_sources/'+batchSource+'/query'){
+   assert.equal(options.method,'POST');assert.equal(options.json.page_size,100);
+   const second=options.json.start_cursor==='second';
+   return second?{results:pages.slice(2),has_more:false,next_cursor:null}:{results:pages.slice(0,2),has_more:pages.length>2,next_cursor:pages.length>2?'second':null};
+  }
+  const match=path.match(/^blocks\/([a-f0-9]+)\/children\?page_size=100$/);
+  if(!match||!bodies.has(match[1]))throw Error('Unexpected mocked API request: '+path);
+  return {results:bodies.get(match[1]),has_more:false,next_cursor:null};
+ };
+}
+test('batch preview paginates, creates only local previews, compares bytes and changes only edited articles',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'updates-batch-'));
+ try{
+  const a=batchPage('first',1),b=batchPage('second',2,'Published'),skip=batchPage('not-ready',3,'Archived');
+  const pages=[a,b,skip],bodies=new Map([[a.id,batchBlocks('Original A')],[b.id,batchBlocks('Original B')]]);
+  const requests=[],api=batchApi(pages,bodies,requests);
+  const local=join(root,'src/content/insights/local-preview'),publicFile=join(root,'src/content/insights/second.md');
+  await mkdir(join(root,'src/content/insights'),{recursive:true});await writeFile(publicFile,'Existing approved publication');
+  const initial=await syncAllPreviews({api,source:batchSource,root,dryRun:true});
+  assert.deepEqual(initial.counts,{created:2,updated:0,unchanged:0,skipped:1,failed:0});
+  await assert.rejects(access(local),{code:'ENOENT'});
+  assert.equal((await syncAllPreviews({api,source:batchSource,root})).counts.created,2);
+  const aFile=join(local,'first.md'),bFile=join(local,'second.md');
+  assert.match(await readFile(aFile,'utf8'),/localPreview: true/);
+  assert.match(await readFile(bFile,'utf8'),/draft: true/);
+  const fixed=new Date('2024-01-01T00:00:00.000Z');await utimes(aFile,fixed,fixed);await utimes(bFile,fixed,fixed);
+  const aBefore=await stat(aFile),bBefore=await stat(bFile);
+  bodies.set(a.id,batchBlocks('Changed body A without editing page timestamp'));
+  const dry=await syncAllPreviews({api,source:batchSource,root,dryRun:true});
+  assert.equal(dry.counts.updated,1);assert.equal(dry.counts.unchanged,1);
+  assert.match(await readFile(aFile,'utf8'),/Original A/);
+  const result=await syncAllPreviews({api,source:batchSource,root});
+  assert.deepEqual(result.counts,{created:0,updated:1,unchanged:1,skipped:1,failed:0});
+  assert.equal((await stat(bFile)).mtimeMs,bBefore.mtimeMs);assert.equal((await stat(bFile)).ino,bBefore.ino);
+  assert.notEqual((await stat(aFile)).mtimeMs,aBefore.mtimeMs);
+  assert.match(await readFile(aFile,'utf8'),/Changed body A/);
+  assert.equal(await readFile(publicFile,'utf8'),'Existing approved publication');
+  assert.equal((await syncAllPreviews({api,source:batchSource,root})).counts.unchanged,2);
+  assert.ok(requests.some(r=>r.options?.json?.start_cursor==='second'));
+  assert.ok(!requests.some(r=>r.path.includes('blocks/'+skip.id)));
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+test('batch isolates invalid pages, refuses duplicate slugs and retains missing local previews',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'updates-batch-errors-'));
+ try{
+  const a=batchPage('duplicate',1),b=batchPage('duplicate',2),bad=batchPage('broken',3,'Draft',{Description:prop('')}),unsupported=batchPage('unsupported',4),ok=batchPage('valid',5);
+  const local=join(root,'src/content/insights/local-preview');await mkdir(local,{recursive:true});
+  const old=join(local,'duplicate.md');await writeFile(old,'Existing duplicate');await writeFile(join(local,'old.md'),'Retained');
+  const api=batchApi([a,b,bad,unsupported,ok],new Map([[unsupported.id,[{type:'image',image:{caption:rt('Private image'),type:'file',file:{url:'https://example.invalid/file'}}}]],[ok.id,batchBlocks('Valid content')]]));
+  const result=await syncAllPreviews({api,source:batchSource,root});
+  assert.deepEqual(result.counts,{created:1,updated:0,unchanged:0,skipped:0,failed:4});
+  assert.deepEqual(result.retained,['old.md']);assert.equal(await readFile(old,'utf8'),'Existing duplicate');
+  assert.match(await readFile(join(local,'valid.md'),'utf8'),/Valid content/);
+  await assert.rejects(access(join(local,'unsupported.md')),{code:'ENOENT'});
+  await assert.rejects(listWebsitePages(async()=>({results:[],has_more:true,next_cursor:'repeat'}),batchSource),/pagination cursor/);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+test('registered evidence image replacements do not rewrite unchanged research narrative',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'updates-batch-research-'));
+ try{
+  const page=batchPage(target,1,'Draft',{'Content type':sel('Research update'),'Related research':prop(target),'Canonical research':prop(target)});
+  const full=visuals.flatMap((v,i)=>[...baseBlocks.slice(i*3,i*3+3),previewBlock(v,i*10+4)]);
+  const bodies=new Map([[page.id,full]]),api=batchApi([page],bodies);
+  assert.equal((await syncAllPreviews({api,source:batchSource,root})).counts.created,1);
+  const file=join(root,'src/content/insights/local-preview',target+'.md'),fixed=new Date('2024-01-01T00:00:00Z');await utimes(file,fixed,fixed);
+  const old=await readFile(file,'utf8'),mtime=(await stat(file)).mtimeMs;
+  for(const block of full.filter(b=>b.type==='image'))block.image.file.url='https://example.invalid/new-preview.png';
+  assert.equal((await syncAllPreviews({api,source:batchSource,root})).counts.unchanged,1);
+  assert.equal(await readFile(file,'utf8'),old);assert.equal((await stat(file)).mtimeMs,mtime);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+test('Notion API client retries rate limits and uses the data-source query POST schema',async()=>{
+ const requests=[],waits=[];
+ const api=createNotionApi('mock-token',{sleep:async ms=>waits.push(ms),fetcher:async(url,options)=>{
+  requests.push({url,options});
+  return requests.length===1?new Response('',{status:429,headers:{'retry-after':'2'}}):new Response(JSON.stringify({results:[],has_more:false}),{status:200});
+ }});
+ assert.deepEqual(await listWebsitePages(api,batchSource),[]);
+ assert.ok(waits.includes(2000));assert.equal(requests.length,2);
+ assert.equal(requests[1].options.method,'POST');assert.deepEqual(JSON.parse(requests[1].options.body),{page_size:100});
+ assert.equal(requests[1].options.headers['Notion-Version'],'2025-09-03');
 });
