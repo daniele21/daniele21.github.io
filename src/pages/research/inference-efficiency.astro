@@ -45,7 +45,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
   <section class="research-chapter" aria-labelledby="overview">
    <h2 id="overview">{heading('overview')}</h2>
    {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration.</p>}
-   <InferenceEvidencePreview link={false} snapshot="overview"/>
+   <InferenceEvidencePreview link={false} snapshot="overview" primaryMetric="paired-median"/>
    <p class="research-scope">Measured 11 Dec 2026 · <a href={sourceUrl}>Source &amp; evidence ↗</a></p>
   </section>
   <section class="research-chapter" aria-labelledby="evidence">
