@@ -34,7 +34,7 @@ try{
   const response=await page.goto('http://127.0.0.1:'+server.address().port+prefix+'/research/'+target+'/?theme=light',{waitUntil:'domcontentloaded'});
   if(!response?.ok())throw Error('Missing built research route: '+target);
   await page.evaluate(()=>document.fonts.ready);
-  await page.addStyleTag({content:'header[data-header], [data-product-subheader] { visibility: hidden !important; }'});
+  await page.addStyleTag({content:'header[data-header], [data-product-subheader], [data-reading-progress] { visibility: hidden !important; }'});
   if(await page.getByText('Local draft · not published',{exact:true}).count())throw Error('Refusing to capture private draft');
   const datasetSha256=hash(await readFile(join(root,'evidence',researchVisualEvidenceFiles[target])));
   const output=join(root,'editorial-previews',target),tmp=output+'.tmp';
