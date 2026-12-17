@@ -1,14 +1,14 @@
 {
   "version": 1,
   "target": "image-generation",
-  "sourceCommit": "709d8634d9e309eeb435feda65a8343dee16b895",
+  "sourceCommit": "777f2fd783ebb9a79fefbfde700d5223c04a9869",
   "datasetSha256": "80bd729aec9c4ba58c16600a5b7b2baceb5d6f0c4f644d9dda84dbc4ede10aa2",
   "images": [
     {
       "id": "overview",
       "caption": "Evidence preview: overview — Local AI upscaling video",
       "file": "overview.png",
-      "sha256": "db0b27042cf326632bbd38a643e7ab1f605accb2e13448105898836452599031",
+      "sha256": "56c141eec01a42e1ba74ee21635de73430619e55afcd93b493b4997807d012b8",
       "width": 1116,
       "height": 1278
     },
