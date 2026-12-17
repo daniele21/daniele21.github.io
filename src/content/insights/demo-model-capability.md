@@ -1,8 +1,8 @@
 ---
-title: "Which model fits the workload?"
+title: "Select a model for the workload, not the ranking"
 slug: "model-capability"
-description: "Compare measured model capability and observed response time across reproducible tasks."
-summary: "Choose a quality and latency trade-off that fits the workload."
+description: "Three matched local configurations reveal different trade-offs between measured quality and observed response time."
+summary: "Model choice depends on the quality floor and timing requirements."
 category: "Research"
 contentType: "Research update"
 language: "en"
@@ -13,21 +13,21 @@ tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["model-capability"]
 canonicalResearch: "model-capability"
-researchSections: [{"id":"overview","heading":"Matched benchmark cohorts","paragraphs":["Choose a quality and latency trade-off that fits the workload."]},{"id":"results","heading":"What the evidence shows","paragraphs":["Compare shared signatures, sample counts and host metadata."]},{"id":"implications","heading":"What this means for design","paragraphs":["Choose a configuration based on the workload rather than an unmatched ranking."]},{"id":"boundary","heading":"What it does not prove","paragraphs":["Runtimes and timing coverage can differ."]}]
+researchSections: [{"id":"overview","heading":"A workload determines which trade-off matters","paragraphs":["Model capability is not one fixed property across product tasks. The highlighted local cohort shows measured quality and observed median latency for configurations evaluated on matching benchmark definitions and sample counts."]},{"id":"results","heading":"What the matched cohort reveals","paragraphs":["The snapshot contains 32 configurations, 117 runs and six benchmark definitions across five capability categories. The selected cohort contains three configurations and 508 cases each on Apple M6 hardware. The highest-quality configuration is not the fastest."]},{"id":"implications","heading":"Use evaluation to guide deployment","paragraphs":["Identify which capabilities must meet a quality floor and which timing or reliability constraints matter. Compare configurations with compatible evidence rather than treating a global frontier as a single ranked list."]},{"id":"boundary","heading":"Boundaries of the comparison","paragraphs":["Runtimes, quantizations and resource coverage can differ. These results identify configuration-level trade-offs; they do not establish causal differences or generalize to all workloads."]}]
 ---
 
-## Matched benchmark cohorts
+## A workload determines which trade-off matters
 
-Choose a quality and latency trade-off that fits the workload.
+Model capability is not one fixed property across product tasks. The highlighted local cohort shows measured quality and observed median latency for configurations evaluated on matching benchmark definitions and sample counts.
 
-## What the evidence shows
+## What the matched cohort reveals
 
-Compare shared signatures, sample counts and host metadata.
+The snapshot contains 32 configurations, 117 runs and six benchmark definitions across five capability categories. The selected cohort contains three configurations and 508 cases each on Apple M6 hardware. The highest-quality configuration is not the fastest.
 
-## What this means for design
+## Use evaluation to guide deployment
 
-Choose a configuration based on the workload rather than an unmatched ranking.
+Identify which capabilities must meet a quality floor and which timing or reliability constraints matter. Compare configurations with compatible evidence rather than treating a global frontier as a single ranked list.
 
-## What it does not prove
+## Boundaries of the comparison
 
-Runtimes and timing coverage can differ.
+Runtimes, quantizations and resource coverage can differ. These results identify configuration-level trade-offs; they do not establish causal differences or generalize to all workloads.

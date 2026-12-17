@@ -1,9 +1,10 @@
 ---
+import ResearchLeadEvidence from '../../components/research/ResearchLeadEvidence.astro';
+import {routingSourceUrl,routingEvidencePath,mcbEvidencePath} from '../../lib/research-lead-evidence.mjs';
 import PrivacyEvidenceHighlight from '../../components/research/PrivacyEvidenceHighlight.astro';
 import {privacyDataset,privacyEvidencePath,privacySourceUrl,privacySourceRef} from '../../lib/privacy-evidence.mjs';
 import McbFrontier from '../../components/research/McbFrontier.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
 import ExperimentResultsExplorer from '../../components/landing/ExperimentResultsExplorer.astro';
 import { landingData } from '../../content/locales/en/landing';
 import { researchTracks } from '../../content/research/researchTracks';
@@ -22,7 +23,15 @@ const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id)
 if(!track)throw new Error('Missing research track '+entry.id);
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const privacyPilot=entry.slug==='privacy-anonymization';
-const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:track;
+const decisionPage=entry.slug==='decision-benchmarks';
+const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:decisionPage?{...track,resultUrl:base+routingEvidencePath,sourceUrl:routingSourceUrl,relatedResultUrl:base+mcbEvidencePath,relatedSourceUrl:overview.source.url}:entry.slug==='model-capability'?{...track,sourceUrl:overview.source.url}:track;
+const detailCopy:Record<string,{title:string;description:string}>={
+ 'image-generation':{title:'Explore the full visual experiment',description:'Five matched examples, video, zoom and comparison controls'},
+ 'model-capability':{title:'Explore the full benchmark',description:'Quality–latency frontier, model inspector, tasks and run provenance'},
+ 'decision-benchmarks':{title:'Explore the full decision benchmarks',description:'MCB intent classification and separate published local routing runs'},
+ 'privacy-anonymization':{title:'Explore the full benchmark',description:'Datasets, model results, failure rates and run provenance'}
+};
+const detail=detailCopy[entry.slug];
 const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):null;
 const canonical=url('/research/'+entry.slug+'/');
 const edition=await researchEdition(entry.slug);
@@ -44,8 +53,8 @@ if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' — Daniele Moltisanti':entry.title+' — Research'} description={data?.description||entry.intro} jsonLd={schema}>
- <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={privacyPilot}>
-  <Fragment slot="lead-evidence">{privacyPilot&&<PrivacyEvidenceHighlight/>}</Fragment>
+ <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true}>
+  <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight/>:<ResearchLeadEvidence target={entry.slug}/> }</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
@@ -56,15 +65,13 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
      <h2 id="results">{heading('results')}</h2>
      {narrative('results')&&<ResearchNarrative section={narrative('results')}/>}
     </div>
-    {cohort && <div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
-    {entry.id === "model-capability" && <McbFrontier/>}
-    {privacyPilot?<details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
-     <summary id="results-title"><span><strong>Explore the full benchmark</strong><small>Datasets, model results, failure rates and run provenance</small></span><span class="research-workbench-icon" aria-hidden="true"></span></summary>
-     <div class="research-detail-surface"><ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true} initialRedactguardDataset={privacyDataset} redactguardSourceRef={privacySourceRef}/></div>
-    </details>:<div class="research-detail-surface" data-evidence-surface="detail">
-     <h3 id="results-title">{entry.id === "model-capability" ? "Detailed measurements" : entry.id === "image-generation" ? "Visual evidence" : "Results explorer"}</h3>
-     <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true}/>
-    </div>}
+    <details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
+     <summary id="results-title"><span><strong>{detail.title}</strong><small>{detail.description}</small></span><span class="research-workbench-icon" aria-hidden="true"></span></summary>
+     <div class="research-detail-surface">
+      {entry.id === "model-capability" && <><div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort?.cases}</strong><span>Cases per matched model</span></div></div><McbFrontier/></>}
+      <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true} initialRedactguardDataset={privacyPilot?privacyDataset:undefined} redactguardSourceRef={privacyPilot?privacySourceRef:undefined}/>
+     </div>
+    </details>
    </section>
    <section class="research-narrative" aria-labelledby="implication-title" data-evidence-surface="interpretation">
     <h2 id="implication-title">{heading('implications')}</h2>
@@ -75,7 +82,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     {narrative('boundary')?<ResearchNarrative section={narrative('boundary')}/>:<p>{entry.boundary}</p>}
    </section>
    <footer class="research-footer"><a href={base+'/research/'}>← All research</a><a href={base+'/research/'+next.slug+'/'}>Next: {next.title} →</a></footer>
-   {!privacyPilot&&<ResearchNavigation current={entry.id}/>}
+
   </div>
   <ArticleRelations slot="relations" post={edition} posts={relatedPosts}/>
  </ArticleShell>

@@ -947,7 +947,10 @@ const selectorLabelFor = (track: Track) => {
           source.href = tab.dataset.relatedSourceUrl || '#';
         }
 
-        const cells = Array.isArray(mcb?.cells) ? mcb.cells : [];
+        // The site projection keeps model identities in a separate inventory. Join them
+        // before selecting matched rows; the legacy public summary already embeds these fields.
+        const identities = new Map((Array.isArray(mcb?.models) ? mcb.models : []).map(model => [model.model_signature, model]));
+        const cells = Array.isArray(mcb?.cells) ? mcb.cells.map(cell => ({...identities.get(cell.model_signature),...cell})) : [];
         const intent = cells.filter((cell) =>
           cell.capability_id === 'intent-classification' &&
           cell.primary_metric === 'accuracy' &&

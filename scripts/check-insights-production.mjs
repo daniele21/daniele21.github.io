@@ -83,6 +83,11 @@ try{
    assert.ok(html.includes('CI canonical '+slug));assert.ok(html.includes('CI public narrative for '+slug));
    assert.ok(html.includes('BlogPosting')&&html.includes('data-reader')&&html.includes(evidenceMarker),'Research retains interactive evidence and shared article reader: '+slug);
    assert.equal((html.match(/data-evidence-block=/g)||[]).length,4);
+   assert.match(html,/data-editorial-version="2"/);
+   assert.ok(html.includes(prefix+'/images/profile-photo.jpg'));
+   assert.ok(html.includes('id="full-benchmark"'));
+   if(slug!=='privacy-anonymization')assert.ok(html.includes('data-research-proof="'+slug+'"'));
+   if(slug==='decision-benchmarks')assert.ok(html.includes(prefix+'/evidence/decision-benchmarks/v1/portfolio-summary.json'));
    if(slug==='privacy-anonymization'){
     assert.match(html,/data-editorial-version="2"/);
     assert.ok(html.includes('32.9%')&&html.includes('data-privacy-proof'));

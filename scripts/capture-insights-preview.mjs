@@ -115,22 +115,37 @@ try {
           assert.equal(await page.locator('[data-evidence-block]').count(),4);
           assert.ok(await page.locator(selector).count()>=1,'Original evidence workbench present: '+slug);
           assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow: '+slug+' '+width);
-          if(slug==='privacy-anonymization'){
-            const proof=page.locator('[data-privacy-proof]');
-            assert.equal(await page.locator('[data-editorial-version="2"]').count(),1);
-            assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
-            assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport');
-            assert.ok(await page.locator('.editorial-author-portrait').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Authentic portrait must load');
-            assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Workbench is initially collapsed');
-            assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
+          const proof=page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]');
+          assert.equal(await page.locator('[data-editorial-version="2"]').count(),1);
+          assert.equal(await proof.count(),1);
+          assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport: '+slug);
+          assert.ok(await page.locator('.editorial-author-portrait').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Authentic portrait must load');
+          assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Workbench is initially collapsed');
+          assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
+          if(slug==='privacy-anonymization')assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
+          if(slug==='image-generation'){
+            assert.equal(await proof.locator('[data-lead-crop]').count(),3);
+            await proof.locator('img').evaluateAll(async images=>{for(const image of images){await image.decode();if(!image.naturalWidth)throw Error('Lead image did not load')}});
           }
+          if(slug==='model-capability')assert.equal(await proof.locator('[data-lead-model]').count(),3);
+          if(slug==='decision-benchmarks')assert.equal(await proof.locator('[data-lead-decision]').count(),3);
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
+          await page.locator('#full-benchmark > summary').click();
           if(slug==='privacy-anonymization'){
-            await page.locator('#full-benchmark > summary').click();
             await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
             assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
-            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Expanded workbench must not overflow');
+          }else if(slug==='image-generation'){
+            await page.locator('[data-image-evidence]').waitFor({state:'visible'});
+            await page.locator('[data-ig-item]').nth(1).click();
+            assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
+          }else if(slug==='model-capability'){
+            await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
+          }else{
+            await page.locator('[data-jev-mcb-rows] [role="listitem"]').first().waitFor({state:'visible'});
+            await page.locator('[data-jev-local-details] > summary').click();
+            assert.ok(await page.locator('[data-jev-rows] [role="listitem"]').count()>0);
           }
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Expanded workbench must not overflow: '+slug);
           await page.locator('#results').evaluate(el=>el.scrollIntoView({block:'start'}));
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-evidence.png'});
         }

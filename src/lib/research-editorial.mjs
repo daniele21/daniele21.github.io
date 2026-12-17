@@ -10,11 +10,23 @@ export const researchVisuals={
  ],
  'privacy-anonymization':[
   {id:'overview',caption:'Evidence preview: overview — Ambiguous PII measured run',parts:['privacy-proof']}
+ ],
+ 'image-generation':[
+  {id:'overview',caption:'Evidence preview: overview — Matched image detail triplet',parts:['image-generation-proof']}
+ ],
+ 'model-capability':[
+  {id:'overview',caption:'Evidence preview: overview — Matched local quality and latency',parts:['model-capability-proof']}
+ ],
+ 'decision-benchmarks':[
+  {id:'overview',caption:'Evidence preview: overview — Matched intent classification',parts:['decision-benchmarks-proof']}
  ]
 };
 export const researchVisualEvidenceFiles={
- 'inference-efficiency':'native-evidence.json',
- 'privacy-anonymization':'portfolio-summary.json'
+ 'inference-efficiency':'inference-efficiency/v1/native-evidence.json',
+ 'privacy-anonymization':'privacy-anonymization/v1/portfolio-summary.json',
+ 'image-generation':'image-generation/v1/manifest.json',
+ 'model-capability':'model-capability/v1/overview.json',
+ 'decision-benchmarks':'model-capability/v1/overview.json'
 };
 // The narrative slot registry is independent of the verified screenshot registry.
 const standardSections=['overview','results','implications','boundary'];

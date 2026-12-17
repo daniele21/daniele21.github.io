@@ -1,8 +1,8 @@
 ---
-title: "Do simple decisions need an LLM?"
+title: "A decision path deserves its own evaluation"
 slug: "decision-benchmarks"
-description: "Compare specialized and general models on intent classification, then inspect separate local routing experiments."
-summary: "Consider specialized models when the specific task supports them."
+description: "Matched intent-classification results illustrate why the execution mechanism should be evaluated alongside model size."
+summary: "Measure the decision mechanism and its fallback instead of optimizing model size alone."
 category: "Research"
 contentType: "Research update"
 language: "en"
@@ -13,21 +13,21 @@ tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["decision-benchmarks"]
 canonicalResearch: "decision-benchmarks"
-researchSections: [{"id":"overview","heading":"Intent classification and routing","paragraphs":["Consider specialized models when the specific task supports them."]},{"id":"results","heading":"What the evidence shows","paragraphs":["Inspect the Model Capability Benchmark intent comparison separately from the local routing suite."]},{"id":"implications","heading":"What this means for design","paragraphs":["Treat specialized models as an architectural option rather than a universal replacement."]},{"id":"boundary","heading":"What it does not prove","paragraphs":["The two suites are distinct. Restricted metrics remain excluded."]}]
+researchSections: [{"id":"overview","heading":"A decision may require a category, not an essay","paragraphs":["Routing a request or choosing a tool is often a bounded decision. The public MCB comparison shows configuration-level intent-classification accuracy on a shared benchmark signature."]},{"id":"results","heading":"Keep the evidence sources separate","paragraphs":["The highlighted Decisio and Korgis configurations use declared Q4_K_M quantization and 154 samples per configuration. The full explorer retains the separate local routing suite with reported latency, accuracy and validity; those aggregates are not merged with MCB."]},{"id":"implications","heading":"Define the decision contract","paragraphs":["A system can evaluate allowed actions, handling of invalid outputs, abstention and escalation before selecting an execution mechanism. More complex paths remain available for ambiguous inputs."]},{"id":"boundary","heading":"Limits of the published evidence","paragraphs":["Matching signatures do not establish a causal runtime effect or identical weights. The local routing publication is a partial provider subset; it does not release restricted JEV, TypeSafe or CLM numeric metrics or establish a direct comparison."]}]
 ---
 
-## Intent classification and routing
+## A decision may require a category, not an essay
 
-Consider specialized models when the specific task supports them.
+Routing a request or choosing a tool is often a bounded decision. The public MCB comparison shows configuration-level intent-classification accuracy on a shared benchmark signature.
 
-## What the evidence shows
+## Keep the evidence sources separate
 
-Inspect the Model Capability Benchmark intent comparison separately from the local routing suite.
+The highlighted Decisio and Korgis configurations use declared Q4_K_M quantization and 154 samples per configuration. The full explorer retains the separate local routing suite with reported latency, accuracy and validity; those aggregates are not merged with MCB.
 
-## What this means for design
+## Define the decision contract
 
-Treat specialized models as an architectural option rather than a universal replacement.
+A system can evaluate allowed actions, handling of invalid outputs, abstention and escalation before selecting an execution mechanism. More complex paths remain available for ambiguous inputs.
 
-## What it does not prove
+## Limits of the published evidence
 
-The two suites are distinct. Restricted metrics remain excluded.
+Matching signatures do not establish a causal runtime effect or identical weights. The local routing publication is a partial provider subset; it does not release restricted JEV, TypeSafe or CLM numeric metrics or establish a direct comparison.

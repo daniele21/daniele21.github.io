@@ -35,6 +35,9 @@ try{
    assert.equal(await page.locator('.experiment-selector-wrap').isVisible(),false);
    assert.equal(await page.locator('.experiment-mobile-chooser').isVisible(),false);
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
+   assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
+   assert.equal(await page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]').count(),1);
+   if(slug!=='privacy-anonymization')await page.locator('#full-benchmark > summary').click();
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
     const colors=await page.locator('[data-frontier] .frontier-chart, [data-frontier] .frontier-inspector').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
@@ -126,8 +129,18 @@ try{
     await page.unroute(pinned);
     await page.reload({waitUntil:'domcontentloaded'});
    }else{
+    await page.locator('[data-jev-mcb-rows] [role="listitem"]').first().waitFor({state:'visible'});
+    assert.match(await page.locator('[data-jev-mcb-meta]').innerText(),/154 samples\/model/);
+    await page.locator('[data-jev-local-details] > summary').click();
+    assert.ok(await page.locator('[data-jev-rows] [role="listitem"]').count()>0);
+    const pinned='**/evidence/decision-benchmarks/v1/portfolio-summary.json';
+    await page.route(pinned,r=>r.abort());
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#full-benchmark > summary').click();
     await page.locator('[data-evidence-error]').waitFor({state:'visible'});
-    assert.match(await page.locator('[data-evidence-error-source]').getAttribute('href'),/^https:\/\//);
+    assert.match(await page.locator('[data-evidence-error-source]').getAttribute('href'),/blob\/[0-9a-f]{40}\//);
+    await page.unroute(pinned);
+    await page.reload({waitUntil:'domcontentloaded'});
    }
    await check();
    await page.screenshot({path:dir+'/'+slug+'-'+width+'-'+theme+'.png',fullPage:true});

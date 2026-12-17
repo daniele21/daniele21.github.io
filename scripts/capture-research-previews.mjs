@@ -36,7 +36,7 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   await page.addStyleTag({content:'header[data-header], [data-product-subheader] { visibility: hidden !important; }'});
   if(await page.getByText('Local draft · not published',{exact:true}).count())throw Error('Refusing to capture private draft');
-  const datasetSha256=hash(await readFile(join(root,'evidence',target,'v1',researchVisualEvidenceFiles[target])));
+  const datasetSha256=hash(await readFile(join(root,'evidence',researchVisualEvidenceFiles[target])));
   const output=join(root,'editorial-previews',target),tmp=output+'.tmp';
   await rm(tmp,{recursive:true,force:true});await mkdir(tmp,{recursive:true});
   const images=[];
@@ -47,6 +47,7 @@ try{
      const locator=page.locator('[data-evidence-snapshot="'+part+'"]');
      if(await locator.count()!==1)throw Error('Expected exactly one visual: '+part);
      await locator.waitFor({state:'visible'});
+     await locator.locator('img').evaluateAll(async images=>{for(const image of images){await image.decode();if(!image.naturalWidth)throw Error('Evidence image failed to load')}});
      if(part==='cache-explorer'){
       const capacity=locator.locator('[data-cache-button="3"]');await capacity.click();
       if(await capacity.getAttribute('aria-pressed')!=='true')throw Error('Cache preview interaction failed');
