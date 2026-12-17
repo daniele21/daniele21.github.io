@@ -65,9 +65,9 @@
 .preview-technical summary,.preview-toc-mobile summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:var(--weight-label);font-size:1rem}
 .preview-technical p{font-size:1rem}
 .preview-related{border-top:1px solid var(--border-medium);margin-top:42px}
-.preview-related a{display:flex;flex-direction:column;gap:3px;padding:14px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;color:var(--ink-display)}
-.preview-related a span{font-size:var(--text-caption);color:var(--ink-muted)}
-.preview-related a:hover strong{text-decoration:underline}
+.preview-related>section>a{display:flex;flex-direction:column;gap:3px;padding:14px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;color:var(--ink-display)}
+.preview-related>section>a span{font-size:var(--text-caption);color:var(--ink-muted)}
+.preview-related>section>a:hover strong{text-decoration:underline}
 .preview-progress{position:fixed;top:var(--header-height);inset-inline:0;height:3px;z-index:51;pointer-events:none;background:var(--border-subtle)}
 .preview-progress div{height:100%;background:var(--accent-blue);transform-origin:left;transform:scaleX(var(--reading-progress,0))}
 .preview-shell :focus-visible{outline:2px solid var(--border-focus);outline-offset:3px}
@@ -125,3 +125,12 @@
 .editorial-markdown>table{display:block;max-width:100%;overflow:auto}.editorial-table-scroll>table{display:table}.editorial-image-link{display:block;width:fit-content;max-width:100%;margin-inline:auto}.editorial-markdown .preview-anchor{text-decoration:none}.editorial-markdown .preview-anchor:hover{text-decoration:underline}
 
 .editorial-author{color:inherit;text-decoration:none}.editorial-author:hover,.editorial-author:focus-visible{text-decoration:underline}
+
+/* Related reading reuses the archive article layout within the reading column. */
+.preview-related-reading .preview-list{display:grid;gap:12px;border:0}
+.preview-related-reading .preview-entry{border:1px solid var(--border-medium);border-radius:var(--radius-sm);background:var(--surface-card)}
+.preview-related-reading .preview-entry-link{padding:16px;align-items:start;text-decoration:none}
+.preview-related-reading .preview-entry-link:hover,.preview-related-reading .preview-entry-link:focus-visible{background:var(--surface-blue-subtle);border-radius:var(--radius-sm)}
+.preview-related-reading .preview-entry-copy .preview-meta{margin:0}
+.preview-related-reading .preview-entry-copy .preview-description{margin:4px 0 6px}
+@media(max-width:640px){.preview-related-reading .preview-entry-link{padding:12px}}
