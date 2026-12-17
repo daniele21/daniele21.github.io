@@ -1,4 +1,6 @@
-# Visual iteration V2 — reading first
+# Visual iteration V2 — reading first (historical)
+
+See [Updates roadmap](updates-roadmap.md) for the current editorial contract.
 
 Approved direction: remove decorative article hero, show summary and prose early, compact archive search/filters before results, one featured entry rather than duplicate, 16:9 thumbnails without cropping, lighter metadata with dates, native mobile category selector, a single Aa disclosure, unchanged site theme. No added product features. Keep the fixture warning and noindex.
 

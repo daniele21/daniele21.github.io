@@ -9,10 +9,10 @@ try {
   for(const width of [320,390,430,768,1440]){
     for(const theme of ['light','dark']){
       const page=await browser.newPage({viewport:{width,height:width<768?844:1000},colorScheme:theme,deviceScaleFactor:1});
-      await page.goto(root+'/insights-preview/?theme='+theme);
+      await page.goto(root+'/updates-preview/?theme='+theme);
       await page.locator('[data-preview-filters]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),3);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),4);
       assert.equal(await page.getByRole('heading',{name:'The future of AI is personal.',exact:true}).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Archive must not overflow');
       assert.ok(await page.locator('[data-preview-entry]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight*0.65),'First article should be visible early');
@@ -20,11 +20,17 @@ try {
       await page.screenshot({path:dir+'/archive-top-'+width+'-'+theme+'.png'});
       await page.locator('#insight-search').fill('benchmark');
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
+      await page.locator('#insight-search').fill('Short note');
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
+      assert.equal(await page.locator('[data-preview-entry]:visible').getAttribute('data-content-type'),'Short note');
       await page.locator('#insight-search').fill('');
       if(width<=640){await page.locator('.preview-filter-mobile summary').click();await page.locator('#insight-category').selectOption('Engineering')}
       else await page.getByRole('button',{name:'Engineering',exact:true}).click();
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
-      await page.goto(root+'/insights-preview/the-future-of-ai-is-personal/?theme='+theme);
+      await page.goto(root+'/updates/?theme='+theme);
+      assert.equal(await page.getByRole('heading',{name:'Updates',level:1,exact:true}).count(),1);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),4);
+      await page.goto(root+'/updates-preview/the-future-of-ai-is-personal/?theme='+theme);
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
@@ -35,7 +41,7 @@ try {
       const relatedCard=related.locator('[data-preview-entry]');
       assert.equal(await relatedCard.count(),1,'Related articles use the shared article card');
       const relatedLink=relatedCard.getByRole('link');
-      assert.equal(await relatedLink.getAttribute('href'),'/insights-preview/from-models-to-systems/');
+      assert.equal(await relatedLink.getAttribute('href'),'/updates-preview/from-models-to-systems/');
       assert.equal(await relatedCard.getByRole('heading',{name:'From models to systems',exact:true}).count(),1);
       assert.match(await relatedCard.locator('.preview-meta').innerText(),/Engineering.*min read/);
       assert.equal(await relatedCard.locator('.preview-description').innerText(),'Why the architecture around a model matters as much as the model itself.');
@@ -55,8 +61,15 @@ try {
       await page.getByLabel('Reading text size').click();
       await page.getByRole('button',{name:'Reset text size'}).click();
       await relatedLink.click();
-      await page.waitForURL('**/insights-preview/from-models-to-systems/');
+      await page.waitForURL('**/updates-preview/from-models-to-systems/');
       assert.equal(await page.getByRole('heading',{name:'From models to systems',level:1,exact:true}).count(),1);
+      await page.goto(root+'/updates-preview/small-decisions/?theme='+theme);
+      assert.equal(await page.locator('[data-reader]').getAttribute('data-content-type'),'Short note');
+      assert.equal(await page.locator('[data-reading-progress]').isVisible(),false);
+      assert.equal(await page.locator('.preview-toc').count(),0);
+      assert.equal(await page.locator('.preview-related-reading').count(),0);
+      await page.goto(root+'/harnex/?theme='+theme);
+      assert.ok(await page.getByRole('region',{name:'Related updates'}).locator('[data-update-origin="entity"]').count()>=1);
       await page.goto(root+'/?theme='+theme);
       const section=page.locator('.preview-home:visible');
       assert.equal(await section.count(),1);
@@ -64,11 +77,21 @@ try {
       await page.close();
     }
   }
+  const legacyPage=await browser.newPage();
+  await legacyPage.goto(root+'/insights-preview/from-models-to-systems/');
+  await legacyPage.waitForURL('**/updates-preview/from-models-to-systems/');
+  await legacyPage.close();
+  const copyContext=await browser.newContext({permissions:['clipboard-read','clipboard-write']});
+  const copyPage=await copyContext.newPage();
+  await copyPage.goto(root+'/updates-preview/small-decisions/');
+  await copyPage.getByRole('button',{name:'Copy link'}).click();
+  assert.equal(await copyPage.evaluate(()=>navigator.clipboard.readText()),root+'/updates-preview/small-decisions/');
+  await copyContext.close();
   const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
-  await staticPage.goto(root+'/insights-preview/the-future-of-ai-is-personal/');
+  await staticPage.goto(root+'/updates-preview/the-future-of-ai-is-personal/');
   assert.equal(await staticPage.getByRole('heading',{name:'The future of AI is personal.'}).count(),1);
   assert.equal(await staticPage.locator('.preview-toc-mobile summary').count(),1);
   assert.equal(await staticPage.getByRole('region',{name:'Continue reading'}).getByRole('link').count(),1);
   await staticPage.close();
-  console.log('Insights visual review and interaction checks passed');
+  console.log('Updates visual review and interaction checks passed');
 }finally{await browser.close()}

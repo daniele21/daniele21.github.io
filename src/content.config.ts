@@ -1,14 +1,14 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { categories, projectLinks, researchLinks } from './lib/insights-model.mjs';
+import { categories, contentTypes, defaultContentType, hasRequiredRelations, projectLinks, researchLinks } from './lib/insights-model.mjs';
 import { existsSync } from 'node:fs';
 const path = z.string().regex(/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/).refine(p=>!p.includes('..') && existsSync('public'+p),'Missing or unsafe local media');
 const insights=defineCollection({
  loader:glob({base:'./src/content/insights',pattern:'**/*.md'}),
  schema:z.object({
   title:z.string().min(1), slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  description:z.string().min(1), category:z.enum(categories), language:z.enum(['en','it']).default('en'),
+  description:z.string().min(1), category:z.enum(categories), contentType:z.enum(contentTypes).default(defaultContentType), language:z.enum(['en','it']).default('en'),
   publishedAt:z.coerce.date().optional(), updatedAt:z.coerce.date().optional(),
   draft:z.boolean().default(true), demo:z.boolean().default(false), featured:z.boolean().default(false),
   tags:z.array(z.string()).default([]), summary:z.string().optional(), cover:path.optional(), coverAlt:z.string().min(1).optional(), socialImage:path.refine(p=>p.endsWith('.png'),'Use PNG social card').optional(),
@@ -17,6 +17,7 @@ const insights=defineCollection({
   externalUrl:z.url().refine(x=>x.startsWith('https://')).optional()
  }).refine(d=>d.draft||!!d.publishedAt,'Published entries require a date')
  .refine(d=>!d.cover||!!d.coverAlt,'Cover requires alternative text')
+ .refine(hasRequiredRelations,'Project/research updates require their corresponding related entity')
  .refine(d=>!d.updatedAt||!d.publishedAt||d.updatedAt>=d.publishedAt,'Invalid update date')
 });
 export const collections={insights};

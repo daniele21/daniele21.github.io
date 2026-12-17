@@ -3,6 +3,7 @@ title: "Beyond model size"
 slug: "beyond-model-size"
 description: "What to look for when comparing local language models."
 category: "Research"
+contentType: "Research update"
 language: "en"
 publishedAt: "2026-12-12"
 draft: true

@@ -1,4 +1,6 @@
-# Insights V1 — implementation plan
+# Insights V1 — implementation plan (historical plan)
+
+> Superseded for naming and editorial formats by [Updates roadmap](updates-roadmap.md). Canonical public route: `/updates/`; former `/insights/` links remain redirects.
 
 Status: proposed / visual prototype first. Date: 2026-12-15.
 

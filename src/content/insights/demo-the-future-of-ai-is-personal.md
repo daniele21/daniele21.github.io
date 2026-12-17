@@ -3,6 +3,7 @@ title: "The future of AI is personal."
 slug: "the-future-of-ai-is-personal"
 description: "Why the next AI shift could be about ownership, not just intelligence."
 category: "Local AI"
+contentType: "Article"
 language: "en"
 publishedAt: "2026-12-15"
 draft: true

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "name": "Personal Landing UX Contract",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "targetExperienceLevel": "L1",
   "baselineRepositoryLevel": "L0",
   "designSourceOfTruth": {
@@ -227,6 +227,18 @@
     "touchTargetPx": 44,
     "archive": "single featured result; search and mobile filter before list",
     "privacy": "local text preferences, no tracking, no accounts",
-    "publication": "approved non-demo content only"
+    "publication": "approved non-demo content only",
+    "name": "Updates",
+    "canonicalRoute": "/updates/",
+    "contentTypes": [
+      "Article",
+      "Research update",
+      "Project update",
+      "Short note"
+    ],
+    "card": "One shared card for homepage, archive, article relations and entity pages. Optional media, no decorative badges, no fabricated evidence.",
+    "navigation": "One archive, search by title, topic or type, category filter, no secondary navigation. Related content requires shared tags or linked entities.",
+    "distribution": "Canonical share URL, build-generated social cards and RSS; no external tracking.",
+    "shortNotes": "Short note does not show reading progress or reading-time label; controls remain available for accessibility."
   }
 }

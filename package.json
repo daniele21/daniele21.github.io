@@ -16,7 +16,8 @@
     "smoke": "node tests/smoke.js",
     "verify": "npm run build && npm run test && npm run smoke",
     "astro": "astro",
-    "insights:sync": "node scripts/sync-insight.mjs"
+    "insights:sync": "node scripts/sync-insight.mjs",
+    "updates:sync": "node scripts/sync-insight.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

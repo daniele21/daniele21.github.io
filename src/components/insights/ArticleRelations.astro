@@ -9,7 +9,7 @@ const projects=post.data.relatedProjects.slice(0,2).map(id=>projectLinks[id]);
 const research=post.data.relatedResearch.map(id=>researchLinks[id]);
 ---
 <footer class="preview-related">
- {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{post.data.relatedResearch.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href}><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
- {projects.length>0&&<section><h2>Related projects</h2>{projects.map(p=><a href={base+p.href}><strong>{p.title} ↗</strong></a>)}</section>}
- {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">Continue reading</h2><InsightList posts={related}/></section>}
+ {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{post.data.relatedResearch.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
+ {projects.length>0&&<section><h2>Related projects</h2>{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} ↗</strong></a>)}</section>}
+ {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">Continue reading</h2><InsightList posts={related} context="related"/></section>}
 </footer>

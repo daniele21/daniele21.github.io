@@ -16,7 +16,7 @@ export const navigation: NavItem[] = [
   { label: 'What does it take?', href: '#infrastructure', icon: 'cpu' },
   { label: 'Does it work?', href: '#applications', icon: 'apps' },
   { label: 'Is it good enough?', href: '#evidence', icon: 'chart' },
-  { label: 'Insights', href: 'insights' },
+  { label: 'Updates', href: 'updates/' },
   { label: 'Who am I?', href: 'about', icon: 'user' },
 ];
 

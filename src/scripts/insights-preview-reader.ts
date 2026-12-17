@@ -9,7 +9,7 @@ if(article&&body&&progress&&controls){
   try{const saved=localStorage.getItem(key);if(saved&&sizes.includes(saved))size=saved}catch{}
   const buttons=Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-size]'));
   function apply(){article!.dataset.readingSize=size;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)));try{localStorage.setItem(key,size)}catch{}}
-  buttons.forEach(b=>b.addEventListener('click',()=>{size=b.dataset.size||'0';apply();controls!.removeAttribute('open');controls!.querySelector('summary')?.focus();update()}));apply();controls.hidden=false;progress.hidden=false;
+  buttons.forEach(b=>b.addEventListener('click',()=>{size=b.dataset.size||'0';apply();controls!.removeAttribute('open');controls!.querySelector('summary')?.focus();update()}));apply();controls.hidden=false;progress.hidden=article.dataset.contentType==='Short note';
   const links=Array.from(article.querySelectorAll<HTMLAnchorElement>('.preview-toc a'));
   const headings=Array.from(body.querySelectorAll<HTMLElement>('h2[id]'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&controls.hasAttribute('open')){controls.removeAttribute('open');controls.querySelector('summary')?.focus()}});
@@ -29,6 +29,25 @@ if(article&&body&&progress&&controls){
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);if('ResizeObserver'in window)new ResizeObserver(schedule).observe(body);update();
 }
 
+const copy=document.querySelector<HTMLButtonElement>('[data-copy-update-link]');
+const copyStatus=document.querySelector<HTMLElement>('[data-copy-update-status]');
+if(copy&&copyStatus&&navigator.clipboard?.writeText){
+ const italian=document.documentElement.lang==='it';
+ const label=copy.textContent||'Copy link';
+ let timer:number|undefined;
+ copy.hidden=false;
+ copy.addEventListener('click',async()=>{
+  try{
+   await navigator.clipboard.writeText(new URL(location.pathname,location.origin).href);
+   copy.textContent=italian?'Copiato':'Copied';
+   copyStatus.textContent=italian?'Link copiato':'Link copied';
+   clearTimeout(timer);
+   timer=window.setTimeout(()=>{copy.textContent=label;copyStatus.textContent=''},2000);
+  }catch{
+   copyStatus.textContent=italian?'Impossibile copiare. Copia il link dalla barra degli indirizzi.':'Could not copy. Copy the address from your browser.';
+  }
+ });
+}
 const prose=document.querySelector<HTMLElement>('.editorial-markdown');
 if(prose){
  const base=document.querySelector<HTMLLinkElement>('link[rel="alternate"][type="application/rss+xml"]')?.getAttribute('href')?.replace(/rss\.xml$/,'').replace(/\/$/,'')||'';

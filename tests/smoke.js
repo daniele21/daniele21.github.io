@@ -22,7 +22,7 @@ if (!fs.existsSync(distDir)) {
 const expectedRoutes = [
   'index.html',
   'about/index.html',
-  'insights/index.html',
+  'updates/index.html',
   'redact-guard/index.html',
   'redact-guard-android/index.html',
   'aura-finance/index.html',

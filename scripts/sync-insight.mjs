@@ -3,7 +3,7 @@ import {resolve,dirname,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
-import {categories,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
+import {categories,contentTypes,defaultContentType,hasRequiredRelations,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
 
 const VERSION='2025-09-03';
 const id=s=>String(s||'').replace(/-/g,'').toLowerCase();
@@ -25,12 +25,14 @@ export function metadata(page,source){
  if(sel('Status')!=='Approved for website')throw Error('Only explicitly Approved for website pages can be exported');
  const title=text(p.Title?.title).trim(),slug=get('Slug').trim(),description=get('Description').trim(),category=sel('Category'),language=sel('Language'),publishedAt=p['Published date']?.date?.start;
  if(!title||!description||!(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).test(slug)||!categories.includes(category)||!['en','it'].includes(language)||!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt||'')||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)throw Error('Invalid required website metadata');
+ const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
  const relatedProjects=split(get('Related projects')),relatedResearch=split(get('Related research'));
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
+ if(!hasRequiredRelations({contentType,relatedProjects,relatedResearch}))throw Error('Project/research updates require their corresponding related entity');
  const cover=get('Cover path').trim(),coverAlt=get('Cover alt').trim();
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,language,publishedAt,...(socialImage?{socialImage}:{}),draft:false,demo:false,featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(socialImage?{socialImage}:{}),draft:false,demo:false,featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
 export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');return '---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n'}
 export async function blocksToMarkdown(blocks,{children,media},depth=0){

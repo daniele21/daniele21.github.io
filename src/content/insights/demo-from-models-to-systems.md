@@ -3,6 +3,7 @@ title: "From models to systems"
 slug: "from-models-to-systems"
 description: "Why the architecture around a model matters as much as the model itself."
 category: "Engineering"
+contentType: "Project update"
 language: "en"
 publishedAt: "2026-12-09"
 draft: true

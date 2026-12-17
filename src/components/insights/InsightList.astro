@@ -1,17 +1,16 @@
 ---
 import {articleHref,formatDate,readMinutes,base,type Insight} from '../../lib/insights';
 import EvidenceThumbnail from './EvidenceThumbnail.astro';
-interface Props { posts:Insight[]; compact?:boolean; featured?:boolean; }
-const {posts,compact=false,featured=false}=Astro.props;
+interface Props { posts:Insight[]; compact?:boolean; featured?:boolean; context?:'archive'|'home'|'related'|'entity'; }
+const {posts,compact=false,featured=false,context='archive'}=Astro.props;
 const highlight=featured?posts.find(p=>p.data.featured):undefined;
 const ordered=highlight?[highlight,...posts.filter(p=>p!==highlight)]:posts;
 ---
 <div class:list={['preview-list',{'preview-list-compact':compact}]} data-preview-list>
- {ordered.map(p=><article class:list={['preview-entry',{'preview-entry-featured':p===highlight}]} data-preview-entry data-category={p.data.category} data-search={[p.data.title,p.data.description,...p.data.tags].join(' ')}>
-  <a class:list={['preview-entry-link',{'preview-no-cover':!p.data.cover&&!p.data.relatedResearch.includes('model-capability')}]} href={articleHref(p)} rel={p.data.externalUrl?'noopener noreferrer':undefined}>
+ {ordered.map(p=><article class:list={['preview-entry',{'preview-entry-featured':p===highlight}]} data-preview-entry data-category={p.data.category} data-content-type={p.data.contentType} data-search={[p.data.title,p.data.description,p.data.category,p.data.contentType,...p.data.tags].join(' ')}>
+  <a class:list={['preview-entry-link',{'preview-no-cover':!p.data.cover&&!p.data.relatedResearch.includes('model-capability')}]} href={articleHref(p)} data-update-link={p.data.slug} data-update-origin={context} rel={p.data.externalUrl?'noopener noreferrer':undefined}>
    <div class="preview-entry-copy">
-    {p===highlight&&<p class="preview-feature-label">Featured essay</p>}
-    <p class="preview-meta">{p.data.category} · {p.data.externalUrl?'External publication':readMinutes(p.body)+' min read'}</p>
+    <p class="preview-meta">{p.data.category}{p.data.contentType!=='Article'?' · '+p.data.contentType:''}{p.data.externalUrl?' · External publication':p.data.contentType==='Short note'?'':' · '+readMinutes(p.body)+' min read'}</p>
     <h3>{p.data.title}{p.data.externalUrl?' ↗':''}</h3>
     <p class="preview-description">{p.data.description}</p>
     {p.data.publishedAt&&<time class="preview-entry-date" datetime={p.data.publishedAt.toISOString()}>{formatDate(p.data.publishedAt,p.data.language)}</time>}

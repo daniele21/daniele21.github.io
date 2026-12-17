@@ -1,0 +1,7 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import {entries,type Insight} from '../../lib/insights';
+export async function getStaticPaths(){const posts=await entries();return posts.filter(p=>!p.data.externalUrl).map(post=>({params:{slug:post.data.slug},props:{post,posts}}))}
+const {post,posts}=Astro.props as {post:Insight;posts:Insight[]};
+---
+<ArticleLayout post={post} posts={posts}/>

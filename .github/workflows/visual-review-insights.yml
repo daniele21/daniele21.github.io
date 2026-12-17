@@ -1,4 +1,4 @@
-name: Insights prototype visual review
+name: Updates visual review
 on:
   pull_request:
     paths:

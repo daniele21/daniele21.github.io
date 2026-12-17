@@ -4,8 +4,8 @@ export type Insight=CollectionEntry<'insights'>;
 export {rankRelated,readMinutes,projectLinks,researchLinks};
 export const previewEnabled=import.meta.env.DEV||process.env.INSIGHTS_PREVIEW==='1';
 export const base=import.meta.env.BASE_URL.replace(/\/$/,'');
-export const articleHref=(p:Insight)=>p.data.externalUrl||base+(p.data.demo?'/insights-preview/':'/insights/')+p.data.slug+'/';
-export const archiveHref=(demo=false)=>base+(demo?'/insights-preview/':'/insights/');
+export const articleHref=(p:Insight)=>p.data.externalUrl||base+(p.data.demo?'/updates-preview/':'/updates/')+p.data.slug+'/';
+export const archiveHref=(demo=false)=>base+(demo?'/updates-preview/':'/updates/');
 export const formatDate=(d:Date,lang='en')=>d.toLocaleDateString(lang==='it'?'it-IT':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 export async function entries(demo=false){
  const all=await getCollection('insights');
