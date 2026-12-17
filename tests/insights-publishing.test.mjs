@@ -32,7 +32,7 @@ test('research markers are ordered, exhaustive and never executable',()=>{
 });
 
 import {parseResearchDocument,researchVisuals} from '../src/lib/research-editorial.mjs';
-import {previewPlan,imageBlock,readPreviewManifest} from '../scripts/sync-research-previews.mjs';
+import {previewPlan,imageBlock,imageUpdate,readPreviewManifest} from '../scripts/sync-research-previews.mjs';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
 const target='inference-efficiency',visuals=researchVisuals[target];
 const blockId=i=>i.toString(16).padStart(32,'0');
@@ -52,6 +52,12 @@ test('registered image snapshots are optional and never serialized into research
  assert.throws(()=>parseResearchBlocks([...full.slice(0,4),previewBlock(visuals[0],99),...full.slice(4)],target));
  assert.throws(()=>parseResearchBlocks([...baseBlocks, {...previewBlock(visuals[4],99),has_children:true}],target));
  assert.deepEqual(imageBlock(visuals[0],blockId(99)).image.file_upload,{id:blockId(99)});
+});
+test('Notion image creation and update use distinct request schemas',()=>{
+ const visual=visuals[0],id=blockId(99),caption=[{type:'text',text:{content:visual.caption}}];
+ assert.deepEqual(imageBlock(visual,id),{type:'image',image:{type:'file_upload',file_upload:{id},caption}});
+ assert.deepEqual(imageUpdate(visual,id),{image:{file_upload:{id},caption}});
+ assert.throws(()=>imageUpdate(visual,'invalid'),/Invalid file upload ID/);
 });
 test('ordinary image importer reserves evidence preview captions for the typed research flow',async()=>{
  const ctx={children:async()=>[],media:async()=>{throw Error('unexpected download')}};

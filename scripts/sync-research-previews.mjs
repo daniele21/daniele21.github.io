@@ -33,6 +33,11 @@ export function imageBlock(visual,uploadId){
  if(!uuid(uploadId))throw Error('Invalid file upload ID');
  return {type:'image',image:{type:'file_upload',file_upload:{id:uploadId},caption:[{type:'text',text:{content:visual.caption}}]}};
 }
+// The block-update schema accepts file_upload and caption but not the image type discriminator.
+export function imageUpdate(visual,uploadId){
+ const {file_upload,caption}=imageBlock(visual,uploadId).image;
+ return {image:{file_upload,caption}};
+}
 async function run(){
  const {values}=parseArgs({options:{page:{type:'string'},manifest:{type:'string',default:'dist/editorial-previews/inference-efficiency/manifest.json'},apply:{type:'boolean',default:false}},strict:true});
  const token=process.env.NOTION_TOKEN,source=process.env.NOTION_WEBSITE_DATA_SOURCE_ID;
@@ -44,7 +49,11 @@ async function run(){
    await delay(Math.max(0,380-(Date.now()-last)));last=Date.now();
    const r=await fetch('https://api.notion.com/v1/'+path,{method,headers,body:json?JSON.stringify(json):form,redirect:'error',signal:AbortSignal.timeout(60000)});
    if(r.status===429&&tries<2){await delay(Math.max(1000,Math.min(60000,1000*Number(r.headers.get('retry-after')||1))));continue}
-   if(!r.ok)throw Error('Notion API '+r.status+' during '+method+' '+path.split('/')[0]);
+   if(!r.ok){
+    const details=await r.json().catch(()=>null);
+    const message=typeof details?.message==='string'?details.message.replaceAll(token,'[redacted]').slice(0,800):'';
+    throw Error('Notion API '+r.status+' during '+method+' '+path.split('/')[0]+(details?.code?' ('+details.code+')':'')+(message?': '+message:'')+(details?.request_id?' [request_id: '+details.request_id+']':''));
+   }
    return r.json();
   }
  };
@@ -72,7 +81,7 @@ async function run(){
   const slot=fresh.slots.find(s=>s.id===visual.id),original=initial.slots.find(s=>s.id===visual.id);
   if(slot.markerId!==original.markerId||slot.previewId!==original.previewId)throw Error('Preview slot changed during sync; inspect and retry');
   const image=imageBlock(visual,created.id);
-  if(slot.previewId)await api('blocks/'+slot.previewId,{method:'PATCH',json:{image:image.image}});
+  if(slot.previewId)await api('blocks/'+slot.previewId,{method:'PATCH',json:imageUpdate(visual,created.id)});
   else await api('blocks/'+values.page+'/children',{method:'PATCH',json:{after:slot.markerId,children:[{object:'block',...image}]}});
   console.log('Synced: '+visual.id);
  }
