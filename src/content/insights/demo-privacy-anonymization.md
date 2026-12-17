@@ -9,7 +9,7 @@ language: "en"
 draft: true
 demo: true
 featured: false
-tags: ["local-ai","privacy","anonymization"]
+tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["privacy-anonymization"]
 canonicalResearch: "privacy-anonymization"
