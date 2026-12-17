@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {verifyImageComparison} from './verify-image-comparison.mjs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { selectLatestLocalCohort,getMcbCategoryCoverage } from '../src/scripts/mcbPortfolio.mjs';
@@ -35,7 +36,8 @@ try{
    assert.equal(await page.locator('.experiment-selector-wrap').isVisible(),false);
    assert.equal(await page.locator('.experiment-mobile-chooser').isVisible(),false);
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
-   assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
+   if(slug==='image-generation')assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.tagName),'SECTION');
+   else assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
    assert.equal(await page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]').count(),1);
    if(slug!=='privacy-anonymization'&&slug!=='image-generation')await page.locator('#full-benchmark > summary').click();
    if(slug==='model-capability'){
@@ -112,13 +114,7 @@ try{
     assert.ok(Math.abs(demo.ratio-.8)<.03,'Preserve full portrait frame');
     if(width>=1440)assert.ok(demo.width>=440,'Desktop video must be prominent');
     await hero.locator('.lead-explore').click();
-    await page.locator('[data-image-evidence]').waitFor({state:'visible'});
-    assert.equal(await page.locator('[data-ig-base="control"]').count(),0);
-    assert.equal(await page.locator('[data-ig-role]').innerText(),'ORIGINAL');
-    await page.locator('[data-ig-item]').nth(1).click();
-    assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('[data-ig-role]').innerText(),'ORIGINAL');
-    assert.equal(await page.locator('[data-ig-watch]').count(),0);
+    await verifyImageComparison(page);
    }else if(slug==='privacy-anonymization'){
     assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
     assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');

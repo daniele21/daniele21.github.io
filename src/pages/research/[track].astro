@@ -26,7 +26,7 @@ const privacyPilot=entry.slug==='privacy-anonymization';
 const decisionPage=entry.slug==='decision-benchmarks';
 const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:decisionPage?{...track,resultUrl:base+routingEvidencePath,sourceUrl:routingSourceUrl,relatedResultUrl:base+mcbEvidencePath,relatedSourceUrl:overview.source.url}:entry.slug==='model-capability'?{...track,sourceUrl:overview.source.url}:track;
 const detailCopy:Record<string,{title:string;description:string}>={
- 'image-generation':{title:'Explore the full visual experiment',description:'Five matched examples, original vs AI-enhanced, zoom and comparison controls'},
+ 'image-generation':{title:'Explore the difference',description:'Five examples · interactive before and after'},
  'model-capability':{title:'Explore the full benchmark',description:'Quality–latency frontier, model inspector, tasks and run provenance'},
  'decision-benchmarks':{title:'Explore the full decision benchmarks',description:'MCB intent classification and separate published local routing runs'},
  'privacy-anonymization':{title:'Explore the full benchmark',description:'Datasets, model results, failure rates and run provenance'}
@@ -65,13 +65,19 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
      <h2 id="results">{heading('results')}</h2>
      {narrative('results')&&<ResearchNarrative section={narrative('results')}/>}
     </div>
-    <details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
+    {entry.id==='image-generation'?<section class="research-workbench research-workbench--image" data-evidence-surface="detail" data-evidence-interactive="results" id="full-benchmark" aria-labelledby="results-title">
+     <div class="research-detail-surface">
+      <h3 id="results-title">{detail.title}</h3>
+      <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true}/>
+     </div>
+    </section>:<details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
      <summary id="results-title"><span><strong>{detail.title}</strong><small>{detail.description}</small></span><span class="research-workbench-icon" aria-hidden="true"></span></summary>
      <div class="research-detail-surface">
       {entry.id === "model-capability" && <><div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort?.cases}</strong><span>Cases per matched model</span></div></div><McbFrontier/></>}
       <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true} initialRedactguardDataset={privacyPilot?privacyDataset:undefined} redactguardSourceRef={privacyPilot?privacySourceRef:undefined}/>
      </div>
-    </details>
+    </details>}
+
    </section>
    <section class="research-narrative" aria-labelledby="implication-title" data-evidence-surface="interpretation">
     <h2 id="implication-title">{heading('implications')}</h2>
@@ -115,5 +121,9 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 .research-workbench-icon::before{content:'+';font-size:1.5rem;color:var(--accent-blue-dark)}
 .research-workbench[open] .research-workbench-icon::before{content:'−'}
 .research-workbench>.research-detail-surface{border:0;border-top:1px solid var(--section-divider);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+/* Let the evidence stand on one editorial surface rather than nested tinted cards. */
+[data-research-page="image-generation"] .research-workbench{background:var(--surface-card)}
+[data-research-page="image-generation"] .research-workbench>.research-detail-surface{background:transparent;padding:clamp(12px,2vw,20px);border:0;border-radius:var(--radius-lg);gap:14px}
+[data-research-page="image-generation"] .research-detail-surface>h3{font-size:clamp(1.15rem,2vw,1.35rem);padding:0;border:0;margin:0}
 </style>
 

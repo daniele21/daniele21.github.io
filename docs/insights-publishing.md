@@ -280,7 +280,7 @@ For these four targets, use a plain heading, one or more plain paragraphs and th
 - Evidence block: implications
 - Evidence block: boundary
 
-The four articles share editorial v2: the authentic author portrait and a targeted evidence figure precede the narrative; the complete workbench is initially collapsed, including the matched model frontier when applicable. The `overview` marker accepts exactly one registered screenshot from each actual page. All four narrative sections remain mandatory and arbitrary images are rejected. Image Generation opens with the manifest-backed 25-second video and uses a real landscape cover cropped from its poster. The article’s interactive workbench shows original vs AI-enhanced at matched scale; the original benchmark control remains in the immutable artifact manifest and in the general benchmark explorer. The Notion overview marker also accepts exactly one registered external video at the public evidence URL; neither its URL nor caption imports into narrative. Other media remain rejected; Model Capability uses the selected 508-case cohort from the pinned MCB projection; Decision Benchmarks compares matched public MCB intent rows, and its separate routing explorer uses a pinned public aggregate. Privacy continues to use its immutable RedactGuard snapshot and Ambiguous PII default. No evidence is removed from the website.
+The four articles share editorial v2: the authentic author portrait and a targeted evidence figure precede the narrative; the technical workbench is initially collapsed for model capability, privacy and decision benchmarks. Image Generation is an exception: the visual comparison itself renders directly as part of the results chapter, with methodology collapsed. The `overview` marker accepts exactly one registered screenshot from each actual page. For Image Generation, the `results` marker also accepts exactly one generated image of its interactive comparison. All four narrative sections remain mandatory and arbitrary images are rejected. Image Generation opens with the manifest-backed 25-second video and uses a real landscape cover cropped from its poster. The article’s interactive workbench shows original vs AI-enhanced at matched scale; the original benchmark control remains in the immutable artifact manifest and in the general benchmark explorer. The Notion overview marker also accepts exactly one registered external video at the public evidence URL; neither its URL nor caption imports into narrative. Other media remain rejected; Model Capability uses the selected 508-case cohort from the pinned MCB projection; Decision Benchmarks compares matched public MCB intent rows, and its separate routing explorer uses a pinned public aggregate. Privacy continues to use its immutable RedactGuard snapshot and Ambiguous PII default. No evidence is removed from the website.
 
 To sync the Privacy proof into its Notion draft after rebuilding and capturing the evidence as above:
 
@@ -289,7 +289,20 @@ npm run updates:sync-evidence -- --page 439b6061-c38a-8178-b95d-c951a668fc49 --m
 npm run updates:sync-evidence -- --page 439b6061-c38a-8178-b95d-c951a668fc49 --manifest dist/editorial-previews/privacy-anonymization/manifest.json --apply
 ```
 
-Only the registered proof image is inserted/replaced; other narrative markers remain text-only.
+Only registered evidence preview images are inserted/replaced; the narrative is unchanged.
+
+### Image Generation: Notion is the editorial source
+
+The canonical research properties `Canonical research = image-generation` and `Slug = image-generation` select the integrated research template. Text, title and cover metadata are edited in Notion. The `Evidence block: overview` marker identifies the video-backed opening; keep the registered video immediately after it. The `Evidence block: results` marker identifies the comparison chapter. Place the automatically generated screenshot immediately after that marker with the exact caption `Evidence preview: results — Interactive before and after`. That screenshot is for visual review inside Notion only; the site renders the real interactive component from the versioned manifest automatically after the results narrative (not from the screenshot or arbitrary HTML). The site uses the same component in its broader experiment explorer. The screenshot does not import as an image or a duplicated block on the public page.
+
+After building and capturing the evidence, refresh only the Notion results snapshot (the video is already embedded in the overview):
+
+```bash
+npm run updates:sync-evidence -- --page 439b6061-c38a-8161-8642-d10ff16bbc37 --manifest dist/editorial-previews/image-generation/manifest.json --section results
+npm run updates:sync-evidence -- --page 439b6061-c38a-8161-8642-d10ff16bbc37 --manifest dist/editorial-previews/image-generation/manifest.json --section results --apply
+```
+
+Keep the exact four section markers in the order above. Use `npm run updates:sync-all` to refresh private local previews after editing Notion; use the explicit approved release workflow only when ready to publish.
 
 The PR design preview uses four independent public-source fixtures (not the Notion drafts). To review actual Notion text, run the private batch preview command locally with the configured integration. Drafts are excluded from public builds, archives, RSS and search; approved editions appear in Updates and link to their existing research URLs, not a second /updates/<slug>/ page. No content should be promoted to tracked Markdown without the usual explicit approval and publication date.
 

@@ -12,7 +12,8 @@ export const researchVisuals={
   {id:'overview',caption:'Evidence preview: overview — Ambiguous PII measured run',parts:['privacy-proof']}
  ],
  'image-generation':[
-  {id:'overview',caption:'Evidence preview: overview — Local AI upscaling video',parts:['image-generation-proof']}
+  {id:'overview',caption:'Evidence preview: overview — Local AI upscaling video',parts:['image-generation-proof']},
+  {id:'results',caption:'Evidence preview: results — Interactive before and after',parts:['image-generation-comparator']}
  ],
  'model-capability':[
   {id:'overview',caption:'Evidence preview: overview — Matched local quality and latency',parts:['model-capability-proof']}

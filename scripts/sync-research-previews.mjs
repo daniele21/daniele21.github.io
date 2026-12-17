@@ -29,6 +29,12 @@ export function previewPlan(blocks,target){
  for(const slot of parsed.slots)if(!uuid(slot.markerId)||(slot.previewId!==null&&!uuid(slot.previewId)))throw Error('Missing Notion block identity');
  return parsed;
 }
+export function selectPreviewFiles(manifest,section){
+ if(section===undefined)return manifest.files;
+ const selected=manifest.files.filter(file=>file.id===section);
+ if(selected.length!==1)throw Error('Unknown registered evidence section: '+section);
+ return selected;
+}
 export function imageBlock(visual,uploadId){
  if(!uuid(uploadId))throw Error('Invalid file upload ID');
  return {type:'image',image:{type:'file_upload',file_upload:{id:uploadId},caption:[{type:'text',text:{content:visual.caption}}]}};
@@ -39,7 +45,7 @@ export function imageUpdate(visual,uploadId){
  return {image:{file_upload,caption}};
 }
 async function run(){
- const {values}=parseArgs({options:{page:{type:'string'},manifest:{type:'string',default:'dist/editorial-previews/inference-efficiency/manifest.json'},apply:{type:'boolean',default:false}},strict:true});
+ const {values}=parseArgs({options:{page:{type:'string'},manifest:{type:'string',default:'dist/editorial-previews/inference-efficiency/manifest.json'},section:{type:'string'},apply:{type:'boolean',default:false}},strict:true});
  const token=process.env.NOTION_TOKEN,source=process.env.NOTION_WEBSITE_DATA_SOURCE_ID;
  if(!token||!source||!uuid(values.page))throw Error('Set NOTION_TOKEN and NOTION_WEBSITE_DATA_SOURCE_ID; pass --page <Notion UUID>');
  let last=0;
@@ -65,11 +71,12 @@ async function run(){
  const getBlocks=async()=>{let cursor,all=[];do{const r=await api('blocks/'+values.page+'/children?page_size=100'+(cursor?'&start_cursor='+encodeURIComponent(cursor):''));all.push(...r.results);cursor=r.has_more?r.next_cursor:null;if(all.length>1000)throw Error('Too many page blocks')}while(cursor);return all};
  const meta=await getPage(),target=meta.canonicalResearch;
  const manifest=await readPreviewManifest(resolve(values.manifest),target);
+ const files=selectPreviewFiles(manifest,values.section);
  const initial=previewPlan(await getBlocks(),target);
- console.log(JSON.stringify({target,sourceCommit:manifest.sourceCommit,datasetSha256:manifest.datasetSha256,apply:values.apply,operations:initial.slots.filter(slot=>manifest.files.some(file=>file.id===slot.id)).map(slot=>({id:slot.id,action:slot.previewId?'replace generated image':'insert generated image'}))},null,2));
+ console.log(JSON.stringify({target,sourceCommit:manifest.sourceCommit,datasetSha256:manifest.datasetSha256,apply:values.apply,operations:initial.slots.filter(slot=>files.some(file=>file.id===slot.id)).map(slot=>({id:slot.id,action:slot.previewId?'replace generated image':'insert generated image'}))},null,2));
  if(!values.apply)return;
  const narrative=JSON.stringify(initial.sections);
- for(const visual of manifest.files){
+ for(const visual of files){
   const created=await api('file_uploads',{method:'POST',json:{mode:'single_part',filename:visual.file,content_type:'image/png'}});
   if(!uuid(created.id))throw Error('Invalid upload response');
   const form=new FormData();form.append('file',new Blob([visual.bytes],{type:'image/png'}),visual.file);
@@ -86,7 +93,7 @@ async function run(){
   console.log('Synced: '+visual.id);
  }
  const final=previewPlan(await getBlocks(),target);
- if(JSON.stringify(final.sections)!==narrative||manifest.files.some(file=>!final.slots.find(s=>s.id===file.id)?.previewId))throw Error('Notion final verification failed');
+ if(JSON.stringify(final.sections)!==narrative||files.some(file=>!final.slots.find(s=>s.id===file.id)?.previewId))throw Error('Notion final verification failed');
  console.log('All previews synced. Narrative and publication state unchanged.');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)run().catch(e=>{console.error(e.message);process.exitCode=1});

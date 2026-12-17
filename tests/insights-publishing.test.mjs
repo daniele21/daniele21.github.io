@@ -32,7 +32,7 @@ test('research markers are ordered, exhaustive and never executable',()=>{
 });
 
 import {parseResearchDocument,researchVisuals} from '../src/lib/research-editorial.mjs';
-import {previewPlan,imageBlock,imageUpdate,readPreviewManifest} from '../scripts/sync-research-previews.mjs';
+import {previewPlan,imageBlock,imageUpdate,readPreviewManifest,selectPreviewFiles} from '../scripts/sync-research-previews.mjs';
 import {mkdtemp,writeFile,readFile,rm,stat,utimes,mkdir,access} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
 const target='inference-efficiency',visuals=researchVisuals[target];
 const blockId=i=>i.toString(16).padStart(32,'0');
@@ -225,4 +225,26 @@ test('image editorial draft may embed only its registered public video beside th
  for(const media of [[video],[video,proof],[proof,video]])assert.deepEqual(parseResearchBlocks([...blocks.slice(0,3),...media,...blocks.slice(3)],target),parseResearchBlocks(blocks,target));
  for(const media of [[video,video],[{...video,video:{...video.video,external:{url:'https://example.com/other.mp4'}}}]])assert.throws(()=>parseResearchBlocks([...blocks.slice(0,3),...media,...blocks.slice(3)],target),/registered evidence video/);
  assert.throws(()=>parseResearchBlocks([...blocks.slice(0,6),video,...blocks.slice(6)],target),/registered evidence video/);
+});
+
+test('image editorial results accept exactly one generated comparator preview without importing it into web narrative',()=>{
+ const target='image-generation';
+ const blocks=researchEditorialTargets[target].flatMap((id,i)=>[testBlock('heading_2','Heading '+id,i*3+1),testBlock('paragraph','Narrative',i*3+2),testBlock('paragraph','Evidence block: '+id,i*3+3)]);
+ const visuals=researchVisuals[target];
+ assert.deepEqual(visuals.map(v=>v.id),['overview','results']);
+ const result=previewBlock(visuals[1],100);
+ const withResult=[...blocks.slice(0,6),result,...blocks.slice(6)];
+ const parsed=previewPlan(withResult,target);
+ assert.equal(parsed.slots.find(slot=>slot.id==='results').previewId,result.id);
+ assert.deepEqual(parsed.sections,parseResearchBlocks(blocks,target));
+ assert.throws(()=>parseResearchBlocks([...blocks.slice(0,3),result,...blocks.slice(3)],target),/registered evidence preview/);
+ assert.throws(()=>parseResearchBlocks([...blocks.slice(0,6),result,result,...blocks.slice(6)],target),/registered evidence preview/);
+ assert.throws(()=>parseResearchBlocks(withResult,'model-capability'),/registered evidence preview/);
+});
+
+test('preview sync can refresh only the registered results section',()=>{
+ const manifest={files:researchVisuals['image-generation'].map(v=>({id:v.id,caption:v.caption}))};
+ assert.deepEqual(selectPreviewFiles(manifest,'results'),[manifest.files[1]]);
+ assert.deepEqual(selectPreviewFiles(manifest),manifest.files);
+ assert.throws(()=>selectPreviewFiles(manifest,'not-registered'),/Unknown registered evidence section/);
 });

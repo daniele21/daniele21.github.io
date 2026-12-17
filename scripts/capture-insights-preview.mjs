@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import {verifyImageComparison} from './verify-image-comparison.mjs';
 import { mkdir } from 'node:fs/promises';
 const root=process.env.REVIEW_URL||'http://127.0.0.1:4321';
 const dir='visual-review-insights';
@@ -127,7 +128,8 @@ try {
           assert.equal(await proof.count(),1);
           assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport: '+slug);
           assert.ok(await page.locator('.editorial-author-portrait').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Authentic portrait must load');
-          assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Workbench is initially collapsed');
+          if(slug==='image-generation'){assert.equal(await page.locator('#full-benchmark[data-evidence-interactive=results]').count(),1);assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.tagName),'SECTION');}
+          else assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Technical workbench is initially collapsed');
           assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
           if(slug==='privacy-anonymization')assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
           if(slug==='image-generation'){
@@ -145,14 +147,13 @@ try {
           if(slug==='model-capability')assert.equal(await proof.locator('[data-lead-model]').count(),3);
           if(slug==='decision-benchmarks')assert.equal(await proof.locator('[data-lead-decision]').count(),3);
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
-          if(slug==='image-generation'){await proof.locator('.lead-explore').click();assert.ok(await page.locator('#full-benchmark').evaluate(el=>el.open));}else await page.locator('#full-benchmark > summary').click();
+          if(slug==='image-generation'){await proof.locator('.lead-explore').click();assert.ok(await page.locator('#full-benchmark').isVisible());}else await page.locator('#full-benchmark > summary').click();
           if(slug==='privacy-anonymization'){
             await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
             assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
           }else if(slug==='image-generation'){
             await page.locator('[data-image-evidence]').waitFor({state:'visible'});
-            await page.locator('[data-ig-item]').nth(1).click();
-            assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
+            await verifyImageComparison(page);
           }else if(slug==='model-capability'){
             await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
           }else{

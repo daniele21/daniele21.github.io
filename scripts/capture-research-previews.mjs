@@ -47,6 +47,12 @@ try{
      const locator=page.locator('[data-evidence-snapshot="'+part+'"]');
      if(await locator.count()!==1)throw Error('Expected exactly one visual: '+part);
      await locator.waitFor({state:'visible'});
+     if(part==='image-generation-comparator'){
+      await locator.locator('[data-ig-item]').first().click();
+      await locator.locator('[data-ig-before][src]').waitFor({state:'visible'});
+      await locator.locator('[data-ig-after][src]').waitFor({state:'visible'});
+      await locator.locator('[data-ig-split]').fill('50');
+     }
      await locator.locator('img').evaluateAll(async images=>{for(const image of images){await image.decode();if(!image.naturalWidth)throw Error('Evidence image failed to load')}});
      if(part==='image-generation-proof'){
       await locator.locator('video').evaluate(async v=>{const img=new Image();img.src=v.poster;await img.decode();if(!img.naturalWidth)throw Error('Video poster failed to load')});

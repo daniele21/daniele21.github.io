@@ -36,10 +36,11 @@ export function initializeImageEvidence(panel) {
     }
     Object.assign(q('roi').style, {left: rect.x * 100 + '%', top: rect.y * 100 + '%', width: rect.w * 100 + '%', height: rect.w * 100 + '%'});
     q('zoom').textContent = zoom + '×';
+    q('scene').textContent = item.name;
     q('generator').textContent = baseline === 'original' ? item.generator : 'Lanczos';
     q('role').textContent = baseline === 'original' ? 'ORIGINAL' : 'CONVENTIONAL UPSCALE';
     q('size').textContent = baseline === 'original' ? '1024 × 1024' : '4096 × 4096';
-    q('note').textContent = baseline === 'original' ? 'See the visual change from native image to AI-enhanced output.' : 'Compare two 4096 × 4096 outputs from the same source; isolate the contribution of AI enhancement. Source: ' + item.generator + '.';
+    if(q('note'))q('note').textContent = baseline === 'original' ? 'See the visual change from native image to AI-enhanced output.' : 'Compare two 4096 × 4096 outputs from the same source; isolate the contribution of AI enhancement. Source: ' + item.generator + '.';
     pressed('[data-ig-item]', index, 'igItem');
     pressed('[data-ig-base]', baseline, 'igBase');
     pressed('[data-ig-level]', zoom, 'igLevel');
