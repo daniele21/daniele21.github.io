@@ -160,3 +160,12 @@
 .editorial-author-portrait{display:block;width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover;object-position:center;border:1px solid var(--border-subtle)}
 [data-editorial-version="2"] .preview-byline{margin:14px 0 0}
 @media(max-width:640px){[data-editorial-version="2"] .preview-byline{margin:12px 0 0}.editorial-author-portrait{width:40px;height:40px}}
+
+
+/* The video article gets a real evidence cover, with the same card navigation. */
+.preview-entry-link[data-update-media="video"]{grid-template-columns:minmax(0,1fr) minmax(0,220px)}
+.preview-video-cover{position:relative;min-width:0;align-self:start;width:100%}
+.preview-video-cover img{display:block;width:100%}
+.preview-video-duration{position:absolute;right:7px;bottom:7px;padding:3px 7px;border-radius:4px;background:#131619;color:#fff;font-size:.75rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.4}
+.preview-list-compact .preview-video-cover{order:-1}
+@media(max-width:640px){.preview-entry-link[data-update-media="video"]{grid-template-columns:minmax(0,1fr);gap:10px}.preview-video-cover{order:-1}}

@@ -6,11 +6,13 @@ const read=async p=>JSON.parse(await readFile(new URL('../public/evidence/'+p,im
 const overview=await read('model-capability/v1/overview.json');
 const imageManifest=await read('image-generation/v1/manifest.json');
 const routing=await read('decision-benchmarks/v1/portfolio-summary.json');
-test('image triplet uses one normalized camera and three real artifact roles',()=>{
- const {item,crop,examples}=selectImageLead(imageManifest);
+test('image lead uses the manifest video and matched source/AI-enhanced pair',()=>{
+ const {item,crop,video,examples}=selectImageLead(imageManifest);
  assert.equal(item.id,'pair-09:roi6');assert.equal(examples,5);assert.equal(crop.w,1/12);
  assert.ok(crop.x>=0&&crop.y>=0&&crop.x+crop.w<=1&&crop.y+crop.w<=1);
- assert.deepEqual(['original','control','refined'].map(role=>item.artifacts[role].file),['01-original.webp','01-control.webp','01-refined.webp']);
+ assert.deepEqual(['original','refined'].map(role=>item.artifacts[role].file),['01-original.webp','01-refined.webp']);
+ assert.deepEqual([video.file,video.poster,video.duration],['video.mp4','poster.webp',25]);
+ assert.throws(()=>selectImageLead({...imageManifest,video:null}));
  assert.throws(()=>selectImageLead({...imageManifest,items:[]}));
 });
 test('lead model trade-off derives from the matched 508-case cohort',()=>{
@@ -30,3 +32,4 @@ test('intent lead uses public MCB accuracy on one signature and excludes JEV rou
  assert.equal(routing.routing.other_runs[0].requests,24);
  assert.equal(validRoutingSnapshot({...routing,publication:{...routing.publication,restricted_jev_typesafe_clm_metrics_included:true}}),false);
 });
+

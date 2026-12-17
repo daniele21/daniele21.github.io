@@ -215,3 +215,14 @@ test('all four v2 targets permit only their registered proof image and keep four
  assert.throws(()=>parseResearchBlocks([...blocks.slice(0,6),previewBlock(visual,99),...blocks.slice(6)],slug));
  }
 });
+
+
+test('image editorial draft may embed only its registered public video beside the overview marker',()=>{
+ const target='image-generation';
+ const blocks=researchEditorialTargets[target].flatMap((id,i)=>[testBlock('heading_2','Heading '+id,i*3+1),testBlock('paragraph','Narrative',i*3+2),testBlock('paragraph','Evidence block: '+id,i*3+3)]);
+ const video={type:'video',id:'00000000-0000-0000-0000-000000000099',video:{type:'external',external:{url:'https://daniele21.github.io/evidence/image-generation/v1/video.mp4'},caption:[{plain_text:'Evidence video: overview — Local AI upscaling demo'}]}};
+ const proof=previewBlock(researchVisuals[target][0],99);
+ for(const media of [[video],[video,proof],[proof,video]])assert.deepEqual(parseResearchBlocks([...blocks.slice(0,3),...media,...blocks.slice(3)],target),parseResearchBlocks(blocks,target));
+ for(const media of [[video,video],[{...video,video:{...video.video,external:{url:'https://example.com/other.mp4'}}}]])assert.throws(()=>parseResearchBlocks([...blocks.slice(0,3),...media,...blocks.slice(3)],target),/registered evidence video/);
+ assert.throws(()=>parseResearchBlocks([...blocks.slice(0,6),video,...blocks.slice(6)],target),/registered evidence video/);
+});

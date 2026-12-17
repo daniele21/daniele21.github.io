@@ -37,7 +37,7 @@ try{
    assert.equal(await page.locator('[data-experiment-explorer]').getAttribute('data-standalone'),'true');
    assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
    assert.equal(await page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]').count(),1);
-   if(slug!=='privacy-anonymization')await page.locator('#full-benchmark > summary').click();
+   if(slug!=='privacy-anonymization'&&slug!=='image-generation')await page.locator('#full-benchmark > summary').click();
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
     const colors=await page.locator('[data-frontier] .frontier-chart, [data-frontier] .frontier-inspector').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
@@ -98,21 +98,27 @@ try{
     assert.ok(await page.locator('[data-mcb-model-cards] [data-mcb-card]').count()>0);
     await page.locator('[data-mcb-explore-details] > summary').click();
    }else if(slug==='image-generation'){
-    await page.locator('[data-image-evidence]').waitFor({state:'visible'});
-    assert.ok(await page.locator('[data-ig-inline-video]').isVisible());
-    assert.ok(await page.locator('[data-ig-inline-video]').evaluate(v=>v.muted&&v.loop));
-    const demo=await page.locator('.ig-demo').evaluate(el=>{
-      const r=el.getBoundingClientRect(),v=el.querySelector('video').getBoundingClientRect(),h=el.querySelector('header').getBoundingClientRect(),a=el.querySelector('a').getBoundingClientRect();
+    const hero=page.locator('[data-research-proof="image-generation"]');
+    const video=hero.locator('[data-ig-inline-video]');
+    assert.equal(await video.count(),1);
+    assert.ok(await video.isVisible());
+    assert.ok(await video.evaluate(v=>v.muted&&v.loop&&v.controls&&v.paused));
+    const demo=await hero.evaluate(el=>{
+      const r=el.getBoundingClientRect(),v=el.querySelector('video').getBoundingClientRect(),h=el.querySelector('.lead-video-heading').getBoundingClientRect(),a=el.querySelector('a').getBoundingClientRect();
       return {offset:Math.abs(r.left+r.width/2-v.left-v.width/2),width:v.width,ratio:v.width/v.height,ordered:h.bottom<=v.top&&v.bottom<=a.top};
     });
     assert.ok(demo.offset<=2,'Hero video must be horizontally centered');
-    assert.ok(demo.ordered,'Video must be between intro and interactive CTA');
+    assert.ok(demo.ordered,'Video must precede interactive CTA');
     assert.ok(Math.abs(demo.ratio-.8)<.03,'Preserve full portrait frame');
     if(width>=1440)assert.ok(demo.width>=440,'Desktop video must be prominent');
+    await hero.locator('.lead-explore').click();
+    await page.locator('[data-image-evidence]').waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-ig-base="control"]').count(),0);
+    assert.equal(await page.locator('[data-ig-role]').innerText(),'ORIGINAL');
     await page.locator('[data-ig-item]').nth(1).click();
     assert.equal(await page.locator('[data-ig-item]').nth(1).getAttribute('aria-pressed'),'true');
-    await page.locator('[data-ig-base="control"]').click();
-    assert.equal(await page.locator('[data-ig-base="control"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('[data-ig-role]').innerText(),'ORIGINAL');
+    assert.equal(await page.locator('[data-ig-watch]').count(),0);
    }else if(slug==='privacy-anonymization'){
     assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
     assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');

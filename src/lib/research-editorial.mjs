@@ -12,7 +12,7 @@ export const researchVisuals={
   {id:'overview',caption:'Evidence preview: overview — Ambiguous PII measured run',parts:['privacy-proof']}
  ],
  'image-generation':[
-  {id:'overview',caption:'Evidence preview: overview — Matched image detail triplet',parts:['image-generation-proof']}
+  {id:'overview',caption:'Evidence preview: overview — Local AI upscaling video',parts:['image-generation-proof']}
  ],
  'model-capability':[
   {id:'overview',caption:'Evidence preview: overview — Matched local quality and latency',parts:['model-capability-proof']}
@@ -28,6 +28,8 @@ export const researchVisualEvidenceFiles={
  'model-capability':'model-capability/v1/overview.json',
  'decision-benchmarks':'model-capability/v1/overview.json'
 };
+// Notion-only video: allow exactly the registered public evidence file, never arbitrary media.
+export const researchEditorialVideos={'image-generation':{id:'overview',caption:'Evidence video: overview — Local AI upscaling demo',url:'https://daniele21.github.io/evidence/image-generation/v1/video.mp4'}};
 // The narrative slot registry is independent of the verified screenshot registry.
 const standardSections=['overview','results','implications','boundary'];
 export const researchEditorialTargets={
@@ -57,7 +59,12 @@ export function parseResearchDocument(blocks,target){
   if(block.type==='image'){
    const visual=previousMarker&&researchVisuals[target]?.find(item=>item.id===previousMarker.id);
    if(block.has_children||!visual||previousMarker.previewId||blockText(block.image?.caption)!==visual.caption||!['file','external'].includes(block.image?.type))throw Error('Only one registered evidence preview image is allowed immediately after its matching marker');
-   previousMarker.previewId=block.id||true;previousMarker=undefined;continue;
+   previousMarker.previewId=block.id||true;continue;
+  }
+  if(block.type==='video'){
+   const allowed=previousMarker&&researchEditorialVideos[target];
+   if(block.has_children||!allowed||allowed.id!==previousMarker.id||previousMarker.videoId||block.video?.type!=='external'||block.video.external?.url!==allowed.url||blockText(block.video.caption)!==allowed.caption)throw Error('Only one registered evidence video is allowed at its matching marker');
+   previousMarker.videoId=block.id||true;continue;
   }
   previousMarker=undefined;
   if(block.has_children||!['heading_1','heading_2','paragraph'].includes(block.type))throw Error('Research narrative supports plain headings, paragraphs and registered evidence previews only');
@@ -84,3 +91,4 @@ export function researchMarkdown(sections){
  const esc=s=>s.replace(/[\\`*_{}\[\]<>#!|]/g,'\\$&');
  return sections.map(s=>'## '+esc(s.heading)+'\n\n'+s.paragraphs.map(esc).join('\n\n')).join('\n\n');
 }
+

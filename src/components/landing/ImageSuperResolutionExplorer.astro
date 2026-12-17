@@ -21,7 +21,6 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
     <div><strong>16×</strong><span>Output pixels</span></div>
     <div><strong>2 models</strong><span>Image generators</span></div>
   </div>
-  {standalone && <section class="ig-demo" aria-labelledby="ig-demo-title"><header class="ig-demo-heading"><h3 id="ig-demo-title">See the experiment in motion.</h3><p>25 seconds · 5 examples · original vs AI-enhanced</p></header><video data-ig-inline-video src={base+manifest.video.file} poster={base+manifest.video.poster} muted loop playsinline controls preload="metadata"></video><a href="#ig-interactive">Explore the images yourself <span aria-hidden="true">↓</span></a></section>}
   <p class="ig-kicker" id="ig-interactive">Interactive comparison · choose an example</p>
   <div class="ig-samples" role="group" aria-label="Visual examples">
     {manifest.items.map((item: any, i: number) => (
@@ -39,14 +38,14 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
           {[1,8,10,12].map(z=><button type="button" data-ig-level={z} aria-pressed="false">{z}×</button>)}
         </div>
       </div>
-      <div>
+      {!standalone && <div>
         <p class="ig-kicker">Compare against</p>
         <div class="ig-toggle" role="group" aria-label="Comparison baseline">
           <button type="button" data-ig-base="original" aria-pressed="true">Native original</button>
           <button type="button" data-ig-base="control" aria-pressed="false">Lanczos 4K</button>
         </div>
-        <p data-ig-note>See the visual change from native image to AI-enhanced output.</p>
-      </div>
+      </div>}
+      <p data-ig-note>See the visual change from native image to AI-enhanced output.</p>
     </div>
     <div class="ig-compare">
       <div class="ig-comparehead">
@@ -71,7 +70,7 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
       <div class="ig-overview"><img data-ig-full alt="Full original image" /><div data-ig-roi aria-hidden="true"></div></div>
       <p>Original image · selected detail outlined</p>
     </div>
-    <button class="ig-watch" type="button" data-ig-watch><img data-thumb={base+manifest.video.poster} alt="" width="60" height="75" /><span><b>Watch the experiment</b><small>25 seconds · 5 examples</small></span><span aria-hidden="true">▶</span></button>
+    {!standalone && <button class="ig-watch" type="button" data-ig-watch><img data-thumb={base+manifest.video.poster} alt="" width="60" height="75" /><span><b>Watch the experiment</b><small>25 seconds · 5 examples</small></span><span aria-hidden="true">▶</span></button>}
 
   </div>
   <details class="ig-method">
@@ -82,15 +81,15 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
       <div><strong>{manifest.artifacts}</strong><span>Image artifacts</span></div>
       <div><strong>{manifest.reviewedCrops}</strong><span>Reviewed crops</span></div>
     </div>
-    <p>FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 and deterministic Lanczos at 4096². The same region is displayed at matched scale. Five editorial examples are selected, not a representative quality score.</p>
+    <p>{standalone?'FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 at 4096².':'FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 and deterministic Lanczos at 4096².'} The same region is displayed at matched scale. Five editorial examples are selected, not a representative quality score.</p>
     <p>Run: <code>{manifest.runId}</code> · <a href={base+'manifest.json'}>Artifact provenance</a></p>
   </details>
   <p class="ig-boundary"><b>What this shows:</b> local generation and generative enhancement are feasible. Added detail is plausible, not verified ground-truth recovery. No claim of superiority over native 4K generation or measured efficiency.</p>
-  <dialog data-ig-dialog aria-label="Experiment video">
+  {!standalone && <dialog data-ig-dialog aria-label="Experiment video">
     <button type="button" data-ig-close>Close ×</button>
     <video data-ig-video controls playsinline preload="none"></video>
     <p>25-second visual comparison of five selected local image-generation examples.</p>
-  </dialog>
+  </dialog>}
 </article>
 <style>
   .ig-panel[hidden]{display:none}
@@ -171,15 +170,8 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
   .ig-panel[data-standalone=true]{padding:0;border:0;background:transparent}
   .ig-panel[data-standalone=true] .ig-heading h3{font-size:clamp(1.25rem,2vw,1.6rem)}
   .ig-panel[data-standalone=true] .ig-kicker,.ig-panel[data-standalone=true] .ig-compare small,.ig-panel[data-standalone=true] .ig-heading a,.ig-panel[data-standalone=true] .ig-watch small{font-size:var(--text-caption)}
-  @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context" "watch"}}
-  .ig-demo{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;padding:clamp(16px,2.4vw,28px);background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:12px;margin:12px 0 24px;text-align:center}
-  .ig-demo-heading{display:grid;gap:5px;max-width:60ch}
-  .ig-demo h3{font:var(--weight-display) clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display);color:var(--proof-ink);margin:0}
-  .ig-demo p{color:var(--proof-muted);margin:0;font-size:var(--text-body-sm)}
-  .ig-demo video{display:block;width:min(100%,480px,64dvh);height:auto;aspect-ratio:4/5;object-fit:contain;background:#131619;border-radius:8px;box-shadow:0 12px 32px #0005}
-  .ig-demo a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--proof-accent);font-weight:var(--weight-heading);text-underline-offset:4px}
-  #ig-interactive{scroll-margin-top:calc(var(--header-height) + 18px)}
-  @media(max-width:640px){.ig-demo{gap:10px;padding:12px}.ig-demo video{width:min(100%,480px)}}
+  .ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare context" "compare controls";grid-template-rows:auto 1fr}
+  @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context";grid-template-rows:auto}}
 </style>
 <script>
   document.querySelectorAll<HTMLVideoElement>('[data-ig-inline-video]').forEach(video=>{
@@ -191,3 +183,4 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
     observer.observe(video);document.addEventListener('visibilitychange',sync);
   });
 </script>
+

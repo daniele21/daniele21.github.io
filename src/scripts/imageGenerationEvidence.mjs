@@ -60,13 +60,14 @@ export function initializeImageEvidence(panel) {
   photo.addEventListener('pointerdown', event => { if (!event.isPrimary || event.button !== 0) return; activePointer = event.pointerId; photo.setPointerCapture(event.pointerId); move(event); });
   photo.addEventListener('pointermove', event => { if (activePointer === event.pointerId) move(event); });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) photo.addEventListener(name, () => { activePointer = null; });
-  q('watch').addEventListener('click', () => {
+  q('watch')?.addEventListener('click', () => {
     image(q('video'), manifest.video.file);
     q('dialog').showModal();
     q('video').play().catch(() => {});
   });
-  q('close').addEventListener('click', () => q('dialog').close());
-  q('dialog').addEventListener('close', () => q('video').pause());
+  q('close')?.addEventListener('click', () => q('dialog').close());
+  q('dialog')?.addEventListener('close', () => q('video').pause());
   render();
   setSplit(50);
 }
+

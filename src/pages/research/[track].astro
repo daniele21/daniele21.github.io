@@ -26,7 +26,7 @@ const privacyPilot=entry.slug==='privacy-anonymization';
 const decisionPage=entry.slug==='decision-benchmarks';
 const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:decisionPage?{...track,resultUrl:base+routingEvidencePath,sourceUrl:routingSourceUrl,relatedResultUrl:base+mcbEvidencePath,relatedSourceUrl:overview.source.url}:entry.slug==='model-capability'?{...track,sourceUrl:overview.source.url}:track;
 const detailCopy:Record<string,{title:string;description:string}>={
- 'image-generation':{title:'Explore the full visual experiment',description:'Five matched examples, video, zoom and comparison controls'},
+ 'image-generation':{title:'Explore the full visual experiment',description:'Five matched examples, original vs AI-enhanced, zoom and comparison controls'},
  'model-capability':{title:'Explore the full benchmark',description:'Quality–latency frontier, model inspector, tasks and run provenance'},
  'decision-benchmarks':{title:'Explore the full decision benchmarks',description:'MCB intent classification and separate published local routing runs'},
  'privacy-anonymization':{title:'Explore the full benchmark',description:'Datasets, model results, failure rates and run provenance'}
@@ -116,3 +116,4 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 .research-workbench[open] .research-workbench-icon::before{content:'−'}
 .research-workbench>.research-detail-surface{border:0;border-top:1px solid var(--section-divider);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 </style>
+

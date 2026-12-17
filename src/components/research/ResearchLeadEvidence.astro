@@ -10,19 +10,19 @@ const model=target==='model-capability'?selectModelLead(overview):null;
 const decision=target==='decision-benchmarks'?selectDecisionLead(overview):null;
 if(!image&&!model&&!decision)throw Error('Unsupported research lead');
 const pct=(n:number)=>(n*100).toFixed(1)+'%';
-const cropStyle=image?{width:100/image.crop.w+'%',height:100/image.crop.w+'%',left:-100*image.crop.x/image.crop.w+'%',top:-100*image.crop.y/image.crop.w+'%'}:{};
 ---
-<figure class="research-lead" data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
+<figure class:list={["research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
  {image&&<>
-  <h2 id="research-proof-title">Same detail. Three transformations.</h2>
-  <p class="lead-context">{image.item.name} · {image.item.generator} · {image.item.region.zoom}× view zoom</p>
-  <div class="lead-triplet">
-   {(['original','control','refined'] as const).map((role,i)=><div class="lead-triplet-item">
-    <div class="lead-crop"><img src={base+imageEvidencePath+image.item.artifacts[role].file} style={cropStyle} alt={['Native generated leaf detail','Same leaf detail enlarged by Lanczos','Same leaf detail enhanced by Kandinsky ImageSR'][i]} loading="eager" decoding="async" data-lead-crop={role}/></div>
-    <strong>{['Original','Lanczos','AI-enhanced'][i]}</strong><span>{i===0?'1024 × 1024':'4096 × 4096'}</span>
-   </div>)}
+  <div class="lead-video-heading">
+   <h2 id="research-proof-title">From 1K to 4K. Entirely local.</h2>
+   <p class="lead-context">{image.video.duration} seconds · {image.examples} selected examples · original vs AI-enhanced</p>
   </div>
-  <figcaption>Same normalized crop and scale; the enhanced version can add plausible detail, not verified ground truth. One of {image.examples} selected examples. <a href={base+imageEvidencePath+'manifest.json'}>Artifact provenance ↗</a></figcaption>
+  <video class="lead-video" data-ig-inline-video controls muted loop playsinline preload="none" width="432" height="540" poster={base+imageEvidencePath+image.video.poster} aria-label="Original versus AI-enhanced image detail across five examples">
+   <source src={base+imageEvidencePath+image.video.file} type="video/mp4"/>
+   <a href={base+imageEvidencePath+image.video.file}>Watch the visual experiment (MP4)</a>
+  </video>
+  <figcaption>Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.</figcaption>
+  <a class="lead-explore" href="#full-benchmark">Compare the five images yourself <span aria-hidden="true">↓</span></a>
  </>}
  {model&&<>
   <h2 id="research-proof-title">Quality and response time tell different stories</h2>
@@ -52,12 +52,12 @@ const cropStyle=image?{width:100/image.crop.w+'%',height:100/image.crop.w+'%',le
 .lead-context,.research-lead figcaption{font-size:.82rem;line-height:1.5;color:var(--proof-muted);margin:0}
 .research-lead figcaption{margin-top:12px}
 .research-lead figcaption a{color:var(--proof-ink);text-underline-offset:.2em}
-.lead-triplet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.lead-triplet-item{min-width:0;display:grid;gap:3px}
-.lead-crop{position:relative;aspect-ratio:1;overflow:hidden;border-radius:6px;background:#131619}
-.lead-crop img{position:absolute;max-width:none;object-fit:fill;display:block}
-.lead-triplet-item strong{font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
-.lead-triplet-item span,.lead-model-name small{font-size:.75rem;color:var(--proof-muted);line-height:1.35;overflow-wrap:anywhere}
+.research-lead-video{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;padding:clamp(12px,2.4vw,24px);text-align:center}
+.research-lead-video h2{font-size:clamp(1.15rem,2.1vw,1.55rem);line-height:1.28;margin:0 0 4px;letter-spacing:-.02em}
+.lead-video{width:min(100%,480px);height:auto;aspect-ratio:4/5;object-fit:contain;display:block;background:#131619;border-radius:8px;box-shadow:0 10px 24px #0003}
+.research-lead-video figcaption{margin:0;max-width:60ch}
+.lead-explore{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--proof-ink);font-weight:var(--weight-heading);font-size:var(--text-body-sm);text-underline-offset:.2em}
+.lead-model-name small{font-size:.75rem;color:var(--proof-muted);line-height:1.35;overflow-wrap:anywhere}
 .lead-model-table,.lead-decision-list{margin-top:12px;display:grid;gap:9px}
 .lead-model-row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:10px;align-items:center;padding-top:8px;border-top:1px solid var(--proof-divider)}
 .lead-model-head{font-size:.73rem;color:var(--proof-muted);padding-top:0;border-top:0}
@@ -69,5 +69,14 @@ const cropStyle=image?{width:100/image.crop.w+'%',height:100/image.crop.w+'%',le
 .lead-bar i{display:block;height:100%;background:var(--proof-accent);border-radius:6px}
 .lead-latency .lead-bar i{background:var(--accent-blue-light)}
 .lead-decision-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) max-content;gap:8px;align-items:center}
-@media(max-width:420px){.lead-triplet{gap:5px}.lead-triplet-item strong{font-size:.75rem}.lead-triplet-item span,.lead-model-name small{font-size:.7rem}.lead-model-row{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:6px}.lead-model-name strong,.lead-decision-row span{font-size:.76rem}.lead-metric strong,.lead-decision-row strong{font-size:.9rem}.lead-model-head{font-size:.68rem}}
+@media(max-width:420px){.research-lead-video{gap:8px}.lead-model-name small{font-size:.7rem}.lead-model-row{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:6px}.lead-model-name strong,.lead-decision-row span{font-size:.76rem}.lead-metric strong,.lead-decision-row strong{font-size:.9rem}.lead-model-head{font-size:.68rem}}
 </style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.lead-explore').forEach(link=>{
+    link.addEventListener('click',()=>{
+      const workbench=document.getElementById('full-benchmark');
+      if(workbench instanceof HTMLDetailsElement)workbench.open=true;
+    });
+  });
+</script>

@@ -108,6 +108,13 @@ try {
           await page.goto(root+'/updates-preview/?theme='+theme);
           const link=page.locator('[data-update-link="'+slug+'"]');
           assert.equal(await link.getAttribute('href'),'/research/'+slug+'/');
+          if(slug==='image-generation'){
+            const cover=link.locator('img.editorial-real-cover');
+            assert.equal(await cover.count(),1,'Video article must have a real cover before navigation');
+            await cover.scrollIntoViewIfNeeded();
+            assert.ok(await cover.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.getBoundingClientRect().width>=80}),'Video cover must load and be visible');
+            assert.equal(await link.getAttribute('data-update-media'),'video');
+          }
           await link.click();await page.waitForURL('**/research/'+slug+'/');
           await page.locator('[data-reader-controls]').waitFor({state:'visible'});
           assert.equal(await page.locator('[data-editorial-article][data-reader]').count(),1);
@@ -124,13 +131,21 @@ try {
           assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
           if(slug==='privacy-anonymization')assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
           if(slug==='image-generation'){
-            assert.equal(await proof.locator('[data-lead-crop]').count(),3);
-            await proof.locator('img').evaluateAll(async images=>{for(const image of images){await image.decode();if(!image.naturalWidth)throw Error('Lead image did not load')}});
+            const video=proof.locator('video[data-ig-inline-video]');
+            assert.equal(await page.locator('video[data-ig-inline-video]').count(),1);
+            assert.ok(await video.isVisible());
+            assert.ok(await video.evaluate(v=>v.controls&&v.muted&&v.playsInline&&!v.closest('details')));
+            assert.match(await video.getAttribute('poster'),/poster\.webp$/);
+            assert.match(await video.locator('source').getAttribute('src'),/video\.mp4$/);
+            assert.ok(await video.evaluate(async v=>{const img=new Image();img.src=v.poster;await img.decode();return img.naturalWidth>0}));
+            assert.ok(await video.evaluate(v=>v.getBoundingClientRect().top<innerHeight),'Video should start in the first viewport');
+            assert.equal(await page.locator('[data-ig-base="control"]').count(),0);
+            assert.equal(await page.locator('[data-ig-watch]').count(),0);
           }
           if(slug==='model-capability')assert.equal(await proof.locator('[data-lead-model]').count(),3);
           if(slug==='decision-benchmarks')assert.equal(await proof.locator('[data-lead-decision]').count(),3);
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
-          await page.locator('#full-benchmark > summary').click();
+          if(slug==='image-generation'){await proof.locator('.lead-explore').click();assert.ok(await page.locator('#full-benchmark').evaluate(el=>el.open));}else await page.locator('#full-benchmark > summary').click();
           if(slug==='privacy-anonymization'){
             await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
             assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
@@ -171,3 +186,4 @@ try {
   await staticPage.close();
   console.log('Updates visual review and interaction checks passed');
 }finally{await browser.close()}
+

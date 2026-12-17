@@ -17,9 +17,11 @@ export function selectModelLead(overview){
 }
 export function selectImageLead(manifest){
  const item=manifest?.items?.find(i=>i.id==='pair-09:roi6');
- if(manifest?.version!==1||!item||!['original','control','refined'].every(role=>/^[a-z0-9-]+\.webp$/.test(item.artifacts?.[role]?.file||'')))throw Error('Missing image evidence triplet');
+ if(manifest?.version!==1||!item||!['original','refined'].every(role=>/^[a-z0-9-]+\.webp$/.test(item.artifacts?.[role]?.file||'')))throw Error('Missing image evidence pair');
+ const video=manifest.video;
+ if(!video||!(/^[a-z0-9-]+\.mp4$/.test(video.file))||!(/^[a-z0-9-]+\.webp$/.test(video.poster))||!Number.isFinite(video.duration)||video.duration<=0)throw Error('Missing image evidence video');
  const crop=cropViewport(item.region,item.region.zoom);
- return {item,crop,examples:manifest.items.length};
+ return {item,crop,video,examples:manifest.items.length};
 }
 // Pinned MCB intent-classification rows. Same benchmark signature/sample count;
 // matching model family, declared quantization and model ID are not a controlled runtime experiment.
@@ -43,3 +45,4 @@ export function selectDecisionLead(overview){
 export function validRoutingSnapshot(data){
  return data?.schema_version===1&&data.benchmark==='jev-vs-llm'&&data.publication?.restricted_jev_typesafe_clm_metrics_included===false&&data.publication?.raw_case_data_included===false&&Array.isArray(data.routing?.models);
 }
+

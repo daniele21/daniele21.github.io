@@ -10,7 +10,7 @@ import {researchVisuals,researchVisualEvidenceFiles} from '../src/lib/research-e
 const root=resolve('dist');
 const prefix=(process.env.ASTRO_BASE||'/').replace(/\/$/,'');
 if(prefix&&!/^\/[a-zA-Z0-9/_-]+$/.test(prefix))throw Error('Invalid ASTRO_BASE');
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2','.woff':'font/woff'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.mp4':'video/mp4','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2','.woff':'font/woff'};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const server=createServer(async(req,res)=>{
  try{
@@ -48,6 +48,9 @@ try{
      if(await locator.count()!==1)throw Error('Expected exactly one visual: '+part);
      await locator.waitFor({state:'visible'});
      await locator.locator('img').evaluateAll(async images=>{for(const image of images){await image.decode();if(!image.naturalWidth)throw Error('Evidence image failed to load')}});
+     if(part==='image-generation-proof'){
+      await locator.locator('video').evaluate(async v=>{const img=new Image();img.src=v.poster;await img.decode();if(!img.naturalWidth)throw Error('Video poster failed to load')});
+     }
      if(part==='cache-explorer'){
       const capacity=locator.locator('[data-cache-button="3"]');await capacity.click();
       if(await capacity.getAttribute('aria-pressed')!=='true')throw Error('Cache preview interaction failed');
@@ -71,3 +74,4 @@ try{
   }finally{await rm(tmp,{recursive:true,force:true})}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok))}
+
