@@ -16,6 +16,11 @@ try{
   await writeFile(filename,'---\n'+Object.entries(meta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+f.body+'\n',{flag:'wx'});
   paths.push(filename);
  }
+ const canonicalFile='src/content/insights/ci-canonical-research.md';
+ const researchSections=[{"id":"overview","heading":"Overview","paragraphs":["DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6."]},{"id":"performance-comparison","heading":"A much narrower observed speed range.","paragraphs":["All twelve benchmark trials are retained, including the slow reference runs."]},{"id":"method","heading":"Three targeted changes. No new weights.","paragraphs":["One combined research configuration; local mechanism metrics do not add up to the measured end-to-end gain."]},{"id":"cache-explorer","heading":"Not every optimization makes inference faster.","paragraphs":["More cache. Less I/O. Not more speed."]},{"id":"reproducibility","heading":"Keep the 1 → 2 GiB reference profile.","paragraphs":["Four Utility workers, ordered bitmap, chunk 128, original mixed GGUF and original kernels. No further quantization."]}];researchSections[0].paragraphs=['CI editorial narrative override.'];
+ const canonicalMeta={title:'CI canonical research edition',slug:'inference-efficiency',description:'Build-only canonical research integration',category:'Research',contentType:'Research update',language:'en',publishedAt:'2020-01-01',draft:false,demo:false,relatedProjects:['korgis'],relatedResearch:['inference-efficiency'],canonicalResearch:'inference-efficiency',researchSections};
+ await writeFile(canonicalFile,'---\n'+Object.entries(canonicalMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nCI editorial narrative override.\n',{flag:'wx'});
+ paths.push(canonicalFile);
  for(const base of ['','/dev/']){
   const prefix=base.replace(/\/$/,'');
   const r=spawnSync('npm',['run','build'],{stdio:'inherit',env:{...process.env,ASTRO_BASE:base,INSIGHTS_PREVIEW:'0'}});
@@ -45,7 +50,14 @@ try{
   assert.ok(!rss.includes('the-future-of-ai-is-personal'));
   for(const route of ['insights-preview','updates-preview'])await assert.rejects(access('dist/'+route+'/the-future-of-ai-is-personal/index.html'));
   const llms=await readFile('dist/llms.txt','utf8');if(!base)assert.ok(llms.includes(fixtures[0].title));else assert.ok(!llms.includes(fixtures[0].title));
+  const canonical=await readFile('dist/research/inference-efficiency/index.html','utf8');
+  assert.match(canonical,/CI canonical research edition/);assert.match(canonical,/CI editorial narrative override/);assert.match(canonical,/BlogPosting/);assert.match(canonical,/data-cache-explorer/);assert.match(canonical,/native-evidence.json/);
+  assert.equal((canonical.match(/data-evidence-block=/g)||[]).length,5);
+  assert.ok(archive.includes(prefix+'/research/inference-efficiency/'));
+  assert.ok(rss.includes('<link>https://daniele21.github.io/research/inference-efficiency/</link>'));
+  await assert.rejects(access('dist/updates/inference-efficiency/index.html'));await assert.rejects(access('dist/updates-preview/inference-efficiency/index.html'));
+  await access('dist/og/updates/inference-efficiency.png');
   const sitemap=await readFile('dist/sitemap-0.xml','utf8').catch(()=> '');
-  if(!base){assert.ok(sitemap.includes('/updates/ci-approved-article/'));assert.ok(!sitemap.includes('/updates-preview/'));assert.ok(!sitemap.includes('/insights/'))}else assert.ok(!sitemap.includes('/dev/'));
+  if(!base){assert.ok(sitemap.includes('/updates/ci-approved-article/'));assert.ok(!sitemap.includes('/updates-preview/'));assert.ok(!sitemap.includes('/insights/'));assert.ok(sitemap.includes('/research/inference-efficiency/'));assert.ok(!sitemap.includes('/updates/inference-efficiency/'))}else assert.ok(!sitemap.includes('/dev/'));
  }
 }finally{await Promise.all(paths.map(f=>rm(f,{force:true})))}

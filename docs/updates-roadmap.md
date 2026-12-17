@@ -13,3 +13,5 @@ The site has no measurement backend configured by this change. Do not silently a
 - update_relation_open: project or research destination and current update slug
 - share_copy_success: update slug (optional)
 Aggregate counts by page and source; no persistent visitor ID, URL query string, or clipboard contents. Exclude preview builds. Desired metrics: archive-to-update click rate, update-to-project/research click rate, search/filter usefulness, and performance. Review a retention/data collection policy before enabling any endpoint. In the meantime, CI checks click paths and static performance constraints; these are not real audience measurements.
+
+- Homepage: a single “Latest from the Lab” immediately after the hero, driven by published Updates; measured highlights remain the fallback before any approved entries. The Measure workbench remains separate. Integrated research updates use their existing canonical research page and typed evidence blocks, rather than duplicated editorial detail URLs. First pilot: Inference Efficiency.

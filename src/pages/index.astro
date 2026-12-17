@@ -20,7 +20,9 @@ import AboutSignal from '../components/landing/AboutSignal.astro';
 import LoopClosure from '../components/landing/LoopClosure.astro';
 import BuildingInPublic from '../components/landing/BuildingInPublic.astro';
 import MobileHome from '../components/landing/MobileHome.astro';
+import { homepageUpdates } from '../lib/insights';
 import LatestInsightsPreview from '../components/insights/LatestInsightsPreview.astro';
+const {posts:latestUpdates}=await homepageUpdates();
 ---
 
 <BaseLayout
@@ -38,7 +40,7 @@ import LatestInsightsPreview from '../components/insights/LatestInsightsPreview.
 
   <div data-desktop-home>
   <LandingHero />
-  <ResearchHighlights />
+  {latestUpdates.length>0?<LatestInsightsPreview id="latest"/>:<ResearchHighlights />}
 
   <div class="method-journey" data-method-journey>
     <ContinuousJourneyPath />
@@ -71,7 +73,6 @@ import LatestInsightsPreview from '../components/insights/LatestInsightsPreview.
   </div>
 
   <LoopClosure />
-  <LatestInsightsPreview />
   <BuildingInPublic />
   <AboutSignal />
   </div>

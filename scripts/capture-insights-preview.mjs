@@ -12,13 +12,13 @@ try {
       await page.goto(root+'/updates-preview/?theme='+theme);
       await page.locator('[data-preview-filters]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),4);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),5);
       assert.equal(await page.getByRole('heading',{name:'The future of AI is personal.',exact:true}).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Archive must not overflow');
       assert.ok(await page.locator('[data-preview-entry]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight*0.65),'First article should be visible early');
       await page.screenshot({path:dir+'/archive-'+width+'-'+theme+'.png',fullPage:true});
       await page.screenshot({path:dir+'/archive-top-'+width+'-'+theme+'.png'});
-      await page.locator('#insight-search').fill('benchmark');
+      await page.locator('#insight-search').fill('Beyond model size');
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.locator('#insight-search').fill('Short note');
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
@@ -29,7 +29,7 @@ try {
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/updates/?theme='+theme);
       assert.equal(await page.getByRole('heading',{name:'Updates',level:1,exact:true}).count(),1);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),4);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),5);
       await page.goto(root+'/updates-preview/the-future-of-ai-is-personal/?theme='+theme);
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
@@ -73,7 +73,20 @@ try {
       await page.goto(root+'/?theme='+theme);
       const section=page.locator('.preview-home:visible');
       assert.equal(await section.count(),1);
+      assert.equal(await section.getByRole('heading',{name:'Latest from the Lab',exact:true}).count(),1);
+      const researchLink=section.locator('[data-update-link="inference-efficiency"]');
+      assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
       await section.screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
+      await researchLink.click();await page.waitForURL('**/research/inference-efficiency/');
+      assert.equal(await page.locator('[data-editorial-article]').count(),1);
+      assert.equal(await page.locator('[data-evidence-block]').count(),5);
+      assert.equal(await page.locator('.point').count(),12);
+      await page.locator('[data-cache-button="4"]').click();
+      assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');
+      assert.match(await page.locator('[data-cache-readout="4"]').innerText(),/Same read count as 8 GiB/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow');
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.screenshot({path:dir+'/research-article-'+width+'-'+theme+'.png',fullPage:true});
       await page.close();
     }
   }

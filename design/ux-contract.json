@@ -239,6 +239,8 @@
     "card": "One shared card for homepage, archive, article relations and entity pages. Optional media, no decorative badges, no fabricated evidence.",
     "navigation": "One archive, search by title, topic or type, category filter, no secondary navigation. Related content requires shared tags or linked entities.",
     "distribution": "Canonical share URL, build-generated social cards and RSS; no external tracking.",
-    "shortNotes": "Short note does not show reading progress or reading-time label; controls remain available for accessibility."
+    "shortNotes": "Short note does not show reading progress or reading-time label; controls remain available for accessibility.",
+    "homeShowcase": "Latest from the Lab: one feed after hero; measured evidence fallback until approved entries exist",
+    "researchEdition": "Canonical research route; Notion owns narrative, repository owns typed evidence; local private preview and explicit approval"
   }
 }
