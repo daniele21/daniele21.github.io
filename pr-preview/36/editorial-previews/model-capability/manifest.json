@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "target": "model-capability",
+  "sourceCommit": "1f295dd7893aff10c873d7c710377b33cb192df9",
+  "datasetSha256": "f99cb5f2a5fef44c06d3f4851358267ad18f0e1d896f0cff66976d535242e09a",
+  "images": [
+    {
+      "id": "overview",
+      "caption": "Evidence preview: overview — Matched local quality and latency",
+      "file": "overview.png",
+      "sha256": "49acca2d3d6c9062f30919a71bf4d951be20ba5ab00d6eada1e9ba726592bea3",
+      "width": 1116,
+      "height": 552
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "target": "image-generation",
+  "sourceCommit": "1f295dd7893aff10c873d7c710377b33cb192df9",
+  "datasetSha256": "80bd729aec9c4ba58c16600a5b7b2baceb5d6f0c4f644d9dda84dbc4ede10aa2",
+  "images": [
+    {
+      "id": "overview",
+      "caption": "Evidence preview: overview — Matched image detail triplet",
+      "file": "overview.png",
+      "sha256": "8fcb9d6a4955c47daf167871e64c8241ed743155d8c9ac1b4097277181a34ac7",
+      "width": 1116,
+      "height": 657
+    }
+  ]
+}
