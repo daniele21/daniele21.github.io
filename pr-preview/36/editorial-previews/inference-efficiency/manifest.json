@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "inference-efficiency",
-  "sourceCommit": "f50323d3109db66b47d765651e9f10c791a6fd09",
+  "sourceCommit": "077475342169299de0b4971bc7df8437f75ff7be",
   "datasetSha256": "6a86e0e6cde3ddee0d0183a16d357441ba8f1a02c9303ee0203614dc4dec2447",
   "images": [
     {
@@ -16,7 +16,7 @@
       "id": "performance-comparison",
       "caption": "Evidence preview: performance-comparison — All twelve matched trials",
       "file": "performance-comparison.png",
-      "sha256": "cc34031671cc6cddcac48260ee93cca00683d2cc042af53f7a33a0862455886c",
+      "sha256": "277b6c4c459191fd62284b15fc2c9f59c4594ce0acd95db422ee8b9a51ea84d4",
       "width": 1116,
       "height": 734
     },
