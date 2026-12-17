@@ -6,7 +6,7 @@ import {validResearchEdition} from './lib/research-editorial.mjs';
 import { existsSync } from 'node:fs';
 const path = z.string().regex(/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/).refine(p=>!p.includes('..') && existsSync('public'+p),'Missing or unsafe local media');
 const insights=defineCollection({
- loader:glob({base:'./src/content/insights',pattern:'**/*.md'}),
+ loader:glob({base:'./src/content/insights',pattern:'**/*.md',generateId:({entry})=>entry.replace(/\.md$/,'')}),
  schema:z.object({
   title:z.string().min(1), slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description:z.string().min(1), category:z.enum(categories), contentType:z.enum(contentTypes).default(defaultContentType), language:z.enum(['en','it']).default('en'),

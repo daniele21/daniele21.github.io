@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile,writeFile,rm,access} from 'node:fs/promises';
+import {readFile,writeFile,rm,access,mkdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import sharp from 'sharp';
 const fixtures=[
@@ -21,6 +21,11 @@ try{
  const canonicalMeta={title:'CI canonical research edition',slug:'inference-efficiency',description:'Build-only canonical research integration',category:'Research',contentType:'Research update',language:'en',publishedAt:'2020-01-01',draft:false,demo:false,relatedProjects:['korgis'],relatedResearch:['inference-efficiency'],canonicalResearch:'inference-efficiency',researchSections};
  await writeFile(canonicalFile,'---\n'+Object.entries(canonicalMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nCI editorial narrative override.\n',{flag:'wx'});
  paths.push(canonicalFile);
+ const localFile='src/content/insights/local-preview/ci-private-research.md';
+ await mkdir('src/content/insights/local-preview',{recursive:true});
+ const privateMeta={...canonicalMeta,title:'CI private draft must never leak',draft:true,demo:true,localPreview:true};
+ await writeFile(localFile,'---\n'+Object.entries(privateMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nPrivate test fixture.\n',{flag:'wx'});
+ paths.push(localFile);
  for(const base of ['','/dev/']){
   const prefix=base.replace(/\/$/,'');
   const r=spawnSync('npm',['run','build'],{stdio:'inherit',env:{...process.env,ASTRO_BASE:base,INSIGHTS_PREVIEW:'0'}});
@@ -51,6 +56,7 @@ try{
   for(const route of ['insights-preview','updates-preview'])await assert.rejects(access('dist/'+route+'/the-future-of-ai-is-personal/index.html'));
   const llms=await readFile('dist/llms.txt','utf8');if(!base)assert.ok(llms.includes(fixtures[0].title));else assert.ok(!llms.includes(fixtures[0].title));
   const canonical=await readFile('dist/research/inference-efficiency/index.html','utf8');
+  for(const html of [canonical,archive,home,rss])assert.ok(!html.includes('CI private draft must never leak'));
   assert.match(canonical,/CI canonical research edition/);assert.match(canonical,/CI editorial narrative override/);assert.match(canonical,/BlogPosting/);assert.match(canonical,/data-cache-explorer/);assert.match(canonical,/native-evidence.json/);
   assert.equal((canonical.match(/data-evidence-block=/g)||[]).length,5);
   assert.ok(archive.includes(prefix+'/research/inference-efficiency/'));
