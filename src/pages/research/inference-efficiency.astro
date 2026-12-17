@@ -1,16 +1,11 @@
 ---
-import EntityInsights from '../../components/insights/EntityInsights.astro';
-import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
+import ArticleRelations from '../../components/insights/ArticleRelations.astro';
+import ArticleShell from '../../layouts/ArticleShell.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
-import ProjectHero from '../../components/project/ProjectHero.astro';
-import ProjectSection from '../../components/project/ProjectSection.astro';
-import ProjectProof from '../../components/project/ProjectProof.astro';
 import ProjectEvidenceNote from '../../components/project/ProjectEvidenceNote.astro';
-import ProjectRelations from '../../components/project/ProjectRelations.astro';
 import InferenceEvidencePreview from '../../components/evidence/InferenceEvidencePreview.astro';
-import { evidence, provenance, sourceUrl, researchNotes, nativePath, researchPath, pairs, before, after, summary, mean, pairedRatio, signed, f, cacheRows, gpuShare, outputHead, scope } from '../../content/research/inferenceEfficiency';
-import {researchEdition,formatDate,projectLinks} from '../../lib/insights';
+import { evidence, provenance, sourceUrl, researchNotes, pairs, before, after, summary, mean, pairedRatio, signed, f, cacheRows, gpuShare, outputHead } from '../../content/research/inferenceEfficiency';
+import {researchEdition,entries,forEntity,readMinutes,projectLinks} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
 const edition=await researchEdition('inference-efficiency');
@@ -18,7 +13,16 @@ const data=edition?.data;
 const narrative=(id:string)=>data?.researchSections?.find(s=>s.id===id);
 const canonical=url('/research/inference-efficiency/');
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
-const links=[{label: 'Overview',href:'#top'},{label: 'Evidence',href:'#evidence'},{label: 'Method',href:'#method'},{label: 'Findings',href:'#findings'},{label: 'Status',href:'#status'}];
+const sectionTitles=[
+ {id:'overview',slug:'overview',text:'Research question'},
+ {id:'performance-comparison',slug:'evidence',text:'A much narrower observed speed range.'},
+ {id:'method',slug:'method',text:'Three targeted changes. No new weights.'},
+ {id:'cache-explorer',slug:'findings',text:'Not every optimization makes inference faster.'},
+ {id:'reproducibility',slug:'status',text:'Keep the 1 → 2 GiB reference profile.'},
+].map(section=>({...section,text:narrative(section.id)?.heading||section.text}));
+const heading=(id:string)=>sectionTitles.find(s=>s.id===id)!.text;
+const posts=await entries(!!data?.demo);
+const relatedPosts=edition?posts:forEntity(posts,'research','inference-efficiency');
 const latency=evidence.executive.estimatedLatencyPairsMs;
 const avg=(rows:number[][],i:number,scale=1)=>mean(rows.map(p=>p[i]))/scale;
 const impact=[
@@ -36,21 +40,17 @@ const totalRuns=evidence.comparisons.reduce((s,c)=>s+c.pairs.length*2,0);
 const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} jsonLd={[(data&&!data.demo?{...articleSchema(data,{image:url('/og/updates/'+data.slug+'.png'),projects:data.relatedProjects.map(id=>projectLinks[id])}),citation:[sourceUrl]}:{'@context':'https://schema.org','@type':'Article','@id':canonical+'#article',url:canonical,headline:'Faster Qwen4 inference. Same model, same Mac.',author:{'@id':'https://daniele21.github.io/#person'},citation:sourceUrl}),{'@context':'https://schema.org','@type':'Dataset','@id':'https://daniele21.github.io/research/inference-efficiency/#dataset',name:'Inference efficiency — pinned research evidence',description:'Exploratory matched inference measurements; not a production qualification.',creator:{'@id':'https://daniele21.github.io/#person'},url:'https://daniele21.github.io/research/inference-efficiency/',distribution:{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:'https://daniele21.github.io/evidence/inference-efficiency/v1/native-evidence.json'},isBasedOn:sourceUrl},...(data&&!data.demo?[breadcrumbs([['Home','/'],['Updates','/updates/'],[data.title,canonical]])]:[])]} title={data?data.title+' — Daniele Moltisanti':'Inference Efficiency — Korgis Native research'} description={data?.description||'Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.'}>
- <ProductSubHeader title="Inference Efficiency" badge="Measured research" links={links} mobileBack={{label:"All research",href:base+"/research/"}}/>
- <div class="shell inference-research-navigation" style="padding-top:18px"><ResearchNavigation current="inference-efficiency"/></div>
- <div id="top" class="inference-case" data-project-page data-project-archetype="experiment" data-editorial-article={data?'true':undefined}>
-  <ProjectHero eyebrow={data?"RESEARCH UPDATE":"RESEARCH · INFERENCE EFFICIENCY"} title={data?.title||"Faster Qwen4 inference. Same model, same Mac."} lede={data?.description||"DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration."} status="Exploratory evidence" meta={[scope,'11 Dec 2026']} actions={[{label:'Explore the results ↓',href:'#evidence'},{label:'Source',href:sourceUrl,variant:'secondary'}]} visualLabel="Measured generation speed comparison">
-   <div slot="context" class="research-article-intro" hidden={!data}>{data&&<><div class="research-byline"><a href={base+'/about/'} rel="author">Daniele Moltisanti</a>{data.publishedAt&&!data.demo&&<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt,data.language)}</time>}{data.demo&&<span role="status">{data.localPreview?'Local draft · not published':'Design fixture · not published'}</span>}</div><ResearchNarrative section={narrative('overview')}/></>}</div>
+ <ArticleShell title={data?.title||'Faster Qwen4 inference. Same model, same Mac.'} description={data?.description||'Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.'} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research>
+  <div class="inference-case">
+  <section class="research-chapter" aria-labelledby="overview">
+   <h2 id="overview">{heading('overview')}</h2>
+   {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration.</p>}
    <InferenceEvidencePreview link={false} snapshot="overview"/>
-   <div class="takeaways">
-    <article><strong>More consistent generation</strong><p>All six Korgis trials stayed near 20 tok/s; two reference trials slowed below 15.</p></article>
-    <article><strong>Memory follows the phase</strong><p>Half the cache target during prefill; the full reference budget for decode.</p></article>
-    <article><strong>Know where to stop</strong><p>Larger caches did not improve decode here. Major BF16 projections approach a read-only reference.</p></article>
-   </div>
-  </ProjectHero>
-  <ProjectProof statement="The average is not the whole story." detail="The median paired decode gain is the conservative estimate. The mean gain also reflects the absence of the two slow reference trials in this small, controlled sample. The upstream M5 Max reference is not a measurement on M5 Max in this comparison."/>
-  <ProjectSection id="evidence" eyebrow="PERFORMANCE EVIDENCE" title={narrative('performance-comparison')?.heading||'A much narrower observed speed range.'} description="All twelve benchmark trials are retained, including the slow reference runs.">
-   <ResearchNarrative section={narrative('performance-comparison')}/>
+   <p class="research-scope">Measured 11 Dec 2026 · <a href={sourceUrl}>Source &amp; evidence ↗</a></p>
+  </section>
+  <section class="research-chapter" aria-labelledby="evidence">
+   <h2 id="evidence">{heading('performance-comparison')}</h2>
+   {narrative('performance-comparison')?<ResearchNarrative section={narrative('performance-comparison')}/>:<p>All twelve benchmark trials are retained, including the slow reference runs.</p>}
    <figure class="evidence-figure" data-evidence-snapshot="performance-comparison">
     <div class="figure-title"><h3>Every trial, on the same scale</h3><span>Decode tok/s</span></div>
     <div class="legend"><span><i class="reference"></i>DwarfStar</span><span><i class="candidate"></i>Korgis Native</span><span><i class="slow"></i>Below 15 tok/s</span></div>
@@ -66,22 +66,25 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <div class="two-stats"><div><span>DwarfStar range</span><strong>{summary.rangeBefore}</strong></div><div><span>Korgis range</span><strong>{summary.rangeAfter}</strong></div></div>
     <figcaption>Vertical offsets only separate points. The ranges describe six trials per arm, not a future stability guarantee.</figcaption>
    </figure>
+   <aside class="research-caveat"><p><strong>The average is not the whole story.</strong> The median paired decode gain is the conservative estimate. The mean gain also reflects the absence of the two slow reference trials in this small, controlled sample. The upstream M5 Max reference is not a measurement on M5 Max in this comparison.</p></aside>
    <details class="research-detail"><summary>Inspect performance measurements <span aria-hidden="true">+</span></summary><div class="detail-body">
     <div class="table-wrap" tabindex="0" role="region" aria-label="Workload comparison"><table><thead><tr>{['Metric','DwarfStar','Korgis','Paired median change'].map(v=><th scope="col">{v}</th>)}</tr></thead><tbody>{impact.map(r=><tr><th scope="row">{r[0]}</th>{r.slice(1).map(v=><td>{v}</td>)}</tr>)}</tbody></table></div>
     <p class="note">Arithmetic means except RSS median. Paired changes use within-pair ratios; latency is estimated native inference, not HTTP or startup.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Individual matched trials"><table><thead><tr>{['Pair','DS4 decode','Korgis decode','DS4 prefill','Korgis prefill','DS4 first token (s)','Korgis first token (s)','DS4 total (s)','Korgis total (s)'].map(v=><th scope="col">{v}</th>)}</tr></thead><tbody>{pairs.map((p,i)=><tr><th scope="row">{i+1}</th>{[...p.map(v=>f(v)),...latency[i].map(v=>f(v/1000))].map(v=><td>{v}</td>)}</tr>)}</tbody></table></div>
    </div></details>
-  </ProjectSection>
-  <ProjectSection id="method" eyebrow="WHAT CHANGED" title={narrative('method')?.heading||'Three targeted changes. No new weights.'} description="One combined research configuration; local mechanism metrics do not add up to the measured end-to-end gain." tone="subtle">
-   <ResearchNarrative section={narrative('method')}/>
+  </section>
+  <section class="research-chapter" aria-labelledby="method">
+   <h2 id="method">{heading('method')}</h2>
+   {narrative('method')?<ResearchNarrative section={narrative('method')}/>:<p>One combined research configuration; local mechanism metrics do not add up to the measured end-to-end gain.</p>}
    <div class="change-stack" data-evidence-snapshot="method">
     <article class="change"><div><p class="kicker">01 / MEMORY</p><h3>Memory follows the workload.</h3><strong class="metric">−50%</strong><p>Cache target during prefill. The original 2 GiB target returns for generation.</p></div><div class="diagram phase" role="img" aria-label="DwarfStar 2 GiB prefill and decode; Korgis 1 GiB prefill and 2 GiB decode"><span></span><span>Prefill</span><span>Decode</span>{[['DwarfStar',2,2],['Korgis',1,2]].map(([label,p,d],i)=><><strong>{label}</strong>{[p,d].map(v=><div class="phase-cell"><i class:list={[i?'candidate':'reference']} style={`height:${Number(v)*50}%`}></i><b>{v} GiB</b></div>)}</>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">94 admitted expert slots in prefill, 701 in decode. Target includes staging; not total RAM. Earlier 64-token screens found a prefill/decode trade-off, not individual P0-1 attribution.</div></details></article>
     <article class="change"><div><p class="kicker">02 / LOOKUP</p><h3>Find resident experts with less work.</h3><strong class="metric">−98.3%</strong><p>Scan entries in the earlier Wave 3B report. An ordered bitmap preserves victim order.</p></div><div class="diagram cells" role="img" aria-label="Conceptual resident scan versus indexed bitmap, not to scale">{['DwarfStar · resident scan','Korgis · ordered bitmap'].map((l,i)=><div><span>{l}</span><div class="cell-grid">{Array.from({length:12},(_,j)=><i class:list={[j===9?'candidate':!i&&j<9?'reference':'unused']}></i>)}</div><span>{i?'Indexed lookup → match':'Scan entries → match'}</span></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Earlier report: approximately 98.3% fewer entries and 81.7% lower scan duration. Throughput was confounded by scheduling regimes. Conceptual diagram, not a measured trace.</div></details></article>
     <article class="change"><div><p class="kicker">03 / SCHEDULING</p><h3>Fewer, explicitly prioritized workers.</h3><strong class="metric">9 → 4</strong><p>Persistent I/O workers with Utility QoS instead of the default nine-worker policy.</p></div><div class="diagram cells" role="img" aria-label="Nine default I/O workers versus four Utility workers">{[['DwarfStar · default QoS',9],['Korgis · Utility QoS',4]].map(([l,n],i)=><div><span>{l}</span><div class="cell-grid workers">{Array.from({length:9},(_,j)=><i class:list={[j<Number(n)?i?'candidate':'reference':'unused']}></i>)}</div><strong>{n} workers</strong></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Wave 8 Utility vs User Initiated median paired decode ratio 1.001747. No individual contribution to combined P0-1 established; QoS is not permanent core affinity.</div></details></article>
    </div>
    <p class="note">DwarfStar upstream documents hardware-specific Metal paths for M3/M5 and M5 Max reference benchmarks; this comparison does not imply exclusive M5 Max optimization. <a href="https://github.com/daniele21/korgis-native/blob/bcead18b6733f7a18f88660a659490a7e6e1738c/docs/upstream/DS4-README.md">Frozen upstream reference ↗</a>. Same GGUF, 512 prompt tokens, chunk 128, allocated context 2048, 256 teacher-forced decode steps, MTP off. Exact bounded canaries passed. <a href={researchNotes}>Research protocols and earlier-wave evidence ↗</a></p>
-  </ProjectSection>
-  <ProjectSection id="findings" eyebrow="WHAT THE EXPERIMENTS REVEALED" title={narrative('cache-explorer')?.heading||'Not every optimization makes inference faster.'}>
+  </section>
+  <section class="research-chapter" aria-labelledby="findings">
+   <h2 id="findings">{heading('cache-explorer')}</h2>
    <ResearchNarrative section={narrative('cache-explorer')}/>
    <article class="finding"><div><p class="kicker">01 / MEMORY TRADE-OFF</p><h3>More cache. Less I/O. Not more speed.</h3><strong class="metric">{signed(cacheRows[3].readDelta,1)}</strong><p>Logical expert reads at 8 GiB vs 2 GiB. Decode was slightly slower; 12 GiB did not reduce reads further.</p></div>
     <figure class="evidence-figure" data-evidence-snapshot="cache-explorer" data-cache-explorer><div class="figure-title"><h3>Expert reads by cache capacity</h3><span>Logical GB / 256 tokens</span></div>
@@ -100,9 +103,10 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
      <h4>Real-weight matrix pools ({matrices} matrices)</h4>{evidence.roofline.map(row=><details class="research-detail"><summary>{row[0]} · {row[1]} × {row[2]} · {row[3]} matrices <span aria-hidden="true">+</span></summary><div class="detail-body table-wrap" tabindex="0" role="region" aria-label={String(row[0])+' logical bandwidth'}><table><thead><tr>{['Distinct matrices','Dispatches','GEMV GB/s','Read GB/s'].map(v=><th scope="col">{v}</th>)}</tr></thead><tbody>{(row[4] as number[][]).map(c=><tr>{c.map((v,i)=><td>{i<2?v:f(v)}</td>)}</tr>)}</tbody></table></div></details>)}
     </div></details>
    </article>
-  </ProjectSection>
-  <ProjectSection id="status" eyebrow="DECISION & REPRODUCIBILITY" title={narrative('reproducibility')?.heading||'Keep the 1 → 2 GiB reference profile.'} description="Four Utility workers, ordered bitmap, chunk 128, original mixed GGUF and original kernels. No further quantization." tone="subtle">
-   <ResearchNarrative section={narrative('reproducibility')}/>
+  </section>
+  <section class="research-chapter" aria-labelledby="status">
+   <h2 id="status">{heading('reproducibility')}</h2>
+   {narrative('reproducibility')?<ResearchNarrative section={narrative('reproducibility')}/>:<p>Four Utility workers, ordered bitmap, chunk 128, original mixed GGUF and original kernels. No further quantization.</p>}
    <div class="decision" data-evidence-snapshot="decision"><div><strong class="metric">1 → 2 GiB</strong><p>Prefill → decode target</p></div><div><h3>Use larger profiles selectively</h3><p>4 GiB: resource candidate. 8 GiB: diagnostic only. 12 GiB: no further read benefit on this fixture.</p></div></div>
    <ProjectEvidenceNote snapshot="evidence-boundary" title="A controlled research result, not a universal speedup." body="Six matched headline pairs; bounded 16-token parity canaries. Wider workload, scheduling root cause and serving integration are still open." evidenced={['Original mixed weights','Measured paired comparisons','Reproducible snapshot']} missing={['Production readiness','General task quality','Physical DRAM saturation']}/>
    <details class="research-detail"><summary>Full experiment record · {totalRuns} full inference runs <span aria-hidden="true">+</span></summary><div class="detail-body">
@@ -112,10 +116,10 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <h4>Archive provenance</h4>{evidence.archives.map(([name,sha,scope])=><p class="archive"><strong>{scope}</strong><br/>{name}<br/><code>{sha}</code></p>)}
     <p><a href={sourceUrl}>Immutable evidence snapshot ↗</a> · <a href={researchNotes}>Engine research and qualification ↗</a> · <a href={base+'/evidence/inference-efficiency/v1/native-evidence.json'}>JSON</a></p><p class="note">Imported from Experiments commit <code>{provenance.commit}</code>. Raw physical archives are operator-owned.</p>
    </div></details>
-  </ProjectSection>
-  <ProjectRelations items={[{stage:'BUILD · INFRASTRUCTURE',title:'Korgis',href:'/korgis',note:'Stable local inference boundary'},{stage:'BUILD · ENGINE',title:'Korgis Native',href:nativePath,note:'Experimental hardware-aware engine'},{stage:'MEASURE · EVIDENCE',title:'Inference Efficiency',current:true,note:'Physical same-checkpoint evidence'}]}/>
- </div>
-  <EntityInsights kind="research" id="inference-efficiency" />
+  </section>
+  </div>
+  <ArticleRelations slot="relations" post={edition} posts={relatedPosts} projectIds={['korgis','korgis-native']}/>
+ </ArticleShell>
 </BaseLayout>
 <script>
  for(const explorer of document.querySelectorAll<HTMLElement>('[data-cache-explorer]')){
@@ -128,27 +132,33 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
  }
 </script>
 <style>
- .research-article-intro{max-width:720px}
- .research-byline{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:1.1rem 0;font-size:.875rem;color:var(--ink-muted)}
- .research-byline a{color:inherit;font-weight:600}
- [data-editorial-article] :global(.project-section-header){max-width:720px}
- [data-editorial-article] :global(.project-hero-copy){max-width:760px}
- [data-editorial-article] :global(.project-section){padding-block:clamp(38px,5vw,68px)}
-
  .inference-case{--reference:#94a3b8;--candidate:var(--accent-blue)}
+ .research-chapter{min-width:0;margin:0 0 42px}
+ .research-chapter:first-child h2{margin-top:0}
+ .research-chapter>h2{scroll-margin-top:calc(var(--header-height) + 24px)}
+ .research-scope{font-size:var(--text-caption);color:var(--ink-muted);margin:10px 0 0!important}
+ .research-caveat{border-left:2px solid var(--border-strong);padding:4px 0 4px 14px;margin:16px 0;color:var(--ink-muted)}
+ .research-caveat p{margin:0;font-size:var(--text-body-sm);line-height:1.6}
+ .inference-case :global(.inference-proof){box-shadow:none}
+ .inference-case :global(.inference-proof p){margin:0}
+ .inference-case :global(.inference-proof .proof-scope){margin-top:14px}
+ .inference-case :global(.evidence-note){width:100%;margin:16px 0;grid-template-columns:1fr;gap:16px;box-shadow:none}
+ .inference-case :global(.evidence-note p){margin:0}
+ .inference-case :global(.evidence-note .evidence-note-title),.inference-case :global(.evidence-note .evidence-note-body){margin-top:8px}
  .inference-case h3{font-family:var(--font-display);font-size:var(--text-h3);color:var(--ink-display);font-weight:800;line-height:1.28}
- .takeaways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}.takeaways article{border-top:2px solid var(--border-strong);padding-top:12px}.takeaways strong{font-family:var(--font-display);color:var(--ink-display)}.takeaways p,.change p,.finding p{color:var(--ink-muted);margin-top:5px;font-size:var(--text-body-sm)}
- .evidence-figure{margin:0;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:clamp(16px,3vw,28px);box-shadow:var(--shadow-md)}
+ .change p,.finding p{color:var(--ink-muted);margin:5px 0 0;font-size:var(--text-body-sm)}
+ .inference-case .evidence-figure{margin:20px 0;min-width:0;background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-lg);padding:clamp(16px,3vw,28px);box-shadow:none}
+ .inference-case .finding .evidence-figure{margin:0}
  .figure-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}.figure-title span,figcaption,.note{font-size:var(--text-caption);color:var(--ink-muted)}figcaption{margin-top:16px;line-height:1.55}.note{margin:14px 0}
  .legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:var(--text-caption);color:var(--ink-muted);margin:16px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;display:inline-block;border-radius:50%}.reference{background:var(--reference)}.candidate{background:var(--candidate)}.unused{background:var(--surface-muted);border:1px solid var(--border-subtle)}.legend .slow{background:var(--status-warn-bg);border:1px dashed var(--status-warn-text);border-radius:2px}
  .trial-chart{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;margin:6px 12px 38px 0}.trial-labels{height:152px;display:grid;grid-template-rows:1fr 1fr;align-items:center;font-size:var(--text-caption);font-weight:600}.trial-axis{position:relative;height:152px;background:var(--surface-subtle);border-bottom:1px solid var(--border-medium)}.slow-zone{position:absolute;height:100%;background:var(--status-warn-bg);opacity:.5}.tick,.threshold{position:absolute;top:0;height:100%;border-left:1px solid var(--border-subtle)}.threshold{border-left:1px dashed var(--status-warn-text)}.tick span{position:absolute;top:calc(100% + 6px);transform:translateX(-50%);font-size:var(--text-caption);color:var(--ink-muted)}.trial-band{position:absolute;left:0;right:0;border-top:1px solid var(--border-medium)}.point{position:absolute;top:0;width:10px;height:10px;border:1px solid var(--surface-card);border-radius:50%}
  .two-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.two-stats>div{display:grid;gap:3px;min-width:0}.two-stats span{font-size:var(--text-caption);color:var(--ink-muted)}.two-stats strong{font-family:var(--font-display);font-size:clamp(1.15rem,2.4vw,1.8rem);color:var(--ink-display);font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.two-stats>div:last-child strong{color:var(--accent-blue-dark)}
  .research-detail{background:var(--surface-card);border:1px solid var(--border-medium);border-radius:var(--radius-md);margin-top:12px;min-width:0}.research-detail>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:12px 16px;cursor:pointer;font-size:var(--text-body-sm);font-weight:700;color:var(--ink-display)}.research-detail>summary::-webkit-details-marker{display:none}.research-detail summary>span{color:var(--accent-blue-dark);font-size:1.25rem}.research-detail[open]>summary>span{transform:rotate(45deg)}.research-detail[open]>summary{border-bottom:1px solid var(--border-subtle)}.detail-body{padding:16px;min-width:0;color:var(--ink-muted);font-size:var(--text-body-sm)}.detail-body p{margin:8px 0}.detail-body h4{font-family:var(--font-display);font-weight:800;margin:20px 0 8px;color:var(--ink-display)}.detail-body a,.note a{color:var(--accent-blue-dark);font-weight:600}.archive,code{overflow-wrap:anywhere}
  .table-wrap{overflow-x:auto;max-width:100%}.table-wrap table{border-collapse:collapse;width:100%;font-size:var(--text-caption);font-variant-numeric:tabular-nums}.table-wrap th,.table-wrap td{border-bottom:1px solid var(--border-subtle);text-align:left;padding:9px 10px;white-space:nowrap}.table-wrap th{color:var(--ink-display)}.table-wrap th:first-child{white-space:normal}
- .change-stack{display:grid;gap:20px}.change,.finding{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 32px;align-items:center;padding:22px 0;border-bottom:1px solid var(--border-subtle)}.change:last-child,.finding:last-child{border:0}.change>.research-detail,.finding>.research-detail{grid-column:1/-1;margin:0}.kicker{color:var(--accent-blue-dark)!important;font-size:var(--text-caption)!important;font-weight:700;letter-spacing:.045em;margin-bottom:8px!important}.metric{display:block;color:var(--accent-blue-dark);font-family:var(--font-display);font-size:clamp(1.9rem,4vw,2.9rem);font-weight:800;letter-spacing:-.04em;margin-top:10px}
+ .change-stack{display:grid;gap:12px}.change,.finding{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 32px;align-items:center;padding:22px 0;border-bottom:1px solid var(--border-subtle)}.change:last-child,.finding:last-child{border:0}.change>.research-detail,.finding>.research-detail{grid-column:1/-1;margin:0}.kicker{color:var(--accent-blue-dark)!important;font-size:var(--text-caption)!important;font-weight:700;letter-spacing:.045em;margin-bottom:8px!important}.metric{display:block;color:var(--accent-blue-dark);font-family:var(--font-display);font-size:clamp(1.9rem,4vw,2.9rem);font-weight:800;letter-spacing:-.04em;margin-top:10px}
  .diagram{border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:clamp(14px,2.8vw,24px);font-size:var(--text-caption);color:var(--ink-muted);min-width:0}.phase{display:grid;grid-template-columns:minmax(76px,.75fr) repeat(2,minmax(0,1fr));gap:8px;align-items:center}.phase>span{text-align:center}.phase strong{color:var(--ink-display)}.phase-cell{height:48px;display:grid;place-items:center;position:relative;isolation:isolate;border-radius:6px;border:1px solid var(--border-subtle);background:var(--surface-muted);overflow:hidden}.phase-cell i{position:absolute;bottom:0;width:100%;z-index:-1;opacity:.35}.phase-cell b{color:var(--ink-display)}.cells{display:grid;gap:16px}.cells>div{display:grid;gap:6px}.cell-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.cell-grid.workers{grid-template-columns:repeat(9,minmax(0,1fr))}.cell-grid i{height:24px;border-radius:3px}
  .finding{align-items:start}.cache-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0}.cache-column{min-height:44px;background:transparent;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--ink-muted);font:inherit;font-size:var(--text-caption);display:grid;grid-template-rows:auto 100px auto;align-items:end;justify-items:center;gap:5px;cursor:pointer;padding:6px 2px;min-width:0}.cache-column.active{background:var(--surface-blue-subtle);border-color:var(--border-strong);color:var(--ink-display)}.column-track{display:flex;align-items:flex-end;width:62%;max-width:40px;height:100px;border-bottom:1px solid var(--border-medium)}.column-track i{display:block;width:100%;background:var(--reference);border-radius:4px 4px 0 0}.active .column-track i{background:var(--accent-blue)}.cache-readout{border-top:1px solid var(--border-subtle);padding-top:12px}.cache-readout[hidden]{display:none}.cache-readout p{font-size:var(--text-body-sm);font-weight:600;margin-top:10px}.gpu-bar{height:30px;background:var(--reference);border-radius:5px;overflow:hidden;margin:20px 0 12px}.gpu-bar i{display:block;height:100%;background:var(--accent-blue)}.read-rates{border-top:1px solid var(--border-subtle);padding-top:16px;margin-top:16px}.kernel-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}.kernel-track{height:10px;background:var(--surface-muted);border-radius:4px;overflow:hidden}.kernel-track i{display:block;height:100%;background:var(--accent-blue)}.kernel-row strong{font-size:var(--text-caption);white-space:nowrap}
- .decision{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:24px;margin-bottom:20px}.decision p{color:var(--ink-muted)}
- @media(max-width:768px){.takeaways,.change,.finding,.decision{grid-template-columns:1fr;gap:12px}.trial-chart{grid-template-columns:76px minmax(0,1fr);gap:6px}.change,.finding{padding:14px 0}.kernel-row{grid-template-columns:minmax(0,1fr) auto}.kernel-track{grid-column:1;grid-row:2}.kernel-row strong{grid-column:2;grid-row:2}}
+ .decision{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:24px;margin-bottom:20px}.decision p{color:var(--ink-muted);margin:0}
+ @media(max-width:768px){.change,.finding,.decision{grid-template-columns:1fr;gap:12px}.trial-chart{grid-template-columns:76px minmax(0,1fr);gap:6px}.change,.finding{padding:14px 0}.kernel-row{grid-template-columns:minmax(0,1fr) auto}.kernel-track{grid-column:1;grid-row:2}.kernel-row strong{grid-column:2;grid-row:2}}
  @media(max-width:400px){.cache-column strong{font-size:var(--text-caption);line-height:1.2}.trial-chart{grid-template-columns:70px minmax(0,1fr)}.two-stats{gap:8px}.detail-body{padding:12px}.phase{gap:5px}}
 </style>

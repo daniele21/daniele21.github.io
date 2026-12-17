@@ -177,7 +177,6 @@
       "/harnex",
       "/korgis",
       "/korgis/native",
-      "/research/inference-efficiency",
       "/local-asr-server",
       "/decisio",
       "/closedroom",
@@ -241,6 +240,7 @@
     "distribution": "Canonical share URL, build-generated social cards and RSS; no external tracking.",
     "shortNotes": "Short note does not show reading progress or reading-time label; controls remain available for accessibility.",
     "homeShowcase": "Latest from the Lab: one feed after hero; measured evidence fallback until approved entries exist",
-    "researchEdition": "Canonical research route; Notion owns narrative, repository owns typed evidence; local private preview and explicit approval"
+    "researchEdition": "Canonical research route with the common ArticleShell (also for the existing evidence fallback); Notion owns narrative, repository owns typed evidence; local private preview and explicit approval",
+    "researchRoutes": ["/research/inference-efficiency"]
   }
 }

@@ -29,18 +29,17 @@ try{
    assert.equal(await page.locator('h1').count(),1);
    assert.equal(await page.locator('main details[open]').count(),0);
    if(route.startsWith('research')){
+    assert.equal(await page.locator('[data-reader][data-content-type="Research update"]').count(),1);
+    assert.equal(await page.locator('[data-product-subheader]').count(),0);
     if(width<=640){
-     await page.locator('[data-product-subheader][data-section-ready]').waitFor();
-     assert.equal(await page.locator('.inference-research-navigation').isVisible(),false);
-     assert.equal(await page.locator('.subheader-nav').isVisible(),false);
-     const dimensions=await page.evaluate(()=>({header:document.querySelector('[data-product-subheader]').getBoundingClientRect().height,title:document.querySelector('h1').getBoundingClientRect().top}));
-     assert.ok(dimensions.header<=49&&dimensions.title<=260,'Article content must start in first third of phone viewport: '+JSON.stringify(dimensions));
-     const toggle=page.locator('[data-section-menu]');
-     await toggle.click();
-     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-     assert.ok(await page.locator('.subheader-nav a[href="#evidence"]').isVisible());
-     await page.keyboard.press('Escape');
-     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+     const toc=page.locator('.preview-toc-mobile');
+     await toc.locator('summary').click();
+     assert.equal(await toc.getAttribute('open'),'');
+     await toc.getByRole('link',{name:/narrower observed speed range/i}).click();
+     assert.equal(await toc.getAttribute('open'),null);
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+     const titleTop=await page.locator('h1').evaluate(el=>el.getBoundingClientRect().top);
+     assert.ok(titleTop<=260,'Article content must start in first third of phone viewport');
     }
     assert.match(await page.locator('.proof-value').innerText(),/20\.09/);
     assert.equal(await page.locator('.point').count(),12);

@@ -2,14 +2,15 @@
 import {base,projectLinks,researchLinks,rankRelated,type Insight} from '../../lib/insights';
 import EvidenceThumbnail from './EvidenceThumbnail.astro';
 import InsightList from './InsightList.astro';
-interface Props {post:Insight;posts:Insight[]}
-const {post,posts}=Astro.props;
-const related=rankRelated(posts,post);
-const projects=post.data.relatedProjects.slice(0,2).map(id=>projectLinks[id]);
-const research=post.data.relatedResearch.map(id=>researchLinks[id]);
+interface Props {post?:Insight;posts:Insight[];projectIds?: (keyof typeof projectLinks)[]}
+const {post,posts,projectIds=[]}=Astro.props;
+const related=post?rankRelated(posts,post):posts.slice(0,3);
+const projects=(post?.data.relatedProjects??projectIds).slice(0,2).map(id=>projectLinks[id]);
+const researchIds=(post?.data.relatedResearch??[]).filter(id=>id!==post?.data.canonicalResearch);
+const research=researchIds.map(id=>researchLinks[id]);
 ---
 <footer class="preview-related">
- {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{post.data.relatedResearch.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
+ {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{researchIds.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
  {projects.length>0&&<section><h2>Related projects</h2>{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} ↗</strong></a>)}</section>}
  {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">Continue reading</h2><InsightList posts={related} context="related"/></section>}
 </footer>

@@ -78,15 +78,23 @@ try {
       assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
       await section.screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
       await researchLink.click();await page.waitForURL('**/research/inference-efficiency/');
-      assert.equal(await page.locator('[data-editorial-article]').count(),1);
+      assert.equal(await page.locator('[data-editorial-article][data-reader]').count(),1);
+      assert.equal(await page.locator('.preview-article-header h1').count(),1);
+      assert.equal(await page.locator('[data-product-subheader]').count(),0);
+      assert.equal(await page.locator('.project-hero').count(),0);
+      assert.ok(await page.locator('.preview-article-header').evaluate(el=>el.getBoundingClientRect().width<=721),'Shared reading width');
+      assert.equal(await page.locator('[data-update-relation="research"][href$="/research/inference-efficiency/"]').count(),0,'No self-related link');
+      await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       assert.equal(await page.locator('[data-evidence-block]').count(),5);
       assert.equal(await page.locator('.point').count(),12);
       await page.locator('[data-cache-button="4"]').click();
       assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');
       assert.match(await page.locator('[data-cache-readout="4"]').innerText(),/Same read count as 8 GiB/);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow');
-      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.screenshot({path:dir+'/research-article-'+width+'-'+theme+'.png',fullPage:true});
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.screenshot({path:dir+'/research-article-top-'+width+'-'+theme+'.png'});
       await page.close();
     }
   }

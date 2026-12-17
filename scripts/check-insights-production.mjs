@@ -59,6 +59,8 @@ try{
   for(const html of [canonical,archive,home,rss])assert.ok(!html.includes('CI private draft must never leak'));
   assert.match(canonical,/CI canonical research edition/);assert.match(canonical,/CI editorial narrative override/);assert.match(canonical,/BlogPosting/);assert.match(canonical,/data-cache-explorer/);assert.match(canonical,/native-evidence.json/);
   assert.equal((canonical.match(/data-evidence-block=/g)||[]).length,5);
+  assert.ok(canonical.includes('data-reader')&&canonical.includes('data-copy-update-link')&&canonical.includes('class="preview-article-header"'));
+  assert.ok(!canonical.includes('data-product-subheader'),'Canonical research uses the shared article reader');
   assert.ok(archive.includes(prefix+'/research/inference-efficiency/'));
   assert.ok(rss.includes('<link>https://daniele21.github.io/research/inference-efficiency/</link>'));
   await assert.rejects(access('dist/updates/inference-efficiency/index.html'));await assert.rejects(access('dist/updates-preview/inference-efficiency/index.html'));

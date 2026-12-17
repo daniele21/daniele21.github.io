@@ -2,9 +2,9 @@
 import {render} from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import ArticleRelations from '../components/insights/ArticleRelations.astro';
-import {archiveHref,formatDate,readMinutes,base,projectLinks,researchLinks,type Insight} from '../lib/insights';
+import {readMinutes,base,projectLinks,researchLinks,type Insight} from '../lib/insights';
 import {articleSchema,breadcrumbs,blogId,url} from '../lib/seo.mjs';
-import '../styles/insights-preview.css';
+import ArticleShell from './ArticleShell.astro';
 interface Props {post:Insight;posts:Insight[]}
 const {post,posts}=Astro.props;
 const d=post.data;
@@ -16,18 +16,8 @@ const ogImage=url(ogPath);
 const schema=d.demo?undefined:[articleSchema(d,{image:url('/og/updates/'+d.slug+'.png'),projects:d.relatedProjects.map(id=>projectLinks[id]),research:d.relatedResearch.map(id=>researchLinks[id])}),{'@context':'https://schema.org','@type':'Blog','@id':blogId,name:'Updates',url:url('/updates/')},breadcrumbs([['Home','/'],['Updates','/updates/'],[d.title,canonical]])];
 ---
 <BaseLayout title={d.title+' — Daniele Moltisanti'} description={d.description} lang={d.language} ogType={d.demo?'website':'article'} canonical={d.demo?undefined:canonical} ogImage={ogImage} ogImageAlt={d.title+' — Updates'} ogImageWidth={1200} ogImageHeight={630} articlePublished={!d.demo?d.publishedAt?.toISOString():undefined} articleModified={!d.demo?(d.updatedAt||d.publishedAt)?.toISOString():undefined} articleSection={!d.demo?d.category:undefined} articleTags={!d.demo?d.tags:[]} jsonLd={schema} noindex={d.demo}>
- <div class="preview-progress" data-reading-progress hidden aria-hidden="true"><div></div></div>
- <article class="preview-article preview-shell" data-reader data-content-type={d.contentType}>
-  <header class="preview-article-header">
-   <a class="preview-back" href={archiveHref(d.demo)}>← All updates</a>
-   <p class="preview-meta">{d.category}{d.contentType!=='Article'?' · '+d.contentType:''}{d.demo?' · Design preview':''}</p><h1>{d.title}</h1><p class="preview-deck">{d.description}</p>
-   <div class="preview-byline"><div><a class="editorial-author" rel="author" href={base+'/about/'}><strong>Daniele Moltisanti</strong></a><p class="preview-meta">{d.publishedAt&&<time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt,d.language)}</time>}{d.contentType!=='Short note'?' · '+readMinutes(post.body)+' min read':''}</p></div><div class="preview-reader-actions"><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label="Reading text size">Aa</summary><div class="preview-size-menu" role="group" aria-label="Text size"><button type="button" data-size="-1" aria-label="Decrease text size">A−</button><button type="button" data-size="0" aria-label="Reset text size">Aa</button><button type="button" data-size="1" aria-label="Increase text size">A+</button></div></details><button type="button" class="preview-copy-link" data-copy-update-link hidden>{d.language==='it'?'Copia link':'Copy link'}</button><span class="sr-only" role="status" data-copy-update-status></span></div></div>
-   {d.summary&&<aside class="preview-summary"><p class="preview-meta">{d.language==='it'?'In breve':'In brief'}</p><p>{d.summary}</p></aside>}
-  </header>
-  <div class="preview-reading-grid">
-   {toc.length>=3&&<aside class="preview-toc"><nav aria-label="On this page" class="preview-toc-desktop"><p class="preview-meta">ON THIS PAGE</p>{toc.map(s=><a href={'#'+s.slug}>{s.text}</a>)}</nav><details class="preview-toc-mobile"><summary>On this page</summary><nav aria-label="Article sections">{toc.map(s=><a href={'#'+s.slug}>{s.text}</a>)}</nav></details></aside>}
-   <div class="preview-prose"><div class="editorial-markdown" data-reading-body><Content/></div><ArticleRelations post={post} posts={posts}/>{d.demo&&<p class="preview-demo-note">Design fixture. Not an approved publication.</p>}</div>
-  </div>
- </article>
+ <ArticleShell title={d.title} description={d.description} category={d.category} contentType={d.contentType} language={d.language} demo={d.demo} localPreview={d.localPreview} publishedAt={d.publishedAt} readingMinutes={readMinutes(post.body)} summary={d.summary} toc={toc}>
+  <Content/>
+  <ArticleRelations slot="relations" post={post} posts={posts}/>
+ </ArticleShell>
 </BaseLayout>
-<script>import '../scripts/insights-preview-reader';</script>

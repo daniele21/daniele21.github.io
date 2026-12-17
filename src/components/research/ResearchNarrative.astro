@@ -4,6 +4,5 @@ const {section}=Astro.props;
 ---
 {section&&<div class="research-editorial-narrative" data-evidence-block={section.id}>{section.paragraphs.map(p=><p>{p}</p>)}</div>}
 <style>
-.research-editorial-narrative{max-width:720px;font-size:clamp(1rem,1.3vw,1.125rem);line-height:1.75;color:var(--ink);display:grid;gap:.8rem}
-.research-editorial-narrative p{margin:0;white-space:pre-line}
+.research-editorial-narrative p{margin:0 0 1.2em;white-space:pre-line}
 </style>
