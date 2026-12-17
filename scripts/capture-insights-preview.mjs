@@ -12,7 +12,7 @@ try {
       await page.goto(root+'/updates-preview/?theme='+theme);
       await page.locator('[data-preview-filters]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),5);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),9);
       assert.equal(await page.getByRole('heading',{name:'The future of AI is personal.',exact:true}).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Archive must not overflow');
       assert.ok(await page.locator('[data-preview-entry]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight*0.65),'First article should be visible early');
@@ -29,7 +29,7 @@ try {
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/updates/?theme='+theme);
       assert.equal(await page.getByRole('heading',{name:'Updates',level:1,exact:true}).count(),1);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),5);
+      assert.equal(await page.locator('[data-preview-entry]:visible').count(),9);
       await page.goto(root+'/updates-preview/the-future-of-ai-is-personal/?theme='+theme);
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
@@ -96,6 +96,30 @@ try {
       await page.screenshot({path:dir+'/research-article-'+width+'-'+theme+'.png',fullPage:true});
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.screenshot({path:dir+'/research-article-top-'+width+'-'+theme+'.png'});
+      // The four new canonical research editions keep the same reader and
+      // interactive evidence while allowing the workbench more horizontal room.
+      if([320,768,1440].includes(width)){
+        for(const [slug,selector] of [
+          ['image-generation','[data-image-evidence]'],
+          ['model-capability','[data-mcb-takeaway]'],
+          ['privacy-anonymization','[data-rg-summary]'],
+          ['decision-benchmarks','[data-jev-summary]']
+        ]){
+          await page.goto(root+'/updates-preview/?theme='+theme);
+          const link=page.locator('[data-update-link="'+slug+'"]');
+          assert.equal(await link.getAttribute('href'),'/research/'+slug+'/');
+          await link.click();await page.waitForURL('**/research/'+slug+'/');
+          await page.locator('[data-reader-controls]').waitFor({state:'visible'});
+          assert.equal(await page.locator('[data-editorial-article][data-reader]').count(),1);
+          assert.equal(await page.locator('.preview-article-header h1').count(),1);
+          assert.equal(await page.locator('[data-evidence-block]').count(),4);
+          assert.ok(await page.locator(selector).count()>=1,'Original evidence workbench present: '+slug);
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow: '+slug+' '+width);
+          await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
+          await page.locator('#results').evaluate(el=>el.scrollIntoView({block:'start'}));
+          await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-evidence.png'});
+        }
+      }
       await page.close();
     }
   }

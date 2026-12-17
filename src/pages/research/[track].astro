@@ -46,9 +46,9 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     <h2 id="overview">{heading('overview')}</h2>
     {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>{entry.intro}</p>}
    </section>
-   <section id="results" class="research-results" aria-labelledby="results-chapter">
+   <section class="research-results" aria-labelledby="results">
     <div class="research-narrative">
-     <h2 id="results-chapter">{heading('results')}</h2>
+     <h2 id="results">{heading('results')}</h2>
      {narrative('results')&&<ResearchNarrative section={narrative('results')}/>}
     </div>
     {cohort && <div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
