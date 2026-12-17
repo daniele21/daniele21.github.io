@@ -31,6 +31,12 @@ jobs:
           ASTRO_BASE: /pr-preview/${{ github.event.number }}/
       - uses: actions/upload-artifact@v4
         with:
+          name: research-evidence-previews
+          path: dist/editorial-previews/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
           name: pr-preview-build
           path: dist/
           include-hidden-files: true
