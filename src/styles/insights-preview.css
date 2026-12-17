@@ -150,3 +150,7 @@
 .preview-copy-link:hover,.preview-copy-link:focus-visible{background:var(--surface-blue-subtle)}
 .preview-copy-link[hidden]{display:none}
 @media(max-width:640px){.preview-list-compact .preview-description{-webkit-line-clamp:3}.preview-reader-actions{gap:4px}}
+
+/* Evidence workbenches need more room than prose, while keeping readable line lengths. */
+.preview-reading-grid--wide-evidence{grid-template-columns:minmax(135px,180px) minmax(0,1fr);max-width:1120px;margin-inline:auto}
+@media(max-width:1050px){.preview-reading-grid--wide-evidence{max-width:1120px}}

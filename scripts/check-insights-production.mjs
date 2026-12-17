@@ -8,6 +8,12 @@ const fixtures=[
  {slug:'ci-project-update',title:'CI project update',type:'Project update',category:'Engineering',projects:['harnex'],research:[],body:'A temporary project update.'},
  {slug:'ci-short-note',title:'CI short note',type:'Short note',category:'Strategy',projects:[],research:[],body:'A temporary short note.'}
 ];
+const additionalTracks=[
+ ['image-generation','data-image-evidence'],
+ ['model-capability','data-mcb-takeaway'],
+ ['privacy-anonymization','data-rg-summary'],
+ ['decision-benchmarks','data-jev-summary']
+];
 const paths=[];
 try{
  for(const f of fixtures){
@@ -21,6 +27,13 @@ try{
  const canonicalMeta={title:'CI canonical research edition',slug:'inference-efficiency',description:'Build-only canonical research integration',category:'Research',contentType:'Research update',language:'en',publishedAt:'2020-01-01',draft:false,demo:false,relatedProjects:['korgis'],relatedResearch:['inference-efficiency'],canonicalResearch:'inference-efficiency',researchSections};
  await writeFile(canonicalFile,'---\n'+Object.entries(canonicalMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nCI editorial narrative override.\n',{flag:'wx'});
  paths.push(canonicalFile);
+ for(const [slug] of additionalTracks){
+  const filename='src/content/insights/ci-canonical-'+slug+'.md';
+  const researchSections=['overview','results','implications','boundary'].map(id=>({id,heading:'CI '+id,paragraphs:['CI public narrative for '+slug]}));
+  const meta={...canonicalMeta,slug,title:'CI canonical '+slug,canonicalResearch:slug,relatedProjects:[],relatedResearch:[slug],researchSections};
+  await writeFile(filename,'---\n'+Object.entries(meta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nCI research fixture.\n',{flag:'wx'});
+  paths.push(filename);
+ }
  const localFile='src/content/insights/local-preview/ci-private-research.md';
  await mkdir('src/content/insights/local-preview',{recursive:true});
  const privateMeta={...canonicalMeta,title:'CI private draft must never leak',draft:true,demo:true,localPreview:true};
@@ -65,6 +78,18 @@ try{
   assert.ok(rss.includes('<link>https://daniele21.github.io/research/inference-efficiency/</link>'));
   await assert.rejects(access('dist/updates/inference-efficiency/index.html'));await assert.rejects(access('dist/updates-preview/inference-efficiency/index.html'));
   await access('dist/og/updates/inference-efficiency.png');
+  for(const [slug,evidenceMarker] of additionalTracks){
+   const html=await readFile('dist/research/'+slug+'/index.html','utf8');
+   assert.ok(html.includes('CI canonical '+slug));assert.ok(html.includes('CI public narrative for '+slug));
+   assert.ok(html.includes('BlogPosting')&&html.includes('data-reader')&&html.includes(evidenceMarker),'Research retains interactive evidence and shared article reader: '+slug);
+   assert.equal((html.match(/data-evidence-block=/g)||[]).length,4);
+   assert.ok(html.includes('https://daniele21.github.io/research/'+slug+'/'));
+   assert.ok(archive.includes(prefix+'/research/'+slug+'/'));
+   assert.ok(rss.includes('<link>https://daniele21.github.io/research/'+slug+'/</link>'));
+   await assert.rejects(access('dist/updates/'+slug+'/index.html'));
+   await assert.rejects(access('dist/updates-preview/'+slug+'/index.html'));
+   await access('dist/og/updates/'+slug+'.png');
+  }
   const sitemap=await readFile('dist/sitemap-0.xml','utf8').catch(()=> '');
   if(!base){assert.ok(sitemap.includes('/updates/ci-approved-article/'));assert.ok(!sitemap.includes('/updates-preview/'));assert.ok(!sitemap.includes('/insights/'));assert.ok(sitemap.includes('/research/inference-efficiency/'));assert.ok(!sitemap.includes('/updates/inference-efficiency/'))}else assert.ok(!sitemap.includes('/dev/'));
  }

@@ -9,7 +9,15 @@ export const researchVisuals={
   {id:'reproducibility',caption:'Evidence preview: reproducibility — Reference profile and evidence boundary',parts:['decision','evidence-boundary']}
  ]
 };
-export const researchEditorialTargets=Object.fromEntries(Object.entries(researchVisuals).map(([target,items])=>[target,items.map(item=>item.id)]));
+// The narrative slot registry is independent of the verified screenshot registry.
+const standardSections=['overview','results','implications','boundary'];
+export const researchEditorialTargets={
+ ...Object.fromEntries(Object.entries(researchVisuals).map(([target,items])=>[target,items.map(item=>item.id)])),
+ 'image-generation':[...standardSections],
+ 'model-capability':[...standardSections],
+ 'privacy-anonymization':[...standardSections],
+ 'decision-benchmarks':[...standardSections]
+};
 const blockText=xs=>(xs||[]).map(x=>x.plain_text??x.text?.content??'').join('').trim();
 
 export function validResearchSections(target,sections){
@@ -28,7 +36,7 @@ export function parseResearchDocument(blocks,target){
  const sections=[],slots=[];let current,previousMarker;
  for(const block of blocks){
   if(block.type==='image'){
-   const visual=previousMarker&&researchVisuals[target].find(item=>item.id===previousMarker.id);
+   const visual=previousMarker&&researchVisuals[target]?.find(item=>item.id===previousMarker.id);
    if(block.has_children||!visual||previousMarker.previewId||blockText(block.image?.caption)!==visual.caption||!['file','external'].includes(block.image?.type))throw Error('Only one registered evidence preview image is allowed immediately after its matching marker');
    previousMarker.previewId=block.id||true;previousMarker=undefined;continue;
   }

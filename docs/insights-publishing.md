@@ -20,9 +20,9 @@ npm run dev
 
 With the default Astro base and port, open:
 
-- [Updates preview archive](http://localhost:4321/updates-preview/) — local previews and tracked design-review fixtures, including the canonical research card.
+- [Updates preview archive](http://localhost:4321/updates-preview/) — local previews and tracked design-review fixtures, including the canonical research cards.
 - `http://localhost:4321/updates-preview/<slug>/` — an ordinary article's preview.
-- [Inference Efficiency](http://localhost:4321/research/inference-efficiency/) — the integrated research edition, in the same ArticleShell as published articles.
+- [Inference Efficiency](http://localhost:4321/research/inference-efficiency/) — the first integrated research edition, in the same ArticleShell as published articles. The four additional routes are listed below.
 - [Public Updates archive](http://localhost:4321/updates/) — the currently approved, published website content, NOT the draft archive.
 
 Edit any number of articles in Notion, rerun `npm run updates:sync-all`, then reload the relevant local page if necessary. A dev server can stay running; restart it if the content collection has not picked up a new or changed file. No rebuild or Git commit is necessary just to preview copy changes.
@@ -175,7 +175,7 @@ Open [the local research article](http://localhost:4321/research/inference-effic
 
 ### Visual editorial workflow (website → Notion)
 
-The evidence registry in `src/lib/research-editorial.mjs` defines each allowed marker, its readable image caption and the real research component(s) captured via `data-evidence-snapshot`. The current pilot produces five PNGs, including both cache and GPU charts in one preview, and both reference decision and evidence boundary in another. Cache preview selects 8 GiB; the blog keeps all capacity controls.
+The narrative registry in `src/lib/research-editorial.mjs` defines each allowed marker. Its separate visual registry defines readable image captions and the real research component(s) captured via `data-evidence-snapshot` for inference efficiency. The current pilot produces five PNGs, including both cache and GPU charts in one preview, and both reference decision and evidence boundary in another. Cache preview selects 8 GiB; the blog keeps all capacity controls.
 
 The PR preview workflow captures screenshots **from the static build**, not private Notion drafts; files and a SHA-256 manifest are generated under `dist/editorial-previews/inference-efficiency/`. The manifest identifies the source commit and hashes the actual public benchmark file. These are review assets, not a second dataset and not new blog illustrations. They are only deployed in the isolated PR preview. Notion receives actual uploaded copies, not fragile links to a PR deployment.
 
@@ -261,3 +261,25 @@ Implementation references:
 - [Editorial content model](../src/lib/insights-model.mjs) and [research evidence contract](../src/lib/research-editorial.mjs)
 - [Evidence capture](../scripts/capture-research-previews.mjs) and [Notion image synchronization](../scripts/sync-research-previews.mjs)
 - [Publishing regression tests](../tests/insights-publishing.test.mjs)
+
+## Four additional canonical research editions
+
+The following pages share the article reader, archive link and approval workflow with inference efficiency. Their existing interactive evidence workbenches stay on the canonical research URL.
+
+| Canonical research / Slug | Notion |
+| --- | --- |
+| `image-generation` | Website Articles |
+| `model-capability` | Website Articles |
+| `privacy-anonymization` | Website Articles |
+| `decision-benchmarks` | Website Articles |
+
+For these four targets, use a plain heading, one or more plain paragraphs and the exact marker, once per section, in this order:
+
+- Evidence block: overview
+- Evidence block: results
+- Evidence block: implications
+- Evidence block: boundary
+
+The results chapter embeds the existing evidence explorer (and the matched model frontier when applicable); the other slots own the surrounding editorial narrative. These four are narrative-only in Notion for now. Screenshot registration, capture and upload remain deliberately limited to inference efficiency; the external and local evidence sources need their own verified capture contracts. Do not insert image blocks in these four editions yet: the importer rejects them rather than allowing unverified media. This does not remove any visual evidence from the website.
+
+The PR design preview uses four independent public-source fixtures (not the Notion drafts). To review actual Notion text, run the private batch preview command locally with the configured integration. Drafts are excluded from public builds, archives, RSS and search; approved editions appear in Updates and link to their existing research URLs, not a second /updates/<slug>/ page. No content should be promoted to tracked Markdown without the usual explicit approval and publication date.

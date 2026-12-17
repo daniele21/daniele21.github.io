@@ -170,3 +170,36 @@ test('Notion API client retries rate limits and uses the data-source query POST 
  assert.equal(requests[1].options.method,'POST');assert.deepEqual(JSON.parse(requests[1].options.body),{page_size:100});
  assert.equal(requests[1].options.headers['Notion-Version'],'2025-09-03');
 });
+
+test('all four additional canonical tracks have independent narrative slots and reject unsupported images',()=>{
+ for(const slug of ['image-generation','model-capability','privacy-anonymization','decision-benchmarks']){
+  const record={...p,properties:{...p.properties,Slug:prop(slug),'Content type':sel('Research update'),'Related research':prop(slug),'Canonical research':prop(slug)}};
+  assert.equal(metadata(record,'abc').canonicalResearch,slug);
+  assert.deepEqual(researchEditorialTargets[slug],['overview','results','implications','boundary']);
+  const blocks=researchEditorialTargets[slug].flatMap((id,i)=>[testBlock('heading_2','Heading '+id,i*3+1),testBlock('paragraph','Public narrative',i*3+2),testBlock('paragraph','Evidence block: '+id,i*3+3)]);
+  const sections=parseResearchBlocks(blocks,slug);
+  assert.equal(sections.length,4);
+  assert.ok(validResearchEdition({...metadata(record,'abc'),researchSections:sections}));
+  assert.ok(!researchMarkdown(sections).includes('Evidence block:'));
+  assert.throws(()=>parseResearchBlocks(blocks.slice(0,-1),slug),/allowlisted order/);
+  assert.throws(()=>parseResearchBlocks([...blocks.slice(3),...blocks.slice(0,3)],slug),/allowlisted order/);
+  assert.throws(()=>parseResearchBlocks([...blocks,...blocks.slice(0,3)],slug),/allowlisted order/);
+  assert.throws(()=>parseResearchBlocks([...blocks.slice(0,3),previewBlock(visuals[0],99),...blocks.slice(3)],slug),/registered evidence preview/);
+  assert.throws(()=>parseResearchBlocks(baseBlocks,slug),/allowlisted order/);
+ }
+});
+test('batch preview imports all canonical research tracks without publishing them',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'updates-all-research-'));
+ try{
+  const slugs=['image-generation','model-capability','privacy-anonymization','decision-benchmarks'];
+  const pages=slugs.map((slug,i)=>batchPage(slug,i+1,'Draft',{'Content type':sel('Research update'),'Related research':prop(slug),'Canonical research':prop(slug)}));
+  const bodies=new Map(pages.map((page,i)=>[page.id,researchEditorialTargets[slugs[i]].flatMap((id,j)=>[testBlock('heading_2','Heading '+id,j*3+1),testBlock('paragraph','Narrative for '+slugs[i],j*3+2),testBlock('paragraph','Evidence block: '+id,j*3+3)])]));
+  const result=await syncAllPreviews({api:batchApi(pages,bodies),source:batchSource,root});
+  assert.equal(result.counts.created,4);assert.equal(result.counts.failed,0);
+  for(const slug of slugs){
+   const file=await readFile(join(root,'src/content/insights/local-preview',slug+'.md'),'utf8');
+   assert.match(file,/localPreview: true/);assert.match(file,/researchSections:/);assert.ok(!file.includes('Evidence block:'));
+   await assert.rejects(access(join(root,'src/content/insights',slug+'.md')),{code:'ENOENT'});
+  }
+ }finally{await rm(root,{recursive:true,force:true})}
+});
