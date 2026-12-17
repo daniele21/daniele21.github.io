@@ -1,4 +1,6 @@
 ---
+import PrivacyEvidenceHighlight from '../../components/research/PrivacyEvidenceHighlight.astro';
+import {privacyDataset,privacyEvidencePath,privacySourceUrl,privacySourceRef} from '../../lib/privacy-evidence.mjs';
 import McbFrontier from '../../components/research/McbFrontier.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
@@ -19,6 +21,8 @@ const {entry}=Astro.props;
 const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id);
 if(!track)throw new Error('Missing research track '+entry.id);
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const privacyPilot=entry.slug==='privacy-anonymization';
+const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:track;
 const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):null;
 const canonical=url('/research/'+entry.slug+'/');
 const edition=await researchEdition(entry.slug);
@@ -40,7 +44,8 @@ if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' — Daniele Moltisanti':entry.title+' — Research'} description={data?.description||entry.intro} jsonLd={schema}>
- <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence>
+ <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={privacyPilot}>
+  <Fragment slot="lead-evidence">{privacyPilot&&<PrivacyEvidenceHighlight/>}</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
@@ -53,10 +58,13 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     </div>
     {cohort && <div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort.cases}</strong><span>Cases per matched model</span></div></div>}
     {entry.id === "model-capability" && <McbFrontier/>}
-    <div class="research-detail-surface" data-evidence-surface="detail">
+    {privacyPilot?<details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
+     <summary id="results-title"><span><strong>Explore the full benchmark</strong><small>Datasets, model results, failure rates and run provenance</small></span><span class="research-workbench-icon" aria-hidden="true"></span></summary>
+     <div class="research-detail-surface"><ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true} initialRedactguardDataset={privacyDataset} redactguardSourceRef={privacySourceRef}/></div>
+    </details>:<div class="research-detail-surface" data-evidence-surface="detail">
      <h3 id="results-title">{entry.id === "model-capability" ? "Detailed measurements" : entry.id === "image-generation" ? "Visual evidence" : "Results explorer"}</h3>
-     <ExperimentResultsExplorer tracks={[track]} standalone={true}/>
-    </div>
+     <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true}/>
+    </div>}
    </section>
    <section class="research-narrative" aria-labelledby="implication-title" data-evidence-surface="interpretation">
     <h2 id="implication-title">{heading('implications')}</h2>
@@ -67,7 +75,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     {narrative('boundary')?<ResearchNarrative section={narrative('boundary')}/>:<p>{entry.boundary}</p>}
    </section>
    <footer class="research-footer"><a href={base+'/research/'}>← All research</a><a href={base+'/research/'+next.slug+'/'}>Next: {next.title} →</a></footer>
-   <ResearchNavigation current={entry.id}/>
+   {!privacyPilot&&<ResearchNavigation current={entry.id}/>}
   </div>
   <ArticleRelations slot="relations" post={edition} posts={relatedPosts}/>
  </ArticleShell>
@@ -90,4 +98,14 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 .research-footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading);font-size:var(--text-body);text-decoration:none}
 .research-footer a:hover{text-decoration:underline}
 @media(max-width:640px){.research-statline{padding:12px;gap:8px}.research-statline>div{padding-right:5px}.research-results{gap:14px}.research-detail-surface{padding:10px}}
+.research-workbench{border:1px solid var(--section-divider);border-radius:var(--radius-lg);min-width:0;background:var(--section-band-secondary);scroll-margin-top:calc(var(--header-height) + 20px)}
+.research-workbench>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:16px 18px;color:var(--ink-display)}
+.research-workbench>summary::-webkit-details-marker{display:none}
+.research-workbench>summary:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
+.research-workbench>summary strong,.research-workbench>summary small{display:block}
+.research-workbench>summary strong{font:var(--weight-heading) 1.05rem/1.4 var(--font-display)}
+.research-workbench>summary small{font-size:var(--text-caption);line-height:1.5;color:var(--ink-muted);margin-top:3px}
+.research-workbench-icon::before{content:'+';font-size:1.5rem;color:var(--accent-blue-dark)}
+.research-workbench[open] .research-workbench-icon::before{content:'−'}
+.research-workbench>.research-detail-surface{border:0;border-top:1px solid var(--section-divider);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 </style>

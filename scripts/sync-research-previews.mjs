@@ -66,7 +66,7 @@ async function run(){
  const meta=await getPage(),target=meta.canonicalResearch;
  const manifest=await readPreviewManifest(resolve(values.manifest),target);
  const initial=previewPlan(await getBlocks(),target);
- console.log(JSON.stringify({target,sourceCommit:manifest.sourceCommit,datasetSha256:manifest.datasetSha256,apply:values.apply,operations:initial.slots.map(slot=>({id:slot.id,action:slot.previewId?'replace generated image':'insert generated image'}))},null,2));
+ console.log(JSON.stringify({target,sourceCommit:manifest.sourceCommit,datasetSha256:manifest.datasetSha256,apply:values.apply,operations:initial.slots.filter(slot=>manifest.files.some(file=>file.id===slot.id)).map(slot=>({id:slot.id,action:slot.previewId?'replace generated image':'insert generated image'}))},null,2));
  if(!values.apply)return;
  const narrative=JSON.stringify(initial.sections);
  for(const visual of manifest.files){
@@ -86,7 +86,7 @@ async function run(){
   console.log('Synced: '+visual.id);
  }
  const final=previewPlan(await getBlocks(),target);
- if(JSON.stringify(final.sections)!==narrative||final.slots.some(s=>!s.previewId))throw Error('Notion final verification failed');
+ if(JSON.stringify(final.sections)!==narrative||manifest.files.some(file=>!final.slots.find(s=>s.id===file.id)?.previewId))throw Error('Notion final verification failed');
  console.log('All previews synced. Narrative and publication state unchanged.');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)run().catch(e=>{console.error(e.message);process.exitCode=1});

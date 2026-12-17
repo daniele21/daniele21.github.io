@@ -83,6 +83,12 @@ try{
    assert.ok(html.includes('CI canonical '+slug));assert.ok(html.includes('CI public narrative for '+slug));
    assert.ok(html.includes('BlogPosting')&&html.includes('data-reader')&&html.includes(evidenceMarker),'Research retains interactive evidence and shared article reader: '+slug);
    assert.equal((html.match(/data-evidence-block=/g)||[]).length,4);
+   if(slug==='privacy-anonymization'){
+    assert.match(html,/data-editorial-version="2"/);
+    assert.ok(html.includes('32.9%')&&html.includes('data-privacy-proof'));
+    assert.ok(html.includes(prefix+'/evidence/privacy-anonymization/v1/portfolio-summary.json'));
+    assert.ok(html.includes(prefix+'/images/profile-photo.jpg'));
+   }
    assert.ok(html.includes('https://daniele21.github.io/research/'+slug+'/'));
    assert.ok(archive.includes(prefix+'/research/'+slug+'/'));
    assert.ok(rss.includes('<link>https://daniele21.github.io/research/'+slug+'/</link>'));

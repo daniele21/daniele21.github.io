@@ -154,3 +154,9 @@
 /* Evidence workbenches need more room than prose, while keeping readable line lengths. */
 .preview-reading-grid--wide-evidence{grid-template-columns:minmax(135px,180px) minmax(0,1fr);max-width:1120px;margin-inline:auto}
 @media(max-width:1050px){.preview-reading-grid--wide-evidence{max-width:1120px}}
+
+/* Editorial v2 pilot: author identity and evidence before exposition. */
+.editorial-author-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.editorial-author-portrait{display:block;width:48px;height:48px;flex:none;border-radius:50%;object-fit:cover;object-position:center;border:1px solid var(--border-subtle)}
+[data-editorial-version="2"] .preview-byline{margin:14px 0 0}
+@media(max-width:640px){[data-editorial-version="2"] .preview-byline{margin:12px 0 0}.editorial-author-portrait{width:40px;height:40px}}

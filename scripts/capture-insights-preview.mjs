@@ -115,7 +115,22 @@ try {
           assert.equal(await page.locator('[data-evidence-block]').count(),4);
           assert.ok(await page.locator(selector).count()>=1,'Original evidence workbench present: '+slug);
           assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow: '+slug+' '+width);
+          if(slug==='privacy-anonymization'){
+            const proof=page.locator('[data-privacy-proof]');
+            assert.equal(await page.locator('[data-editorial-version="2"]').count(),1);
+            assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
+            assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport');
+            assert.ok(await page.locator('.editorial-author-portrait').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Authentic portrait must load');
+            assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Workbench is initially collapsed');
+            assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
+          }
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-top.png'});
+          if(slug==='privacy-anonymization'){
+            await page.locator('#full-benchmark summary').click();
+            await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
+            assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Expanded workbench must not overflow');
+          }
           await page.locator('#results').evaluate(el=>el.scrollIntoView({block:'start'}));
           await page.screenshot({path:dir+'/research-'+slug+'-'+width+'-'+theme+'-evidence.png'});
         }

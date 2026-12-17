@@ -5,7 +5,7 @@ import {readFile,mkdir,writeFile,rename,stat,rm} from 'node:fs/promises';
 import {resolve,relative,extname,join,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {researchVisuals} from '../src/lib/research-editorial.mjs';
+import {researchVisuals,researchVisualEvidenceFiles} from '../src/lib/research-editorial.mjs';
 
 const root=resolve('dist');
 const prefix=(process.env.ASTRO_BASE||'/').replace(/\/$/,'');
@@ -36,7 +36,7 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   await page.addStyleTag({content:'header[data-header], [data-product-subheader] { visibility: hidden !important; }'});
   if(await page.getByText('Local draft · not published',{exact:true}).count())throw Error('Refusing to capture private draft');
-  const datasetSha256=hash(await readFile(join(root,'evidence',target,'v1','native-evidence.json')));
+  const datasetSha256=hash(await readFile(join(root,'evidence',target,'v1',researchVisualEvidenceFiles[target])));
   const output=join(root,'editorial-previews',target),tmp=output+'.tmp';
   await rm(tmp,{recursive:true,force:true});await mkdir(tmp,{recursive:true});
   const images=[];

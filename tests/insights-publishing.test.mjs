@@ -203,3 +203,13 @@ test('batch preview imports all canonical research tracks without publishing the
   }
  }finally{await rm(root,{recursive:true,force:true})}
 });
+
+test('privacy permits only its registered proof image; all four narrative sections remain mandatory',()=>{
+ const slug='privacy-anonymization',visual=researchVisuals[slug][0];
+ const blocks=researchEditorialTargets[slug].flatMap((id,i)=>[testBlock('heading_2','Heading '+id,i*3+1),testBlock('paragraph','Narrative',i*3+2),testBlock('paragraph','Evidence block: '+id,i*3+3)]);
+ const withProof=[...blocks.slice(0,3),previewBlock(visual,99),...blocks.slice(3)];
+ const result=previewPlan(withProof,slug);
+ assert.equal(result.sections.length,4);assert.equal(result.slots.filter(s=>s.previewId).length,1);
+ assert.deepEqual(result.sections,parseResearchBlocks(blocks,slug));
+ assert.throws(()=>parseResearchBlocks([...blocks.slice(0,6),previewBlock(visual,99),...blocks.slice(6)],slug));
+});

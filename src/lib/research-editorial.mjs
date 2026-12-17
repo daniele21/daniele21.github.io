@@ -7,7 +7,14 @@ export const researchVisuals={
   {id:'method',caption:'Evidence preview: method — Memory, lookup and scheduling',parts:['method']},
   {id:'cache-explorer',caption:'Evidence preview: cache-explorer — Cache capacity and GPU profile',parts:['cache-explorer','gpu-profile']},
   {id:'reproducibility',caption:'Evidence preview: reproducibility — Reference profile and evidence boundary',parts:['decision','evidence-boundary']}
+ ],
+ 'privacy-anonymization':[
+  {id:'overview',caption:'Evidence preview: overview — Ambiguous PII measured run',parts:['privacy-proof']}
  ]
+};
+export const researchVisualEvidenceFiles={
+ 'inference-efficiency':'native-evidence.json',
+ 'privacy-anonymization':'portfolio-summary.json'
 };
 // The narrative slot registry is independent of the verified screenshot registry.
 const standardSections=['overview','results','implications','boundary'];

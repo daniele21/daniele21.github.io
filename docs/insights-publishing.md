@@ -175,7 +175,7 @@ Open [the local research article](http://localhost:4321/research/inference-effic
 
 ### Visual editorial workflow (website → Notion)
 
-The narrative registry in `src/lib/research-editorial.mjs` defines each allowed marker. Its separate visual registry defines readable image captions and the real research component(s) captured via `data-evidence-snapshot` for inference efficiency. The current pilot produces five PNGs, including both cache and GPU charts in one preview, and both reference decision and evidence boundary in another. Cache preview selects 8 GiB; the blog keeps all capacity controls.
+The narrative registry in `src/lib/research-editorial.mjs` defines each allowed marker. Its separate visual registry defines readable image captions and the real research component(s) captured via `data-evidence-snapshot` for inference efficiency. The inference-efficiency pilot produces five PNGs, including both cache and GPU charts in one preview, and both reference decision and evidence boundary in another. Cache preview selects 8 GiB; the blog keeps all capacity controls.
 
 The PR preview workflow captures screenshots **from the static build**, not private Notion drafts; files and a SHA-256 manifest are generated under `dist/editorial-previews/inference-efficiency/`. The manifest identifies the source commit and hashes the actual public benchmark file. These are review assets, not a second dataset and not new blog illustrations. They are only deployed in the isolated PR preview. Notion receives actual uploaded copies, not fragile links to a PR deployment.
 
@@ -231,7 +231,7 @@ Public Updates preserves old field-note summaries; no fake full articles. Public
 | No article changes in browser | Check the report for failed/skipped pages and the ignored Markdown for the intended slug. Use the preview route (not the public Updates archive), refresh, and restart Astro dev if needed. |
 | Missing built research route during capture | Run `npm run build` first and make sure build and capture use the same `ASTRO_BASE`. Check that `dist/research/inference-efficiency/index.html` exists. |
 | Notion API 400 during image PATCH | Use the current `scripts/sync-research-previews.mjs`; the image-update request omits the image type discriminator and uses `file_upload` plus caption. Check required block format and integration write permissions. |
-| Interrupted visual sync | Inspect the five slots and rerun the dry-run then apply. Existing valid registered images are replaced in place, not duplicated. |
+| Interrupted visual sync | Inspect the registered slots and rerun the dry-run then apply. Existing valid registered images are replaced in place, not duplicated. |
 
 The default base is `/`; if you intentionally run with a different `ASTRO_BASE` (for example `/dev/`), include that prefix in your local URLs. Use the port printed by Astro if 4321 is busy.
 
@@ -280,6 +280,15 @@ For these four targets, use a plain heading, one or more plain paragraphs and th
 - Evidence block: implications
 - Evidence block: boundary
 
-The results chapter embeds the existing evidence explorer (and the matched model frontier when applicable); the other slots own the surrounding editorial narrative. These four are narrative-only in Notion for now. Screenshot registration, capture and upload remain deliberately limited to inference efficiency; the external and local evidence sources need their own verified capture contracts. Do not insert image blocks in these four editions yet: the importer rejects them rather than allowing unverified media. This does not remove any visual evidence from the website.
+The results chapter embeds the existing evidence explorer (and the matched model frontier when applicable); the other slots own the surrounding editorial narrative. Privacy is the editorial v2 pilot: its authentic author portrait and a measured finding precede the narrative, and the full workbench is initially collapsed. Both the finding and its explorer use the immutable public aggregate at `public/evidence/privacy-anonymization/v1/portfolio-summary.json`, with the Ambiguous PII dataset selected by default. The `overview` marker also accepts exactly one registered proof screenshot. The remaining three targets accept narrative only in Notion; arbitrary images are rejected. No evidence is removed from the website.
+
+To sync the Privacy proof into its Notion draft after rebuilding and capturing the evidence as above:
+
+```bash
+npm run updates:sync-evidence -- --page 439b6061-c38a-8178-b95d-c951a668fc49 --manifest dist/editorial-previews/privacy-anonymization/manifest.json
+npm run updates:sync-evidence -- --page 439b6061-c38a-8178-b95d-c951a668fc49 --manifest dist/editorial-previews/privacy-anonymization/manifest.json --apply
+```
+
+Only the registered proof image is inserted/replaced; other narrative markers remain text-only.
 
 The PR design preview uses four independent public-source fixtures (not the Notion drafts). To review actual Notion text, run the private batch preview command locally with the configured integration. Drafts are excluded from public builds, archives, RSS and search; approved editions appear in Updates and link to their existing research URLs, not a second /updates/<slug>/ page. No content should be promoted to tracked Markdown without the usual explicit approval and publication date.
