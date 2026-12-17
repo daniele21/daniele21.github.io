@@ -106,7 +106,7 @@ try{
     assert.ok(await video.isVisible());
     assert.ok(await video.evaluate(v=>v.muted&&v.loop&&v.controls&&v.paused));
     const demo=await hero.evaluate(el=>{
-      const r=el.getBoundingClientRect(),v=el.querySelector('video').getBoundingClientRect(),h=el.querySelector('.lead-video-heading').getBoundingClientRect(),a=el.querySelector('a').getBoundingClientRect();
+      const r=el.getBoundingClientRect(),v=el.querySelector('video').getBoundingClientRect(),h=el.querySelector('.lead-video-heading').getBoundingClientRect(),a=el.querySelector('.lead-explore').getBoundingClientRect();
       return {offset:Math.abs(r.left+r.width/2-v.left-v.width/2),width:v.width,ratio:v.width/v.height,ordered:h.bottom<=v.top&&v.bottom<=a.top};
     });
     assert.ok(demo.offset<=2,'Hero video must be horizontally centered');
