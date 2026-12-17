@@ -6,180 +6,179 @@ interface Props {
 const { manifest, standalone = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/';
 const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e780df1c50001e71b2fd694/experiments/image-generation-benchmark';
+const shortNames: Record<string,string> = {
+  'Leaf veins & water droplets':'Leaves',
+  'Woven fibers':'Fabric',
+  'Mechanical watch':'Watch',
+  'Gothic architecture':'Architecture',
+  'Colorful feathers':'Feathers',
+};
+
 ---
 <article class="ig-panel" data-image-evidence data-standalone={standalone ? "true" : "false"} hidden data-base={base} data-manifest={JSON.stringify(manifest)}>
-  <header class="ig-heading">
-    <div>
-      {!standalone && <p class="ig-kicker">IMAGE GENERATION · VISUAL EVIDENCE</p>}
-      {!standalone && <h3>From 1K to 4K. Entirely local.</h3>}
-      <p>Generate at 1024 × 1024, then use a specialized AI model to enhance detail. Explore five selected results from the local benchmark.</p>
+  {!standalone && <header class="ig-heading">
+    <h3>From 1K to 4K. Entirely local.</h3>
+    <p>Compare the generated original and AI-enhanced output at the same scale.</p>
+  </header>}
+  <div class="ig-visual" data-evidence-snapshot="image-generation-comparator">
+    <div class="ig-gallery">
+      <p class="ig-section-label" id="ig-interactive">Choose an example</p>
+      <div class="ig-samples" role="group" aria-label="Visual examples">
+        {manifest.items.map((item: any, i: number) => (
+          <button type="button" data-ig-item={i} aria-pressed={i===0} aria-label={item.name} title={item.name}>
+            <img data-thumb={base+item.thumbnail} alt="" width="256" height="144" />
+            <span>{shortNames[item.name] || item.name}</span>
+          </button>
+        ))}
+      </div>
     </div>
-    <a href={source} target="_blank" rel="noopener noreferrer">Method &amp; source ↗</a>
-  </header>
-  <div class="ig-facts">
-    <div><strong>4×</strong><span>Linear upscale</span></div>
-    <div><strong>16×</strong><span>Output pixels</span></div>
-    <div><strong>2 models</strong><span>Image generators</span></div>
-  </div>
-  {standalone && <section class="ig-demo" aria-labelledby="ig-demo-title"><header class="ig-demo-heading"><h3 id="ig-demo-title">See the experiment in motion.</h3><p>25 seconds · 5 examples · original vs AI-enhanced</p></header><video data-ig-inline-video src={base+manifest.video.file} poster={base+manifest.video.poster} muted loop playsinline controls preload="metadata"></video><a href="#ig-interactive">Explore the images yourself <span aria-hidden="true">↓</span></a></section>}
-  <p class="ig-kicker" id="ig-interactive">Interactive comparison · choose an example</p>
-  <div class="ig-samples" role="group" aria-label="Visual examples">
-    {manifest.items.map((item: any, i: number) => (
-      <button type="button" data-ig-item={i} aria-pressed={i===0}>
-        <img data-thumb={base+item.thumbnail} alt="" width="38" height="38" />
-        {item.name}
-      </button>
-    ))}
-  </div>
-  <div class="ig-workbench">
-    <div class="ig-controls">
-      <div>
-        <p class="ig-kicker">View zoom</p>
-        <div class="ig-toggle" role="group" aria-label="View zoom">
-          {[1,8,10,12].map(z=><button type="button" data-ig-level={z} aria-pressed="false">{z}×</button>)}
+    <div class="ig-workbench">
+      <div class="ig-controls">
+        <div>
+          <div class="ig-control-heading"><p class="ig-section-label">View zoom</p><span class="ig-zoom" data-ig-zoom aria-live="polite">{manifest.items[0].region.zoom}×</span></div>
+          <div class="ig-toggle" role="group" aria-label="View zoom">
+            {[1,8,10,12].map(z=><button type="button" data-ig-level={z} aria-pressed={z===manifest.items[0].region.zoom}>{z}×</button>)}
+          </div>
         </div>
+        {!standalone && <div>
+          <p class="ig-section-label">Compare against</p>
+          <div class="ig-toggle" role="group" aria-label="Comparison baseline">
+            <button type="button" data-ig-base="original" aria-pressed="true">Native original</button>
+            <button type="button" data-ig-base="control" aria-pressed="false">Lanczos 4K</button>
+          </div>
+          <p class="ig-note" data-ig-note>See the visual change from native image to AI-enhanced output.</p>
+        </div>}
       </div>
-      <div>
-        <p class="ig-kicker">Compare against</p>
-        <div class="ig-toggle" role="group" aria-label="Comparison baseline">
-          <button type="button" data-ig-base="original" aria-pressed="true">Native original</button>
-          <button type="button" data-ig-base="control" aria-pressed="false">Lanczos 4K</button>
+      <div class="ig-compare">
+        <div class="ig-labels">
+          <div><strong data-ig-role>ORIGINAL</strong><span data-ig-size>1024 × 1024</span></div>
+          <div><strong>AI enhanced</strong><span>4096 × 4096</span></div>
         </div>
-        <p data-ig-note>See the visual change from native image to AI-enhanced output.</p>
+        <div class="ig-photo" data-ig-photo>
+          <div class="ig-layer"><img data-ig-before alt="Baseline image, selected detail" draggable="false" /></div>
+          <div class="ig-layer ig-after" data-ig-after-layer><img data-ig-after alt="Kandinsky image, same detail" draggable="false" /></div>
+          <div class="ig-line" data-ig-line aria-hidden="true"><span>↔</span></div>
+          <p data-ig-error hidden>Image unavailable. Check the published source files.</p>
+        </div>
+        <input type="range" min="0" max="100" value="50" data-ig-split aria-label="Comparison split position" />
+        <p class="ig-hint">Drag to compare · Same crop, matched scale</p>
       </div>
+      <aside class="ig-context" aria-label="Image context and model details">
+        <div class="ig-context-preview">
+          <p class="ig-section-label">Full original image</p>
+          <div class="ig-overview"><img data-ig-full alt="Full original image with the selected region outlined" /><div data-ig-roi aria-hidden="true"></div></div>
+          <p class="ig-scene" data-ig-scene>{manifest.items[0].name}</p>
+          <p class="ig-context-note">Selected region outlined</p>
+        </div>
+        <dl class="ig-models">
+          <div><dt>Source model</dt><dd data-ig-generator>{manifest.items[0].generator}</dd></div>
+          <div><dt>Enhancement model</dt><dd>Kandinsky ImageSR 2.0</dd></div>
+        </dl>
+      </aside>
+      {!standalone && <button class="ig-watch" type="button" data-ig-watch><img data-thumb={base+manifest.video.poster} alt="" width="60" height="75" /><span><b>Watch the experiment</b><small>25 seconds · 5 examples</small></span><span aria-hidden="true">▶</span></button>}
     </div>
-    <div class="ig-compare">
-      <div class="ig-comparehead">
-        <div><small>AI SUPER-RESOLUTION</small><strong>4× upscale</strong></div>
-        <div><small>VIEW ZOOM</small><strong class="ig-zoom" data-ig-zoom>12×</strong></div>
-      </div>
-      <div class="ig-labels">
-        <div><small data-ig-role>ORIGINAL</small><b data-ig-generator></b><span data-ig-size>1024 × 1024</span></div>
-        <div><small>AI UPSCALED</small><b>Kandinsky ImageSR 2.0</b><span>4096 × 4096</span></div>
-      </div>
-      <div class="ig-photo" data-ig-photo>
-        <div class="ig-layer"><img data-ig-before alt="Baseline image, selected detail" draggable="false" /></div>
-        <div class="ig-layer ig-after" data-ig-after-layer><img data-ig-after alt="Kandinsky image, same detail" draggable="false" /></div>
-        <div class="ig-line" data-ig-line aria-hidden="true"><span>↔</span></div>
-        <p data-ig-error hidden>Image unavailable. Check the published source files.</p>
-      </div>
-      <input type="range" min="0" max="100" value="50" data-ig-split aria-label="Comparison split position" />
-      <p class="ig-hint">Drag to compare · Same crop, matched scale</p>
-    </div>
-    <div class="ig-context">
-      <p class="ig-kicker">Where are we looking?</p>
-      <div class="ig-overview"><img data-ig-full alt="Full original image" /><div data-ig-roi aria-hidden="true"></div></div>
-      <p>Original image · selected detail outlined</p>
-    </div>
-    <button class="ig-watch" type="button" data-ig-watch><img data-thumb={base+manifest.video.poster} alt="" width="60" height="75" /><span><b>Watch the experiment</b><small>25 seconds · 5 examples</small></span><span aria-hidden="true">▶</span></button>
-
   </div>
   <details class="ig-method">
-    <summary>How the experiment was designed</summary>
+    <summary>Methodology and sources</summary>
     <div class="ig-facts ig-method-facts">
       <div><strong>{manifest.prompts}</strong><span>Prompts</span></div>
       <div><strong>{manifest.triplets}</strong><span>Matched triplets</span></div>
       <div><strong>{manifest.artifacts}</strong><span>Image artifacts</span></div>
       <div><strong>{manifest.reviewedCrops}</strong><span>Reviewed crops</span></div>
     </div>
-    <p>FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 and deterministic Lanczos at 4096². The same region is displayed at matched scale. Five editorial examples are selected, not a representative quality score.</p>
-    <p>Run: <code>{manifest.runId}</code> · <a href={base+'manifest.json'}>Artifact provenance</a></p>
+    <p>{standalone?'FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 at 4096².':'FLUX.3 Klein and Qwen Image 2.1 Turbo at 1024², followed by Kandinsky ImageSR 2.0 and deterministic Lanczos at 4096².'} The same region is displayed at matched scale. Five editorial examples are selected, not a representative quality score.</p>
+    <p>Run: <code>{manifest.runId}</code> · <a href={base+'manifest.json'}>Artifact provenance</a> · <a href={source} target="_blank" rel="noopener noreferrer">Method &amp; source ↗</a></p>
   </details>
   <p class="ig-boundary"><b>What this shows:</b> local generation and generative enhancement are feasible. Added detail is plausible, not verified ground-truth recovery. No claim of superiority over native 4K generation or measured efficiency.</p>
-  <dialog data-ig-dialog aria-label="Experiment video">
+  {!standalone && <dialog data-ig-dialog aria-label="Experiment video">
     <button type="button" data-ig-close>Close ×</button>
     <video data-ig-video controls playsinline preload="none"></video>
     <p>25-second visual comparison of five selected local image-generation examples.</p>
-  </dialog>
+  </dialog>}
 </article>
 <style>
   .ig-panel[hidden]{display:none}
-  .ig-panel{padding:clamp(14px,2.4vw,28px);border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);color:var(--ink);min-width:0}
-  .ig-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-  .ig-heading h3{margin:6px 0;font:var(--weight-display) clamp(1.6rem,3vw,2.3rem)/1.12 var(--font-display);letter-spacing:-.035em;color:var(--ink-display)}
-  .ig-heading p,.ig-controls p,.ig-context p,.ig-method p,.ig-boundary{color:var(--ink-muted);line-height:1.55;font-size:.9rem;margin:6px 0}
-  .ig-kicker,.ig-heading .ig-kicker,.ig-controls .ig-kicker,.ig-context .ig-kicker{font-size:.77rem;letter-spacing:.055em;font-weight:750;color:var(--accent-blue-dark);text-transform:uppercase;margin:0 0 8px}
-  .ig-heading a{flex-shrink:0;color:var(--accent-blue-dark);font-size:.85rem}
-  .ig-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid var(--border-medium);padding:14px 0;margin:20px 0}
-  .ig-facts div{min-width:0;border-right:1px solid var(--border-medium);padding:0 10px}
-  .ig-facts div:first-child{padding-left:0}.ig-facts div:last-child{border:0}
-  .ig-facts strong{display:block;color:var(--ink-display);font-size:clamp(1.15rem,2.5vw,1.65rem);line-height:1.2}
-  .ig-facts span{display:block;color:var(--ink-muted);font-size:.85rem}
-  .ig-samples{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 14px}
-  .ig-panel button{cursor:pointer;min-height:44px;font:inherit;color:var(--ink);background:var(--surface-card);border:1px solid var(--border-medium);border-radius:8px}
-  .ig-panel button[aria-pressed=true]{border-color:var(--accent-blue);background:var(--surface-subtle);color:var(--accent-blue-dark);font-weight:700}
+  .ig-panel{padding:clamp(14px,2.4vw,24px);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-card);color:var(--ink);min-width:0;container:ig / inline-size}
+  .ig-panel[data-standalone=true]{padding:0;border:0;background:transparent}
+  .ig-heading{margin-bottom:20px}
+  .ig-heading h3{margin:0 0 6px;font:var(--weight-display) clamp(1.4rem,3vw,2rem)/1.2 var(--font-display);letter-spacing:-.025em;color:var(--ink-display)}
+  .ig-heading p,.ig-method p,.ig-note,.ig-boundary{color:var(--ink-muted);line-height:1.55;font-size:.875rem;margin:6px 0}
+  .ig-visual{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+  .ig-gallery{min-width:0}
+  .ig-section-label,.ig-control-heading .ig-section-label{font-size:.875rem;line-height:1.4;font-weight:650;color:var(--ink-display);margin:0 0 8px;letter-spacing:0;text-transform:none}
+  .ig-samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0;padding:2px}
+  .ig-panel button{cursor:pointer;min-height:44px;font:inherit;color:var(--ink);background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:8px}
+  .ig-panel button[aria-pressed=true]{border-color:var(--accent-blue);background:var(--surface-blue-subtle);color:var(--accent-blue-dark);box-shadow:inset 0 0 0 1px var(--accent-blue);font-weight:700}
   .ig-panel button:focus-visible,.ig-panel input:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}
-  .ig-samples button{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:6px 10px 6px 6px;font-size:.85rem}
-  .ig-samples img{border-radius:4px;object-fit:cover}
-  .ig-workbench{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);grid-template-areas:"compare context" "compare controls" "compare watch";grid-template-rows:auto auto 1fr;gap:15px 18px;align-items:start}
-  .ig-compare{grid-area:compare}.ig-context{grid-area:context}.ig-controls{grid-area:controls}.ig-watch{grid-area:watch}
-  .ig-compare{background:#131619;color:white;padding:14px;border-radius:12px;min-width:0}
-  .ig-comparehead,.ig-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
-  .ig-comparehead>div:last-child,.ig-labels>div:last-child{text-align:right}
-  .ig-compare small{display:block;color:#c5cdd5;font-size:.72rem;letter-spacing:.045em;font-weight:650}
-  .ig-comparehead strong{font-size:clamp(1.25rem,2.5vw,1.75rem);letter-spacing:-.025em}
-  .ig-zoom{color:#a8e8d8}.ig-labels b{display:block;font-size:.94rem;line-height:1.3;overflow-wrap:anywhere}.ig-labels span{color:#c5cdd5;font-size:.8rem}
-  .ig-photo{position:relative;aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:6px;touch-action:pan-y;cursor:ew-resize}
-  .ig-layer{position:absolute;inset:0;overflow:hidden}.ig-layer img{position:absolute;max-width:none;object-fit:fill;pointer-events:none;user-select:none}
+  .ig-samples button{display:grid;grid-template-rows:auto minmax(2.4em,auto);align-items:center;gap:4px;padding:4px;min-width:0;min-height:0;font-size:.8125rem;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+  .ig-samples img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;min-width:0;background:var(--surface-muted)}
+  .ig-samples button span{display:grid;place-items:center;min-height:2.4em;padding:1px}
+  .ig-workbench{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);grid-template-areas:"compare controls" "compare context" "compare watch";grid-template-rows:auto auto 1fr;gap:16px 20px;align-items:start;min-width:0}
+  .ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare controls" "compare context";grid-template-rows:auto 1fr}
+  .ig-compare{grid-area:compare;min-width:0}.ig-context{grid-area:context}.ig-controls{grid-area:controls}.ig-watch{grid-area:watch}
+  .ig-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px;color:var(--ink-display)}
+  .ig-labels>div:last-child{text-align:right}
+  .ig-labels strong{display:block;font-size:.9375rem;line-height:1.3;letter-spacing:0}
+  .ig-labels [data-ig-role]{text-transform:lowercase}
+  .ig-labels [data-ig-role]::first-letter{text-transform:uppercase}
+  .ig-labels span{display:block;color:var(--ink-muted);font-size:.8125rem;line-height:1.4;font-variant-numeric:tabular-nums;margin-top:3px}
+  .ig-photo{position:relative;aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:8px;touch-action:pan-y;cursor:ew-resize;background:#131619}
+  .ig-layer{position:absolute;inset:0;overflow:hidden}.ig-layer img{position:absolute;max-width:none;object-fit:fill;pointer-events:none;user-select:none;display:block}
   .ig-after{clip-path:inset(0 0 0 50%)}
-  .ig-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;pointer-events:none}
-  .ig-line span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#131619;width:40px;height:40px;display:grid;place-items:center;font-size:1.2rem}
+  .ig-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 2px #0007}
+  .ig-line span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#131619;width:40px;height:40px;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 2px 6px #0004}
   .ig-photo p{position:absolute;inset:auto 10px 10px;background:#131619;color:white;padding:8px}
-  .ig-compare input{width:100%;margin:12px 0 0;accent-color:#a8e8d8;min-height:28px}
-  .ig-hint{margin:0;text-align:center;color:#c5cdd5;font-size:.8rem}
-  .ig-controls{display:flex;flex-direction:column;gap:15px;min-width:0}
-  .ig-context{padding:12px;border:1px solid var(--border-medium);border-radius:10px}
-  .ig-overview{position:relative;aspect-ratio:1;width:min(100%,240px);margin:auto;overflow:hidden;background:#131619;border-radius:5px}
-  .ig-overview img{width:100%;height:100%;display:block}.ig-overview div{position:absolute;border:2px solid white;box-shadow:0 0 2px #000;pointer-events:none}
-  .ig-toggle{display:flex;gap:4px;flex-wrap:wrap}.ig-toggle button{flex:1;padding:8px;font-size:.85rem}
-  .ig-watch{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;width:100%}.ig-watch img{border-radius:4px;object-fit:cover}.ig-watch small{display:block;color:var(--ink-muted);font-size:.78rem}.ig-watch span:last-child{margin-left:auto}
-  .ig-method{margin-top:20px;padding-top:16px;border-top:1px solid var(--border-medium)}.ig-method summary{cursor:pointer;color:var(--accent-blue-dark);font-weight:700;min-height:44px}.ig-method code{overflow-wrap:anywhere}
-  .ig-method-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .ig-boundary{border-left:3px solid var(--border-medium);padding-left:12px;margin-top:16px}
+  .ig-compare input{display:block;box-sizing:border-box;width:100%;margin:4px 0 0;accent-color:var(--accent-blue);min-height:44px}
+  .ig-compare .ig-hint{margin:0;text-align:center;color:var(--ink-muted);font-size:.8125rem;line-height:1.4}
+  .ig-controls{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .ig-control-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ig-zoom{color:var(--accent-blue-dark);font-size:.875rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .ig-toggle{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+  .ig-toggle button{padding:6px 2px;min-width:0;font-size:.8125rem;line-height:1.2;overflow-wrap:anywhere}
+  .ig-context{min-width:0;padding-top:12px;border-top:1px solid var(--border-subtle)}
+  .ig-context-preview{min-width:0;display:grid;gap:6px}
+  .ig-context-preview .ig-section-label{margin:0}
+  .ig-overview{position:relative;aspect-ratio:1;width:min(100%,210px);overflow:hidden;background:#131619;border-radius:6px}
+  .ig-overview img{width:100%;height:100%;display:block;object-fit:cover}
+  .ig-overview div{position:absolute;border:2px solid white;box-sizing:border-box;box-shadow:0 0 2px #000;pointer-events:none}
+  .ig-context .ig-scene{margin:0;font-size:.8125rem;font-weight:650;color:var(--ink-display);line-height:1.3;min-height:2.6em;overflow-wrap:anywhere}
+  .ig-context .ig-context-note{margin:-4px 0 0;color:var(--ink-muted);font-size:.75rem;line-height:1.3}
+  .ig-models{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--border-subtle);display:grid;gap:12px;min-width:0}
+  .ig-models dt{font-size:.75rem;line-height:1.3;color:var(--ink-muted);margin:0 0 2px}
+  .ig-models dd{margin:0;color:var(--ink-display);font-size:.875rem;font-weight:600;line-height:1.3;min-height:2.6em;overflow-wrap:anywhere}
+  .ig-watch{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;width:100%;min-width:0}.ig-watch img{border-radius:4px;object-fit:cover;flex:none}.ig-watch small{display:block;color:var(--ink-muted);font-size:.78rem}.ig-watch span:last-child{margin-left:auto}
+  .ig-method{margin-top:20px;padding-top:12px;border-top:1px solid var(--border-subtle)}.ig-method summary{cursor:pointer;color:var(--accent-blue-dark);font-size:.875rem;font-weight:650;min-height:44px;display:flex;align-items:center;gap:8px}.ig-method summary::before{content:'+';font-size:1rem}.ig-method[open] summary::before{content:'−'}.ig-method code{overflow-wrap:anywhere}
+  .ig-method-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-block:1px solid var(--border-subtle);padding:12px 0;margin:6px 0 12px}
+  .ig-method-facts div{min-width:0}.ig-method-facts strong{display:block;color:var(--ink-display);font-size:1.2rem;line-height:1.2}.ig-method-facts span{display:block;color:var(--ink-muted);font-size:.8125rem;overflow-wrap:anywhere}
+  .ig-boundary{border-left:2px solid var(--border-medium);padding-left:12px;margin-top:12px}
   .ig-panel dialog{max-width:95vw;max-height:95vh;background:#131619;color:white;border:0;border-radius:12px;padding:12px}
   .ig-panel dialog::backdrop{background:#101622bb}.ig-panel dialog video{display:block;max-height:75vh;max-width:85vw;width:auto;margin:auto}
   .ig-panel dialog button{display:block;margin-left:auto;margin-bottom:8px;padding:8px 14px}
-  @media(max-width:900px){
-    .ig-heading{display:block}.ig-heading a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px}
+  /* Use the actual available workbench width, not the viewport width (article TOC reduces it). */
+  @container ig (max-width:639px){
+    .ig-visual{gap:16px}
+    .ig-samples{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
     .ig-workbench{grid-template-columns:minmax(0,1fr);grid-template-areas:"controls" "compare" "context" "watch";grid-template-rows:auto;gap:12px}
-    .ig-controls{gap:10px}.ig-toggle button{min-width:0;min-height:44px}
+    .ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"controls" "compare" "context";grid-template-rows:auto}
+    .ig-context{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+    .ig-overview{width:min(100%,160px)}
+    .ig-models{margin:0;padding:0;border:0}
     .ig-method-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .ig-context{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:6px 12px;align-items:center}
-    .ig-context .ig-overview{grid-column:1;grid-row:1 / 3;width:100%}
-    .ig-context .ig-kicker{grid-column:2;align-self:end;margin:0}
-    .ig-context > p:last-child{grid-column:2;align-self:start;margin:0}
-    .ig-compare input{min-height:44px;margin-top:4px}
-    .ig-samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:0 0 14px}
-    .ig-samples button{white-space:normal;min-width:0;text-align:left;overflow-wrap:anywhere;line-height:1.25}
-    .ig-samples img{flex:none;width:32px;height:32px}
+    .ig-watch img{width:42px;height:53px}
+  }
+  @container ig (max-width:335px){
+    .ig-samples{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+    .ig-samples button{padding:3px;font-size:.75rem}
+    .ig-context{gap:12px}
+    .ig-context .ig-scene{min-height:3.9em}
+    .ig-models dd{font-size:.8125rem;min-height:3.9em}
+    .ig-labels span{font-size:.75rem}
+  }
+  @media(max-width:640px){
+    .ig-panel{padding:10px}
     .ig-panel dialog{box-sizing:border-box;width:min(95vw,440px);max-width:95vw;max-height:90dvh}
     .ig-panel dialog video{width:100%;max-width:100%;max-height:65dvh;object-fit:contain}
   }
-  @media(max-width:540px){
-    .ig-panel{padding:10px;overflow-wrap:anywhere}
-    .ig-heading h3{font-size:clamp(1.45rem,6vw,1.8rem)}
-    .ig-facts{gap:0;margin:12px 0;padding:10px 0}
-    .ig-facts div{padding:0 7px}.ig-facts strong{font-size:1.12rem}.ig-facts span{font-size:.875rem;line-height:1.3}
-    .ig-method-facts div{padding:8px 7px;border:0}
-    .ig-compare{padding:8px}.ig-labels,.ig-comparehead{gap:8px;margin-bottom:8px}
-    .ig-compare small{font-size:.75rem;line-height:1.35}.ig-labels b{font-size:.875rem}.ig-labels span{font-size:.875rem}
-    .ig-comparehead strong{font-size:1.2rem}.ig-hint{font-size:.875rem}
-    .ig-toggle button,.ig-samples button{font-size:.875rem}
-    .ig-watch img{width:42px;height:53px;flex:none}
-  }
-  @media(max-width:360px){.ig-samples button{gap:5px;padding:5px}.ig-samples img{width:24px;height:24px}.ig-facts strong{font-size:1rem}.ig-context{grid-template-columns:minmax(0,80px) minmax(0,1fr)}}
-  .ig-panel[data-standalone=true]{padding:0;border:0;background:transparent}
-  .ig-panel[data-standalone=true] .ig-heading h3{font-size:clamp(1.25rem,2vw,1.6rem)}
-  .ig-panel[data-standalone=true] .ig-kicker,.ig-panel[data-standalone=true] .ig-compare small,.ig-panel[data-standalone=true] .ig-heading a,.ig-panel[data-standalone=true] .ig-watch small{font-size:var(--text-caption)}
-  @media(max-width:900px){.ig-panel[data-standalone=true] .ig-workbench{grid-template-areas:"compare" "controls" "context" "watch"}}
-  .ig-demo{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;padding:clamp(16px,2.4vw,28px);background:var(--proof-surface);border:1px solid var(--proof-divider);border-radius:12px;margin:12px 0 24px;text-align:center}
-  .ig-demo-heading{display:grid;gap:5px;max-width:60ch}
-  .ig-demo h3{font:var(--weight-display) clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display);color:var(--proof-ink);margin:0}
-  .ig-demo p{color:var(--proof-muted);margin:0;font-size:var(--text-body-sm)}
-  .ig-demo video{display:block;width:min(100%,480px,64dvh);height:auto;aspect-ratio:4/5;object-fit:contain;background:#131619;border-radius:8px;box-shadow:0 12px 32px #0005}
-  .ig-demo a{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--proof-accent);font-weight:var(--weight-heading);text-underline-offset:4px}
-  #ig-interactive{scroll-margin-top:calc(var(--header-height) + 18px)}
-  @media(max-width:640px){.ig-demo{gap:10px;padding:12px}.ig-demo video{width:min(100%,480px)}}
 </style>
 <script>
   document.querySelectorAll<HTMLVideoElement>('[data-ig-inline-video]').forEach(video=>{
@@ -191,3 +190,4 @@ const source = 'https://github.com/daniele21/experiments/tree/5e6836b788d350462e
     observer.observe(video);document.addEventListener('visibilitychange',sync);
   });
 </script>
+

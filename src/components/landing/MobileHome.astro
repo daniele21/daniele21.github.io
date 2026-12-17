@@ -7,6 +7,9 @@ import { summary } from '../../content/research/inferenceEfficiency';
 import { researchTracks } from '../../content/research/researchTracks';
 import LinkedInIcon from '../icons/LinkedInIcon.astro';
 import GitHubIcon from '../icons/GitHubIcon.astro';
+import {homepageUpdates} from '../../lib/insights';
+import LatestInsightsPreview from '../insights/LatestInsightsPreview.astro';
+const {posts:latestUpdates}=await homepageUpdates();
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const href=(value:string)=>value.startsWith('http')?value:base+'/'+value.replace(/^\//,'');
 const { aboutSignal, hero, buildStage, testStage }=landingData;
@@ -33,7 +36,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
     <p class="phone-intro">I build and test what AI can do on your own devices — and when the cloud makes sense.</p>
     <div class="phone-hero-actions"><a class="phone-primary" href="#m-lab">Explore my work <span aria-hidden="true">↓</span></a><a class="phone-social" href={aboutSignal.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="Follow on LinkedIn"><LinkedInIcon size={22}/></a><a class="phone-social" href={aboutSignal.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon size={22}/></a></div>
   </section>
-  <section class="phone-lab phone-wrap" id="m-lab" aria-labelledby="phone-lab-title">
+  {latestUpdates.length>0?<LatestInsightsPreview id="m-lab"/>:<section class="phone-lab phone-wrap" id="m-lab" aria-labelledby="phone-lab-title">
     <div class="phone-section-head"><div><p class="phone-chapter-kicker">LATEST DISCOVERIES</p><h2 id="phone-lab-title">From the lab</h2></div><a href="#m-research">All research →</a></div>
     <a class="phone-result" href={href('/research/inference-efficiency/')} data-phone-inference>
       <div class="phone-result-brand"><img src={href('/images/korgis-native/brand/icon.svg')} width="28" height="28" alt=""/>Qwen4 on Apple M6 <span aria-hidden="true">↗</span></div>
@@ -51,7 +54,7 @@ const nav=[['home','Home','m-home'],['work','Projects','m-projects'],['lab','Res
       </div>
       <div><p class="phone-overline">IMAGE GENERATION</p><h3>From 1K to 4K. Fully local.</h3><a href={href('/research/image-generation/')}>See visual proof →</a></div>
     </article>}
-  </section>
+  </section>}
   <section class="phone-work phone-wrap" id="m-projects" aria-labelledby="phone-work-title">
     <header class="phone-section-head" id="m-applications"><div><p class="phone-chapter-kicker">APPLICATIONS</p><h2 id="phone-work-title">AI in real products.</h2><p class="phone-section-intro">Apps for everyday life, built around real constraints.</p></div></header>
     <div class="phone-app-rail" tabindex="0" role="region" aria-label="Application projects, scroll horizontally">

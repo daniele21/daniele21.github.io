@@ -55,3 +55,30 @@ test('native brand assets are byte-identical to the pinned engine repository',()
  const native=readFileSync('src/pages/korgis/native.astro','utf8');
  assert.equal((native.match(/logoPath="images\/korgis-native\/brand\/icon\.svg"/g)||[]).length,2);
 });
+
+test('canonical research shares the Updates reader shell without a product landing layout',()=>{
+ const ordinary=readFileSync('src/layouts/ArticleLayout.astro','utf8');
+ const research=readFileSync('src/pages/research/inference-efficiency.astro','utf8');
+ const shell=readFileSync('src/layouts/ArticleShell.astro','utf8');
+ for(const page of [ordinary,research]){assert.match(page,/<ArticleShell\b/);assert.match(page,/<ArticleRelations\b/)}
+ assert.doesNotMatch(research,/<(?:ProjectHero|ProjectSection|ProductSubHeader)\b/);
+ assert.match(shell,/data-reader/);assert.match(shell,/data-reading-body/);assert.match(shell,/preview-toc/);
+ for(const id of ['overview','evidence','method','findings','status'])assert.ok(research.includes('id="'+id+'"'));
+ for(const marker of ['overview','performance-comparison','method','cache-explorer','gpu-profile','decision','evidence-boundary'])assert.ok(research.includes('snapshot="'+marker+'"'));
+});
+
+
+test('canonical research leads with median paired decode gain and distinguishes mean bars',()=>{
+ const page=readFileSync('src/pages/research/inference-efficiency.astro','utf8');
+ const preview=readFileSync('src/components/evidence/InferenceEvidencePreview.astro','utf8');
+ assert.match(page, /<InferenceEvidencePreview[^>]*snapshot="overview"[^>]*primaryMetric="paired-median"/);
+ assert.match(preview, /primaryMetric='mean'/);
+ assert.match(preview, /pairedMedian\?summary\.pairedGain:summary\.after/);
+ assert.match(preview, /MEDIAN PAIRED DECODE GAIN/);
+ assert.match(preview, /MEAN DECODE SPEED/);
+ assert.match(preview, /mean speed gain/);
+ assert.match(preview, /DwarfStar · upstream config/);
+ assert.doesNotMatch(preview, /DwarfStar · M5 Max reference/);
+ assert.match(preview, /Both runtimes on the same Mac/);
+ assert.match(preview, /Mean includes two slow baseline trials/);
+});

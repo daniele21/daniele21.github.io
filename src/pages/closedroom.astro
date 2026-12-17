@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * closedroom.astro
  * ClosedRoom application page using the canonical App project template.
@@ -27,6 +28,7 @@ const subheaderLinks = [
 const closedRoomSchema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
+  '@id': 'https://daniele21.github.io/closedroom/#software',
   name: data.hero.title,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'macOS',
@@ -298,6 +300,7 @@ const closedRoomSchema = {
       variant="teal"
     />
   </div>
+  <EntityInsights kind="project" id="closedroom" />
 </BaseLayout>
 
 <style>

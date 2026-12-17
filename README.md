@@ -44,6 +44,20 @@ npm run verify
 
 `npm run verify` builds the site, runs source-level UX/contract tests and validates the generated static artifact.
 
+## Updates — Notion editorial workflow
+
+Notion owns article copy, while Astro renders the site from local Markdown and repository-owned research evidence. To refresh **all** articles in local development (only new/changed previews are written), with the integration variables already exported:
+
+```bash
+npm run updates:sync-all -- --dry-run
+npm run updates:sync-all
+npm run dev
+```
+
+Once the dev server is running, rerun just `npm run updates:sync-all` after making edits in Notion. Open [the local preview archive](http://localhost:4321/updates-preview/) or [the Inference Efficiency research edition](http://localhost:4321/research/inference-efficiency/). Bulk refresh is local-only; it never publishes drafts or writes to Notion.
+
+**[Full editorial runbook](docs/insights-publishing.md)** — integration setup, incremental sync outcomes, article metadata, research graphics, troubleshooting, validation and explicit approval/publication.
+
 ## Key source areas
 
 - `src/pages/index.astro` -production homepage and continuous method path;

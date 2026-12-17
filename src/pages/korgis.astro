@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
@@ -41,6 +42,7 @@ const subheaderLinks = [
 const localLlmSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/korgis/#software',
   "name": "Local LLM Server",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux",
@@ -201,6 +203,7 @@ const localLlmSchema = {
 
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
+  <EntityInsights kind="project" id="korgis" />
 </BaseLayout>
 
 <style>

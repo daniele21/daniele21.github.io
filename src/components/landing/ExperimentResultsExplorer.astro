@@ -14,6 +14,8 @@ interface Track {
 interface Props {
   tracks: Track[];
   standalone?: boolean;
+  initialRedactguardDataset?: string;
+  redactguardSourceRef?: string;
 }
 
 import '../../styles/redactguardInsights.css';
@@ -33,7 +35,8 @@ if (imageManifest) {
 }
 const imageResultUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/evidence/image-generation/v1/manifest.json';
 
-const { tracks, standalone = false } = Astro.props;
+const { tracks, standalone = false, initialRedactguardDataset, redactguardSourceRef } = Astro.props;
+if(redactguardSourceRef&&!/^[a-f0-9]{40}$/.test(redactguardSourceRef))throw new Error("Invalid RedactGuard source ref");
 const sortedTracks = tracks.map(track => track.id === 'image-generation' && imageManifest ? {
   ...track, status: 'PARTIAL PUBLIC EVIDENCE', resultUrl: imageResultUrl,
   question: 'Can a local two-stage pipeline produce useful high-resolution imagery?',
@@ -56,7 +59,7 @@ const selectorLabelFor = (track: Track) => {
 };
 ---
 
-<div class="experiment-explorer" data-experiment-explorer data-standalone={standalone ? "true" : "false"}>
+<div class="experiment-explorer" data-experiment-explorer data-standalone={standalone ? "true" : "false"} data-initial-rg-dataset={initialRedactguardDataset} data-rg-source-ref={redactguardSourceRef}>
   <div class="experiment-index-heading">
     <div>
       <h3>Benchmarks</h3>
@@ -944,7 +947,10 @@ const selectorLabelFor = (track: Track) => {
           source.href = tab.dataset.relatedSourceUrl || '#';
         }
 
-        const cells = Array.isArray(mcb?.cells) ? mcb.cells : [];
+        // The site projection keeps model identities in a separate inventory. Join them
+        // before selecting matched rows; the legacy public summary already embeds these fields.
+        const identities = new Map((Array.isArray(mcb?.models) ? mcb.models : []).map(model => [model.model_signature, model]));
+        const cells = Array.isArray(mcb?.cells) ? mcb.cells.map(cell => ({...identities.get(cell.model_signature),...cell})) : [];
         const intent = cells.filter((cell) =>
           cell.capability_id === 'intent-classification' &&
           cell.primary_metric === 'accuracy' &&
@@ -1330,7 +1336,7 @@ const selectorLabelFor = (track: Track) => {
           setHidden(root.querySelector('[data-rg-extra]'), !Number.isInteger(dataset.gold_spans));
           const link = root.querySelector('[data-rg-dataset-source]');
           if (link instanceof HTMLAnchorElement) {
-            link.href = 'https://github.com/daniele21/experiments/blob/dev/' + dataset.source_path;
+            link.href = 'https://github.com/daniele21/experiments/blob/' + (root.dataset.rgSourceRef || 'dev') + '/' + dataset.source_path;
           }
 
           updateAnalytics(dataset.id);
@@ -1359,7 +1365,8 @@ const selectorLabelFor = (track: Track) => {
           picker.appendChild(button);
         });
         setDataset(
-          (data.publication.has_published_model_metrics
+          datasets.find((item) => item.id === root.dataset.initialRgDataset)
+          || (data.publication.has_published_model_metrics
             ? datasets.find((item) => item.id === 'challenge' && data.models.some((row) => row.dataset === 'challenge'))
             : null)
           || datasets.find((item) => item.id === 'realistic')

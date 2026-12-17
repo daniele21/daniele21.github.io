@@ -15,7 +15,6 @@ const projectPages = [
   { path: 'src/pages/harnex.astro', archetype: 'infrastructure', migrated: true },
   { path: 'src/pages/korgis.astro', archetype: 'infrastructure', migrated: true },
   { path: 'src/pages/korgis/native.astro', archetype: 'infrastructure', migrated: true },
-  { path: 'src/pages/research/inference-efficiency.astro', archetype: 'experiment', migrated: true },
   { path: 'src/pages/local-asr-server.astro', archetype: 'infrastructure', migrated: false },
   { path: 'src/pages/decisio.astro', archetype: 'infrastructure', migrated: false },
   { path: 'src/pages/closedroom.astro', archetype: 'product', migrated: true },

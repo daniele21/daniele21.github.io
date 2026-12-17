@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * redact-guard.astro
  * RedactGuard Desktop product page using the current archetype-based project UX.
@@ -49,6 +50,7 @@ const variants = [
 const redactGuardSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/redact-guard/#software',
   "name": "RedactGuard Desktop",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Desktop",
@@ -187,6 +189,7 @@ const redactGuardSchema = {
       buttonLabel="Explore Desktop"
     />
   </div>
+  <EntityInsights kind="project" id="redact-guard" />
 </BaseLayout>
 
 <style>

@@ -1,0 +1,8 @@
+---
+interface Props {section?:{id:string;heading:string;paragraphs:string[]}}
+const {section}=Astro.props;
+---
+{section&&<div class="research-editorial-narrative" data-evidence-block={section.id}>{section.paragraphs.map(p=><p>{p}</p>)}</div>}
+<style>
+.research-editorial-narrative p{margin:0 0 1.2em;white-space:pre-line}
+</style>

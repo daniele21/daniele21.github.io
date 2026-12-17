@@ -1,0 +1,9 @@
+---
+import InsightList from './InsightList.astro';
+import {homepageUpdates,archiveHref} from '../../lib/insights';
+import '../../styles/insights-preview.css';
+interface Props {id?:string}
+const {id='latest'}=Astro.props;
+const {demo,posts}=await homepageUpdates();
+---
+{posts.length>0&&<section id={id} class="preview-home" aria-label="Latest from the Lab"><div class="preview-shell"><div class="preview-section-head"><div>{demo&&<p class="preview-meta">EDITORIAL PREVIEW</p>}<h2>Latest from the Lab</h2></div><a href={archiveHref(demo)}>All updates →</a></div><InsightList posts={posts} compact={true} context="home"/></div></section>}

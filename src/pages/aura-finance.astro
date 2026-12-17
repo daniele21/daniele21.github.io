@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * aura-finance.astro
  * Product / proving-ground page using the shared archetype-based project UX.
@@ -35,6 +36,7 @@ const subheaderLinks = [
 const auraFinanceSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/aura-finance/#software',
   "name": "Aura Finance",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Cross-platform",
@@ -174,6 +176,7 @@ const auraFinanceSchema = {
 
     <AuraCta />
   </div>
+  <EntityInsights kind="project" id="aura-finance" />
 </BaseLayout>
 
 <style>
