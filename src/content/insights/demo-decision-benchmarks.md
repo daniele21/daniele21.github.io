@@ -9,6 +9,8 @@ language: "en"
 draft: true
 demo: true
 featured: false
+cover: "/images/updates/decision-benchmarks.png"
+coverAlt: "Intent classification accuracy for three matched configurations."
 tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["decision-benchmarks"]
@@ -31,3 +33,4 @@ A system can evaluate allowed actions, handling of invalid outputs, abstention a
 ## Limits of the published evidence
 
 Matching signatures do not establish a causal runtime effect or identical weights. The local routing publication is a partial provider subset; it does not release restricted JEV, TypeSafe or CLM numeric metrics or establish a direct comparison.
+

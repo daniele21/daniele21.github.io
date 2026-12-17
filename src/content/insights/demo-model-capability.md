@@ -9,6 +9,8 @@ language: "en"
 draft: true
 demo: true
 featured: false
+cover: "/images/updates/model-capability.png"
+coverAlt: "Measured quality versus median latency for three matched local configurations."
 tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["model-capability"]
@@ -31,3 +33,4 @@ Identify which capabilities must meet a quality floor and which timing or reliab
 ## Boundaries of the comparison
 
 Runtimes, quantizations and resource coverage can differ. These results identify configuration-level trade-offs; they do not establish causal differences or generalize to all workloads.
+

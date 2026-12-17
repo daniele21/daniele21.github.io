@@ -14,6 +14,22 @@ try {
       await page.locator('[data-preview-filters]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),9);
+      // Every archive entry uses the same right-aligned, fully loaded 16:9 slot.
+      const cards=await page.locator('[data-preview-entry]:visible').evaluateAll(async entries=>{
+        const result=[];
+        for(const entry of entries){
+          const link=entry.querySelector('.preview-entry-link'),media=link.querySelector('[data-update-cover]'),copy=link.querySelector('.preview-entry-copy');
+          if(!media||media.querySelectorAll('img').length!==1)throw Error('Missing unique cover '+link.dataset.updateLink);
+          const img=media.querySelector('img');img.loading='eager';await img.decode();
+          const r=media.getBoundingClientRect(),c=copy.getBoundingClientRect(),l=link.getBoundingClientRect();
+          result.push({slug:link.dataset.updateLink,w:r.width,h:r.height,right:r.right,aligned:r.left>=c.right&&Math.abs(r.right-l.right)<=1,loaded:img.naturalWidth>0,video:!!media.querySelector('.preview-video-duration')});
+        }
+        return result;
+      });
+      assert.equal(cards.length,9);
+      assert.ok(cards.every(c=>c.loaded&&c.aligned&&Math.abs(c.w/c.h-16/9)<.02),'Every cover loads, uses 16:9 and is on the right');
+      assert.ok(cards.every(c=>Math.abs(c.w-cards[0].w)<=1&&Math.abs(c.h-cards[0].h)<=1&&Math.abs(c.right-cards[0].right)<=1),'All covers share the same width, height and right edge');
+      assert.deepEqual(cards.filter(c=>c.video).map(c=>c.slug),['image-generation'],'Only the video article has the duration overlay');
       assert.equal(await page.getByRole('heading',{name:'The future of AI is personal.',exact:true}).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Archive must not overflow');
       assert.ok(await page.locator('[data-preview-entry]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight*0.65),'First article should be visible early');
@@ -187,4 +203,5 @@ try {
   await staticPage.close();
   console.log('Updates visual review and interaction checks passed');
 }finally{await browser.close()}
+
 

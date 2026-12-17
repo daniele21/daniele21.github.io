@@ -9,6 +9,8 @@ publishedAt: "2026-12-12"
 draft: true
 demo: true
 featured: false
+cover: "/images/updates/model-capability.png"
+coverAlt: "Measured quality versus median latency for three matched local configurations."
 tags: ["benchmark","quality","latency","inference"]
 summary: "A useful local model is defined by the trade-off between task quality, latency and resource requirements, not parameter count alone."
 relatedProjects: ["korgis"]
@@ -26,3 +28,4 @@ Compare memory, time to first token, generation speed and output quality under c
 ## Make the trade-off visible
 
 The linked Model Capability Benchmark contains measured results, methodology and evidence boundaries. A Pareto frontier can help identify configurations that deserve further investigation; matched cohorts matter more than an aggregate ranking.
+

@@ -9,6 +9,8 @@ language: "en"
 draft: true
 demo: true
 featured: false
+cover: "/images/updates/privacy-anonymization.png"
+coverAlt: "Measured system leakage rate in the selected Ambiguous PII benchmark run."
 tags: ["local-ai"]
 relatedProjects: []
 relatedResearch: ["privacy-anonymization"]
@@ -35,3 +37,4 @@ A sensitive-data workflow needs a policy for missed identifiers, false positives
 ## What these results cannot establish
 
 The public aggregates describe selected quality runs, not an independently adjudicated population study. Observed p95 latency is not a repeated latency benchmark. No result here establishes complete anonymization or compliance with a particular legal regime.
+
