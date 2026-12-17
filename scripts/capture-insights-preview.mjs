@@ -87,6 +87,7 @@ try {
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       assert.equal(await page.locator('[data-evidence-block]').count(),5);
       assert.equal(await page.locator('.point').count(),12);
+      assert.ok(await page.locator('.trial-chart').evaluate(chart=>Array.from(chart.querySelectorAll('.tick span')).every(label=>label.getBoundingClientRect().height<=parseFloat(getComputedStyle(label).lineHeight)+1)),'Chart tick labels stay on one line');
       await page.locator('[data-cache-button="4"]').click();
       assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');
       assert.match(await page.locator('[data-cache-readout="4"]').innerText(),/Same read count as 8 GiB/);
