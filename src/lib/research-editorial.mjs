@@ -1,7 +1,17 @@
 /** Only explicitly integrated canonical research pages can receive editable narrative. */
-export const researchEditorialTargets={
- 'inference-efficiency':['overview','performance-comparison','method','cache-explorer','reproducibility']
+/** Evidence images are editorial snapshots only. The site never downloads them from Notion. */
+export const researchVisuals={
+ 'inference-efficiency':[
+  {id:'overview',caption:'Evidence preview: overview — Matched generation speed comparison',parts:['overview']},
+  {id:'performance-comparison',caption:'Evidence preview: performance-comparison — All twelve matched trials',parts:['performance-comparison']},
+  {id:'method',caption:'Evidence preview: method — Memory, lookup and scheduling',parts:['method']},
+  {id:'cache-explorer',caption:'Evidence preview: cache-explorer — Cache capacity and GPU profile',parts:['cache-explorer','gpu-profile']},
+  {id:'reproducibility',caption:'Evidence preview: reproducibility — Reference profile and evidence boundary',parts:['decision','evidence-boundary']}
+ ]
 };
+export const researchEditorialTargets=Object.fromEntries(Object.entries(researchVisuals).map(([target,items])=>[target,items.map(item=>item.id)]));
+const blockText=xs=>(xs||[]).map(x=>x.plain_text??x.text?.content??'').join('').trim();
+
 export function validResearchSections(target,sections){
  const ids=researchEditorialTargets[target];
  return !!ids&&Array.isArray(sections)&&sections.length===ids.length&&sections.every((s,i)=>s.id===ids[i]&&typeof s.heading==='string'&&s.heading.trim().length>0&&Array.isArray(s.paragraphs)&&s.paragraphs.length>0&&s.paragraphs.every(p=>typeof p==='string'&&p.trim().length>0));
@@ -10,14 +20,20 @@ export function validResearchEdition(d){
  if(!d.canonicalResearch)return !d.researchSections;
  return d.contentType==='Research update'&&d.slug===d.canonicalResearch&&!d.externalUrl&&d.relatedResearch.includes(d.canonicalResearch)&&validResearchSections(d.canonicalResearch,d.researchSections);
 }
-/** Research narratives intentionally accept headings, plain paragraphs and allowlisted markers only.
- * No raw HTML/component code, no silent dropped rich text; specialized evidence stays in GitHub.
+/** Plain narrative + typed marker + optional, registered preview image immediately after it.
+ * The image is for Notion only: neither its URL, bytes nor caption enter the web edition.
  */
-export function parseResearchBlocks(blocks,target){
+export function parseResearchDocument(blocks,target){
  if(!Object.hasOwn(researchEditorialTargets,target))throw Error('Unsupported canonical research target');
- const sections=[];let current;
+ const sections=[],slots=[];let current,previousMarker;
  for(const block of blocks){
-  if(block.has_children||!['heading_1','heading_2','paragraph'].includes(block.type))throw Error('Research narrative supports plain headings and paragraphs only');
+  if(block.type==='image'){
+   const visual=previousMarker&&researchVisuals[target].find(item=>item.id===previousMarker.id);
+   if(block.has_children||!visual||previousMarker.previewId||blockText(block.image?.caption)!==visual.caption||!['file','external'].includes(block.image?.type))throw Error('Only one registered evidence preview image is allowed immediately after its matching marker');
+   previousMarker.previewId=block.id||true;previousMarker=undefined;continue;
+  }
+  previousMarker=undefined;
+  if(block.has_children||!['heading_1','heading_2','paragraph'].includes(block.type))throw Error('Research narrative supports plain headings, paragraphs and registered evidence previews only');
   const rt=block[block.type]?.rich_text||[];
   if(rt.some(x=>x.type!=='text'&&x.type!==undefined||x.href||x.text?.link||x.annotations?.bold||x.annotations?.italic||x.annotations?.strikethrough||x.annotations?.underline||x.annotations?.code||(x.annotations?.color&&x.annotations.color!=='default')))throw Error('Research narrative supports plain text only');
   const value=rt.map(x=>x.plain_text??x.text?.content??'').join('').trim();
@@ -29,13 +45,14 @@ export function parseResearchBlocks(blocks,target){
   if(!current)throw Error('Each research section starts with a heading');
   if(value.startsWith('Evidence block:')){
    const id=value.slice('Evidence block:'.length).trim();
-   sections.push({id,...current});current=undefined;continue;
+   sections.push({id,...current});previousMarker={id,markerId:block.id,previewId:null};slots.push(previousMarker);current=undefined;continue;
   }
   current.paragraphs.push(value);
  }
  if(current||!validResearchSections(target,sections))throw Error('Evidence blocks must match the allowlisted order exactly once, with narrative for each');
- return sections;
+ return {sections,slots};
 }
+export function parseResearchBlocks(blocks,target){return parseResearchDocument(blocks,target).sections}
 export function researchMarkdown(sections){
  const esc=s=>s.replace(/[\\`*_{}\[\]<>#!|]/g,'\\$&');
  return sections.map(s=>'## '+esc(s.heading)+'\n\n'+s.paragraphs.map(esc).join('\n\n')).join('\n\n');

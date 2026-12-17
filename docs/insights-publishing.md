@@ -29,7 +29,7 @@ The draft lives in Website Articles ([Notion page](https://app.notion.com/p/439b
 - Evidence block: cache-explorer
 - Evidence block: reproducibility
 
-No arbitrary HTML/components, nested blocks or formatting in this first research pilot; unsupported content fails closed. Only allowlisted research routes can use this contract.
+No arbitrary HTML/components, nested blocks or rich formatting in this first research pilot. An optional registered image immediately after each marker is the only supported image in this specialized flow. Its exact caption identifies the corresponding preview; it is deliberately not exported. Unsupported content fails closed. Only allowlisted research routes can use this contract.
 
 ### Try a draft locally
 With the Notion integration variables already set (no credentials in Git):
@@ -42,3 +42,22 @@ npm run dev
 ```
 
 Open http://localhost:4321/research/inference-efficiency/. Edit a paragraph in Notion, then use `--preview --replace --dry-run` and `--preview --replace` to re-export; reload. The file is in ignored `src/content/insights/local-preview/` and only Astro dev selects it; even a PR build with INSIGHTS_PREVIEW=1 does not select local preview. Private uploaded media cannot be exported in preview. Remove the ignored preview file when done. Do not expose the dev server publicly. The tracked demo is independent, contains public-source evidence wording only, and is for design-review builds. A normal build without an approved editorial edition retains the existing research page and its evidence. After approval, normal export and release date rules apply; the canonical research page is the only full article, and the archive/home/project cards and RSS point to it.
+
+## Visual editorial workflow
+The evidence registry in `src/lib/research-editorial.mjs` defines each allowed marker, its readable image caption and the real research component(s) captured via `data-evidence-snapshot`. The current pilot produces five PNGs, including both cache and GPU charts in one preview, and both reference decision and evidence boundary in another. Cache preview selects 8 GiB; the blog keeps all capacity controls.
+
+The PR preview workflow captures screenshots **from the static build**, not private Notion drafts; files and a SHA-256 manifest are generated under `dist/editorial-previews/inference-efficiency/`. The manifest identifies the source commit and hashes the actual public benchmark file. These are review assets, not a second dataset and not new blog illustrations. They are only deployed in the isolated PR preview. Notion receives actual uploaded copies, not fragile links to a PR deployment.
+
+Maintain the visual Notion edition with the local commands below. Playwright is a temporary review dependency (same version as CI). Build without a private draft selected:
+
+```bash
+npm ci
+npm run build
+npm install --no-save --package-lock=false playwright@1.55.0
+npx playwright install chromium
+npm run updates:capture-evidence
+npm run updates:sync-evidence -- --page 439b6061-c38a-8190-b4ce-f0add6c7e1e3
+npm run updates:sync-evidence -- --page 439b6061-c38a-8190-b4ce-f0add6c7e1e3 --apply
+```
+
+Set `NOTION_TOKEN` and `NOTION_WEBSITE_DATA_SOURCE_ID` as in the main workflow. The integration needs read, insert and update capabilities for Website Articles. The sync has a dry-run by default, validates the manifest and target, writes only generated images into Draft/Review pages, inserts after existing markers or updates the single matching image in place; it does not edit the text, approve, publish, commit or deploy. Do not edit the generated captions or move the images away from their markers. If a partial write occurs, inspect the page and rerun. The ordinary article importer still imports approved uploaded images as web assets; canonical research previews are ignored by that importer and never fetched. New non-preview images inside canonical research need a separate explicit media contract.

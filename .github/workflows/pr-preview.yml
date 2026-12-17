@@ -22,6 +22,13 @@ jobs:
         env:
           ASTRO_BASE: /pr-preview/${{ github.event.number }}/
           INSIGHTS_PREVIEW: '1'
+      - name: Install snapshot renderer
+        run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Generate editorial evidence snapshots from the built research page
+        run: npm run updates:capture-evidence
+        env:
+          ASTRO_BASE: /pr-preview/${{ github.event.number }}/
       - uses: actions/upload-artifact@v4
         with:
           name: pr-preview-build

@@ -1,11 +1,11 @@
 ---
 import InferenceLabGraphic from './InferenceLabGraphic.astro';
 import { summary, scope, researchPath } from '../../content/research/inferenceEfficiency';
-interface Props { compact?: boolean; link?: boolean; dark?: boolean; illustrated?: boolean; }
-const {compact=false,link=true,dark=false,illustrated=false}=Astro.props;
+interface Props { compact?: boolean; link?: boolean; dark?: boolean; illustrated?: boolean; snapshot?: string; }
+const {compact=false,link=true,dark=false,illustrated=false,snapshot}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<div class:list={['inference-proof',compact&&'compact',dark&&'on-navy',illustrated&&'illustrated']}>
+<div data-evidence-snapshot={snapshot} class:list={['inference-proof',compact&&'compact',dark&&'on-navy',illustrated&&'illustrated']}>
   {illustrated&&<InferenceLabGraphic/>}
   <div class="proof-content">
   <div class="proof-main">

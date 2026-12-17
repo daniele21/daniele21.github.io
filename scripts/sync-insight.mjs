@@ -56,7 +56,7 @@ export async function blocksToMarkdown(blocks,{children,media},depth=0){
    case 'numbered_list_item':s='1. '+r();break;
    case 'divider':s='---';break;
    case 'code':{const raw=text(v.rich_text);const fence='`'.repeat(Math.max(3,1+Math.max(0,...(raw.match(/`+/g)||[]).map(s=>s.length))));const lang=/^[a-zA-Z0-9_+-]+$/.test(v.language||'')?v.language:'';s=fence+lang+'\n'+raw+'\n'+fence;break}
-   case 'image':{const alt=text(v.caption).trim();if(!alt)throw Error('Every image requires a caption/alt');s='!['+escape(alt)+']('+await media(v)+')';break}
+   case 'image':{const alt=text(v.caption).trim();if(!alt)throw Error('Every image requires a caption/alt');if(alt.startsWith('Evidence preview:'))throw Error('Evidence preview images require a canonical research edition and matching marker');s='!['+escape(alt)+']('+await media(v)+')';break}
    case 'table':{if(!b.has_children||!v.has_column_header)throw Error('Tables require a header row');const rows=await children(b.id);if(rows.some(row=>row.type!=='table_row'||row.has_children))throw Error('Unsupported table row');const cells=rows.map(row=>row.table_row.cells.map(c=>rich(c).replace(/\n/g,' ')));if(!cells.length||cells.some(row=>row.length!==v.table_width))throw Error('Invalid table');s=[cells[0],cells[0].map(()=> '---'),...cells.slice(1)].map(row=>'| '+row.join(' | ')+' |').join('\n');out.push(s);continue}
    default:throw Error('Unsupported Notion block: '+type+' (convert or review manually)');
   }

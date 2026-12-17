@@ -30,3 +30,48 @@ test('research markers are ordered, exhaustive and never executable',()=>{
  assert.ok(!researchMarkdown(sections).includes('Evidence block:'));
  assert.throws(()=>parseResearchBlocks(blocks.slice(0,-1),target));assert.throws(()=>parseResearchBlocks([...blocks.slice(3),...blocks.slice(0,3)],target));assert.throws(()=>parseResearchBlocks([...blocks,...blocks.slice(0,3)],target));assert.throws(()=>parseResearchBlocks([...blocks,{type:'code'}],target));assert.throws(()=>parseResearchBlocks(blocks,'unknown'));
 });
+
+import {parseResearchDocument,researchVisuals} from '../src/lib/research-editorial.mjs';
+import {previewPlan,imageBlock,readPreviewManifest} from '../scripts/sync-research-previews.mjs';
+import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {createHash} from 'node:crypto';
+const target='inference-efficiency',visuals=researchVisuals[target];
+const blockId=i=>i.toString(16).padStart(32,'0');
+const testBlock=(type,value,i)=>({id:blockId(i),type,[type]:{rich_text:rt(value)}});
+const previewBlock=(v,i)=>({id:blockId(i),type:'image',image:{type:'file',caption:rt(v.caption),file:{url:'https://example.invalid/private-preview.png'}}});
+const baseBlocks=visuals.flatMap((v,i)=>[testBlock('heading_2','Heading '+v.id,10*i+1),testBlock('paragraph','Narrative',10*i+2),testBlock('paragraph','Evidence block: '+v.id,10*i+3)]);
+test('registered image snapshots are optional and never serialized into research articles',()=>{
+ const full=visuals.flatMap((v,i)=>[...baseBlocks.slice(i*3,i*3+3),previewBlock(v,i*10+4)]);
+ const parsed=parseResearchDocument(full,target);
+ assert.deepEqual(parsed.sections,parseResearchBlocks(baseBlocks,target));
+ assert.equal(parsed.slots.filter(s=>s.previewId).length,5);
+ assert.equal(previewPlan(full,target).slots[0].previewId,blockId(4));
+ assert.ok(!researchMarkdown(parsed.sections).includes('private-preview'));
+ assert.ok(!researchMarkdown(parsed.sections).includes('Evidence preview:'));
+ assert.throws(()=>parseResearchBlocks([...baseBlocks.slice(0,3),previewBlock(visuals[1],99),...baseBlocks.slice(3)],target));
+ assert.throws(()=>parseResearchBlocks([...baseBlocks.slice(0,2),previewBlock(visuals[0],99),...baseBlocks.slice(2)],target));
+ assert.throws(()=>parseResearchBlocks([...full.slice(0,4),previewBlock(visuals[0],99),...full.slice(4)],target));
+ assert.throws(()=>parseResearchBlocks([...baseBlocks, {...previewBlock(visuals[4],99),has_children:true}],target));
+ assert.deepEqual(imageBlock(visuals[0],blockId(99)).image.file_upload,{id:blockId(99)});
+});
+test('ordinary image importer reserves evidence preview captions for the typed research flow',async()=>{
+ const ctx={children:async()=>[],media:async()=>{throw Error('unexpected download')}};
+ await assert.rejects(blocksToMarkdown([previewBlock(visuals[0],1)],ctx),/require a canonical research edition/);
+ const photo={type:'image',image:{caption:rt('A source photo')}};
+ assert.equal(await blocksToMarkdown([photo],{...ctx,media:async()=>'/images/insights/example/photo.png'}),'![A source photo](/images/insights/example/photo.png)');
+});
+test('local preview manifest validates ordering, exact captions, hash and image integrity before any write',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'research-previews-'));
+ try{
+  // Build-only integrity fixture: the renderer itself supplies fully encoded PNGs in CI.
+  const bytes=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes);bytes.write('IHDR',12);bytes.writeUInt32BE(320,16);bytes.writeUInt32BE(100,20);
+  const sha256=createHash('sha256').update(bytes).digest('hex');
+  const manifest={version:1,target,sourceCommit:'a'.repeat(40),datasetSha256:'b'.repeat(64),images:visuals.map(v=>({id:v.id,caption:v.caption,file:v.id+'.png',sha256,width:320,height:100}))};
+  for(const image of manifest.images)await writeFile(join(dir,image.file),bytes);
+  const path=join(dir,'manifest.json');await writeFile(path,JSON.stringify(manifest));
+  assert.equal((await readPreviewManifest(path,target)).files.length,5);
+  await writeFile(join(dir,manifest.images[0].file),Buffer.from('corrupt'));
+  await assert.rejects(readPreviewManifest(path,target),/integrity/);
+  manifest.images[0].caption='arbitrary';
+  await writeFile(path,JSON.stringify(manifest));await assert.rejects(readPreviewManifest(path,target),/Invalid preview entry/);
+ }finally{await rm(dir,{recursive:true,force:true})}
+});
