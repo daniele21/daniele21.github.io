@@ -11,7 +11,7 @@ const decision=target==='decision-benchmarks'?selectDecisionLead(overview):null;
 if(!image&&!model&&!decision)throw Error('Unsupported research lead');
 const pct=(n:number)=>(n*100).toFixed(1)+'%';
 ---
-<figure class:list={["research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
+<figure class:list={["editorial-evidence","research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
  {image&&<>
   <div class="lead-video-heading">
    <h2 id="research-proof-title">From 1K to 4K. Entirely local.</h2>
@@ -31,8 +31,8 @@ const pct=(n:number)=>(n*100).toFixed(1)+'%';
    <div class="lead-model-row lead-model-head" role="row"><span role="columnheader">Configuration</span><span role="columnheader">Quality / 100 ↑</span><span role="columnheader">Median latency ↓</span></div>
    {model.rows.map(row=><div class="lead-model-row" role="row" data-lead-model={row.model_key}>
     <div class="lead-model-name" role="cell"><strong>{row.label}</strong><small>{row.runtime_key} · {row.quantization}</small></div>
-    <div class="lead-metric" role="cell"><strong>{row.overall_quality_score.toFixed(1)}</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.overall_quality_score+'%'}}></i></span></div>
-    <div class="lead-metric lead-latency" role="cell"><strong>{(row.latency_p50_ms/1000).toFixed(2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
+    <div class="lead-metric" role="cell"><span class="lead-mobile-label" aria-hidden="true">Quality / 100 ↑</span><strong>{row.overall_quality_score.toFixed(1)}</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.overall_quality_score+'%'}}></i></span></div>
+    <div class="lead-metric lead-latency" role="cell"><span class="lead-mobile-label" aria-hidden="true">Median latency ↓</span><strong>{(row.latency_p50_ms/1000).toFixed(2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
    </div>)}
   </div>
   <figcaption>Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–{(model.maxLatency/1000).toFixed(2)} s); runtime and configuration differ. <a href={overview.source.url}>Published snapshot ↗</a></figcaption>
@@ -47,29 +47,37 @@ const pct=(n:number)=>(n*100).toFixed(1)+'%';
  </>}
 </figure>
 <style>
-.research-lead{margin:18px 0 0;padding:clamp(14px,2.6vw,22px);background:var(--proof-surface);color:var(--proof-ink);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);min-width:0}
-.research-lead h2{color:var(--proof-ink);font:var(--weight-heading) 1rem/1.35 var(--font-display);margin:0 0 3px}
-.lead-context,.research-lead figcaption{font-size:.82rem;line-height:1.5;color:var(--proof-muted);margin:0}
-.research-lead figcaption{margin-top:12px}
-.research-lead figcaption a{color:var(--proof-ink);text-underline-offset:.2em}
-.research-lead-video{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;padding:clamp(12px,2.4vw,24px);text-align:center}
-.research-lead-video h2{font-size:clamp(1.15rem,2.1vw,1.55rem);line-height:1.28;margin:0 0 4px;letter-spacing:-.02em}
-.lead-video{width:min(100%,480px);height:auto;aspect-ratio:4/5;object-fit:contain;display:block;background:#131619;border-radius:8px;box-shadow:0 10px 24px #0003}
-.research-lead-video figcaption{margin:0;max-width:60ch}
-.lead-explore{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--proof-ink);font-weight:var(--weight-heading);font-size:var(--text-body-sm);text-underline-offset:.2em}
-.lead-model-name small{font-size:.75rem;color:var(--proof-muted);line-height:1.35;overflow-wrap:anywhere}
-.lead-model-table,.lead-decision-list{margin-top:12px;display:grid;gap:9px}
-.lead-model-row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:10px;align-items:center;padding-top:8px;border-top:1px solid var(--proof-divider)}
-.lead-model-head{font-size:.73rem;color:var(--proof-muted);padding-top:0;border-top:0}
+/* The article is the surface. Only the media and interactive controls need their own edges. */
+.research-lead-video{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.lead-video-heading,.research-lead-video figcaption,.lead-explore{width:min(100%,520px)}
+.research-lead-video h2{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.3;letter-spacing:-.02em}
+.lead-video{width:min(100%,520px);height:auto;aspect-ratio:4/5;object-fit:contain;display:block;background:#131619;border-radius:var(--radius-sm)}
+.research-lead-video figcaption{margin:0}
+.lead-explore{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);font-size:var(--text-body-sm);text-underline-offset:.2em}
+.lead-model-name small{font-size:.75rem;color:var(--ink-muted);line-height:1.35;overflow-wrap:anywhere}
+.lead-model-table,.lead-decision-list{margin-top:16px;display:grid;gap:0}
+.lead-model-row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.lead-model-head{font-size:.75rem;color:var(--ink-muted);padding:0 0 8px;border-top:0}
 .lead-model-name{display:grid;gap:2px;min-width:0}
-.lead-model-name strong,.lead-decision-row span{font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
+.lead-model-name strong,.lead-decision-row span{font-size:.875rem;line-height:1.35;overflow-wrap:anywhere}
 .lead-metric{display:grid;gap:5px;min-width:0}
-.lead-metric strong,.lead-decision-row strong{font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--proof-ink);white-space:nowrap}
-.lead-bar{display:block;width:100%;height:7px;background:var(--proof-divider);border-radius:6px;overflow:hidden}
-.lead-bar i{display:block;height:100%;background:var(--proof-accent);border-radius:6px}
-.lead-latency .lead-bar i{background:var(--accent-blue-light)}
-.lead-decision-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) max-content;gap:8px;align-items:center}
-@media(max-width:420px){.research-lead-video{gap:8px}.lead-model-name small{font-size:.7rem}.lead-model-row{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));gap:6px}.lead-model-name strong,.lead-decision-row span{font-size:.76rem}.lead-metric strong,.lead-decision-row strong{font-size:.9rem}.lead-model-head{font-size:.68rem}}
+.lead-mobile-label{display:none}
+.lead-metric strong,.lead-decision-row strong{font-size:1.125rem;font-variant-numeric:tabular-nums;color:var(--ink-display);white-space:nowrap}
+.lead-bar{display:block;width:100%;height:7px;background:var(--border-subtle);border-radius:4px;overflow:hidden}
+.lead-bar i{display:block;height:100%;background:var(--accent-teal);border-radius:4px}
+.lead-latency .lead-bar i{background:var(--accent-blue)}
+.lead-decision-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) max-content;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border-subtle)}
+.lead-decision-row:first-child{border-top:0}
+@media(max-width:480px){
+ .research-lead-video{gap:10px}
+ .lead-model-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 0}
+ .lead-model-name{grid-column:1/-1}
+ .lead-model-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .lead-mobile-label{display:block;font-size:.73rem;color:var(--ink-muted);line-height:1.3}
+ .lead-decision-row{grid-template-columns:minmax(0,1fr) max-content;gap:7px 12px}
+ .lead-decision-row .lead-bar{grid-row:2;grid-column:1/-1}
+ .lead-decision-row strong{grid-row:1;grid-column:2}
+}
 </style>
 
 <script>

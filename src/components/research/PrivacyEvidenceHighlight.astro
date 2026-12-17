@@ -4,7 +4,7 @@ import {selectPrivacyEvidence,privacySourceUrl} from '../../lib/privacy-evidence
 const {dataset,row}=selectPrivacyEvidence(snapshot);
 const percent=(value:number,digits=1)=>(value*100).toFixed(digits)+'%';
 ---
-<figure class="privacy-highlight" data-privacy-proof data-evidence-snapshot="privacy-proof" aria-labelledby="privacy-proof-title">
+<figure class="editorial-evidence privacy-highlight" data-privacy-proof data-evidence-snapshot="privacy-proof" aria-labelledby="privacy-proof-title">
  <div class="privacy-highlight__context">
   <h2 id="privacy-proof-title">What the benchmark found</h2>
   <p>{dataset.title} · Nemotron Nano 4B · 13 Oct 2026</p>
@@ -17,18 +17,15 @@ const percent=(value:number,digits=1)=>(value*100).toFixed(digits)+'%';
  <figcaption>One measured run, not the share of documents disclosed. Recall and leakage have distinct metric definitions. <a href={privacySourceUrl}>Published snapshot ↗</a></figcaption>
 </figure>
 <style>
-.privacy-highlight{margin:18px 0 0;padding:clamp(14px,2.6vw,22px);background:var(--proof-surface);color:var(--proof-ink);border:1px solid var(--proof-divider);border-radius:var(--radius-lg);min-width:0}
-.privacy-highlight__context h2{color:var(--proof-ink);font:var(--weight-heading) 1rem/1.35 var(--font-display);margin:0 0 3px}
-.privacy-highlight__context p,.privacy-highlight__scope{font-size:.875rem;line-height:1.45;color:var(--proof-muted);margin:0}
-.privacy-highlight__metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin:15px 0;padding:12px 0;border-block:1px solid var(--proof-divider)}
+.privacy-highlight__context p,.privacy-highlight__scope{font-size:.875rem;line-height:1.45;color:var(--ink-muted);margin:0}
+.privacy-highlight__metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;margin:16px 0;padding:18px 0;border-block:1px solid var(--border-subtle)}
 .privacy-highlight__primary{display:grid;gap:4px;min-width:0}
-.privacy-highlight__primary strong{font:var(--weight-display) clamp(2.35rem,7vw,3.8rem)/1 var(--font-display);letter-spacing:-.05em;color:var(--proof-ink);font-variant-numeric:tabular-nums}
+.privacy-highlight__primary strong{font:var(--weight-display) clamp(2.35rem,7vw,3.8rem)/1 var(--font-display);letter-spacing:-.05em;color:var(--ink-display);font-variant-numeric:tabular-nums}
 .privacy-highlight__primary span{font-size:.9rem;font-weight:var(--weight-label)}
-.privacy-highlight dl{margin:0;border-left:1px solid var(--proof-divider);padding-left:12px;display:grid;gap:8px}
+.privacy-highlight dl{margin:0;border-left:1px solid var(--border-subtle);padding-left:12px;display:grid;gap:8px}
 .privacy-highlight dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.privacy-highlight dt{color:var(--proof-muted);font-size:.82rem}
-.privacy-highlight dd{margin:0;color:var(--proof-ink);font-size:1.15rem;font-weight:var(--weight-heading);font-variant-numeric:tabular-nums}
-.privacy-highlight figcaption{font-size:.82rem;line-height:1.5;color:var(--proof-muted);margin-top:8px}
-.privacy-highlight figcaption a{color:var(--proof-ink);text-underline-offset:.2em}
+.privacy-highlight dt{color:var(--ink-muted);font-size:.82rem}
+.privacy-highlight dd{margin:0;color:var(--ink-display);font-size:1.15rem;font-weight:var(--weight-heading);font-variant-numeric:tabular-nums}
 @media(max-width:390px){.privacy-highlight__metrics{gap:8px}.privacy-highlight dl{padding-left:8px;gap:5px}.privacy-highlight dl div{gap:1px;flex-direction:column}.privacy-highlight__primary span{font-size:.82rem}}
 </style>
+

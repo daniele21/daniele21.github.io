@@ -39,6 +39,22 @@ try{
    if(slug==='image-generation')assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.tagName),'SECTION');
    else assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
    assert.equal(await page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]').count(),1);
+   const evidence=page.locator('.editorial-evidence');
+   assert.equal(await evidence.count(),1);
+   const appearance=await evidence.evaluate(el=>{
+    const css=getComputedStyle(el),r=el.getBoundingClientRect();
+    return {background:css.backgroundColor,borders:[css.borderTopWidth,css.borderRightWidth,css.borderBottomWidth,css.borderLeftWidth],padding:[css.paddingLeft,css.paddingRight],width:r.width,withinViewport:r.left>=0&&r.right<=innerWidth+1,overflow:el.scrollWidth>el.clientWidth+1};
+   });
+   assert.equal(appearance.background,'rgba(0, 0, 0, 0)','Editorial evidence uses the page background');
+   assert.ok(appearance.borders.every(v=>v==='0px')&&appearance.padding.every(v=>v==='0px'),'No outer frame or horizontal padding');
+   assert.ok(appearance.withinViewport&&!appearance.overflow,'Lead evidence stays within its column');
+   if(slug==='model-capability'&&width<=480){
+    assert.ok(await evidence.locator('.lead-mobile-label').first().isVisible(),'Mobile metrics retain explicit labels');
+    assert.ok(await evidence.locator('[data-lead-model]').first().evaluate(el=>{
+     const name=el.querySelector('.lead-model-name').getBoundingClientRect(),metric=el.querySelector('.lead-metric').getBoundingClientRect();
+     return name.bottom<=metric.top+1;
+    }),'On mobile, name precedes both metrics');
+   }
    if(slug!=='privacy-anonymization'&&slug!=='image-generation')await page.locator('#full-benchmark > summary').click();
    if(slug==='model-capability'){
     await page.locator('[data-frontier] [data-point]').first().waitFor({state:'visible'});
@@ -112,7 +128,8 @@ try{
     assert.ok(demo.offset<=2,'Hero video must be horizontally centered');
     assert.ok(demo.ordered,'Video must precede interactive CTA');
     assert.ok(Math.abs(demo.ratio-.8)<.03,'Preserve full portrait frame');
-    if(width>=1440)assert.ok(demo.width>=440,'Desktop video must be prominent');
+    if(width>=1440)assert.ok(demo.width>=500,'Desktop video must be prominent');
+    if(width<=480)assert.ok(Math.abs(demo.width-appearance.width)<=1,'Mobile video uses the whole column');
     await hero.locator('.lead-explore').click();
     await verifyImageComparison(page);
    }else if(slug==='privacy-anonymization'){
@@ -151,3 +168,4 @@ try{
   await page.close();
  }
 }finally{await browser.close()}
+
