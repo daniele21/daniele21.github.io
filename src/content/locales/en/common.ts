@@ -1,9 +1,10 @@
+import { personalBrand } from './personal-brand';
 import type { CommonContent } from '../../../types/content';
 
 export const commonContent: CommonContent = {
   header: {
     brandName: 'Daniele Moltisanti',
-    brandRole: 'Principal AI Engineer & AI Strategy Lead',
+    brandRole: personalBrand.role,
     brandAltLight: 'Daniele Moltisanti signature',
     brandAltDark: 'Daniele Moltisanti signature',
     themeToggleAriaLabel: 'Toggle color theme',
@@ -37,3 +38,4 @@ export const commonContent: CommonContent = {
     openOriginalText: 'Open original image in new tab ↗',
   },
 };
+

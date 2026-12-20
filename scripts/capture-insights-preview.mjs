@@ -88,9 +88,16 @@ try {
       await page.goto(root+'/harnex/?theme='+theme);
       assert.ok(await page.getByRole('region',{name:'Related updates'}).locator('[data-update-origin="entity"]').count()>=1);
       await page.goto(root+'/?theme='+theme);
+      const hero=page.locator('.hero-section:visible, .phone-hero:visible');
+      assert.equal(await hero.count(),1);
+      assert.match(await hero.locator('h1').innerText(),/Building AI\.\s*Exploring what’s next\./);
+      await hero.locator('img').evaluate(img=>img.decode());
+      assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Personal homepage must not overflow');
+      assert.equal(await hero.getByRole('link',{name:/Read my latest updates/}).count(),1);
       const section=page.locator('.preview-home:visible');
       assert.equal(await section.count(),1);
-      assert.equal(await section.getByRole('heading',{name:'Latest from the Lab',exact:true}).count(),1);
+      assert.equal(await section.getByRole('heading',{name:'Latest updates',exact:true}).count(),1);
       const researchLink=section.locator('[data-update-link="inference-efficiency"]');
       assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
       await section.screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
@@ -203,5 +210,6 @@ try {
   await staticPage.close();
   console.log('Updates visual review and interaction checks passed');
 }finally{await browser.close()}
+
 
 

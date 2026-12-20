@@ -1,13 +1,14 @@
 ---
 /**
  * index.astro
- * Production homepage -Evidence-led Applied AI research landing page.
+ * Personal-brand homepage with editorial updates and evidence-led research.
  * Narrative progression: Decide -> Build -> Test -> Measure -> Decide Again.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/home-mobile.css';
 import { siteMetadata } from '../content/site';
 import LandingHeader from '../components/landing/LandingHeader.astro';
+import SelectedProjects from '../components/landing/SelectedProjects.astro';
 import LandingHero from '../components/landing/LandingHero.astro';
 import ResearchHighlights from '../components/landing/ResearchHighlights.astro';
 import ContinuousJourneyPath from '../components/landing/ContinuousJourneyPath.astro';
@@ -26,11 +27,11 @@ const {posts:latestUpdates}=await homepageUpdates();
 ---
 
 <BaseLayout
-  title="Daniele Moltisanti"
-  description="Explore how far AI can move from the cloud to systems we control. Decide where AI should run, build reusable inference infrastructure, test inside real products, and measure what actually works."
+  title={siteMetadata.title}
+  description={siteMetadata.description}
   ogTitle={siteMetadata.socialTitle}
   ogDescription={siteMetadata.socialDescription}
-  ogImageAlt="Daniele Moltisanti - Local AI first, not Local AI only"
+  ogImageAlt="Daniele Moltisanti — Building AI. Exploring what’s next."
 >
   <script is:inline>
     document.documentElement.dataset.methodPathReady = 'pending';
@@ -41,6 +42,7 @@ const {posts:latestUpdates}=await homepageUpdates();
   <div data-desktop-home>
   <LandingHero />
   {latestUpdates.length>0?<LatestInsightsPreview id="latest"/>:<ResearchHighlights />}
+  <SelectedProjects />
 
   <div class="method-journey" data-method-journey>
     <ContinuousJourneyPath />
@@ -554,7 +556,7 @@ const {posts:latestUpdates}=await homepageUpdates();
     const workbench=document.querySelector<HTMLElement>('[data-research-workbench]');
     const originalParent=workbench?.parentElement;
     const destination=phone?.querySelector<HTMLElement>('[data-phone-workbench]');
-    const anchors:Record<string,string>={latest:'m-lab',evidence:'m-research',infrastructure:'m-infrastructure',applications:'m-applications',strategy:'m-strategy',about:'m-about','loop-closure':'m-strategy','building-in-public':'m-about'};
+    const anchors:Record<string,string>={latest:'m-lab',projects:'m-projects',evidence:'m-research',infrastructure:'m-infrastructure',applications:'m-applications',strategy:'m-strategy',about:'m-about','loop-closure':'m-strategy','building-in-public':'m-about'};
     const scrollHash=()=>{
       const hash=location.hash.slice(1);
       if(!hash)return;
@@ -599,3 +601,4 @@ const {posts:latestUpdates}=await homepageUpdates();
     initHomeExperience();
   }
 </script>
+

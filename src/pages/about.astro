@@ -15,7 +15,6 @@ const jsonLd = {
   '@id': 'https://daniele21.github.io/#person',
   name: profile.name,
   jobTitle: profile.headline,
-  worksFor: { '@type': 'Organization', name: profile.affiliation },
   alumniOf: { '@type': 'EducationalOrganization', name: 'Politecnico di Milano' },
   url: 'https://daniele21.github.io/about',
   sameAs: [profile.socialLinks.linkedin, profile.socialLinks.github, profile.socialLinks.staituned],
@@ -33,7 +32,7 @@ const jsonLd = {
           <p class="hero-lead">
             I'm <strong>{profile.name}</strong>, based in {profile.location}. {hero.lead}
           </p>
-          <div class="hero-meta" aria-label="Current role">
+          <div class="hero-meta" aria-label="Professional background">
             <span>{profile.headline}</span>
             <span class="meta-divider" aria-hidden="true">·</span>
             <span>{profile.affiliation}</span>
@@ -653,3 +652,4 @@ const jsonLd = {
     .project-card:focus-visible { transform: none; }
   }
 </style>
+

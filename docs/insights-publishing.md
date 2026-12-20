@@ -306,3 +306,8 @@ Keep the exact four section markers in the order above. Use `npm run updates:syn
 
 The PR design preview uses four independent public-source fixtures (not the Notion drafts). To review actual Notion text, run the private batch preview command locally with the configured integration. Drafts are excluded from public builds, archives, RSS and search; approved editions appear in Updates and link to their existing research URLs, not a second /updates/<slug>/ page. No content should be promoted to tracked Markdown without the usual explicit approval and publication date.
 
+
+
+## One idea, several channel editions
+
+Use the existing Social editorial workflow as the source of truth: one Idea and Core asset, with channel-specific editions linked to them. LinkedIn tests a strategic hook and prompts discussion; short video translates the same insight into an accessible narrative. A Website Article is the durable reference, not an automatic copy of every post: curate ideas that have lasting value, add context, evidence, limitations and related research or projects, and use the website's existing article template and publication review. Preserve the existing Draft → Review → published gating; nothing becomes public simply because a social post has been published. Link social posts to the relevant canonical article when it improves the reader's experience.
