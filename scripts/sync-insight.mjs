@@ -36,6 +36,8 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  const title=normalizeEditorialText(text(p.Title?.title)).trim(),slug=get('Slug').trim(),description=normalizeEditorialText(get('Description')).trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
  if(actualDate&&releaseDate&&actualDate!==releaseDate)throw Error('Release date conflicts with actual Published date');
  if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)))throw Error('Invalid required website metadata');
+ const updatedAt=p['Updated date']?.date?.start;
+ if(updatedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(updatedAt)||!Number.isFinite(Date.parse(updatedAt))||new Date(updatedAt).toISOString().slice(0,10)!==updatedAt||(publishedAt&&updatedAt<publishedAt)))throw Error('Invalid Updated date (must be on or after publication)');
  const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
  const relatedProjects=split(get('Related projects')),relatedResearch=split(get('Related research'));
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
@@ -45,7 +47,7 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  const cover=get('Cover path').trim(),coverAlt=normalizeEditorialText(get('Cover alt')).trim();
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,contentType,language,publishedAt,...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:normalizeEditorialText(get('Summary')).trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:normalizeEditorialText(get('Summary')).trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
 export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');const output='---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n';assertEditorialText(output,'Article export');return output}
 export async function blocksToMarkdown(blocks,{children,media},depth=0){

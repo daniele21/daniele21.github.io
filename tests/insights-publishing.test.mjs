@@ -248,3 +248,13 @@ test('preview sync can refresh only the registered results section',()=>{
  assert.deepEqual(selectPreviewFiles(manifest),manifest.files);
  assert.throws(()=>selectPreviewFiles(manifest,'not-registered'),/Unknown registered evidence section/);
 });
+
+test('optional Notion Updated date is exported only when valid',()=>{
+ const published=metadata(p,'abc');
+ assert.equal(published.updatedAt,undefined);
+ const withDate=start=>({...p,properties:{...p.properties,'Updated date':{date:{start}}}});
+ const updated=metadata(withDate('2026-12-16'),'abc');
+ assert.equal(updated.updatedAt,'2026-12-16');
+ assert.match(encodeMarkdown(updated,'Published body'),/updatedAt: "2026-12-16"/);
+ for(const invalid of ['2026-02-31','2026-12-14','2026-12-16T08:00:00Z'])assert.throws(()=>metadata(withDate(invalid),'abc'),/Invalid Updated date/);
+});
