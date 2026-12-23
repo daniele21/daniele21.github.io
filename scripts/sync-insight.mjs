@@ -8,6 +8,8 @@ import {categories,contentTypes,defaultContentType,hasRequiredRelations,projectL
 
 import {researchEditorialTargets,parseResearchBlocks,researchMarkdown} from '../src/lib/research-editorial.mjs';
 
+import {normalizeEditorialText,assertEditorialText} from './editorial-policy.mjs';
+
 const VERSION='2025-09-03';
 const previewStatuses=['Draft','In review','Review','Approved for website','Published'];
 const uuid=s=>typeof s==='string'&&/^([a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(s);
@@ -20,8 +22,8 @@ const safeHref=s=>typeof s==='string'&&(/^https:\/\//.test(s)||/^\/(?!\/)/.test(
 function rich(xs){return (xs||[]).map(x=>{
  if(x.type!=='text'&&x.type!==undefined)throw Error('Unsupported rich text type: '+x.type);
  const value=x.plain_text??x.text?.content??'';
- let v=escape(value);
- if(x.annotations?.code){if(value.includes('`')||value.includes('\n'))throw Error('Unsupported inline code delimiter');v='`'+value+'`'}
+ let v=escape(normalizeEditorialText(value));
+ if(x.annotations?.code){assertEditorialText(value,'Inline code');if(value.includes('`')||value.includes('\n'))throw Error('Unsupported inline code delimiter');v='`'+value+'`'}
  else{if(x.annotations?.bold)v='**'+v+'**';if(x.annotations?.italic)v='*'+v+'*';if(x.annotations?.strikethrough)v='~~'+v+'~~'}
  const href=x.href||x.text?.link?.url;if(href){if(!safeHref(href))throw Error('Unsafe or unsupported link');v='['+v+']('+href+')'}return v;
  }).join('')}
@@ -31,7 +33,7 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  const status=sel('Status');
  if(preview){if(!previewStatuses.includes(status))throw Error('Page status is not eligible for local preview');if(releaseDate)throw Error('Release date is not used in local preview')}
  else if(status!=='Approved for website')throw Error('Only explicitly Approved for website pages can be exported');
- const title=text(p.Title?.title).trim(),slug=get('Slug').trim(),description=get('Description').trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
+ const title=normalizeEditorialText(text(p.Title?.title)).trim(),slug=get('Slug').trim(),description=normalizeEditorialText(get('Description')).trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
  if(actualDate&&releaseDate&&actualDate!==releaseDate)throw Error('Release date conflicts with actual Published date');
  if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)))throw Error('Invalid required website metadata');
  const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
@@ -40,12 +42,12 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  if(!hasRequiredRelations({contentType,relatedProjects,relatedResearch}))throw Error('Project/research updates require their corresponding related entity');
  const canonicalResearch=get('Canonical research').trim();
  if(canonicalResearch&&(!Object.hasOwn(researchEditorialTargets,canonicalResearch)||slug!==canonicalResearch||contentType!=='Research update'||!relatedResearch.includes(canonicalResearch)))throw Error('Invalid canonical research target');
- const cover=get('Cover path').trim(),coverAlt=get('Cover alt').trim();
+ const cover=get('Cover path').trim(),coverAlt=normalizeEditorialText(get('Cover alt')).trim();
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,contentType,language,publishedAt,...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:normalizeEditorialText(get('Summary')).trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
-export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');return '---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n'}
+export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');const output='---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n';assertEditorialText(output,'Article export');return output}
 export async function blocksToMarkdown(blocks,{children,media},depth=0){
  if(depth>8)throw Error('Block nesting too deep');
  const out=[];
@@ -59,8 +61,8 @@ export async function blocksToMarkdown(blocks,{children,media},depth=0){
    case 'bulleted_list_item':s='- '+r();break;
    case 'numbered_list_item':s='1. '+r();break;
    case 'divider':s='---';break;
-   case 'code':{const raw=text(v.rich_text);const fence='`'.repeat(Math.max(3,1+Math.max(0,...(raw.match(/`+/g)||[]).map(s=>s.length))));const lang=/^[a-zA-Z0-9_+-]+$/.test(v.language||'')?v.language:'';s=fence+lang+'\n'+raw+'\n'+fence;break}
-   case 'image':{const alt=text(v.caption).trim();if(!alt)throw Error('Every image requires a caption/alt');if(alt.startsWith('Evidence preview:'))throw Error('Evidence preview images require a canonical research edition and matching marker');s='!['+escape(alt)+']('+await media(v)+')';break}
+   case 'code':{const raw=text(v.rich_text);assertEditorialText(raw,'Code block');const fence='`'.repeat(Math.max(3,1+Math.max(0,...(raw.match(/`+/g)||[]).map(s=>s.length))));const lang=/^[a-zA-Z0-9_+-]+$/.test(v.language||'')?v.language:'';s=fence+lang+'\n'+raw+'\n'+fence;break}
+   case 'image':{const alt=normalizeEditorialText(text(v.caption)).trim();if(!alt)throw Error('Every image requires a caption/alt');if(alt.startsWith('Evidence preview:'))throw Error('Evidence preview images require a canonical research edition and matching marker');s='!['+escape(alt)+']('+await media(v)+')';break}
    case 'table':{if(!b.has_children||!v.has_column_header)throw Error('Tables require a header row');const rows=await children(b.id);if(rows.some(row=>row.type!=='table_row'||row.has_children))throw Error('Unsupported table row');const cells=rows.map(row=>row.table_row.cells.map(c=>rich(c).replace(/\n/g,' ')));if(!cells.length||cells.some(row=>row.length!==v.table_width))throw Error('Invalid table');s=[cells[0],cells[0].map(()=> '---'),...cells.slice(1)].map(row=>'| '+row.join(' | ')+' |').join('\n');out.push(s);continue}
    default:throw Error('Unsupported Notion block: '+type+' (convert or review manually)');
   }

@@ -43,13 +43,29 @@ test('both project heroes communicate complementary objectives before the main v
  }
 });
 
-test('native brand assets are byte-identical to the pinned engine repository',()=>{
+test('native brand assets match the pinned engine repository except documented punctuation',()=>{
  const dir='public/images/korgis-native/brand/';
  const source=JSON.parse(readFileSync(dir+'source.json','utf8'));
  assert.equal(source.repository,'daniele21/korgis-native');
  assert.match(source.commit,/^[a-f0-9]{40}$/);
+ // Restore only the explicitly allowed website punctuation edits before hashing.
+ // The upstream blob IDs stay pinned; any other change (including SVG geometry) fails.
+ const originalSeparator=' '+String.fromCodePoint(0x2014)+' ';
+ const overrides={
+   'logo.svg':['Korgis Native: Silicon Core'],
+   'social-card.svg':['Korgis Native: social preview'],
+   'README.md':['Korgis Native brand kit: v1.0','KN-BRAND-01: documentation/visual identity only']
+ };
  for(const [name,blob] of Object.entries(source.blobs)){
-   const content=readFileSync(dir+name);
+   let content=readFileSync(dir+name);
+   if(overrides[name]){
+     let restored=content.toString('utf8');
+     for(const phrase of overrides[name]){
+       assert.equal(restored.split(phrase).length,2,'Expected one documented website override: '+phrase);
+       restored=restored.replace(phrase,phrase.replace(': ',originalSeparator));
+     }
+     content=Buffer.from(restored);
+   }
    assert.equal(createHash('sha1').update('blob '+content.length+'\0').update(content).digest('hex'),blob,name);
  }
  const native=readFileSync('src/pages/korgis/native.astro','utf8');

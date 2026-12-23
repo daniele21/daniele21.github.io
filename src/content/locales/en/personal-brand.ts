@@ -8,5 +8,5 @@ export const personalBrand = {
   aboutAction: 'More about me',
   aboutHeading: 'The person behind the work',
   aboutIntro: 'I connect experience in enterprise AI with independent experimentation. I care about how technology becomes useful, trustworthy and accessible.',
-  title: 'Daniele Moltisanti — Building AI. Exploring what’s next.',
+  title: 'Daniele Moltisanti: Building AI. Exploring what’s next.',
 } as const;

@@ -1,4 +1,4 @@
-# Korgis Native brand kit — v1.0
+# Korgis Native brand kit: v1.0
 
 Approved visual direction: **Silicon Core (B)**, a rounded isometric blue processor with a turquoise die and six contacts. The SVG assets are a scalable vector interpretation of the selected concept; they are not a pixel-identical rendering. Korgis retains its three floating layers. Native represents the engine underneath, not a second control plane or a qualified integration.
 
@@ -35,4 +35,4 @@ Canonical source: korgis-native/brand/. Website: copy these SVG and token files 
 
 ## Change record
 
-KN-BRAND-01 — documentation/visual identity only, no runtime, model, performance, license or release changes. Exit criteria: reusable SVG marks, light/dark lockups, icon, cover and tokens; same files reused on portfolio site; visual/export QA. No physical Mac qualification required.
+KN-BRAND-01: documentation/visual identity only, no runtime, model, performance, license or release changes. Exit criteria: reusable SVG marks, light/dark lockups, icon, cover and tokens; same files reused on portfolio site; visual/export QA. No physical Mac qualification required.
