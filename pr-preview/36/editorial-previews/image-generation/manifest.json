@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "image-generation",
-  "sourceCommit": "2f605cdf69dd7ec1ed5720f29fa87644c36696d9",
+  "sourceCommit": "2ef684f6db3a88157cae9ed16311ba3f3464932b",
   "datasetSha256": "80bd729aec9c4ba58c16600a5b7b2baceb5d6f0c4f644d9dda84dbc4ede10aa2",
   "images": [
     {
