@@ -35,3 +35,8 @@ src/content/insights/local-preview/
 
 # Local visual review output (uploaded as a CI artifact)
 visual-review-insights/
+visual-review/
+visual-review-home/
+visual-review-connect/
+visual-review-inference/
+visual-review-research/

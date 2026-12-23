@@ -41,7 +41,9 @@ try{
      const titleTop=await page.locator('h1').evaluate(el=>el.getBoundingClientRect().top);
      assert.ok(titleTop<=260,'Article content must start in first third of phone viewport');
     }
-    assert.match(await page.locator('.proof-value').innerText(),/20\.09/);
+    // Lead metric is the median paired decode gain (86b8e9a); the 20.09 tok/s mean stays in the comparison bars.
+    assert.match(await page.locator('.proof-value').innerText(),/\+2\.32%/);
+    assert.match(await page.locator('.proof-bar').last().innerText(),/20\.09 tok\/s/);
     assert.equal(await page.locator('.point').count(),12);
     await page.locator('[data-cache-button="4"]').click();
     assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');
@@ -62,7 +64,14 @@ try{
   }
   await page.goto(base+'/?experiment=inference-efficiency#evidence',{waitUntil:'domcontentloaded'});
   await page.locator('[data-inference-evidence]').waitFor({state:'visible'});
-  if(width<=640){
+  // The homepage Lab highlights render only until the first Update is published; afterwards the same slot lists Updates.
+  const labFallback=await page.locator(width<=640?'[data-phone-inference]':'#latest .lab-native-heading').count()>0;
+  if(!labFallback){
+    const updates=page.locator(width<=640?'#m-lab.preview-home':'#latest.preview-home');
+    assert.equal(await updates.count(),1,'Latest updates replaces the Lab highlights');
+    assert.ok(await updates.locator('[data-update-link]').count()>=1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'homepage overflow '+width);
+  }else if(width<=640){
     const proof=page.locator('[data-phone-inference]');
     assert.match(await proof.innerText(),/\+17\.6%/);
     assert.match(await proof.innerText(),/M5 Max reference/);

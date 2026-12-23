@@ -24,12 +24,16 @@ try{
     assert.equal(await root.locator('[data-phone-project]').count(),8);
     assert.equal(await root.locator('[data-phone-research-link]').count(),5);
     assert.ok((await root.locator('[data-phone-research-link] > span:nth-child(2)').allTextContents()).every(s=>s.trim().length>0));
-    assert.equal(await root.locator('[data-phone-nav] a').count(),4);
-    assert.match(await root.locator('[data-phone-inference]').innerText(),/M5 Max reference/);
-    const dimensions=await root.evaluate(el=>({hero:el.querySelector('.phone-hero').getBoundingClientRect().height,lab:el.querySelector('.phone-lab').getBoundingClientRect().height,nav:[...el.querySelectorAll('.phone-nav a')].map(a=>a.getBoundingClientRect().height),rail:el.querySelector('.phone-app-rail').scrollWidth>el.querySelector('.phone-app-rail').clientWidth,fullHeight:document.documentElement.scrollHeight}));
+    // Home, Updates, Projects, Research, About (Updates added in 2f605cd).
+    assert.equal(await root.locator('[data-phone-nav] a').count(),5);
+    // #m-lab shows published Updates once any exist; the measured Lab highlights are the fallback before that.
+    const labFallback=await root.locator('.phone-lab').count()>0;
+    if(labFallback)assert.match(await root.locator('[data-phone-inference]').innerText(),/M5 Max reference/);
+    else{const updates=root.locator('#m-lab.preview-home');assert.equal(await updates.count(),1);assert.ok(await updates.locator('[data-update-link]').count()>=1,'Latest updates lists published updates')}
+    const dimensions=await root.evaluate(el=>({hero:el.querySelector('.phone-hero').getBoundingClientRect().height,lab:el.querySelector('#m-lab')?.getBoundingClientRect().height,nav:[...el.querySelectorAll('.phone-nav a')].map(a=>a.getBoundingClientRect().height),rail:el.querySelector('.phone-app-rail').scrollWidth>el.querySelector('.phone-app-rail').clientWidth,fullHeight:document.documentElement.scrollHeight}));
     assert.ok(dimensions.hero<600, 'Hero must remain concise: '+JSON.stringify(dimensions));
     const chapters=await root.locator('.phone-wrap').evaluateAll(sections=>sections.map(el=>({id:el.id,top:parseFloat(getComputedStyle(el).paddingTop),bottom:parseFloat(getComputedStyle(el).paddingBottom),surface:getComputedStyle(el).backgroundColor})));
-    assert.equal(chapters.length,7);
+    assert.equal(chapters.length,labFallback?7:6,'Phone chapters (Latest updates is not a .phone-wrap chapter)');
     assert.ok(chapters.slice(1).every(s=>s.top>=48&&s.bottom>=48), 'Chapter spacing: '+JSON.stringify(chapters));
     const apps=chapters.find(s=>s.id==='m-projects'),infra=chapters.find(s=>s.id==='m-infrastructure');
     assert.notEqual(apps.surface,infra.surface,'Apps and infrastructure must be visually separate');
@@ -59,7 +63,8 @@ try{
     assert.equal(await page.locator('[data-experiment-tab][aria-selected="true"]').getAttribute('data-track-id'),'image-generation');
     await page.goto(base+'/?theme='+theme,{waitUntil:'networkidle'});
     await root.locator('img').evaluateAll(async images=>{for(const img of images){img.loading='eager';try{await img.decode()}catch{}}});
-    const broken=await root.locator('img').evaluateAll(images=>images.filter(img=>!img.naturalWidth).map(img=>img.src));
+    // Images inside the collapsed workbench are deferred (data-thumb, no src until opened, since 7126c8d); only requested images must load.
+    const broken=await root.locator('img').evaluateAll(images=>images.filter(img=>img.getAttribute('src')&&!img.naturalWidth).map(img=>img.src));
     assert.deepEqual(broken,[]);
     await page.screenshot({path:path.join(output,'phone-'+width+'-'+theme+'.png'),fullPage:true});
     report.push({width,theme,dimensions,status:'passed'});
