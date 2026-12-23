@@ -1,11 +1,13 @@
 ---
-import {articleHref,formatDate,readMinutes,base,type Insight} from '../../lib/insights';
+import {articleHref,formatDate,entryReadMinutes,scheduledEntry,base,type Insight} from '../../lib/insights';
 import {resolveUpdateCover} from '../../lib/update-covers.mjs';
+import {researchEditorialVideos} from '../../lib/research-editorial.mjs';
 import imageManifest from '../../../public/evidence/image-generation/v1/manifest.json';
 interface Props { posts:Insight[]; compact?:boolean; featured?:boolean; context?:'archive'|'home'|'related'|'entity'; }
 const {posts,compact=false,featured=false,context='archive'}=Astro.props;
 const highlight=featured?posts.find(p=>p.data.featured):undefined;
-const isVideo=(p:Insight)=>p.data.canonicalResearch==="image-generation";
+// Cards show a video badge only for research with a registered evidence video (the only one today is image generation, whose manifest gives the duration).
+const isVideo=(p:Insight)=>!!p.data.canonicalResearch&&Object.hasOwn(researchEditorialVideos,p.data.canonicalResearch);
 const ordered=highlight?[highlight,...posts.filter(p=>p!==highlight)]:posts;
 const duration=imageManifest.video.duration;
 const videoTime=Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0');
@@ -14,7 +16,7 @@ const videoTime=Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0');
  {ordered.map(p=>{const cover=resolveUpdateCover(p.data);return <article class:list={['preview-entry',{'preview-entry-featured':p===highlight}]} data-preview-entry data-category={p.data.category} data-content-type={p.data.contentType} data-search={[p.data.title,p.data.description,p.data.category,p.data.contentType,...p.data.tags].join(' ')}>
   <a class="preview-entry-link" href={articleHref(p)} data-update-link={p.data.slug} data-update-origin={context} data-update-media={isVideo(p)?"video":undefined} rel={p.data.externalUrl?'noopener noreferrer':undefined}>
    <div class="preview-entry-copy">
-    <p class="preview-meta">{p.data.category}{p.data.contentType!=='Article'?' · '+p.data.contentType:''}{p.data.externalUrl?' · External publication':p.data.contentType==='Short note'?'':' · '+readMinutes(p.body)+' min read'}</p>
+    <p class="preview-meta">{scheduledEntry(p)&&'Scheduled · '}{p.data.category}{p.data.contentType!=='Article'?' · '+p.data.contentType:''}{p.data.externalUrl?' · External publication':p.data.contentType==='Short note'?'':' · '+entryReadMinutes(p)+' min read'}</p>
     <h3>{p.data.title}{p.data.externalUrl?' ↗':''}</h3>
     <p class="preview-description">{p.data.description}</p>
     {p.data.publishedAt&&<time class="preview-entry-date" datetime={p.data.publishedAt.toISOString()}>{formatDate(p.data.publishedAt,p.data.language)}</time>}

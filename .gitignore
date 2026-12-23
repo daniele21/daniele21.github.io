@@ -32,3 +32,6 @@ closedroom-landing-prototype.html
 
 # Private Notion draft exports: development only, never commit
 src/content/insights/local-preview/
+
+# Local visual review output (uploaded as a CI artifact)
+visual-review-insights/

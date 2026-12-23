@@ -7,3 +7,28 @@ test('all content formats are supported and entity updates require the correspon
 test('same-category alone does not recommend an unrelated entry; direct entity beats broad tag',()=>{const make=(slug,category,tags,relatedProjects)=>({data:{slug,category,tags,relatedProjects,relatedResearch:[]}});const a=make('a','Engineering',['runtime'],['harnex']);const b=make('b','Engineering',[],[]);const tag=make('c','Engineering',['runtime'],[]);const project=make('d','Local AI',[],['harnex']);assert.deepEqual(rankRelated([a,b,tag,project],a),[project,tag])});
 
 test('canonical research link replaces generic update detail',()=>{assert.equal(canonicalUpdatePath({slug:'inference-efficiency',canonicalResearch:'inference-efficiency'}),'/research/inference-efficiency/');assert.equal(canonicalUpdatePath({slug:'note'}),'/updates/note/')});
+
+import {entryReadMinutes} from '../src/lib/insights-model.mjs';
+test('reading time uses researchSections for canonical research and the body otherwise',()=>{
+ const words=n=>Array(n).fill('word').join(' ');
+ assert.equal(entryReadMinutes({body:words(500)}),3);
+ assert.equal(entryReadMinutes({body:'',data:{researchSections:[{id:'overview',heading:'H',paragraphs:[words(440)]}]}}),3);
+ assert.equal(entryReadMinutes({body:words(2000),data:{researchSections:[{id:'overview',heading:'H',paragraphs:['short']}]}}),1);
+});
+
+import {isScheduled,publicationToday} from '../src/lib/insights-model.mjs';
+test('publication day starts at midnight Europe/Rome, in winter and summer time',()=>{
+ const winter={draft:false,publishedAt:new Date('2026-12-24')};
+ assert.equal(publicationToday(new Date('2026-12-23T23:16:00Z')),'2026-12-24');
+ assert.equal(isPublished(winter,new Date('2026-12-23T22:59:59Z')),false,'23:59 in Rome on the 23rd');
+ assert.equal(isPublished(winter,new Date('2026-12-23T23:00:00Z')),true,'00:00 in Rome on the 24th');
+ const summer={draft:false,publishedAt:'2026-07-01'};
+ assert.equal(isPublished(summer,new Date('2026-06-30T21:59:59Z')),false,'23:59 CEST');
+ assert.equal(isPublished(summer,new Date('2026-06-30T22:00:00Z')),true,'00:00 CEST');
+});
+test('approved future-dated updates are scheduled, never drafts or demos',()=>{
+ const now=new Date('2026-12-20T12:00:00Z'),d={draft:false,publishedAt:'2026-12-24'};
+ assert.equal(isScheduled(d,now),true);assert.equal(isPublished(d,now),false);
+ assert.equal(isScheduled({...d,publishedAt:'2026-12-19'},now),false);
+ for(const x of [{...d,draft:true},{...d,demo:true},{...d,localPreview:true},{draft:false}])assert.equal(isScheduled(x,now),false);
+});

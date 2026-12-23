@@ -6,7 +6,7 @@ test('explicit cover takes precedence over research-derived cover',()=>{
  assert.deepEqual(resolveUpdateCover({cover:'/images/a.png',coverAlt:'A',canonicalResearch:'model-capability'}),{path:'/images/a.png',alt:'A'});
 });
 test('all registered editorial cover files exist and generated PNGs are 16:9',()=>{
- for(const data of ['image-generation','model-capability','privacy-anonymization','decision-benchmarks','inference-efficiency'].map(canonicalResearch=>({canonicalResearch})).concat([{slug:'small-decisions'},{}])){
+ for(const data of ['image-generation','model-capability','privacy-anonymization','decision-benchmarks','inference-efficiency'].map(canonicalResearch=>({canonicalResearch})).concat([{}])){
   const cover=resolveUpdateCover(data);
   const file='public'+cover.path;
   assert.ok(existsSync(file),file);

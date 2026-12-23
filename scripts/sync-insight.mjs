@@ -6,16 +6,20 @@ import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {categories,contentTypes,defaultContentType,hasRequiredRelations,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
 
-import {researchEditorialTargets,parseResearchBlocks,researchMarkdown} from '../src/lib/research-editorial.mjs';
+import {researchEditorialTargets,parseResearchBlocks} from '../src/lib/research-editorial.mjs';
+import {origin as siteOrigin} from '../src/lib/seo.mjs';
 
 const VERSION='2025-09-03';
 const previewStatuses=['Draft','In review','Review','Approved for website','Published'];
 const uuid=s=>typeof s==='string'&&/^([a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(s);
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const id=s=>String(s||'').replace(/-/g,'').toLowerCase();
+const isoDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const text=xs=>(xs||[]).map(x=>x.plain_text??x.text?.content??'').join('');
 const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
 const escape=s=>String(s).replace(/[\\`*_{}\[\]<>#!|]/g,'\\$&');
+// Links to this site become root-relative so the build-time base prefix (/dev/, /pr-preview/N/) applies.
+const siteHref=s=>typeof s==='string'&&s.startsWith(siteOrigin+'/')?s.slice(siteOrigin.length):s;
 const safeHref=s=>typeof s==='string'&&(/^https:\/\//.test(s)||/^\/(?!\/)/.test(s))&&!/[\s<>()[\]"]/g.test(s)&&!s.includes('..');
 function rich(xs){return (xs||[]).map(x=>{
  if(x.type!=='text'&&x.type!==undefined)throw Error('Unsupported rich text type: '+x.type);
@@ -23,17 +27,21 @@ function rich(xs){return (xs||[]).map(x=>{
  let v=escape(value);
  if(x.annotations?.code){if(value.includes('`')||value.includes('\n'))throw Error('Unsupported inline code delimiter');v='`'+value+'`'}
  else{if(x.annotations?.bold)v='**'+v+'**';if(x.annotations?.italic)v='*'+v+'*';if(x.annotations?.strikethrough)v='~~'+v+'~~'}
- const href=x.href||x.text?.link?.url;if(href){if(!safeHref(href))throw Error('Unsafe or unsupported link');v='['+v+']('+href+')'}return v;
+ const href=siteHref(x.href||x.text?.link?.url);if(href){if(!safeHref(href))throw Error('Unsafe or unsupported link');v='['+v+']('+href+')'}return v;
  }).join('')}
-export function metadata(page,source,{preview=false,releaseDate}={}){
+// `revision`: re-export of an article that is already public (Status Published) over its existing tracked file.
+export function metadata(page,source,{preview=false,releaseDate,revision=false}={}){
  if(page.archived||page.in_trash||page.parent?.type!=='data_source_id'||id(page.parent.data_source_id)!==id(source))throw Error('Page is outside Website Articles or archived');
  const p=page.properties||{},get=k=>text(p[k]?.rich_text),sel=k=>p[k]?.select?.name;
  const status=sel('Status');
  if(preview){if(!previewStatuses.includes(status))throw Error('Page status is not eligible for local preview');if(releaseDate)throw Error('Release date is not used in local preview')}
- else if(status!=='Approved for website')throw Error('Only explicitly Approved for website pages can be exported');
+ else if(status!=='Approved for website'&&!(revision&&status==='Published'))throw Error('Only explicitly Approved for website pages (or revisions of Published pages with --replace) can be exported');
  const title=text(p.Title?.title).trim(),slug=get('Slug').trim(),description=get('Description').trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
  if(actualDate&&releaseDate&&actualDate!==releaseDate)throw Error('Release date conflicts with actual Published date');
- if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)||!Number.isFinite(Date.parse(publishedAt))||new Date(publishedAt).toISOString().slice(0,10)!==publishedAt)))throw Error('Invalid required website metadata');
+ if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&!isoDate(publishedAt)))throw Error('Invalid required website metadata');
+ // Optional Notion date property "Updated date": the date of the latest public revision (dateModified).
+ const updatedAt=p['Updated date']?.date?.start||undefined;
+ if(updatedAt&&(!isoDate(updatedAt)||!publishedAt||updatedAt<publishedAt))throw Error('Updated date must be YYYY-MM-DD and not earlier than the Published date');
  const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
  const relatedProjects=split(get('Related projects')),relatedResearch=split(get('Related research'));
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
@@ -43,9 +51,14 @@ export function metadata(page,source,{preview=false,releaseDate}={}){
  const cover=get('Cover path').trim(),coverAlt=get('Cover alt').trim();
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,contentType,language,publishedAt,...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')),summary:get('Summary').trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
-export function encodeMarkdown(meta,body){if(!body.trim())throw Error('Empty article body');return '---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\n'+body.trim()+'\n'}
+// Canonical research editions keep their narrative only in `researchSections` (no duplicated Markdown body).
+export function encodeMarkdown(meta,body){
+ if(!body.trim()&&!meta.researchSections)throw Error('Empty article body');
+ const front='---\n'+Object.entries(meta).filter(([,v])=>v!==undefined).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n';
+ return body.trim()?front+'\n'+body.trim()+'\n':front;
+}
 export async function blocksToMarkdown(blocks,{children,media},depth=0){
  if(depth>8)throw Error('Block nesting too deep');
  const out=[];
@@ -61,13 +74,13 @@ export async function blocksToMarkdown(blocks,{children,media},depth=0){
    case 'divider':s='---';break;
    case 'code':{const raw=text(v.rich_text);const fence='`'.repeat(Math.max(3,1+Math.max(0,...(raw.match(/`+/g)||[]).map(s=>s.length))));const lang=/^[a-zA-Z0-9_+-]+$/.test(v.language||'')?v.language:'';s=fence+lang+'\n'+raw+'\n'+fence;break}
    case 'image':{const alt=text(v.caption).trim();if(!alt)throw Error('Every image requires a caption/alt');if(alt.startsWith('Evidence preview:'))throw Error('Evidence preview images require a canonical research edition and matching marker');s='!['+escape(alt)+']('+await media(v)+')';break}
-   case 'table':{if(!b.has_children||!v.has_column_header)throw Error('Tables require a header row');const rows=await children(b.id);if(rows.some(row=>row.type!=='table_row'||row.has_children))throw Error('Unsupported table row');const cells=rows.map(row=>row.table_row.cells.map(c=>rich(c).replace(/\n/g,' ')));if(!cells.length||cells.some(row=>row.length!==v.table_width))throw Error('Invalid table');s=[cells[0],cells[0].map(()=> '---'),...cells.slice(1)].map(row=>'| '+row.join(' | ')+' |').join('\n');out.push(s);continue}
+   case 'table':{if(!b.has_children||!v.has_column_header)throw Error('Tables require a header row');const rows=await children(b.id);if(rows.some(row=>row.type!=='table_row'||row.has_children))throw Error('Unsupported table row');const cells=rows.map(row=>row.table_row.cells.map(c=>rich(c).replace(/\n/g,' ')));if(!cells.length||cells.some(row=>row.length!==v.table_width))throw Error('Invalid table');s=[cells[0],cells[0].map(()=> '---'),...cells.slice(1)].map(row=>'| '+row.join(' | ')+' |').join('\n');out.push({s,list:null});continue}
    default:throw Error('Unsupported Notion block: '+type+' (convert or review manually)');
   }
   if(b.has_children){if(!['bulleted_list_item','numbered_list_item'].includes(type))throw Error('Unsupported nested block: '+type);const nested=await blocksToMarkdown(await children(b.id),{children,media},depth+1);s+='\n'+nested.split('\n').map(l=>'    '+l).join('\n')}
-  if(s.trim())out.push(s);
+  if(s.trim())out.push({s,list:['bulleted_list_item','numbered_list_item'].includes(type)?type:null});
  }
- return out.join('\n\n');
+ return out.map((x,i)=>(i===0?'':x.list&&out[i-1].list===x.list?'\n':'\n\n')+x.s).join('');
 }
 export function createNotionApi(token,{fetcher=fetch,sleep=delay}={}){
  let last=0;
@@ -104,7 +117,9 @@ export async function listWebsitePages(api,source){
  return collectPages(cursor=>api('data_sources/'+source+'/query',{method:'POST',json:{page_size:100,...(cursor?{start_cursor:cursor}:{})}}),10000);
 }
 export async function syncPage({page,api,source,preview=false,releaseDate,replace=false,dryRun=false,root=process.cwd()}){
- const meta=metadata(page,source,{preview,releaseDate});
+ const revision=!preview&&replace&&page.properties?.Status?.select?.name==='Published';
+ const meta=metadata(page,source,{preview,releaseDate,revision});
+ if(revision){try{await stat(resolve(root,'src/content/insights/'+meta.slug+'.md'))}catch{throw Error('A Published page can only be re-exported over its existing tracked article; set Approved for website for a first export')}}
  for(const path of [meta.cover,meta.socialImage].filter(Boolean)){
   const info=await stat(resolve(root,'public'+path));if(!info.isFile())throw Error('Missing local media: '+path);
  }
@@ -128,7 +143,7 @@ export async function syncPage({page,api,source,preview=false,releaseDate,replac
   const hash=createHash('sha256').update(buf).digest('hex').slice(0,24),path='/images/insights/'+meta.slug+'/'+hash+'.'+ext;assets.set('public'+path,buf);return path;
  }
  const blocks=await children(page.id);
- let body;if(meta.canonicalResearch){meta.researchSections=parseResearchBlocks(blocks,meta.canonicalResearch);body=researchMarkdown(meta.researchSections)}else body=await blocksToMarkdown(blocks,{children,media});
+ let body;if(meta.canonicalResearch){meta.researchSections=parseResearchBlocks(blocks,meta.canonicalResearch);body=''}else body=await blocksToMarkdown(blocks,{children,media});
 
  const output=encodeMarkdown(meta,body),target='src/content/insights/'+(preview?'local-preview/':'')+meta.slug+'.md',destination=resolve(root,target);
  let old;try{old=await readFile(destination,'utf8')}catch(e){if(e.code!=='ENOENT')throw e}

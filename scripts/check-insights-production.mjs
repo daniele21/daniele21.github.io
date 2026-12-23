@@ -52,10 +52,7 @@ try{
    assert.ok(html.includes('https://daniele21.github.io/updates/'+f.slug+'/'));
    assert.ok(html.includes('data-content-type="'+f.type+'"'));assert.ok(html.includes('data-copy-update-link'));
    assert.ok(archive.includes(f.title));
-   const redirect=await readFile('dist/insights/'+f.slug+'/index.html','utf8');
-   assert.ok(redirect.includes(prefix+'/updates/'+f.slug+'/'),'Legacy article redirect');
    const og=await sharp('dist/og/updates/'+f.slug+'.png').metadata();assert.equal(og.width,1200);assert.equal(og.height,630);
-   await access('dist/og/insights/'+f.slug+'.png');
    assert.match(html,/BreadcrumbList/);assert.match(html,/article:published_time/);
    if(f.cover&&base)assert.ok(html.includes('src="/dev/images/harness/harnex-architecture.png"'),'Static staging media URL');
    if(f.type==='Short note'){assert.ok(!html.includes('class="preview-toc"'));assert.ok(!html.includes(' min read'));assert.ok(!html.includes('id="continue-reading-heading"'))}
@@ -64,9 +61,9 @@ try{
   for(const html of [home,project,research,rss])assert.ok(html.includes(fixtures[0].title),'Published article linked');
   assert.ok(project.includes(fixtures[2].title));assert.ok(research.includes(fixtures[1].title));
   for(const f of fixtures){assert.ok(rss.includes(f.title));assert.ok(rss.includes('<category>'+f.type+'</category>'))}
-  assert.ok(!home.includes('The future of AI is personal.'));
-  assert.ok(!rss.includes('the-future-of-ai-is-personal'));
-  for(const route of ['insights-preview','updates-preview'])await assert.rejects(access('dist/'+route+'/the-future-of-ai-is-personal/index.html'));
+  assert.ok(!home.includes('Owning more of the AI stack'));
+  assert.ok(!rss.includes('owning-the-ai-stack'));
+  for(const route of ['updates-preview'])await assert.rejects(access('dist/'+route+'/owning-the-ai-stack/index.html'));
   const llms=await readFile('dist/llms.txt','utf8');if(!base)assert.ok(llms.includes(fixtures[0].title));else assert.ok(!llms.includes(fixtures[0].title));
   const canonical=await readFile('dist/research/inference-efficiency/index.html','utf8');
   for(const html of [canonical,archive,home,rss])assert.ok(!html.includes('CI private draft must never leak'));

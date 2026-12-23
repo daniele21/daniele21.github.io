@@ -13,7 +13,7 @@ import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
 import ArticleRelations from '../../components/insights/ArticleRelations.astro';
 import ArticleShell from '../../layouts/ArticleShell.astro';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
-import {researchEdition,readMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
+import {researchEdition,scheduledEntry,entryReadMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
 export function getStaticPaths(){
   return researchTracks.filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
@@ -53,7 +53,7 @@ if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' — Daniele Moltisanti':entry.title+' — Research'} description={data?.description||entry.intro} jsonLd={schema}>
- <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} publishedAt={data?.publishedAt} readingMinutes={edition?readMinutes(edition.body):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true}>
+ <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true}>
   <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight/>:<ResearchLeadEvidence target={entry.slug}/> }</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">

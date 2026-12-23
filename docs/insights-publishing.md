@@ -139,6 +139,7 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 | Language | en or it. |
 | Status | See preview eligibility above; only Approved for website permits publication export. |
 | Published date | Actual date, YYYY-MM-DD. Leave blank for drafts; no Planned date fallback. |
+| Updated date | Optional date property, YYYY-MM-DD, not earlier than Published date. Exported as `updatedAt` (`dateModified`, `article:modified_time`). Set it when you revise a public article. |
 | Tags | Comma-separated. |
 | Summary / Featured | Optional short summary and checkbox. |
 | Cover path / Cover alt | Optional existing local path under /images/ or /evidence/; alt text required when a cover is set. |
@@ -169,7 +170,7 @@ The draft lives in Website Articles ([Notion page](https://app.notion.com/p/439b
 - Evidence block: cache-explorer
 - Evidence block: reproducibility
 
-No arbitrary HTML/components, nested blocks or rich formatting in this first research pilot. An optional registered image immediately after each marker is the only supported image in this specialized flow. Its exact caption identifies the corresponding preview; it is deliberately not exported. Unsupported content fails closed. Only allowlisted research routes can use this contract.
+No arbitrary HTML/components, nested blocks or rich formatting in this first research pilot. The exported file contains frontmatter only: the narrative lives once, in `researchSections` (reading time is computed from it). After this change, the first `updates:sync-all` reports existing research previews as `updated` because the duplicated Markdown body is dropped. An optional registered image immediately after each marker is the only supported image in this specialized flow. Its exact caption identifies the corresponding preview; it is deliberately not exported. Unsupported content fails closed. Only allowlisted research routes can use this contract.
 
 Open [the local research article](http://localhost:4321/research/inference-efficiency/) after bulk sync. The private narrative takes priority over an approved or demo research edition only in Astro dev. A normal build without an approved editorial edition retains the public research evidence and fallback narrative in the same shared ArticleShell used by Updates. The five section anchors, interactive evidence, source links and publication gates remain unchanged; the old project hero and product subheader are not part of the article. The canonical research page is the only full article, and the archive/home/project cards and RSS point to it when published.
 
@@ -198,7 +199,7 @@ This is the reverse direction from article synchronization: the website owns the
 
 No bulk publishing command exists. Only use this workflow when the article is ready for public release:
 
-1. Complete editorial and evidence review in Notion and set Status to **Approved for website**. Reapprove an existing Published article before exporting a revised web edition.
+1. Complete editorial and evidence review in Notion and set Status to **Approved for website**. To revise an article that is already live, you can leave Status on **Published**: the exporter accepts it only together with `--replace` and only over the existing tracked Markdown file (a first export always needs Approved for website). Set **Updated date** for the revision.
 2. Export that individual article without `--preview`. Use `--replace` for an existing tracked article; if Published date is blank, supply the intended actual release date explicitly with `--release-date YYYY-MM-DD` on both commands.
 3. Check the tracked Markdown and generated assets, review the complete diff, and run the website gates.
 4. Commit the reviewed public changes, open a PR, verify preview/base paths, and deploy through the normal website release process. The exporter never commits or deploys on its own.
@@ -212,7 +213,7 @@ git diff
 npm run verify
 ```
 
-For a previously exported public article, append `--replace` to both export commands. A future publication date is excluded by the publication gate until a build runs on/after that date. To withdraw, remove its tracked Markdown from the published collection (or set `draft: true`), verify route/RSS removal and deploy; the Notion status alone does not remove a live page.
+For a previously exported public article, append `--replace` to both export commands. A future publication date is excluded by the publication gate until a build runs on/after that date; the deploy workflow rebuilds production daily (05:17 UTC), so a merged article with a future date goes live on that day without another push. The Published date is a calendar day in Europe/Rome: an article dated D is public in any build that runs from 00:00 Italian time on D. With `npm run dev`, approved articles with a future date are already listed and readable with a **Scheduled · not yet public** label (and noindex); builds, RSS, sitemap and `llms.txt` never include them before their date. To withdraw, remove its tracked Markdown from the published collection (or set `draft: true`), verify route/RSS removal and deploy; the Notion status alone does not remove a live page.
 
 Public Updates preserves old field-note summaries; no fake full articles. Public ordinary articles use `/updates/<slug>/`, canonical research uses `/research/<id>/`, and the old `/insights/` links redirect.
 

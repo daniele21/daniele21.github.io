@@ -88,8 +88,4 @@ export function parseResearchDocument(blocks,target){
  return {sections,slots};
 }
 export function parseResearchBlocks(blocks,target){return parseResearchDocument(blocks,target).sections}
-export function researchMarkdown(sections){
- const esc=s=>s.replace(/[\\`*_{}\[\]<>#!|]/g,'\\$&');
- return sections.map(s=>'## '+esc(s.heading)+'\n\n'+s.paragraphs.map(esc).join('\n\n')).join('\n\n');
-}
 

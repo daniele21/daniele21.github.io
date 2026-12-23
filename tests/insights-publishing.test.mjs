@@ -6,7 +6,7 @@ test('render plain blocks and fail closed',async()=>{const ctx={children:async()
 
 test('default is Article, all formats map from Notion, invalid type or missing entity fails closed',()=>{assert.equal(metadata(p,'abc').contentType,'Article');for(const type of ['Article','Research update','Project update','Short note']){const record={...p,properties:{...p.properties,'Content type':sel(type),'Related projects':prop('harnex'),'Related research':prop('model-capability')}};assert.equal(metadata(record,'abc').contentType,type);assert.match(encodeMarkdown(metadata(record,'abc'),'Short body'),/contentType:/)}assert.throws(()=>metadata({...p,properties:{...p.properties,'Content type':sel('Invalid')}},'abc'));assert.throws(()=>metadata({...p,properties:{...p.properties,'Content type':sel('Project update')}},'abc'));assert.throws(()=>metadata({...p,properties:{...p.properties,'Content type':sel('Research update')}},'abc'))});
 
-import {parseResearchBlocks,validResearchEdition,researchEditorialTargets,researchMarkdown} from '../src/lib/research-editorial.mjs';
+import {parseResearchBlocks,validResearchEdition,researchEditorialTargets} from '../src/lib/research-editorial.mjs';
 test('private draft preview never needs publication date; release date requires approval',()=>{
  const draft={...p,properties:{...p.properties,Status:sel('Draft'),'Published date':{date:null},'Planned date':{date:{start:'2026-12-30'}}}};
  const m=metadata(draft,'abc',{preview:true});assert.equal(m.draft,true);assert.equal(m.demo,true);assert.equal(m.localPreview,true);assert.equal(m.publishedAt,undefined);
@@ -27,7 +27,7 @@ test('research markers are ordered, exhaustive and never executable',()=>{
  const blocks=ids.flatMap(id=>[block('heading_2','Heading '+id),block('paragraph','Narrative'),block('paragraph','Evidence block: '+id)]);
  const sections=parseResearchBlocks(blocks,target);assert.equal(sections.length,5);
  assert.ok(validResearchEdition({slug:target,canonicalResearch:target,contentType:'Research update',relatedResearch:[target],researchSections:sections}));
- assert.ok(!researchMarkdown(sections).includes('Evidence block:'));
+ assert.ok(!JSON.stringify(sections).includes('Evidence block:'));
  assert.throws(()=>parseResearchBlocks(blocks.slice(0,-1),target));assert.throws(()=>parseResearchBlocks([...blocks.slice(3),...blocks.slice(0,3)],target));assert.throws(()=>parseResearchBlocks([...blocks,...blocks.slice(0,3)],target));assert.throws(()=>parseResearchBlocks([...blocks,{type:'code'}],target));assert.throws(()=>parseResearchBlocks(blocks,'unknown'));
 });
 
@@ -45,8 +45,8 @@ test('registered image snapshots are optional and never serialized into research
  assert.deepEqual(parsed.sections,parseResearchBlocks(baseBlocks,target));
  assert.equal(parsed.slots.filter(s=>s.previewId).length,5);
  assert.equal(previewPlan(full,target).slots[0].previewId,blockId(4));
- assert.ok(!researchMarkdown(parsed.sections).includes('private-preview'));
- assert.ok(!researchMarkdown(parsed.sections).includes('Evidence preview:'));
+ assert.ok(!JSON.stringify(parsed.sections).includes('private-preview'));
+ assert.ok(!JSON.stringify(parsed.sections).includes('Evidence preview:'));
  assert.throws(()=>parseResearchBlocks([...baseBlocks.slice(0,3),previewBlock(visuals[1],99),...baseBlocks.slice(3)],target));
  assert.throws(()=>parseResearchBlocks([...baseBlocks.slice(0,2),previewBlock(visuals[0],99),...baseBlocks.slice(2)],target));
  assert.throws(()=>parseResearchBlocks([...full.slice(0,4),previewBlock(visuals[0],99),...full.slice(4)],target));
@@ -180,7 +180,7 @@ test('all four additional canonical tracks have independent narrative slots and 
   const sections=parseResearchBlocks(blocks,slug);
   assert.equal(sections.length,4);
   assert.ok(validResearchEdition({...metadata(record,'abc'),researchSections:sections}));
-  assert.ok(!researchMarkdown(sections).includes('Evidence block:'));
+  assert.ok(!JSON.stringify(sections).includes('Evidence block:'));
   assert.throws(()=>parseResearchBlocks(blocks.slice(0,-1),slug),/allowlisted order/);
   assert.throws(()=>parseResearchBlocks([...blocks.slice(3),...blocks.slice(0,3)],slug),/allowlisted order/);
   assert.throws(()=>parseResearchBlocks([...blocks,...blocks.slice(0,3)],slug),/allowlisted order/);
@@ -247,4 +247,49 @@ test('preview sync can refresh only the registered results section',()=>{
  assert.deepEqual(selectPreviewFiles(manifest,'results'),[manifest.files[1]]);
  assert.deepEqual(selectPreviewFiles(manifest),manifest.files);
  assert.throws(()=>selectPreviewFiles(manifest,'not-registered'),/Unknown registered evidence section/);
+});
+
+test('canonical research editions store narrative only in researchSections; ordinary articles still require a body',()=>{
+ const sections=[{id:'overview',heading:'H',paragraphs:['P']}];
+ const research=encodeMarkdown({title:'T',researchSections:sections},'');
+ assert.ok(research.endsWith('---\n'));assert.ok(research.includes('researchSections: '+JSON.stringify(sections)));
+ assert.throws(()=>encodeMarkdown({title:'T'},'  '),/Empty article body/);
+ assert.ok(encodeMarkdown({title:'T'},'Body').endsWith('---\n\nBody\n'));
+});
+
+test('optional Updated date becomes updatedAt and cannot precede the Published date',()=>{
+ const withUpdate=d=>({...p,properties:{...p.properties,'Updated date':{date:{start:d}}}});
+ assert.equal(metadata(withUpdate('2026-12-20'),'abc').updatedAt,'2026-12-20');
+ assert.equal(metadata(p,'abc').updatedAt,undefined);
+ assert.throws(()=>metadata(withUpdate('2026-12-01'),'abc'),/Updated date/);
+ assert.throws(()=>metadata(withUpdate('2026-13-40'),'abc'),/Updated date/);
+});
+
+test('a Published page can be re-exported only as a revision of its existing tracked article',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'updates-revision-'));
+ try{
+  const published={...p,id:'11111111-1111-1111-1111-111111111111',properties:{...p.properties,Status:sel('Published'),'Updated date':{date:{start:'2026-12-20'}}}};
+  const api=async()=>({results:[{type:'paragraph',paragraph:{rich_text:rt('Revised copy')}}],has_more:false});
+  assert.throws(()=>metadata(published,'abc'),/Approved for website/);
+  await assert.rejects(syncPage({page:published,api,source:'abc',replace:false,root}),/Approved for website/);
+  await assert.rejects(syncPage({page:published,api,source:'abc',replace:true,root}),/existing tracked article/);
+  await mkdir(join(root,'src/content/insights'),{recursive:true});
+  await writeFile(join(root,'src/content/insights/example.md'),'old');
+  const result=await syncPage({page:published,api,source:'abc',replace:true,root});
+  assert.equal(result.action,'updated');
+  const file=await readFile(join(root,'src/content/insights/example.md'),'utf8');
+  assert.match(file,/updatedAt: "2026-12-20"/);assert.match(file,/draft: false/);assert.match(file,/Revised copy/);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test('consecutive list items stay one tight list and links to this site become root-relative',async()=>{
+ const ctx={children:async()=>[],media:async()=>'/images/insights/a.png'};
+ const li=s=>({type:'bulleted_list_item',bulleted_list_item:{rich_text:rt(s)}});
+ const ol=s=>({type:'numbered_list_item',numbered_list_item:{rich_text:rt(s)}});
+ const para=s=>({type:'paragraph',paragraph:{rich_text:rt(s)}});
+ assert.equal(await blocksToMarkdown([para('Intro'),li('A'),li('B'),ol('One'),ol('Two'),para('End')],ctx),'Intro\n\n- A\n- B\n\n1. One\n1. Two\n\nEnd');
+ const link=(text,url)=>({type:'paragraph',paragraph:{rich_text:[{type:'text',plain_text:text,text:{content:text,link:{url}}}]}});
+ assert.equal(await blocksToMarkdown([link('Harnex','https://daniele21.github.io/harnex/#runtime')],ctx),'[Harnex](/harnex/#runtime)');
+ assert.equal(await blocksToMarkdown([link('Docs','https://example.com/a')],ctx),'[Docs](https://example.com/a)');
+ assert.equal(await blocksToMarkdown([link('Lookalike','https://daniele21.github.io.evil.com/')],ctx),'[Lookalike](https://daniele21.github.io.evil.com/)');
 });

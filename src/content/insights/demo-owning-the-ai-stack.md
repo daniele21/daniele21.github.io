@@ -1,7 +1,7 @@
 ---
-title: "The future of AI is personal."
-slug: "the-future-of-ai-is-personal"
-description: "Why the next AI shift could be about ownership, not just intelligence."
+title: "Owning more of the AI stack"
+slug: "owning-the-ai-stack"
+description: "What it could mean to choose where intelligence runs and what it can access."
 category: "Local AI"
 contentType: "Article"
 language: "en"

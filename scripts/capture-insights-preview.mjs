@@ -30,7 +30,7 @@ try {
       assert.ok(cards.every(c=>c.loaded&&c.aligned&&Math.abs(c.w/c.h-16/9)<.02),'Every cover loads, uses 16:9 and is on the right');
       assert.ok(cards.every(c=>Math.abs(c.w-cards[0].w)<=1&&Math.abs(c.h-cards[0].h)<=1&&Math.abs(c.right-cards[0].right)<=1),'All covers share the same width, height and right edge');
       assert.deepEqual(cards.filter(c=>c.video).map(c=>c.slug),['image-generation'],'Only the video article has the duration overlay');
-      assert.equal(await page.getByRole('heading',{name:'The future of AI is personal.',exact:true}).count(),1);
+      assert.equal(await page.getByRole('heading',{name:'Owning more of the AI stack',exact:true}).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Archive must not overflow');
       assert.ok(await page.locator('[data-preview-entry]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight*0.65),'First article should be visible early');
       await page.screenshot({path:dir+'/archive-'+width+'-'+theme+'.png',fullPage:true});
@@ -46,8 +46,11 @@ try {
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/updates/?theme='+theme);
       assert.equal(await page.getByRole('heading',{name:'Updates',level:1,exact:true}).count(),1);
-      assert.equal(await page.locator('[data-preview-entry]:visible').count(),9);
-      await page.goto(root+'/updates-preview/the-future-of-ai-is-personal/?theme='+theme);
+      // Before any approved update the public archive falls back to the design fixtures; afterwards it lists approved updates only.
+      const publicLinks=await page.locator('[data-preview-entry] a.preview-entry-link').evaluateAll(as=>as.map(a=>a.getAttribute('href')||''));
+      if(await page.getByText('DESIGN PREVIEW · SAMPLE CONTENT',{exact:true}).count())assert.equal(publicLinks.length,9,'Fixture fallback shows every design fixture');
+      else assert.ok(publicLinks.length>0&&publicLinks.every(h=>!h.includes('/updates-preview/')),'Approved archive never links design fixtures');
+      await page.goto(root+'/updates-preview/owning-the-ai-stack/?theme='+theme);
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
@@ -98,10 +101,15 @@ try {
       const section=page.locator('.preview-home:visible');
       assert.equal(await section.count(),1);
       assert.equal(await section.getByRole('heading',{name:'Latest updates',exact:true}).count(),1);
-      const researchLink=section.locator('[data-update-link="inference-efficiency"]');
-      assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
+      const homeCards=await section.locator('[data-update-link]').count();
+      assert.ok(homeCards>=1&&homeCards<=3,'Homepage shows one to three updates');
       await section.screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
-      await researchLink.click();await page.waitForURL('**/research/inference-efficiency/');
+      // Design fixtures appear on the homepage only until the first approved update exists.
+      const researchLink=section.locator('[data-update-link="inference-efficiency"]');
+      if(await researchLink.count()){
+        assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
+        await researchLink.click();await page.waitForURL('**/research/inference-efficiency/');
+      }else await page.goto(root+'/research/inference-efficiency/?theme='+theme);
       assert.equal(await page.locator('[data-editorial-article][data-reader]').count(),1);
       assert.equal(await page.locator('.preview-article-header h1').count(),1);
       assert.equal(await page.locator('[data-product-subheader]').count(),0);
@@ -192,10 +200,6 @@ try {
       await page.close();
     }
   }
-  const legacyPage=await browser.newPage();
-  await legacyPage.goto(root+'/insights-preview/from-models-to-systems/');
-  await legacyPage.waitForURL('**/updates-preview/from-models-to-systems/');
-  await legacyPage.close();
   const copyContext=await browser.newContext({permissions:['clipboard-read','clipboard-write']});
   const copyPage=await copyContext.newPage();
   await copyPage.goto(root+'/updates-preview/small-decisions/');
@@ -203,8 +207,8 @@ try {
   assert.equal(await copyPage.evaluate(()=>navigator.clipboard.readText()),root+'/updates-preview/small-decisions/');
   await copyContext.close();
   const staticPage=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
-  await staticPage.goto(root+'/updates-preview/the-future-of-ai-is-personal/');
-  assert.equal(await staticPage.getByRole('heading',{name:'The future of AI is personal.'}).count(),1);
+  await staticPage.goto(root+'/updates-preview/owning-the-ai-stack/');
+  assert.equal(await staticPage.getByRole('heading',{name:'Owning more of the AI stack'}).count(),1);
   assert.equal(await staticPage.locator('.preview-toc-mobile summary').count(),1);
   assert.equal(await staticPage.getByRole('region',{name:'Continue reading'}).getByRole('link').count(),1);
   await staticPage.close();
