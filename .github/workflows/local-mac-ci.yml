@@ -1,0 +1,49 @@
+name: Website central Mac validation
+on:
+  push:
+    branches: [dev, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: read
+concurrency:
+  group: website-mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dispatch:
+    # Do not execute public PR/fork code on the shared personal Mac.
+    if: github.repository == 'daniele21/daniele21.github.io' && github.actor == 'daniele21' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Dispatch trusted revision and wait for fresh Mac evidence
+        env:
+          GH_TOKEN: ${{ secrets.CENTRAL_DISPATCH_TOKEN }}
+          STATUS_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" ]] || { echo "::error::CENTRAL_DISPATCH_TOKEN is missing"; exit 2; }
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          status_endpoint="repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/statuses"
+          baseline=$(GH_TOKEN="$STATUS_TOKEN" gh api --paginate "$status_endpoint" --jq '.[] | select(.context == "local-ci/mac") | .id' | sort -n | tail -1)
+          baseline=${baseline:-0}
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg ref "$SOURCE_REF" \
+            '{event_type:"run-ci",client_payload:{repository:$repo,sha:$sha,source_ref:$ref,purpose:"website-validation"}}' |
+            gh api --method POST repos/daniele21/local-runner-infra/dispatches --input -
+          deadline=$((SECONDS + 3300))
+          while (( SECONDS < deadline )); do
+            result=$(GH_TOKEN="$STATUS_TOKEN" gh api "$status_endpoint" \
+              --jq "[.[] | select(.context == \"local-ci/mac\" and .id > $baseline)][0] // {}")
+            state=$(jq -r '.state // "waiting"' <<< "$result")
+            case "$state" in
+              success) echo "Central Mac validation passed for $SOURCE_SHA"; exit 0 ;;
+              error|failure) echo "::error::Central Mac validation failed for $SOURCE_SHA"; exit 1 ;;
+              pending|waiting) sleep 20 ;;
+              *) echo "::error::Unexpected status: $state"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for a fresh central Mac status"
+          exit 1
