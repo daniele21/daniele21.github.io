@@ -6,4 +6,4 @@ interface Props {language?:'it'|'en'}
 const {language='it'}=Astro.props;
 const parts=splitArticleHtml(await Astro.slots.render('default'));
 ---
-{parts.map(p=>p.target?<ArticleEvidence target={p.target} language={language}/>:<Fragment set:html={p.html}/>)}
+{parts.map(p=>p.target?<ArticleEvidence target={p.target} language={language} captionNote={p.captionNote}/>:<Fragment set:html={p.html}/>)}

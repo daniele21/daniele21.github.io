@@ -2,8 +2,8 @@
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import imageManifest from '../../../public/evidence/image-generation/v1/manifest.json';
 import {selectModelLead,selectImageLead,selectDecisionLead,imageEvidencePath} from '../../lib/research-lead-evidence.mjs';
-interface Props {target:string;titleId?:string;titleTag?:'h2'|'h3';language?:'it'|'en'}
-const {target,titleId='research-proof-title',titleTag='h2',language='en'}=Astro.props;
+interface Props {target:string;titleId?:string;titleTag?:'h2'|'h3';language?:'it'|'en';captionNote?:string}
+const {target,titleId='research-proof-title',titleTag='h2',language='en',captionNote}=Astro.props;
 const Title=titleTag;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const image=target==='image-generation'?selectImageLead(imageManifest):null;
@@ -24,7 +24,7 @@ const pct=(n:number)=>number(n*100,1)+'%';
    <source src={base+imageEvidencePath+image.video.file} type="video/mp4"/>
    <a href={base+imageEvidencePath+image.video.file}>{it?'Guarda l’esperimento visivo (MP4)':'Watch the visual experiment (MP4)'}</a>
   </video>
-  <figcaption>{it?'Stessa porzione dell’immagine e stessa scala di visualizzazione. L’AI può aggiungere dettagli plausibili, non necessariamente reali.':'Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.'}</figcaption>
+  <figcaption>{it?'Stessa porzione dell’immagine e stessa scala di visualizzazione. L’AI può aggiungere dettagli plausibili, non necessariamente reali.':'Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.'}{captionNote&&<span data-evidence-caption-note>{captionNote}</span>}</figcaption>
   <a class="lead-explore" href="#full-benchmark">{it?'Confronta le cinque immagini ':'Compare the five images yourself '}<span aria-hidden="true">↓</span></a>
  </>}
  {model&&<>
@@ -38,7 +38,7 @@ const pct=(n:number)=>number(n*100,1)+'%';
     <div class="lead-metric lead-latency" role="cell"><span class="lead-mobile-label" aria-hidden="true">{it?'Latenza mediana ↓':'Median latency ↓'}</span><strong>{number(row.latency_p50_ms/1000,2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
    </div>)}
   </div>
-  <figcaption>{it?'Configurazioni locali comparabili, non una classifica globale. Le barre usano scale indipendenti a partire da zero (qualità 0–100; latenza 0–':'Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–'}{number(model.maxLatency/1000,2)} s); {it?'runtime e configurazioni differiscono.':'runtime and configuration differ.'} <a href={overview.source.url}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a></figcaption>
+  <figcaption>{it?'Configurazioni locali comparabili, non una classifica globale. Le barre usano scale indipendenti a partire da zero (qualità 0–100; latenza 0–':'Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–'}{number(model.maxLatency/1000,2)} s); {it?'runtime e configurazioni differiscono.':'runtime and configuration differ.'} <a href={overview.source.url}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a>{captionNote&&<span data-evidence-caption-note>{captionNote}</span>}</figcaption>
  </>}
  {decision&&<>
   <Title id={titleId}>{it?'Il percorso decisionale è una scelta progettuale':'A decision path is a design choice'}</Title>
@@ -46,7 +46,7 @@ const pct=(n:number)=>number(n*100,1)+'%';
   <div class="lead-decision-list" role="list" aria-label={it?'Accuratezza, valori più alti sono migliori':'Accuracy, higher is better'}>
    {decision.rows.map(row=><div class="lead-decision-row" role="listitem" data-lead-decision={row.key}><span>{row.label}</span><div class="lead-bar" aria-hidden="true"><i style={{width:row.primary_value*100+'%'}}></i></div><strong>{pct(row.primary_value)}</strong></div>)}
   </div>
-  <figcaption>{it?'Accuratezza riportata su una scala da 0 a 100%. Sono risultati per configurazione, non un confronto controllato tra runtime né una prova di pesi equivalenti. Distinti dalla suite di routing locale.':'Reported accuracy on a 0–100% scale. These are configuration-level results, not a controlled runtime comparison or evidence of equivalent weights. Separate from the local routing suite.'} <a href={overview.source.url}>{it?'Snapshot MCB ↗':'MCB snapshot ↗'}</a></figcaption>
+  <figcaption>{it?'Accuratezza riportata su una scala da 0 a 100%. Sono risultati per configurazione, non un confronto controllato tra runtime né una prova di pesi equivalenti. Distinti dalla suite di routing locale.':'Reported accuracy on a 0–100% scale. These are configuration-level results, not a controlled runtime comparison or evidence of equivalent weights. Separate from the local routing suite.'} <a href={overview.source.url}>{it?'Snapshot MCB ↗':'MCB snapshot ↗'}</a>{captionNote&&<span data-evidence-caption-note>{captionNote}</span>}</figcaption>
  </>}
 </figure>
 <style>
