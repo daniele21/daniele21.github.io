@@ -144,7 +144,7 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 | Status | See preview eligibility above; only Approved for website permits publication export. |
 | Published date | Actual date, YYYY-MM-DD. Leave blank for drafts; no Planned date fallback. |
 | Updated date | Optional date property, YYYY-MM-DD, not earlier than Published date. Exported as `updatedAt` (`dateModified`, `article:modified_time`). Set it when you revise a public article. |
-| Tags | Comma-separated. |
+| Tags | Multi-select (preferred) or legacy comma-separated text. Values are normalized (lowercase, spaces to hyphens) and must belong to the vocabulary `insightTags` in [the content model](../src/lib/insights-model.mjs): an unknown tag fails publication export and only warns in local preview. |
 | Summary / Featured | Optional short summary and checkbox. |
 | Cover path / Cover alt | Optional existing local path under /images/ or /evidence/; alt text required when a cover is set. |
 | Social card path | Optional existing PNG under /images/ (recommended 1200×630). |
@@ -156,6 +156,15 @@ Ordinary articles support paragraphs, headings, quotes, bulleted and numbered li
 ### Evidence blocks inside articles
 
 An ordinary article can embed a measured research figure: write a plain paragraph, on its own, containing exactly `Evidence block: <id>` where the figure should appear. Allowed ids live in `src/lib/article-evidence.mjs` (currently `model-capability`, `decision-benchmarks`, `privacy-anonymization`). The build replaces the marker with the same lead figure shown on the research page, plus a "From the research" link, so the data stays in one place. Each id can appear once per article; unknown ids, formatted markers or markers inside lists fail the import. Captions must not suggest the figure measures a different project. Extend the allowlist only with components that render standalone.
+
+### Related reading (automatic)
+There is no manual "related articles" field. "Continue reading" (at most three entries, shown before related projects) is computed at build time from explicit signals only:
+- shared Related project or Related research: 5 points each;
+- shared tag: 1 to 3 points, rarer tags weigh more (a tag used on every update says little);
+- same Category only breaks ties, then the more recent update comes first;
+- at most two picks share the same project, unless nothing else qualifies.
+
+With no shared signal the section is not shown: there is no generic "latest updates" fallback. Every PR preview build prints a related-reading report (picks, scores, shared signals, orphans) in the job summary; it is informational and never blocks the build. Run it locally with `node scripts/report-related.mjs`. To connect a new update, reuse a few tags from the vocabulary rather than inventing new ones; extend `insightTags` in a reviewed change when a genuinely new topic appears.
 
 ## 4. Optional: refresh one page
 

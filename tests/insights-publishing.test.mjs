@@ -331,3 +331,11 @@ test('metadata copy uses typographic apostrophes',()=>{
  const page=structuredClone(p);page.properties.Title={title:rt("Il futuro dell'AI")};page.properties.Description=prop("Perché l'AI conta");
  const meta=metadata(page,'abc');assert.equal(meta.title,'Il futuro dell’AI');assert.equal(meta.description,'Perché l’AI conta');
 });
+test('tags: multi-select or comma text, normalized, unknown tags fail on publish and warn in preview',()=>{
+ const withTags=Tags=>({...p,properties:{...p.properties,Tags}});
+ assert.deepEqual(metadata(withTags({type:'multi_select',multi_select:[{name:'Local AI'},{name:'privacy'},{name:'local-ai'}]}),'abc').tags,['local-ai','privacy']);
+ assert.deepEqual(metadata(withTags({type:'rich_text',...prop('On device, Apple_Silicon')}),'abc').tags,['on-device','apple-silicon']);
+ assert.throws(()=>metadata(withTags({type:'multi_select',multi_select:[{name:'Qwen4'}]}),'abc'),/Unknown tag: qwen4/);
+ const warn=console.warn;let warned='';console.warn=m=>{warned=m};
+ try{const draft={...withTags({type:'multi_select',multi_select:[{name:'Qwen4'}]})};draft.properties={...draft.properties,Status:sel('Draft'),'Published date':{date:null}};assert.deepEqual(metadata(draft,'abc',{preview:true}).tags,['qwen4']);assert.match(warned,/Unknown tag: qwen4/)}finally{console.warn=warn}
+});

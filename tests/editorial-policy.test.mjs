@@ -37,7 +37,7 @@ const select = name => ({select:{name}});
 const page = {parent:{type:'data_source_id',data_source_id:'abc'},properties:{
   Title:{title:rt('Title'+dash+'subtitle')}, Slug:prop('example'),
   Description:prop('Description &mdash; more'), Summary:prop('Summary'+dash+'more'),
-  Tags:prop('AI'+dash+'local'), 'Cover path':prop('/images/example.png'), 'Cover alt':prop('Alt'+dash+'text'),
+  Tags:prop('local'+dash+'AI'), 'Cover path':prop('/images/example.png'), 'Cover alt':prop('Alt'+dash+'text'),
   Status:select('Approved for website'), Category:select('Local AI'), Language:select('en'),
   'Published date':{date:{start:'2026-12-15'}}
 }};

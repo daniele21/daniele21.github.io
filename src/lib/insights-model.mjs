@@ -27,13 +27,37 @@ const approved=d=>d.draft===false&&!d.demo&&!d.localPreview&&!!d.publishedAt;
 export function isPublished(d,now=new Date()){return approved(d)&&calendarDay(d.publishedAt)<=publicationToday(now)}
 /** Approved but dated in the future: never public; shown only in `astro dev` with a Scheduled label. */
 export function isScheduled(d,now=new Date()){return approved(d)&&!isPublished(d,now)}
-export function rankRelated(entries,entry){
- return entries.filter(p=>p.data.slug!==entry.data.slug).map(p=>{
-  const d=p.data,e=entry.data;
-  const overlap=(a,b)=>new Set(a.filter(t=>b.includes(t))).size;
-  const signal=3*overlap(d.tags,e.tags)+5*overlap(d.relatedProjects,e.relatedProjects)+5*overlap(d.relatedResearch,e.relatedResearch);
-  return {p,signal,score:signal+(d.category===e.category?1:0)};
- }).filter(x=>x.signal>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.p);
+/** Controlled topic vocabulary: Notion Tags must use these (after normalization) so relations never split on spelling. */
+export const insightTags=['local-ai','on-device','privacy','ownership','anonymization','inference','performance','latency','quality','benchmark','model-evaluation','apple-silicon','image-generation','super-resolution','routing','decision-systems','architecture','runtime','engineering','reversibility'];
+export const normalizeTag=t=>String(t).trim().toLowerCase().replace(/[\s_]+/g,'-').replace(/-+/g,'-');
+const tagsOf=d=>[...new Set((d.tags||[]).map(normalizeTag))];
+const time=d=>d.publishedAt?new Date(d.publishedAt).getTime():0;
+/**
+ * Related reading, explicit signals only (no generic same-category fallback):
+ * shared project or research 5 each; shared tag 1..3, rarer tags weigh more (a tag on every entry says little).
+ * Category breaks ties, then recency. At most two picks share the same project, unless nothing else qualifies.
+ */
+export function scoreRelated(entries,entry){
+ const e=entry.data,pool=entries.length,df=new Map();
+ for(const p of entries)for(const t of tagsOf(p.data))df.set(t,(df.get(t)||0)+1);
+ const tagWeight=t=>pool<2?3:1+2*Math.log(pool/Math.max(1,df.get(t)||1))/Math.log(pool);
+ const mine=tagsOf(e);
+ return entries.filter(p=>p.data.slug!==e.slug).map(p=>{
+  const d=p.data,shared=(a,b)=>[...new Set(a.filter(x=>b.includes(x)))];
+  const tags=shared(tagsOf(d),mine),projects=shared(d.relatedProjects||[],e.relatedProjects||[]),research=shared(d.relatedResearch||[],e.relatedResearch||[]);
+  const signal=tags.reduce((s,t)=>s+tagWeight(t),0)+5*projects.length+5*research.length;
+  return {p,signal,score:signal+(d.category===e.category?1:0),tags,projects,research};
+ }).filter(x=>x.signal>0).sort((a,b)=>b.score-a.score||time(b.p.data)-time(a.p.data));
+}
+export function rankRelated(entries,entry,limit=3){
+ const ranked=scoreRelated(entries,entry),picked=[],skipped=[],perProject=new Map();
+ for(const x of ranked){
+  if(picked.length===limit)break;
+  if(x.projects.some(id=>(perProject.get(id)||0)>=2)){skipped.push(x);continue}
+  picked.push(x);for(const id of x.projects)perProject.set(id,(perProject.get(id)||0)+1);
+ }
+ for(const x of skipped)if(picked.length<limit)picked.push(x);
+ return picked.map(x=>x.p);
 }
 /** Canonical research narrative lives only in `researchSections`; ordinary articles use the Markdown body. */
 export function entryText(entry){
