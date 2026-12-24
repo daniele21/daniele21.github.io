@@ -1,12 +1,12 @@
 {
   "version": 1,
   "target": "privacy-anonymization",
-  "sourceCommit": "e23f0db663e7de7556f0748e6d07603ab647d61b",
+  "sourceCommit": "da74812891a1aad57db5845f2569bf5c10b6f362",
   "datasetSha256": "33748f7c0fb487504c8f52e86ac0504bf65be178f89ef8ab3837dbf68cfe5b3c",
   "images": [
     {
       "id": "overview",
-      "caption": "Evidence preview: overview — Ambiguous PII measured run",
+      "caption": "Evidence preview: overview - Ambiguous PII measured run",
       "file": "overview.png",
       "sha256": "da828724e706a33bbdf06e4a9e03558963c3d617ed2b60b521b7a09ee5409f84",
       "width": 1116,
