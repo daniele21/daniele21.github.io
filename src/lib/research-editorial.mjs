@@ -84,6 +84,7 @@ export function parseResearchDocument(blocks,target){
    current={heading:normalizeEditorialText(value).trim(),paragraphs:[]};continue;
   }
   if(!current)throw Error('Each research section starts with a heading');
+  if(value.startsWith('Evidence caption:'))throw Error('Evidence captions are supported only in ordinary articles');
   if(value.startsWith('Evidence block:')){
    if(emphasis||block.type!=='paragraph')throw Error('Research evidence block markers must be plain paragraphs');
    const id=value.slice('Evidence block:'.length).trim();

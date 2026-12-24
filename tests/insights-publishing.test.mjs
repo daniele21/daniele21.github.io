@@ -339,3 +339,26 @@ test('tags: multi-select or comma text, normalized, unknown tags fail on publish
  const warn=console.warn;let warned='';console.warn=m=>{warned=m};
  try{const draft={...withTags({type:'multi_select',multi_select:[{name:'Qwen4'}]})};draft.properties={...draft.properties,Status:sel('Draft'),'Published date':{date:null}};assert.deepEqual(metadata(draft,'abc',{preview:true}).tags,['qwen4']);assert.match(warned,/Unknown tag: qwen4/)}finally{console.warn=warn}
 });
+
+test('optional evidence captions export only as one plain paragraph immediately after a figure',async()=>{
+ const ctx={children:async()=>[],media:async()=>{throw Error('unexpected download')}};
+ const para=(s,extra={})=>({type:'paragraph',paragraph:{rich_text:[{type:'text',plain_text:s,...extra}]}});
+ const marker=para('Evidence block: model-capability'),caption=para('Evidence caption: Not Harnex & not a production claim.');
+ assert.equal(await blocksToMarkdown([marker,caption,para('After.')],ctx),'Evidence block: model-capability\n\nEvidence caption: Not Harnex &amp; not a production claim.\n\nAfter.');
+ await assert.rejects(blocksToMarkdown([caption],ctx),/immediately follow/);
+ await assert.rejects(blocksToMarkdown([marker,caption,caption],ctx),/immediately follow/);
+ await assert.rejects(blocksToMarkdown([marker,para('Between.'),caption],ctx),/immediately follow/);
+ await assert.rejects(blocksToMarkdown([marker,para('Evidence caption: Styled',{annotations:{italic:true}})],ctx),/plain top-level/);
+ await assert.rejects(blocksToMarkdown([marker,para('Evidence caption: Linked',{href:'https://example.com'})],ctx),/plain top-level/);
+ await assert.rejects(blocksToMarkdown([marker,para('Evidence caption: ')],ctx),/Invalid article evidence caption/);
+});
+test('rendered caption is consumed once and returned as escaped-renderable text, without leaking markers',async()=>{
+ const {splitArticleHtml,stripEvidenceMarkers}=await import('../src/lib/article-evidence.mjs');
+ const marker='<p>Evidence block: model-capability</p>',note='<p>Evidence caption: Not Harnex &amp; &lt;script&gt; &#39;test&#39;.</p>';
+ assert.deepEqual(splitArticleHtml(marker+'\n'+note+'\n<p>Next</p>'),[{target:'model-capability',captionNote:"Not Harnex & <script> 'test'."},{html:'\n<p>Next</p>'}]);
+ assert.throws(()=>splitArticleHtml(note),/Malformed/);
+ assert.throws(()=>splitArticleHtml(marker+note+note),/Malformed/);
+ assert.throws(()=>splitArticleHtml(marker+'<p>Evidence caption: <em>formatted</em></p>'),/Malformed/);
+ assert.throws(()=>splitArticleHtml(marker+'<p>Other paragraph</p>'+note),/Malformed/);
+ assert.equal(stripEvidenceMarkers('Evidence block: model-capability\n\nEvidence caption: Limit.' ).trim(),'Limit.');
+});

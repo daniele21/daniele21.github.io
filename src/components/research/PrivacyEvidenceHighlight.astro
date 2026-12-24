@@ -1,8 +1,8 @@
 ---
 import snapshot from '../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json';
 import {selectPrivacyEvidence,privacySourceUrl} from '../../lib/privacy-evidence.mjs';
-interface Props {titleTag?:'h2'|'h3';language?:'it'|'en'}
-const {titleTag='h2',language='en'}=Astro.props;
+interface Props {titleTag?:'h2'|'h3';language?:'it'|'en';captionNote?:string}
+const {titleTag='h2',language='en',captionNote}=Astro.props;
 const Title=titleTag;
 const {dataset,row}=selectPrivacyEvidence(snapshot);
 const it=language==='it';
@@ -18,7 +18,7 @@ const percent=(value:number,digits=1)=>new Intl.NumberFormat(language,{minimumFr
   <dl><div><dt>{it?'Recall del rilevatore':'Detector recall'}</dt><dd>{percent(row.pii_recall,0)}</dd></div><div><dt>{it?'Recall del sistema':'System recall'}</dt><dd>{percent(row.system_pii_recall)}</dd></div></dl>
  </div>
  <p class="privacy-highlight__scope">{row.cases} {it?'casi tentati':'attempted'} · {row.evaluated_cases} {it?'valutati':'evaluated'} · {row.inference_failures} {it?(row.inference_failures===1?'errore di inferenza':'errori di inferenza'):(row.inference_failures===1?'inference failure':'inference failures')}</p>
- <figcaption>{it?'Una singola esecuzione misurata, non la quota di documenti divulgati. Recall e leakage hanno definizioni distinte.':'One measured run, not the share of documents disclosed. Recall and leakage have distinct metric definitions.'} <a href={privacySourceUrl}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a></figcaption>
+ <figcaption>{it?'Una singola esecuzione misurata, non la quota di documenti divulgati. Recall e leakage hanno definizioni distinte.':'One measured run, not the share of documents disclosed. Recall and leakage have distinct metric definitions.'} <a href={privacySourceUrl}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a>{captionNote&&<span data-evidence-caption-note>{captionNote}</span>}</figcaption>
 </figure>
 <style>
 .privacy-highlight__context p,.privacy-highlight__scope{font-size:.875rem;line-height:1.45;color:var(--ink-muted);margin:0}

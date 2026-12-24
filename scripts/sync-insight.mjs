@@ -7,7 +7,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {categories,contentTypes,defaultContentType,hasRequiredRelations,insightTags,normalizeTag,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
 
 import {researchEditorialTargets,parseResearchBlocks} from '../src/lib/research-editorial.mjs';
-import {articleEvidenceId} from '../src/lib/article-evidence.mjs';
+import {articleEvidenceId,articleEvidenceCaption} from '../src/lib/article-evidence.mjs';
 import {origin as siteOrigin} from '../src/lib/seo.mjs';
 
 import {normalizeEditorialText,assertEditorialText} from './editorial-policy.mjs';
@@ -73,17 +73,24 @@ export function encodeMarkdown(meta,body){
 }
 export async function blocksToMarkdown(blocks,{children,media},depth=0){
  if(depth>8)throw Error('Block nesting too deep');
- const out=[],evidence=new Set();
+ const out=[],evidence=new Set();let canCaption=false;
  for(const b of blocks){const type=b.type,v=b[type]||{},r=()=>rich(v.rich_text);
+  const followsEvidence=canCaption;canCaption=false;
+  const raw=text(v.rich_text);
+  if(type!=='paragraph'&&raw.trim().startsWith('Evidence caption:'))throw Error('Evidence captions must be plain top-level paragraphs');
   let s;
   switch(type){
    case 'paragraph':{
     // `Evidence block: <id>` embeds an allowlisted research figure; it must be plain, unique text.
-    const id=articleEvidenceId(text(v.rich_text));
-    if(!id){s=r();break}
-    if(depth>0||(v.rich_text||[]).some(x=>x.href||x.text?.link||Object.entries(x.annotations||{}).some(([k,a])=>k==='color'?a!=='default':a)))throw Error('Evidence block markers must be plain top-level paragraphs');
+    const id=articleEvidenceId(raw),note=articleEvidenceCaption(raw);
+    if(!id&&!note){s=r();break}
+    if(depth>0||b.has_children||(v.rich_text||[]).some(x=>x.type&&x.type!=='text'||x.href||x.text?.link||Object.entries(x.annotations||{}).some(([k,a])=>k==='color'?a!=='default':a)))throw Error('Evidence block markers and captions must be plain top-level paragraphs');
+    if(note){
+     if(!followsEvidence)throw Error('Evidence caption must immediately follow an evidence block, at most once');
+     s='Evidence caption: '+escape(normalizeEditorialText(note).replace(/&/g,'&amp;'));break
+    }
     if(evidence.has(id))throw Error('Article evidence block used more than once: '+id);
-    evidence.add(id);s='Evidence block: '+id;break}
+    evidence.add(id);canCaption=true;s='Evidence block: '+id;break}
    case 'heading_1':case 'heading_2':s='## '+r();break;
    case 'heading_3':s='### '+r();break;
    case 'quote':s=r().split('\n').map(l=>'> '+l).join('\n');break;

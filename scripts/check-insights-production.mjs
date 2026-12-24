@@ -3,7 +3,7 @@ import {readFile,writeFile,rm,access,mkdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import sharp from 'sharp';
 const fixtures=[
- {slug:'ci-approved-article',title:'CI editorial fixture',type:'Article',category:'Local AI',projects:['harnex'],research:['model-capability'],cover:true,body:'## Verifica\n\nA temporary test article.\n\nEvidence block: model-capability\n\nEvidence block: privacy-anonymization\n\n![Harnex diagram](/images/harness/harnex-architecture.png)\n\n[Project](/harnex/)'},
+ {slug:'ci-approved-article',title:'CI editorial fixture',type:'Article',category:'Local AI',projects:['harnex'],research:['model-capability'],cover:true,body:'## Verifica\n\nA temporary test article.\n\nEvidence block: model-capability\n\nEvidence caption: Test qualification for the model comparison.\n\nEvidence block: privacy-anonymization\n\nEvidence caption: Test qualification for the privacy result.\n\n![Harnex diagram](/images/harness/harnex-architecture.png)\n\n[Project](/harnex/)'},
  {slug:'ci-research-update',title:'CI research update',type:'Research update',category:'Research',projects:[],research:['model-capability'],body:'A temporary research update.'},
  {slug:'ci-project-update',title:'CI project update',type:'Project update',category:'Engineering',projects:['harnex'],research:[],body:'A temporary project update.'},
  {slug:'ci-short-note',title:'CI short note',type:'Short note',category:'Strategy',projects:[],research:[],body:'A temporary short note.'}
@@ -61,7 +61,14 @@ try{
    assert.match(html,/BreadcrumbList/);assert.match(html,/article:published_time/);
    if(f.cover&&base)assert.ok(html.includes('src="/dev/images/harness/harnex-architecture.png"'),'Static staging media URL');
    if(f.slug==='ci-approved-article'){assert.ok(html.includes('data-article-evidence="model-capability"'),'Article evidence block rendered');assert.ok(html.includes('Qualità e tempi di risposta raccontano storie diverse'),'Italian evidence labels');assert.ok(html.includes('Tutti gli articoli')&&html.includes('min di lettura'),'Italian article reader');assert.ok(html.includes('Dalla ricerca:'),'Italian evidence source');assert.ok(html.includes('data-article-evidence="privacy-anonymization"')&&html.includes('Tasso di esposizione residua del sistema')&&html.includes('32,9%'),'Italian privacy evidence');assert.ok(html.includes('href="'+prefix+'/research/model-capability/"'),'Evidence links its research page');assert.ok(html.indexOf('data-article-evidence')<html.indexOf('harnex-architecture.png'),'Evidence stays at its marker')}
-   assert.ok(!html.includes('Evidence block:'),'Evidence marker never leaks as text');
+   assert.ok(!html.includes('Evidence block:')&&!html.includes('Evidence caption:'),'Evidence markers never leak as text');
+   if(f.slug==='ci-approved-article'){
+    const captions=[...html.matchAll(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g)].map(m=>m[1]);
+    for(const note of ['Test qualification for the model comparison.','Test qualification for the privacy result.']){
+     assert.equal(captions.filter(c=>c.includes('data-evidence-caption-note')&&c.includes(note)).length,1,'One native figcaption contains each qualification');
+     assert.equal(html.split(note).length-1,1,'Caption is not duplicated as article prose');
+    }
+   }
    if(f.type==='Short note'){assert.ok(!html.includes('class="preview-toc"'));assert.ok(!html.includes(' min read'));assert.ok(!html.includes('id="continue-reading-heading"'))}
   }
   const home=await readFile('dist/index.html','utf8');const project=await readFile('dist/harnex/index.html','utf8');const research=await readFile('dist/research/model-capability/index.html','utf8');const rss=await readFile('dist/rss.xml','utf8');
