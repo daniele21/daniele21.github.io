@@ -2,13 +2,15 @@
 import ResearchLeadEvidence from '../research/ResearchLeadEvidence.astro';
 import PrivacyEvidenceHighlight from '../research/PrivacyEvidenceHighlight.astro';
 import {researchLinks,base} from '../../lib/insights';
-interface Props {target:string}
-const {target}=Astro.props;
+interface Props {target:string;language?:'it'|'en'}
+const {target,language='it'}=Astro.props;
+const it=language==='it';
+const italianNames:Record<string,string>={'model-capability':'Benchmark delle capacità dei modelli','decision-benchmarks':'Modelli decisionali a confronto con gli LLM','privacy-anonymization':'Privacy e anonimizzazione'};
 const research=researchLinks[target];
 ---
 <div class="article-evidence" data-article-evidence={target}>
- {target==='privacy-anonymization'?<PrivacyEvidenceHighlight titleTag="h3"/>:<ResearchLeadEvidence target={target} titleId={'article-evidence-'+target} titleTag="h3"/>}
- <p class="article-evidence-source"><a href={base+research.href}>From the research: {research.title} <span aria-hidden="true">→</span></a></p>
+ {target==='privacy-anonymization'?<PrivacyEvidenceHighlight titleTag="h3" language={language}/>:<ResearchLeadEvidence target={target} titleId={'article-evidence-'+target} titleTag="h3" language={language}/>}
+ <p class="article-evidence-source"><a href={base+research.href}>{it?'Dalla ricerca: '+italianNames[target]:'From the research: '+research.title} <span aria-hidden="true">→</span></a></p>
 </div>
 <style>
 .article-evidence{margin:clamp(24px,4vw,36px) 0;padding:clamp(16px,3vw,22px) 0 4px;border-block:1px solid var(--border-subtle)}

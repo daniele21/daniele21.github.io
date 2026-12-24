@@ -2,6 +2,8 @@
 // Interleaves allowlisted evidence blocks at their `Evidence block: <id>` marker paragraphs, at build time.
 import ArticleEvidence from './ArticleEvidence.astro';
 import {splitArticleHtml} from '../../lib/article-evidence.mjs';
+interface Props {language?:'it'|'en'}
+const {language='it'}=Astro.props;
 const parts=splitArticleHtml(await Astro.slots.render('default'));
 ---
-{parts.map(p=>p.target?<ArticleEvidence target={p.target}/>:<Fragment set:html={p.html}/>)}
+{parts.map(p=>p.target?<ArticleEvidence target={p.target} language={language}/>:<Fragment set:html={p.html}/>)}

@@ -1,23 +1,24 @@
 ---
 import snapshot from '../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json';
 import {selectPrivacyEvidence,privacySourceUrl} from '../../lib/privacy-evidence.mjs';
-interface Props {titleTag?:'h2'|'h3'}
-const {titleTag='h2'}=Astro.props;
+interface Props {titleTag?:'h2'|'h3';language?:'it'|'en'}
+const {titleTag='h2',language='en'}=Astro.props;
 const Title=titleTag;
 const {dataset,row}=selectPrivacyEvidence(snapshot);
-const percent=(value:number,digits=1)=>(value*100).toFixed(digits)+'%';
+const it=language==='it';
+const percent=(value:number,digits=1)=>new Intl.NumberFormat(language,{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false}).format(value*100)+'%';
 ---
 <figure class="editorial-evidence privacy-highlight" data-privacy-proof data-evidence-snapshot="privacy-proof" aria-labelledby="privacy-proof-title">
  <div class="privacy-highlight__context">
-  <Title id="privacy-proof-title">What the benchmark found</Title>
-  <p>{dataset.title} · Nemotron Nano 4B · 13 Oct 2026</p>
+  <Title id="privacy-proof-title">{it?'Cosa mostra il benchmark':'What the benchmark found'}</Title>
+  <p>{dataset.title} · Nemotron Nano 4B · {it?'13 ott 2026':'13 Oct 2026'}</p>
  </div>
  <div class="privacy-highlight__metrics">
-  <div class="privacy-highlight__primary"><strong data-privacy-leakage>{percent(row.system_leakage_rate)}</strong><span>System leakage rate</span></div>
-  <dl><div><dt>Detector recall</dt><dd>{percent(row.pii_recall,0)}</dd></div><div><dt>System recall</dt><dd>{percent(row.system_pii_recall)}</dd></div></dl>
+  <div class="privacy-highlight__primary"><strong data-privacy-leakage>{percent(row.system_leakage_rate)}</strong><span>{it?'Tasso di esposizione residua del sistema':'System leakage rate'}</span></div>
+  <dl><div><dt>{it?'Recall del rilevatore':'Detector recall'}</dt><dd>{percent(row.pii_recall,0)}</dd></div><div><dt>{it?'Recall del sistema':'System recall'}</dt><dd>{percent(row.system_pii_recall)}</dd></div></dl>
  </div>
- <p class="privacy-highlight__scope">{row.cases} attempted · {row.evaluated_cases} evaluated · {row.inference_failures} inference failure</p>
- <figcaption>One measured run, not the share of documents disclosed. Recall and leakage have distinct metric definitions. <a href={privacySourceUrl}>Published snapshot ↗</a></figcaption>
+ <p class="privacy-highlight__scope">{row.cases} {it?'casi tentati':'attempted'} · {row.evaluated_cases} {it?'valutati':'evaluated'} · {row.inference_failures} {it?(row.inference_failures===1?'errore di inferenza':'errori di inferenza'):(row.inference_failures===1?'inference failure':'inference failures')}</p>
+ <figcaption>{it?'Una singola esecuzione misurata, non la quota di documenti divulgati. Recall e leakage hanno definizioni distinte.':'One measured run, not the share of documents disclosed. Recall and leakage have distinct metric definitions.'} <a href={privacySourceUrl}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a></figcaption>
 </figure>
 <style>
 .privacy-highlight__context p,.privacy-highlight__scope{font-size:.875rem;line-height:1.45;color:var(--ink-muted);margin:0}

@@ -2,49 +2,51 @@
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import imageManifest from '../../../public/evidence/image-generation/v1/manifest.json';
 import {selectModelLead,selectImageLead,selectDecisionLead,imageEvidencePath} from '../../lib/research-lead-evidence.mjs';
-interface Props {target:string;titleId?:string;titleTag?:'h2'|'h3'}
-const {target,titleId='research-proof-title',titleTag='h2'}=Astro.props;
+interface Props {target:string;titleId?:string;titleTag?:'h2'|'h3';language?:'it'|'en'}
+const {target,titleId='research-proof-title',titleTag='h2',language='en'}=Astro.props;
 const Title=titleTag;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const image=target==='image-generation'?selectImageLead(imageManifest):null;
 const model=target==='model-capability'?selectModelLead(overview):null;
 const decision=target==='decision-benchmarks'?selectDecisionLead(overview):null;
 if(!image&&!model&&!decision)throw Error('Unsupported research lead');
-const pct=(n:number)=>(n*100).toFixed(1)+'%';
+const it=language==='it';
+const number=(n:number,d:number)=>new Intl.NumberFormat(language,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false}).format(n);
+const pct=(n:number)=>number(n*100,1)+'%';
 ---
 <figure class:list={["editorial-evidence","research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby={titleId}>
  {image&&<>
   <div class="lead-video-heading">
-   <Title id={titleId}>From 1K to 4K. Entirely local.</Title>
-   <p class="lead-context">{image.video.duration} seconds · {image.examples} selected examples · original vs AI-enhanced</p>
+   <Title id={titleId}>{it?'Da 1K a 4K, interamente in locale.':'From 1K to 4K. Entirely local.'}</Title>
+   <p class="lead-context">{image.video.duration} {it?'secondi':'seconds'} · {image.examples} {it?'esempi selezionati · originale vs AI':'selected examples · original vs AI-enhanced'}</p>
   </div>
-  <video class="lead-video" data-ig-inline-video controls muted loop playsinline preload="none" width="432" height="540" poster={base+imageEvidencePath+image.video.poster} aria-label="Original versus AI-enhanced image detail across five examples">
+  <video class="lead-video" data-ig-inline-video controls muted loop playsinline preload="none" width="432" height="540" poster={base+imageEvidencePath+image.video.poster} aria-label={it?'Dettagli originali e migliorati con AI in cinque esempi':'Original versus AI-enhanced image detail across five examples'}>
    <source src={base+imageEvidencePath+image.video.file} type="video/mp4"/>
-   <a href={base+imageEvidencePath+image.video.file}>Watch the visual experiment (MP4)</a>
+   <a href={base+imageEvidencePath+image.video.file}>{it?'Guarda l’esperimento visivo (MP4)':'Watch the visual experiment (MP4)'}</a>
   </video>
-  <figcaption>Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.</figcaption>
-  <a class="lead-explore" href="#full-benchmark">Compare the five images yourself <span aria-hidden="true">↓</span></a>
+  <figcaption>{it?'Stessa porzione dell’immagine e stessa scala di visualizzazione. L’AI può aggiungere dettagli plausibili, non necessariamente reali.':'Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.'}</figcaption>
+  <a class="lead-explore" href="#full-benchmark">{it?'Confronta le cinque immagini ':'Compare the five images yourself '}<span aria-hidden="true">↓</span></a>
  </>}
  {model&&<>
-  <Title id={titleId}>Quality and response time tell different stories</Title>
-  <p class="lead-context">{model.hardware} · {Math.round(model.memory_bytes/1024**3)} GiB · {model.cases} cases per configuration · {model.capabilities} benchmark definitions</p>
-  <div class="lead-model-table" role="table" aria-label="Matched local cohort quality and observed median latency">
-   <div class="lead-model-row lead-model-head" role="row"><span role="columnheader">Configuration</span><span role="columnheader">Quality / 100 ↑</span><span role="columnheader">Median latency ↓</span></div>
+  <Title id={titleId}>{it?'Qualità e tempi di risposta raccontano storie diverse':'Quality and response time tell different stories'}</Title>
+  <p class="lead-context">{model.hardware} · {Math.round(model.memory_bytes/1024**3)} GiB · {model.cases} {it?'casi per configurazione':'cases per configuration'} · {model.capabilities} {it?'definizioni di benchmark':'benchmark definitions'}</p>
+  <div class="lead-model-table" role="table" aria-label={it?'Qualità e latenza mediana osservata per configurazioni locali comparabili':'Matched local cohort quality and observed median latency'}>
+   <div class="lead-model-row lead-model-head" role="row"><span role="columnheader">{it?'Configurazione':'Configuration'}</span><span role="columnheader">{it?'Qualità / 100 ↑':'Quality / 100 ↑'}</span><span role="columnheader">{it?'Latenza mediana ↓':'Median latency ↓'}</span></div>
    {model.rows.map(row=><div class="lead-model-row" role="row" data-lead-model={row.model_key}>
     <div class="lead-model-name" role="cell"><strong>{row.label}</strong><small>{row.runtime_key} · {row.quantization}</small></div>
-    <div class="lead-metric" role="cell"><span class="lead-mobile-label" aria-hidden="true">Quality / 100 ↑</span><strong>{row.overall_quality_score.toFixed(1)}</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.overall_quality_score+'%'}}></i></span></div>
-    <div class="lead-metric lead-latency" role="cell"><span class="lead-mobile-label" aria-hidden="true">Median latency ↓</span><strong>{(row.latency_p50_ms/1000).toFixed(2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
+    <div class="lead-metric" role="cell"><span class="lead-mobile-label" aria-hidden="true">{it?'Qualità / 100 ↑':'Quality / 100 ↑'}</span><strong>{number(row.overall_quality_score,1)}</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.overall_quality_score+'%'}}></i></span></div>
+    <div class="lead-metric lead-latency" role="cell"><span class="lead-mobile-label" aria-hidden="true">{it?'Latenza mediana ↓':'Median latency ↓'}</span><strong>{number(row.latency_p50_ms/1000,2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
    </div>)}
   </div>
-  <figcaption>Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–{(model.maxLatency/1000).toFixed(2)} s); runtime and configuration differ. <a href={overview.source.url}>Published snapshot ↗</a></figcaption>
+  <figcaption>{it?'Configurazioni locali comparabili, non una classifica globale. Le barre usano scale indipendenti a partire da zero (qualità 0–100; latenza 0–':'Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–'}{number(model.maxLatency/1000,2)} s); {it?'runtime e configurazioni differiscono.':'runtime and configuration differ.'} <a href={overview.source.url}>{it?'Snapshot pubblicato ↗':'Published snapshot ↗'}</a></figcaption>
  </>}
  {decision&&<>
-  <Title id={titleId}>A decision path is a design choice</Title>
-  <p class="lead-context">MCB intent classification · {decision.cases} samples/configuration · shared benchmark signature · Q4_K_M</p>
-  <div class="lead-decision-list" role="list" aria-label="Accuracy, higher is better">
+  <Title id={titleId}>{it?'Il percorso decisionale è una scelta progettuale':'A decision path is a design choice'}</Title>
+  <p class="lead-context">{it?'Classificazione degli intenti MCB':'MCB intent classification'} · {decision.cases} {it?'esempi/configurazione · stessa firma di benchmark':'samples/configuration · shared benchmark signature'} · Q4_K_M</p>
+  <div class="lead-decision-list" role="list" aria-label={it?'Accuratezza, valori più alti sono migliori':'Accuracy, higher is better'}>
    {decision.rows.map(row=><div class="lead-decision-row" role="listitem" data-lead-decision={row.key}><span>{row.label}</span><div class="lead-bar" aria-hidden="true"><i style={{width:row.primary_value*100+'%'}}></i></div><strong>{pct(row.primary_value)}</strong></div>)}
   </div>
-  <figcaption>Reported accuracy on a 0–100% scale. These are configuration-level results, not a controlled runtime comparison or evidence of equivalent weights. Separate from the local routing suite. <a href={overview.source.url}>MCB snapshot ↗</a></figcaption>
+  <figcaption>{it?'Accuratezza riportata su una scala da 0 a 100%. Sono risultati per configurazione, non un confronto controllato tra runtime né una prova di pesi equivalenti. Distinti dalla suite di routing locale.':'Reported accuracy on a 0–100% scale. These are configuration-level results, not a controlled runtime comparison or evidence of equivalent weights. Separate from the local routing suite.'} <a href={overview.source.url}>{it?'Snapshot MCB ↗':'MCB snapshot ↗'}</a></figcaption>
  </>}
 </figure>
 <style>

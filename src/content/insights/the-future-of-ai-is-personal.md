@@ -1,73 +1,73 @@
 ---
-title: "The future of AI is personal"
+title: "Il futuro dell'AI è personale"
 slug: "the-future-of-ai-is-personal"
-description: "Why the next AI shift could be about ownership, not just intelligence."
+description: "Perché la prossima evoluzione dell'AI potrebbe riguardare il controllo, non solo l'intelligenza."
 category: "Local AI"
 contentType: "Article"
-language: "en"
+language: "it"
 publishedAt: "2026-12-24"
 draft: false
 demo: false
 featured: true
 tags: ["on-device","privacy","ownership"]
-summary: "Personal AI is about having a choice over where inference runs, what data crosses the boundary and how much external infrastructure an application depends on. Harnex and ClosedRoom illustrate the architecture, its trade-offs and what still needs to be validated."
+summary: "L'AI personale significa poter scegliere dove avviene l'inferenza, quali dati oltrepassano il perimetro di fiducia e quanto un'applicazione dipende da infrastrutture esterne. Harnex e ClosedRoom mostrano l'architettura, i compromessi e ciò che resta da verificare."
 cover: "/images/harness/harnex-hero.png"
-coverAlt: "Harnex, the Android local AI harness"
+coverAlt: "Harnex, il runtime per l'AI locale su Android"
 relatedProjects: ["harnex","closedroom"]
 relatedResearch: []
 ---
 
-Imagine asking your phone to help you with a task while it is completely offline. No connection to a remote model, no request leaving the device, no dependence on a server for that particular answer.
+Immagina di chiedere al tuo smartphone di aiutarti a svolgere un compito mentre è completamente offline. Nessuna connessione a un modello remoto, nessuna richiesta che lascia il dispositivo, nessuna dipendenza da un server per quella risposta.
 
-That possibility interests me more than another chatbot. It raises a question about who gets to control the intelligence we increasingly depend on.
+Questa possibilità mi interessa più dell'ennesimo chatbot. Solleva una domanda: chi può controllare l'intelligenza artificiale da cui dipendiamo sempre di più?
 
-## Owning more of the AI stack
+## Avere più controllo sull'AI
 
-Today, many AI applications are designed around a remote service. That is a sensible architecture for demanding workloads, large models and teams that do not want to manage their own infrastructure. But it also means that connectivity, service availability, price and provider policies can shape what the application is able to do.
+Oggi molte applicazioni AI sono progettate attorno a un servizio remoto. È una scelta sensata per carichi di lavoro impegnativi, modelli di grandi dimensioni e team che non vogliono gestire un'infrastruttura propria. Significa però che connettività, disponibilità del servizio, costi e politiche del fornitore possono determinare ciò che l'applicazione è in grado di fare.
 
-Running a model on a device you control changes that relationship. You may choose the model, decide which data goes into it and keep using a supported local feature when a network connection is unavailable.
+Eseguire un modello su un dispositivo che controlli cambia questo rapporto. Puoi scegliere il modello, decidere quali dati fornirgli e continuare a usare una funzionalità locale supportata anche quando la connessione non è disponibile.
 
-By ownership, I do not mean that everyone needs to train a model or own a data centre. I mean having a practical choice about where inference runs, what data crosses the boundary and what happens when an external service is unavailable.
+Per controllo non intendo che tutti debbano addestrare un modello o possedere un data center. Intendo poter decidere concretamente dove avviene l'inferenza, quali dati oltrepassano il perimetro di fiducia e cosa succede quando un servizio esterno non è disponibile.
 
-## From a local model to a useful product
+## Dal modello locale a un prodotto utile
 
-This is one of the reasons I am building [Harnex](/harnex/), a local AI harness for Android.
+È uno dei motivi per cui sto sviluppando [Harnex](/harnex/), un runtime per l'AI locale su Android.
 
-Running a language model is only part of the technical problem. A useful application also needs to load and verify models, manage memory, handle cancellation and expose enough telemetry to understand why a request is slow or fails.
+Eseguire un modello linguistico è solo una parte del problema tecnico. Un'applicazione utile deve anche caricare e verificare i modelli, gestire la memoria, interrompere le richieste e offrire informazioni sufficienti per capire perché una risposta è lenta o fallisce.
 
-Harnex currently brings these capabilities together in an embedded Android runtime. The longer-term goal is to make local inference reusable across authorized applications through a shared gateway. That architecture is still under development, and I am not treating a successful generation as proof that the system is ready for production on every phone.
+Oggi Harnex integra queste funzionalità in un runtime Android incorporato nell'applicazione. L'obiettivo a lungo termine è rendere l'inferenza locale riutilizzabile tra applicazioni autorizzate tramite un gateway condiviso. L'architettura è ancora in sviluppo: una generazione riuscita non dimostra che il sistema sia pronto per la produzione su qualsiasi smartphone.
 
-A separate benchmark on a Mac illustrates why quality and response time need to be evaluated together. These results compare local model configurations, not Harnex performance on Android.
+Un benchmark separato condotto su Mac mostra perché qualità e tempi di risposta vanno valutati insieme. Questi risultati confrontano configurazioni di modelli locali, non le prestazioni di Harnex su Android.
 
 Evidence block: model-capability
 
-The same principle informs [ClosedRoom](/closedroom/), where I am exploring how meeting audio, transcripts and project context can be processed locally by default. In that case, the value is not simply that a model runs on a Mac. It is that the default workflow can keep sensitive meeting information within an explicit local boundary. External providers remain an explicit choice.
+Lo stesso principio guida [ClosedRoom](/closedroom/), dove sto esplorando come elaborare localmente, per impostazione predefinita, l'audio delle riunioni, le trascrizioni e il contesto dei progetti. Il valore non sta semplicemente nell'eseguire un modello su Mac, ma nel fatto che il flusso di lavoro possa mantenere le informazioni sensibili delle riunioni entro un perimetro locale esplicito. I servizi esterni restano una scelta consapevole.
 
-## Local AI first does not mean local AI only
+## Local AI first non significa Local AI only
 
-There are real trade-offs. A local model may perform worse on a particular task, consume too much memory, drain a battery or respond more slowly than a remote alternative. And running locally does not automatically make an application secure: permissions, storage, logs and network behavior still need to be designed and tested.
+Esistono compromessi concreti. Un modello locale può ottenere risultati peggiori in un determinato compito, consumare troppa memoria o batteria, oppure rispondere più lentamente di un'alternativa remota. E l'esecuzione locale non rende automaticamente sicura un'applicazione: permessi, archiviazione, log e comportamento di rete vanno progettati e verificati.
 
-A separate anonymization benchmark illustrates why privacy needs to be evaluated at the system level: detector recall and data leakage are different outcomes. It is not a security assessment of ClosedRoom.
+Un benchmark separato di anonimizzazione mostra perché la privacy va valutata a livello di sistema: la capacità del rilevatore di individuare dati sensibili e la loro esposizione residua sono due risultati differenti. Non è una valutazione della sicurezza di ClosedRoom.
 
 Evidence block: privacy-anonymization
 
-For me, the interesting question is not whether cloud AI or local AI wins. It is which parts of an application genuinely need the cloud.
+Per me, la domanda interessante non è se vinca l'AI locale o quella in cloud. È quali parti di un'applicazione abbiano realmente bisogno del cloud.
 
-I would evaluate that workload by workload:
+Lo valuterei caso per caso:
 
-- Can the local model complete the task at an acceptable quality?
-- What are its latency, memory and energy requirements on the actual device?
-- Which information must remain within the user's trust boundary?
-- If local execution is insufficient, can the user understand and control when external processing happens?
+- Il modello locale svolge il compito con una qualità accettabile?
+- Quali sono latenza, memoria e consumo energetico sul dispositivo effettivo?
+- Quali informazioni devono rimanere entro il perimetro di fiducia dell'utente?
+- Se l'esecuzione locale non basta, l'utente può capire e controllare quando avviene l'elaborazione esterna?
 
-The answers may lead to a fully local application, a hybrid architecture or a cloud service. The point is to make that decision deliberately instead of treating remote inference as the default for everything.
+Le risposte possono portare a un'applicazione completamente locale, a un'architettura ibrida o a un servizio cloud. Il punto è scegliere consapevolmente, invece di considerare l'inferenza remota la soluzione predefinita per ogni cosa.
 
-## What I want to test next
+## Cosa voglio verificare adesso
 
-An offline phone demonstration is a useful starting point, not the end of the evaluation. I want to test a new prompt with airplane mode enabled and Wi-Fi disabled, verify that inference really executes locally, and rule out cached answers. I also want to understand the behavior outside that narrow test: quality, responsiveness, memory and thermal constraints on real hardware.
+Una dimostrazione offline su smartphone è un punto di partenza utile, non il traguardo della valutazione. Voglio provare una nuova richiesta con modalità aereo attiva e Wi-Fi disabilitato, verificare che l'inferenza avvenga davvero sul dispositivo ed escludere risposte già memorizzate. Voglio inoltre capire come il sistema si comporta fuori da questo test circoscritto: qualità, reattività, memoria e vincoli termici su hardware reale.
 
-Until those checks are complete, I would not claim that a particular offline demo has been qualified.
+Finché questi controlli non saranno completati, non considererò validata una specifica dimostrazione offline.
 
-The bigger question is whether local inference can become a dependable component of everyday software. If it can, users and organizations gain another option for designing AI that fits their needs and their boundaries.
+La domanda più ampia è se l'inferenza locale possa diventare un componente affidabile del software di tutti i giorni. Se ci riuscirà, utenti e organizzazioni avranno un'opzione in più per progettare un'AI adatta alle proprie esigenze e ai propri confini.
 
-That is how I see personal AI: not necessarily more powerful than every cloud model, but increasingly under our control.
+È così che vedo l'AI personale: non necessariamente più potente di ogni modello cloud, ma sempre più sotto il nostro controllo.

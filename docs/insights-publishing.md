@@ -2,6 +2,8 @@
 
 Notion is the editorial source of truth for website copy. Astro renders the website from local Markdown and repository-owned evidence; the deployed site does not call Notion at runtime. The public section is called **Updates** (internal filenames and the `insights` content collection are intentionally retained).
 
+**Italian first:** every new editorial edition is authored in Italian in Notion (including title, description, summary and alt text). Set `Language` to `it`. Keep existing stable slugs, technical IDs and evidence markers unchanged. English remains a supported future translation language, not an automatic second edition. Do not introduce duplicate URLs, a translation switch or automatic translations until an English edition is explicitly requested and reviewed.
+
 The **Website Articles** database lives under Social, with a Core asset relation to Contenuti. It is separate from the social Pubblicazioni database. Write only website-ready copy in the article page body, even while drafting; internal notes stay on the core asset.
 
 ## Quick start: refresh all articles locally
@@ -136,7 +138,7 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 | Description | Required editorial teaser. |
 | Content type | Article, Research update, Project update, Short note; empty legacy value defaults to Article. |
 | Category | Local AI, Research, Engineering, Strategy. |
-| Language | en or it. |
+| Language | `it` for the original article; `en` is reserved for explicitly reviewed future translations. |
 | Status | See preview eligibility above; only Approved for website permits publication export. |
 | Published date | Actual date, YYYY-MM-DD. Leave blank for drafts; no Planned date fallback. |
 | Updated date | Optional date property, YYYY-MM-DD, not earlier than Published date. Exported as `updatedAt` (`dateModified`, `article:modified_time`). Set it when you revise a public article. |

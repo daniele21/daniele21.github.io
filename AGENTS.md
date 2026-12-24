@@ -1,5 +1,7 @@
 # Website editorial rules
 
+- Italian is the original editorial language for website articles and research updates. Write title, description, summary, alt text and body in Italian, set Language to it, and keep the slug and evidence marker identifiers stable. English translations are optional future editions; do not generate or publish them automatically.
+
 - Never use the em dash (Unicode U+2014) anywhere in visible copy, article text, titles, metadata, accessibility labels, captions, SVG text, or generated content.
 - Prefer natural punctuation: a comma, colon, period, or a rewritten sentence. Use a short hyphen only where appropriate. Use N/A for unavailable measurements, never zero.
 - Do not use HTML entities or escaped forms to bypass this rule.
