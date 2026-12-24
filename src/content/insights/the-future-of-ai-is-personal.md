@@ -1,7 +1,7 @@
 ---
-title: "Il futuro dell'AI è personale"
+title: "Il futuro dell’AI è personale"
 slug: "the-future-of-ai-is-personal"
-description: "Perché la prossima evoluzione dell'AI potrebbe riguardare il controllo, non solo l'intelligenza."
+description: "Perché la prossima evoluzione dell’AI potrebbe riguardare il controllo, non solo l’intelligenza."
 category: "Local AI"
 contentType: "Article"
 language: "it"
@@ -10,9 +10,9 @@ draft: false
 demo: false
 featured: true
 tags: ["on-device","privacy","ownership"]
-summary: "L'AI personale significa poter scegliere dove avviene l'inferenza, quali dati oltrepassano il perimetro di fiducia e quanto un'applicazione dipende da infrastrutture esterne. Harnex e ClosedRoom mostrano l'architettura, i compromessi e ciò che resta da verificare."
+summary: "L’AI personale significa poter scegliere dove avviene l’inferenza, quali dati oltrepassano il perimetro di fiducia e quanto un’applicazione dipende da infrastrutture esterne. Harnex e ClosedRoom mostrano l’architettura, i compromessi e ciò che resta da verificare."
 cover: "/images/harness/harnex-hero.png"
-coverAlt: "Harnex, il runtime per l'AI locale su Android"
+coverAlt: "Harnex, il runtime per l’AI locale su Android"
 relatedProjects: ["harnex","closedroom"]
 relatedResearch: []
 ---

@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { isPublished,isScheduled,rankRelated,readMinutes,entryReadMinutes,projectLinks,researchLinks,canonicalUpdatePath } from './insights-model.mjs';
+import { isPublished,isScheduled,rankRelated,readMinutes,entryReadMinutes,projectLinks,projectSummaries,researchLinks,canonicalUpdatePath } from './insights-model.mjs';
 export type Insight=CollectionEntry<'insights'>;
-export {rankRelated,readMinutes,entryReadMinutes,projectLinks,researchLinks};
+export {rankRelated,readMinutes,entryReadMinutes,projectLinks,projectSummaries,researchLinks};
 export const scheduledEntry=(p:Insight)=>import.meta.env.DEV&&isScheduled(p.data);
 export const previewEnabled=import.meta.env.DEV||process.env.INSIGHTS_PREVIEW==='1';
 export const base=import.meta.env.BASE_URL.replace(/\/$/,'');

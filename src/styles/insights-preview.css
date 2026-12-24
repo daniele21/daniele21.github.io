@@ -173,3 +173,8 @@
 .editorial-evidence figcaption{margin-top:12px}
 .editorial-evidence figcaption a{color:var(--accent-blue-dark);text-underline-offset:.2em}
 
+
+/* Heading anchors: available on hover/focus for pointer devices, hidden on touch screens. */
+.preview-anchor{opacity:0;transition:opacity .15s}
+h2:hover>.preview-anchor,h3:hover>.preview-anchor,.preview-anchor:focus-visible{opacity:.6}
+@media (hover:none){.preview-anchor{display:none}}
