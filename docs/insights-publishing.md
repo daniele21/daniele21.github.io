@@ -75,6 +75,15 @@ npm run updates:sync-all -- --dry-run
 
 No `NOTION_PAGE_ID` or individual page ID is required for bulk sync.
 
+### Tags as a multi-select (one-time, in Notion)
+The importer accepts both formats, so nothing breaks before or after this change; the multi-select prevents spelling variants at the source.
+1. In Website Articles, open the **Tags** property and change its type from Text to **Multi-select**. Notion turns comma-separated values into options.
+2. Open the property options and merge variants of the same topic (for example `local AI` into `local-ai`), so only vocabulary values remain.
+3. Optionally add the remaining vocabulary values as options: `local-ai`, `on-device`, `privacy`, `ownership`, `anonymization`, `inference`, `performance`, `latency`, `quality`, `benchmark`, `model-evaluation`, `apple-silicon`, `image-generation`, `super-resolution`, `routing`, `decision-systems`, `architecture`, `runtime`, `engineering`, `reversibility`. The source of truth is `insightTags` in [the content model](../src/lib/insights-model.mjs).
+4. Run `npm run updates:sync-all -- --dry-run`: an unknown tag on an approved page is reported as `Unknown tag: ...`.
+
+**Adding a new topic:** add it to `insightTags` in a reviewed change first, then create the option in Notion. Prefer reusing an existing tag: a tag only one update uses never connects anything. Keep the list short (about 15 to 25 topics), use topics rather than model or product names, and give each update two to four tags.
+
 ## 2. How incremental sync works
 
 `npm run updates:sync-all` is a convenience alias for `npm run updates:sync -- --all`. Both always run in **private local preview mode**, with replacement of changed local previews enabled. Neither accepts `--page` or `--release-date` together with `--all`.
