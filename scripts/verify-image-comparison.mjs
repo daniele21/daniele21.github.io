@@ -31,6 +31,9 @@ export async function verifyImageComparison(page) {
   assert.ok(layout.contextTop>=layout.compareBottom-1,'Context follows the mobile comparison');
  }
  const box=async()=>photo.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,top:r.top+window.scrollY}});
+ // Measure only after web fonts swap in: a late font can rewrap headings above the workbench
+ // (e.g. at 320px) and shift it, which is font-loading layout shift, not a comparison change.
+ await page.evaluate(()=>document.fonts.ready);
  const initial=await box();
  const labels=await scene.evaluateAll(els=>els.map(el=>el.getAttribute('aria-label')));
  assert.equal(new Set(labels).size,5);

@@ -39,6 +39,11 @@ try{
  const privateMeta={...canonicalMeta,title:'CI private draft must never leak',draft:true,demo:true,localPreview:true};
  await writeFile(localFile,'---\n'+Object.entries(privateMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nPrivate test fixture.\n',{flag:'wx'});
  paths.push(localFile);
+ // Use a dedicated demo fixture instead of a real article slug that may be published.
+ const demoFile='src/content/insights/ci-demo-isolation.md';
+ const demoMeta={title:'CI demo must never leak',slug:'ci-demo-isolation',description:'Build-only demo isolation test',category:'Local AI',contentType:'Article',language:'en',publishedAt:'2020-01-01',draft:true,demo:true,relatedProjects:[],relatedResearch:[]};
+ await writeFile(demoFile,'---\n'+Object.entries(demoMeta).map(([k,v])=>k+': '+JSON.stringify(v)).join('\n')+'\n---\n\nCI demo fixture.\n',{flag:'wx'});
+ paths.push(demoFile);
  for(const base of ['','/dev/']){
   const prefix=base.replace(/\/$/,'');
   const r=spawnSync('npm',['run','build'],{stdio:'inherit',env:{...process.env,ASTRO_BASE:base,INSIGHTS_PREVIEW:'0'}});
@@ -61,9 +66,9 @@ try{
   for(const html of [home,project,research,rss])assert.ok(html.includes(fixtures[0].title),'Published article linked');
   assert.ok(project.includes(fixtures[2].title));assert.ok(research.includes(fixtures[1].title));
   for(const f of fixtures){assert.ok(rss.includes(f.title));assert.ok(rss.includes('<category>'+f.type+'</category>'))}
-  assert.ok(!home.includes('Owning more of the AI stack'));
-  assert.ok(!rss.includes('owning-the-ai-stack'));
-  for(const route of ['updates-preview'])await assert.rejects(access('dist/'+route+'/owning-the-ai-stack/index.html'));
+  for(const html of [home,archive,rss])assert.ok(!html.includes('CI demo must never leak'));
+  assert.ok(!rss.includes('ci-demo-isolation'));
+  for(const route of ['insights','updates','insights-preview','updates-preview'])await assert.rejects(access('dist/'+route+'/ci-demo-isolation/index.html'));
   const llms=await readFile('dist/llms.txt','utf8');if(!base)assert.ok(llms.includes(fixtures[0].title));else assert.ok(!llms.includes(fixtures[0].title));
   const canonical=await readFile('dist/research/inference-efficiency/index.html','utf8');
   for(const html of [canonical,archive,home,rss])assert.ok(!html.includes('CI private draft must never leak'));

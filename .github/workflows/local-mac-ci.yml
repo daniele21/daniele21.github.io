@@ -1,0 +1,128 @@
+name: Website central Mac validation
+# All compute (install, tests, builds, Playwright, PR preview bundle) runs on the
+# private shared Mac runners via daniele21/local-runner-infra. GitHub-hosted jobs
+# here only dispatch, wait for the local-ci/mac status and publish the preview.
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: read
+concurrency:
+  group: website-mac-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  dispatch:
+    # Never execute fork or third-party code on the shared personal Mac:
+    # owner-authored dev/master pushes, or the owner's same-repository feat/ and fix/ PR branches.
+    if: >-
+      github.repository == 'daniele21/daniele21.github.io' && github.actor == 'daniele21' &&
+      ((github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master')) ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+        (startsWith(github.event.pull_request.head.ref, 'feat/') || startsWith(github.event.pull_request.head.ref, 'fix/'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      central_run: ${{ steps.wait.outputs.central_run }}
+    steps:
+      - name: Dispatch trusted revision and wait for fresh Mac evidence
+        id: wait
+        env:
+          GH_TOKEN: ${{ secrets.CENTRAL_DISPATCH_TOKEN }}
+          STATUS_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          # The Mac builds the /pr-preview/N/ bundle only after the cutover switch.
+          PREVIEW_PR: ${{ github.event_name == 'pull_request' && vars.MAC_CI_CUTOVER == 'true' && github.event.pull_request.number || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" ]] || { echo "::error::CENTRAL_DISPATCH_TOKEN is missing"; exit 2; }
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          status_endpoint="repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/statuses"
+          baseline=$(GH_TOKEN="$STATUS_TOKEN" gh api --paginate "$status_endpoint" --jq '.[] | select(.context == "local-ci/mac") | .id' | sort -n | tail -1)
+          baseline=${baseline:-0}
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg ref "$SOURCE_REF" --arg pr "$PREVIEW_PR" \
+            '{event_type:"run-ci",client_payload:({repository:$repo,sha:$sha,source_ref:$ref,purpose:"website-validation"} + (if $pr == "" then {} else {preview_pr:$pr} end))}' |
+            gh api --method POST repos/daniele21/local-runner-infra/dispatches --input -
+          # A rejected request never posts a status: fail fast instead of waiting an hour.
+          first_deadline=$((SECONDS + 900)); deadline=$((SECONDS + 3300)); seen=0
+          while (( SECONDS < deadline )); do
+            result=$(GH_TOKEN="$STATUS_TOKEN" gh api "$status_endpoint" \
+              --jq "[.[] | select(.context == \"local-ci/mac\" and .id > $baseline)][0] // {}")
+            state=$(jq -r '.state // "waiting"' <<< "$result")
+            run_url=$(jq -r '.target_url // ""' <<< "$result")
+            case "$state" in
+              success)
+                echo "central_run=${run_url##*/}" >> "$GITHUB_OUTPUT"
+                echo "Central Mac validation passed for $SOURCE_SHA: $run_url" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              error|failure) echo "::error::Central Mac validation failed for $SOURCE_SHA: $run_url"; exit 1 ;;
+              pending) seen=1; sleep 15 ;;
+              waiting)
+                if (( !seen && SECONDS > first_deadline )); then
+                  echo "::error::No local-ci/mac status after 15 minutes: request rejected by the central gate or no free Mac runner"; exit 1
+                fi
+                sleep 15 ;;
+              *) echo "::error::Unexpected status: $state"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for a fresh central Mac status"
+          exit 1
+
+  publish-preview:
+    # Publishing stays on GitHub: deploy exactly the bundle the Mac built for this PR head.
+    needs: dispatch
+    if: github.event_name == 'pull_request' && vars.MAC_CI_CUTOVER == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Download Mac-built preview bundle
+        env:
+          GH_TOKEN: ${{ secrets.CENTRAL_DISPATCH_TOKEN }}
+          RUN_ID: ${{ needs.dispatch.outputs.central_run }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Missing central run id"; exit 1; }
+          gh run download "$RUN_ID" --repo daniele21/local-runner-infra --name "website-ci-$SOURCE_SHA" --dir "$RUNNER_TEMP/mac"
+          jq -e --arg sha "$SOURCE_SHA" --argjson pr "$PR" '.sha == $sha and .pr == $pr' "$RUNNER_TEMP/mac/pr-preview.json"
+          test -f "$RUNNER_TEMP/mac/pr-preview/index.html"
+          mv "$RUNNER_TEMP/mac/pr-preview" dist
+      - name: Check PR is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(gh pr view "$PR" --json state --jq .state)" = OPEN
+          test "$(gh pr view "$PR" --json headRefOid --jq .headRefOid)" = "$EXPECTED"
+      - name: Deploy isolated preview
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: dist
+          target-folder: pr-preview/${{ github.event.number }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Preview link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          URL="https://daniele21.github.io/pr-preview/$PR/"
+          echo "Preview (built on the shared Mac): [$URL]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --edit-last --create-if-none --body "Preview (public, noindex; demo content only where marked; built on the shared Mac): $URL"
