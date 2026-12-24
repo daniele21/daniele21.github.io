@@ -1,0 +1,18 @@
+---
+import ResearchLeadEvidence from '../research/ResearchLeadEvidence.astro';
+import PrivacyEvidenceHighlight from '../research/PrivacyEvidenceHighlight.astro';
+import {researchLinks,base} from '../../lib/insights';
+interface Props {target:string}
+const {target}=Astro.props;
+const research=researchLinks[target];
+---
+<div class="article-evidence" data-article-evidence={target}>
+ {target==='privacy-anonymization'?<PrivacyEvidenceHighlight titleTag="h3"/>:<ResearchLeadEvidence target={target} titleId={'article-evidence-'+target} titleTag="h3"/>}
+ <p class="article-evidence-source"><a href={base+research.href}>From the research: {research.title} <span aria-hidden="true">→</span></a></p>
+</div>
+<style>
+.article-evidence{margin:clamp(24px,4vw,36px) 0;padding:clamp(16px,3vw,22px) 0 4px;border-block:1px solid var(--border-subtle)}
+.article-evidence :global(.editorial-evidence){margin:0}
+.article-evidence-source{margin:8px 0 10px;font-size:var(--text-body-sm)}
+.article-evidence-source a{display:inline-block;padding-block:11px;line-height:1.45;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-underline-offset:.2em}
+</style>

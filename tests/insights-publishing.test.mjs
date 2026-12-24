@@ -293,3 +293,20 @@ test('consecutive list items stay one tight list and links to this site become r
  assert.equal(await blocksToMarkdown([link('Docs','https://example.com/a')],ctx),'[Docs](https://example.com/a)');
  assert.equal(await blocksToMarkdown([link('Lookalike','https://daniele21.github.io.evil.com/')],ctx),'[Lookalike](https://daniele21.github.io.evil.com/)');
 });
+test('articles embed allowlisted evidence blocks once, as plain top-level markers',async()=>{
+ const ctx={children:async()=>[],media:async()=>{throw Error('unexpected download')}};
+ const para=(s,extra={})=>({type:'paragraph',paragraph:{rich_text:[{type:'text',plain_text:s,...extra}]}});
+ assert.equal(await blocksToMarkdown([para('Before.'),para('Evidence block: model-capability'),para('After.')],ctx),'Before.\n\nEvidence block: model-capability\n\nAfter.');
+ await assert.rejects(blocksToMarkdown([para('Evidence block: inference-efficiency')],ctx),/Unsupported article evidence block/);
+ await assert.rejects(blocksToMarkdown([para('Evidence block: model-capability/overview')],ctx),/Unsupported article evidence block/);
+ await assert.rejects(blocksToMarkdown([para('Evidence block: model-capability'),para('Evidence block: model-capability')],ctx),/more than once/);
+ await assert.rejects(blocksToMarkdown([para('Evidence block: model-capability',{annotations:{bold:true}})],ctx),/plain top-level/);
+});
+test('rendered evidence markers split article HTML and never leak as text',async()=>{
+ const {splitArticleHtml,stripEvidenceMarkers}=await import('../src/lib/article-evidence.mjs');
+ assert.deepEqual(splitArticleHtml('<h2>A</h2>\n<p>Evidence block: model-capability</p>\n<p>B</p>'),[{html:'<h2>A</h2>\n'},{target:'model-capability'},{html:'\n<p>B</p>'}]);
+ assert.throws(()=>splitArticleHtml('<p>Evidence block: inference-efficiency</p>'),/Unsupported/);
+ assert.throws(()=>splitArticleHtml('<p>Evidence block: model-capability</p><p>Evidence block: model-capability</p>'),/more than once/);
+ assert.throws(()=>splitArticleHtml('<p>Evidence block: <em>model-capability</em></p>'),/Malformed|Unsupported/);
+ assert.equal(stripEvidenceMarkers('One\n\nEvidence block: model-capability\n\nTwo').replace(/\s+/g,' '),'One Two');
+});
