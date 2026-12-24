@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "target": "inference-efficiency",
+  "sourceCommit": "4782f614175024445f7a80a1426702e0aff2b585",
+  "datasetSha256": "6a86e0e6cde3ddee0d0183a16d357441ba8f1a02c9303ee0203614dc4dec2447",
+  "images": [
+    {
+      "id": "overview",
+      "caption": "Evidence preview: overview - Matched generation speed comparison",
+      "file": "overview.png",
+      "sha256": "4702c27cac2bbba22a87cf7f8bd3dd75e7faf34f7f7d176f2d161fd261003898",
+      "width": 1116,
+      "height": 456
+    },
+    {
+      "id": "performance-comparison",
+      "caption": "Evidence preview: performance-comparison - All twelve matched trials",
+      "file": "performance-comparison.png",
+      "sha256": "410b2c2ec96c5195ecf8bbcccf272c18a3b93d1050ed5ee55e088591e3cec92c",
+      "width": 1116,
+      "height": 734
+    },
+    {
+      "id": "method",
+      "caption": "Evidence preview: method - Memory, lookup and scheduling",
+      "file": "method.png",
+      "sha256": "c5340b04f0f9d37447c28f3f95aa794600fb67ea8291f2c69a1ae81afcc2e423",
+      "width": 1116,
+      "height": 1791
+    },
+    {
+      "id": "cache-explorer",
+      "caption": "Evidence preview: cache-explorer - Cache capacity and GPU profile",
+      "file": "cache-explorer.png",
+      "sha256": "7bfaebf1eacd62f2c12c6794f44e0c0ec06f933211d096085eefa34700c0b4f5",
+      "width": 656,
+      "height": 1579
+    },
+    {
+      "id": "reproducibility",
+      "caption": "Evidence preview: reproducibility - Reference profile and evidence boundary",
+      "file": "reproducibility.png",
+      "sha256": "349c9d5077b60825044740df30c6ae579359816f402cdf4b132431439a46a8f4",
+      "width": 1116,
+      "height": 792
+    }
+  ]
+}
