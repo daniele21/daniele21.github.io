@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "target": "image-generation",
+  "sourceCommit": "bf65ec4c1cfbba476751f6f43718c7e58c36557d",
+  "datasetSha256": "80bd729aec9c4ba58c16600a5b7b2baceb5d6f0c4f644d9dda84dbc4ede10aa2",
+  "images": [
+    {
+      "id": "overview",
+      "caption": "Evidence preview: overview - Local AI upscaling video",
+      "file": "overview.png",
+      "sha256": "bfbabea4fa9abc6ee2f52b6696d59838e090bb969e172915a621a5d5654e780e",
+      "width": 1116,
+      "height": 1278
+    },
+    {
+      "id": "results",
+      "caption": "Evidence preview: results - Interactive before and after",
+      "file": "results.png",
+      "sha256": "3355572c009baf19e8db00be9a77a141bdd665bd5b661057136963fe078e92f4",
+      "width": 1278,
+      "height": 1332
+    }
+  ]
+}
