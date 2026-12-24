@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "target": "decision-benchmarks",
+  "sourceCommit": "04cde4a688a45bcf71605266761182cfc74a900c",
+  "datasetSha256": "f99cb5f2a5fef44c06d3f4851358267ad18f0e1d896f0cff66976d535242e09a",
+  "images": [
+    {
+      "id": "overview",
+      "caption": "Evidence preview: overview - Matched intent classification",
+      "file": "overview.png",
+      "sha256": "42578b939f358f4b0b022faef2c4228921ea3650c74bcc36eb67785fd928f657",
+      "width": 1116,
+      "height": 443
+    }
+  ]
+}
