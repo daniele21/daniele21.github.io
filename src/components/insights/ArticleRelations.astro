@@ -12,6 +12,6 @@ const research=researchIds.map(id=>researchLinks[id]);
 ---
 <footer class="preview-related">
  {research.length>0&&<section><h2>{it?'Evidenze e metodologia':'Evidence & methodology'}</h2>{researchIds.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>{it?'Misure, metodologia e limiti':'Measurements, methodology and limitations'}</span></a>)}</section>}
- {projects.length>0&&<section><h2>{it?'Progetti correlati':'Related projects'}</h2><div class="preview-related-cards">{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} <span aria-hidden="true">→</span></strong>{p.summary&&<span>{p.summary}</span>}</a>)}</div></section>}
  {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">{it?'Continua a leggere':'Continue reading'}</h2><InsightList posts={related} context="related"/></section>}
+ {projects.length>0&&<section><h2>{it?'Progetti correlati':'Related projects'}</h2><div class="preview-related-cards">{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} <span aria-hidden="true">→</span></strong>{p.summary&&<span>{p.summary}</span>}</a>)}</div></section>}
 </footer>
