@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://daniele21.github.io/sitemap.xml
+Sitemap: https://daniele21.github.io/sitemap-index.xml
