@@ -149,6 +149,10 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 
 Ordinary articles support paragraphs, headings, quotes, bulleted and numbered lists (including supported nested lists), code, dividers and tables with a header row. Short notes can be a single paragraph with no cover or headings. Unsupported blocks fail validation rather than being silently dropped. Images must have captions/alternative text. **Private Notion-uploaded body images are not imported for ordinary local previews**; omit those blocks when testing plain copy or use the existing repository-owned cover/media contract. Approved individual publication can import supported uploaded PNG/JPEG/WebP/GIF assets into content-addressed paths. Canonical research has a separate visual contract below.
 
+### Evidence blocks inside articles
+
+An ordinary article can embed a measured research figure: write a plain paragraph, on its own, containing exactly `Evidence block: <id>` where the figure should appear. Allowed ids live in `src/lib/article-evidence.mjs` (currently `model-capability`, `decision-benchmarks`, `privacy-anonymization`). The build replaces the marker with the same lead figure shown on the research page, plus a "From the research" link, so the data stays in one place. Each id can appear once per article; unknown ids, formatted markers or markers inside lists fail the import. Captions must not suggest the figure measures a different project. Extend the allowlist only with components that render standalone.
+
 ## 4. Optional: refresh one page
 
 For troubleshooting or an explicit single-page preview, use the page UUID from Notion. Example for the existing Inference Efficiency pilot:

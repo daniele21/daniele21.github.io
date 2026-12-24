@@ -2,8 +2,9 @@
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import imageManifest from '../../../public/evidence/image-generation/v1/manifest.json';
 import {selectModelLead,selectImageLead,selectDecisionLead,imageEvidencePath} from '../../lib/research-lead-evidence.mjs';
-interface Props {target:string}
-const {target}=Astro.props;
+interface Props {target:string;titleId?:string;titleTag?:'h2'|'h3'}
+const {target,titleId='research-proof-title',titleTag='h2'}=Astro.props;
+const Title=titleTag;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const image=target==='image-generation'?selectImageLead(imageManifest):null;
 const model=target==='model-capability'?selectModelLead(overview):null;
@@ -11,10 +12,10 @@ const decision=target==='decision-benchmarks'?selectDecisionLead(overview):null;
 if(!image&&!model&&!decision)throw Error('Unsupported research lead');
 const pct=(n:number)=>(n*100).toFixed(1)+'%';
 ---
-<figure class:list={["editorial-evidence","research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
+<figure class:list={["editorial-evidence","research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby={titleId}>
  {image&&<>
   <div class="lead-video-heading">
-   <h2 id="research-proof-title">From 1K to 4K. Entirely local.</h2>
+   <Title id={titleId}>From 1K to 4K. Entirely local.</Title>
    <p class="lead-context">{image.video.duration} seconds · {image.examples} selected examples · original vs AI-enhanced</p>
   </div>
   <video class="lead-video" data-ig-inline-video controls muted loop playsinline preload="none" width="432" height="540" poster={base+imageEvidencePath+image.video.poster} aria-label="Original versus AI-enhanced image detail across five examples">
@@ -25,7 +26,7 @@ const pct=(n:number)=>(n*100).toFixed(1)+'%';
   <a class="lead-explore" href="#full-benchmark">Compare the five images yourself <span aria-hidden="true">↓</span></a>
  </>}
  {model&&<>
-  <h2 id="research-proof-title">Quality and response time tell different stories</h2>
+  <Title id={titleId}>Quality and response time tell different stories</Title>
   <p class="lead-context">{model.hardware} · {Math.round(model.memory_bytes/1024**3)} GiB · {model.cases} cases per configuration · {model.capabilities} benchmark definitions</p>
   <div class="lead-model-table" role="table" aria-label="Matched local cohort quality and observed median latency">
    <div class="lead-model-row lead-model-head" role="row"><span role="columnheader">Configuration</span><span role="columnheader">Quality / 100 ↑</span><span role="columnheader">Median latency ↓</span></div>
@@ -38,7 +39,7 @@ const pct=(n:number)=>(n*100).toFixed(1)+'%';
   <figcaption>Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–{(model.maxLatency/1000).toFixed(2)} s); runtime and configuration differ. <a href={overview.source.url}>Published snapshot ↗</a></figcaption>
  </>}
  {decision&&<>
-  <h2 id="research-proof-title">A decision path is a design choice</h2>
+  <Title id={titleId}>A decision path is a design choice</Title>
   <p class="lead-context">MCB intent classification · {decision.cases} samples/configuration · shared benchmark signature · Q4_K_M</p>
   <div class="lead-decision-list" role="list" aria-label="Accuracy, higher is better">
    {decision.rows.map(row=><div class="lead-decision-row" role="listitem" data-lead-decision={row.key}><span>{row.label}</span><div class="lead-bar" aria-hidden="true"><i style={{width:row.primary_value*100+'%'}}></i></div><strong>{pct(row.primary_value)}</strong></div>)}

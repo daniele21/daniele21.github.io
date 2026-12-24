@@ -37,11 +37,19 @@ Running a language model is only part of the technical problem. A useful applica
 
 Harnex currently brings these capabilities together in an embedded Android runtime. The longer-term goal is to make local inference reusable across authorized applications through a shared gateway. That architecture is still under development, and I am not treating a successful generation as proof that the system is ready for production on every phone.
 
+A separate benchmark on a Mac illustrates why quality and response time need to be evaluated together. These results compare local model configurations, not Harnex performance on Android.
+
+Evidence block: model-capability
+
 The same principle informs [ClosedRoom](/closedroom/), where I am exploring how meeting audio, transcripts and project context can be processed locally by default. In that case, the value is not simply that a model runs on a Mac. It is that the default workflow can keep sensitive meeting information within an explicit local boundary. External providers remain an explicit choice.
 
 ## Local AI first does not mean local AI only
 
 There are real trade-offs. A local model may perform worse on a particular task, consume too much memory, drain a battery or respond more slowly than a remote alternative. And running locally does not automatically make an application secure: permissions, storage, logs and network behavior still need to be designed and tested.
+
+A separate anonymization benchmark illustrates why privacy needs to be evaluated at the system level: detector recall and data leakage are different outcomes. It is not a security assessment of ClosedRoom.
+
+Evidence block: privacy-anonymization
 
 For me, the interesting question is not whether cloud AI or local AI wins. It is which parts of an application genuinely need the cloud.
 

@@ -1,12 +1,15 @@
 ---
 import snapshot from '../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json';
 import {selectPrivacyEvidence,privacySourceUrl} from '../../lib/privacy-evidence.mjs';
+interface Props {titleTag?:'h2'|'h3'}
+const {titleTag='h2'}=Astro.props;
+const Title=titleTag;
 const {dataset,row}=selectPrivacyEvidence(snapshot);
 const percent=(value:number,digits=1)=>(value*100).toFixed(digits)+'%';
 ---
 <figure class="editorial-evidence privacy-highlight" data-privacy-proof data-evidence-snapshot="privacy-proof" aria-labelledby="privacy-proof-title">
  <div class="privacy-highlight__context">
-  <h2 id="privacy-proof-title">What the benchmark found</h2>
+  <Title id="privacy-proof-title">What the benchmark found</Title>
   <p>{dataset.title} · Nemotron Nano 4B · 13 Oct 2026</p>
  </div>
  <div class="privacy-highlight__metrics">
