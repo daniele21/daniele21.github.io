@@ -9,10 +9,12 @@ test('homepage UX contract makes outcome hierarchy and path semantics explicit',
   const contract = JSON.parse(read('design/ux-contract.json'));
 
   assert.equal(contract.designSourceOfTruth.mode, 'code-first');
-  assert.equal(contract.experiencePriorities.audienceOrder[0], 'Technical Decision Maker');
-  assert.match(contract.experiencePriorities.conflictRule, /thesis comprehension and evidence access/i);
-  assert.deepEqual(contract.home.primaryJourney.slice(0, 6), [
-    'Hero / thesis',
+  assert.equal(contract.experiencePriorities.audienceOrder[0], 'AI-curious readers and professionals');
+  assert.match(contract.experiencePriorities.conflictRule, /personal positioning and editorial discovery.*evidence access/i);
+  assert.deepEqual(contract.home.primaryJourney.slice(0, 8), [
+    'Hero / identity and vision',
+    'Latest updates',
+    'Selected projects',
     'Decide',
     'Build',
     'Test',
@@ -89,14 +91,16 @@ test('DECIDE keeps all architecture trade-offs in value-first swipeable cards', 
   assert.doesNotMatch(cards, /<table|href="https:\/\/www\.linkedin\.com/);
 });
 
-test('homepage identity stays in the shared header without duplicating the hero', () => {
+test('homepage hero uses a shared editorial identity and maintains the existing shell', () => {
   const hero = read('src/components/landing/LandingHero.astro');
   const header = read('src/components/landing/LandingHeader.astro');
   const heroShellRule = hero.match(/\.hero-shell\s*\{([^}]*)\}/)?.[1] ?? '';
 
   assert.match(hero, /class="shell hero-shell"/);
   assert.doesNotMatch(heroShellRule, /width:\s*100%/);
-  assert.doesNotMatch(hero, /identity-strip|identity-avatar/);
+  assert.match(hero, /personalBrand\.headlineLead/);
+  assert.match(hero, /personalBrand\.headlineClose/);
+  assert.match(hero, /src=\{portrait\}/);
   assert.match(header, /class="brand-avatar"/);
   assert.match(header, /src=\{resolveHref\(hero\.identity\.portraitPath\)\}/);
   assert.match(header, /class="brand-name"/);
@@ -440,7 +444,8 @@ test('editorial highlights sit between the compact hero and the method journey',
   const highlights = read('src/components/landing/ResearchHighlights.astro');
   const explorer = read('src/components/landing/ExperimentResultsExplorer.astro');
   assert.ok(page.indexOf('<LandingHero />') < page.indexOf('<ResearchHighlights />'));
-  assert.ok(page.indexOf('<ResearchHighlights />') < page.indexOf('<div class="method-journey"'));
+  assert.ok(page.indexOf('<ResearchHighlights />') < page.indexOf('<SelectedProjects />'));
+  assert.ok(page.indexOf('<SelectedProjects />') < page.indexOf('<div class="method-journey"'));
   assert.doesNotMatch(hero, /min-height:\s*calc\(100svh/);
   assert.match(highlights, /Latest from the Lab/);
   assert.match(highlights, /grid-template-columns:minmax\(0,1\.65fr\) minmax\(0,1fr\)/);
@@ -537,3 +542,4 @@ test('phone homepage is an independent editorial layout with shared evidence',()
  const page=read('src/pages/index.astro');const mobile=read('src/components/landing/MobileHome.astro');
  assert.match(page,/<MobileHome \/>/);assert.match(page,/data-desktop-home/);assert.match(page,/data-phone-workbench/);assert.match(mobile,/summary\.meanGain/);assert.match(mobile,/testStage\.applications\.map/);assert.match(mobile,/buildStage\.projects\.map/);assert.match(mobile,/researchTracks\.map/);assert.match(mobile,/data-phone-nav/);assert.match(mobile,/playsinline/);
 });
+

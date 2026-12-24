@@ -12,9 +12,9 @@ const route = (href: string) => href.startsWith('/') ? `${baseUrl}${href}` : hre
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': 'https://daniele21.github.io/#person',
   name: profile.name,
   jobTitle: profile.headline,
-  worksFor: { '@type': 'Organization', name: profile.affiliation },
   alumniOf: { '@type': 'EducationalOrganization', name: 'Politecnico di Milano' },
   url: 'https://daniele21.github.io/about',
   sameAs: [profile.socialLinks.linkedin, profile.socialLinks.github, profile.socialLinks.staituned],
@@ -22,7 +22,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={aboutData.metaTitle} description={aboutData.metaDescription} jsonLd={jsonLd}>
+<BaseLayout title={aboutData.metaTitle} description={aboutData.metaDescription} jsonLd={[jsonLd,{'@context':'https://schema.org','@type':'ProfilePage','@id':'https://daniele21.github.io/about/#profile',url:'https://daniele21.github.io/about/',mainEntity:{'@id':'https://daniele21.github.io/#person'}}]}>
   <div class="about-page">
     <div class="about-shell">
       <section class="about-hero" aria-labelledby="about-title">
@@ -32,7 +32,7 @@ const jsonLd = {
           <p class="hero-lead">
             I'm <strong>{profile.name}</strong>, based in {profile.location}. {hero.lead}
           </p>
-          <div class="hero-meta" aria-label="Current role">
+          <div class="hero-meta" aria-label="Professional background">
             <span>{profile.headline}</span>
             <span class="meta-divider" aria-hidden="true">·</span>
             <span>{profile.affiliation}</span>
@@ -652,3 +652,4 @@ const jsonLd = {
     .project-card:focus-visible { transform: none; }
   }
 </style>
+

@@ -5,6 +5,10 @@ on:
     branches:
       - master
       - dev
+  # Daily production rebuild so Updates with a future publishedAt go live on their date
+  # (the publication gate is evaluated at build time). Scheduled runs use the default branch (master).
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 # Prevent race conditions during git push to gh-pages branch
@@ -55,6 +59,7 @@ jobs:
           folder: ./dist
           clean-exclude: |
             dev/**
+            pr-preview/**
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Summary - Production Deployment

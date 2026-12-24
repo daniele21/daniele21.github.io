@@ -1,0 +1,16 @@
+---
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+import {selectLatestLocalCohort} from '../../scripts/mcbPortfolio.mjs';
+const cohort=selectLatestLocalCohort(overview);
+const points=(cohort?.members||[]).filter(m=>Number.isFinite(m.overall_quality_score)&&m.latency_p50_ms>0);
+const max=Math.max(1,...points.map(m=>Math.log10(m.latency_p50_ms)));
+const min=Math.min(max-.1,...points.map(m=>Math.log10(m.latency_p50_ms)));
+const x=(n:number)=>45+220*(Math.log10(n)-min)/(max-min);
+---
+<svg class="mock-cover editorial-chart" viewBox="0 0 320 180" role="img" aria-label="Measured matched-cohort model quality versus latency, from published benchmark">
+ <rect width="320" height="180" rx="8" fill="#101e3b"/>
+ <path d="M40 25V140H285" stroke="#7186a4" fill="none"/>
+ {points.map(m=><circle cx={x(m.latency_p50_ms)} cy={140-Math.min(100,Math.max(0,m.overall_quality_score))*1.05} r="4" fill="#8eb2ff"/>)}
+ <text x="44" y="17" font-size="12" fill="#f4f7ff">Quality · matched cohort</text>
+ <text x="160" y="163" text-anchor="middle" font-size="12" fill="#c0cde3">Latency (log scale)</text>
+</svg>

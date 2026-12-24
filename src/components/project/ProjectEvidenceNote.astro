@@ -1,15 +1,16 @@
 ---
 export interface Props {
+  snapshot?: string;
   title: string;
   body: string;
   evidenced?: string[];
   missing?: string[];
 }
 
-const { title, body, evidenced = [], missing = [] } = Astro.props;
+const { snapshot, title, body, evidenced = [], missing = [] } = Astro.props;
 ---
 
-<div class="evidence-note">
+<div class="evidence-note" data-evidence-snapshot={snapshot}>
   <div class="evidence-note-copy">
     <p class="evidence-note-kicker">EVIDENCE BOUNDARY</p>
     <p class="evidence-note-title">{title}</p>

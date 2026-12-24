@@ -55,7 +55,7 @@ export function initializeRedactguardAnalytics(root, data, helpers) {
           Number.isFinite(measurement[metric]) ? measurement[metric] : null;
         if (value == null) {
           td.className = 'is-missing';
-          td.textContent = '—';
+          td.textContent = 'N/A';
         } else {
           td.textContent = formatPct(value);
           const goodness = metric === 'system_leakage_rate' ? 1 - value : value;

@@ -1,0 +1,108 @@
+name: PR website preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+        env:
+          ASTRO_BASE: /pr-preview/${{ github.event.number }}/
+          INSIGHTS_PREVIEW: '1'
+      - name: Install snapshot renderer
+        run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Generate editorial evidence snapshots from the built research page
+        run: npm run updates:capture-evidence
+        env:
+          ASTRO_BASE: /pr-preview/${{ github.event.number }}/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-evidence-previews
+          path: dist/editorial-previews/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-build
+          path: dist/
+          include-hidden-files: true
+          retention-days: 2
+  publish:
+    needs: build
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr-preview-build
+          path: dist
+      - name: Check PR is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(gh pr view "$PR" --json state --jq .state)" = OPEN
+          test "$(gh pr view "$PR" --json headRefOid --jq .headRefOid)" = "$EXPECTED"
+      - name: Deploy isolated preview
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: dist
+          target-folder: pr-preview/${{ github.event.number }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Preview link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          URL="https://daniele21.github.io/pr-preview/$PR/"
+          echo "Preview: [$URL]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --edit-last --create-if-none --body "Preview (public, noindex; demo content only where marked): $URL"
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Remove closed PR preview only
+        env:
+          PR: ${{ github.event.number }}
+        run: |
+          [[ "$PR" =~ ^[0-9]+$ ]]
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r --ignore-unmatch -- "pr-preview/$PR"
+          if ! git diff --cached --quiet; then
+            git commit -m "Remove closed PR preview $PR"
+            git push origin HEAD:gh-pages
+          fi

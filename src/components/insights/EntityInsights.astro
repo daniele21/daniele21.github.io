@@ -1,0 +1,11 @@
+---
+import {entries,forEntity,previewEnabled,archiveHref} from '../../lib/insights';
+import InsightList from './InsightList.astro';
+import '../../styles/insights-preview.css';
+interface Props {kind:'project'|'research'; id:string}
+const {kind,id}=Astro.props;
+const published=await entries();
+const demo=published.length===0&&previewEnabled;
+const posts=forEntity(demo?await entries(true):published,kind,id).slice(0,3);
+---
+{posts.length>0&&<section class="preview-shell editorial-entity-links" aria-label="Related updates"><div class="preview-section-head"><div>{demo&&<p class="preview-meta">DESIGN PREVIEW</p>}<h2>Related updates</h2></div><a href={archiveHref(demo)}>All updates →</a></div><InsightList posts={posts} context="entity"/></section>}

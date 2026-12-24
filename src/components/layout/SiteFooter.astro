@@ -36,6 +36,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
     </div>
 
     <div class="footer-links" aria-label="Footer and social links">
+      <a href={`${baseUrl}/updates/`} class="footer-text-link">Updates</a>
       <a href={`${baseUrl}/privacy/`} class="footer-text-link">Privacy & Terms</a>
       <div class="footer-socials">
         <a
@@ -131,6 +132,8 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .footer-links {
     display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
     align-items: center;
     gap: clamp(12px, 1.8vw, 20px);
   }

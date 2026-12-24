@@ -1,4 +1,5 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
@@ -41,6 +42,7 @@ const subheaderLinks = [
 const localLlmSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/korgis/#software',
   "name": "Local LLM Server",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux",
@@ -151,7 +153,7 @@ const localLlmSchema = {
       />
       <article class="related-native">
         <p class="native-kicker">RELATED ENGINE RESEARCH</p>
-        <h3>Korgis Native — inference designed around the hardware.</h3>
+        <h3>Korgis Native: inference designed around the hardware.</h3>
         <p>A separate experimental Metal engine based on DwarfStar. It explores memory, scheduling and graph execution; integration with Korgis Server is not qualified.</p>
         <a class="native-cta" href={baseUrl+nativePath}>Explore Korgis Native →</a>
         <InferenceEvidencePreview compact={false}/>
@@ -201,6 +203,7 @@ const localLlmSchema = {
 
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
+  <EntityInsights kind="project" id="korgis" />
 </BaseLayout>
 
 <style>

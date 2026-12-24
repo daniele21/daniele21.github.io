@@ -25,7 +25,9 @@ try {
         await page.goto(base + '/?theme=' + theme + '&experiment=image-generation#evidence', { waitUntil: 'networkidle' });
         // Check the actual media content, not just the outer card bounds.
         // The entire 4:5 frame must fill its side-by-side media slot without letterboxing.
-        if(width<=640){
+        // The homepage Lab highlights (video + story) render only until the first Update is published; then #latest / #m-lab list Updates.
+        const labFallback = await page.locator(width<=640 ? '[data-phone-video]' : '#latest .lab-visual').count() > 0;
+        if(width<=640&&labFallback){
           const preview=page.locator('[data-phone-video]');
           await preview.scrollIntoViewIfNeeded();
           await preview.evaluate(v=>v.play());
@@ -39,7 +41,7 @@ try {
         // Published-first contract: this check must exercise real artifacts, not placeholders.
         await panel.waitFor({ state: 'visible' });
         await page.waitForFunction(() => [...document.querySelectorAll('[data-ig-before],[data-ig-after],[data-ig-full]')].every(img => img.complete && img.naturalWidth > 0));
-        const layout = await page.evaluate(() => {
+        const layout = await page.evaluate((labFallback) => {
           const box = selector => {
             const r = document.querySelector(selector).getBoundingClientRect();
             return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
@@ -50,12 +52,13 @@ try {
           });
           return { viewport: innerWidth, theme: document.documentElement.dataset.theme, overflow: document.documentElement.scrollWidth - innerWidth,
             panel: box('.ig-panel'), controls: box('.ig-controls'), compare: box('.ig-compare'), photo: box('.ig-photo'),
-            labCopy: box(innerWidth<=640?'.phone-image-story>div:last-child':'.lab-feature-copy'), labVisual: box(innerWidth<=640?'.phone-video-frame':'.lab-visual'), targets };
-        });
+            labCopy: labFallback ? box(innerWidth<=640?'.phone-image-story>div:last-child':'.lab-feature-copy') : null,
+            labVisual: labFallback ? box(innerWidth<=640?'.phone-video-frame':'.lab-visual') : null, targets };
+        }, labFallback);
         assert.equal(layout.viewport, width, 'viewport meta / device width');
         assert.equal(layout.theme, theme);
         assert.ok(layout.overflow <= 1, JSON.stringify(layout));
-        for (const name of ['panel', 'compare', 'photo', 'controls', 'labCopy', 'labVisual']) {
+        for (const name of ['panel', 'compare', 'photo', 'controls', ...(labFallback ? ['labCopy', 'labVisual'] : [])]) {
           assert.ok(layout[name].left >= -1 && layout[name].right <= width + 1, name + ' clipped: ' + JSON.stringify(layout[name]));
         }
         if (touch) assert.ok(layout.targets.every(t => t.h >= 43.5 && t.w >= 43.5 && t.left >= -1 && t.right <= width + 1), JSON.stringify(layout.targets));
@@ -65,7 +68,7 @@ try {
         } else {
           assert.ok(layout.compare.right <= layout.controls.left + 1, 'desktop two-column workbench');
         }
-        if (width <= 540) assert.ok(layout.labVisual.right <= layout.labCopy.left + 1, 'mobile Lab media and story must sit side by side');
+        if (width <= 540 && labFallback) assert.ok(layout.labVisual.right <= layout.labCopy.left + 1, 'mobile Lab media and story must sit side by side');
 
         const sample = panel.locator('[data-ig-item="1"]');
         const act = async el => touch ? el.tap() : el.click();

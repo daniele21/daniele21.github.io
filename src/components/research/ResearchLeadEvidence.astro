@@ -1,0 +1,90 @@
+---
+import overview from '../../../public/evidence/model-capability/v1/overview.json';
+import imageManifest from '../../../public/evidence/image-generation/v1/manifest.json';
+import {selectModelLead,selectImageLead,selectDecisionLead,imageEvidencePath} from '../../lib/research-lead-evidence.mjs';
+interface Props {target:string}
+const {target}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const image=target==='image-generation'?selectImageLead(imageManifest):null;
+const model=target==='model-capability'?selectModelLead(overview):null;
+const decision=target==='decision-benchmarks'?selectDecisionLead(overview):null;
+if(!image&&!model&&!decision)throw Error('Unsupported research lead');
+const pct=(n:number)=>(n*100).toFixed(1)+'%';
+---
+<figure class:list={["editorial-evidence","research-lead",image&&"research-lead-video"]} data-research-proof={target} data-evidence-snapshot={target+'-proof'} aria-labelledby="research-proof-title">
+ {image&&<>
+  <div class="lead-video-heading">
+   <h2 id="research-proof-title">From 1K to 4K. Entirely local.</h2>
+   <p class="lead-context">{image.video.duration} seconds · {image.examples} selected examples · original vs AI-enhanced</p>
+  </div>
+  <video class="lead-video" data-ig-inline-video controls muted loop playsinline preload="none" width="432" height="540" poster={base+imageEvidencePath+image.video.poster} aria-label="Original versus AI-enhanced image detail across five examples">
+   <source src={base+imageEvidencePath+image.video.file} type="video/mp4"/>
+   <a href={base+imageEvidencePath+image.video.file}>Watch the visual experiment (MP4)</a>
+  </video>
+  <figcaption>Same image region and matched viewing scale. AI enhancement can add plausible detail, not verified ground truth.</figcaption>
+  <a class="lead-explore" href="#full-benchmark">Compare the five images yourself <span aria-hidden="true">↓</span></a>
+ </>}
+ {model&&<>
+  <h2 id="research-proof-title">Quality and response time tell different stories</h2>
+  <p class="lead-context">{model.hardware} · {Math.round(model.memory_bytes/1024**3)} GiB · {model.cases} cases per configuration · {model.capabilities} benchmark definitions</p>
+  <div class="lead-model-table" role="table" aria-label="Matched local cohort quality and observed median latency">
+   <div class="lead-model-row lead-model-head" role="row"><span role="columnheader">Configuration</span><span role="columnheader">Quality / 100 ↑</span><span role="columnheader">Median latency ↓</span></div>
+   {model.rows.map(row=><div class="lead-model-row" role="row" data-lead-model={row.model_key}>
+    <div class="lead-model-name" role="cell"><strong>{row.label}</strong><small>{row.runtime_key} · {row.quantization}</small></div>
+    <div class="lead-metric" role="cell"><span class="lead-mobile-label" aria-hidden="true">Quality / 100 ↑</span><strong>{row.overall_quality_score.toFixed(1)}</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.overall_quality_score+'%'}}></i></span></div>
+    <div class="lead-metric lead-latency" role="cell"><span class="lead-mobile-label" aria-hidden="true">Median latency ↓</span><strong>{(row.latency_p50_ms/1000).toFixed(2)} s</strong><span class="lead-bar" aria-hidden="true"><i style={{width:row.latency_p50_ms/model.maxLatency*100+'%'}}></i></span></div>
+   </div>)}
+  </div>
+  <figcaption>Matched local cohort, not a global ranking. Bars use independent zero-based scales (quality 0–100; latency 0–{(model.maxLatency/1000).toFixed(2)} s); runtime and configuration differ. <a href={overview.source.url}>Published snapshot ↗</a></figcaption>
+ </>}
+ {decision&&<>
+  <h2 id="research-proof-title">A decision path is a design choice</h2>
+  <p class="lead-context">MCB intent classification · {decision.cases} samples/configuration · shared benchmark signature · Q4_K_M</p>
+  <div class="lead-decision-list" role="list" aria-label="Accuracy, higher is better">
+   {decision.rows.map(row=><div class="lead-decision-row" role="listitem" data-lead-decision={row.key}><span>{row.label}</span><div class="lead-bar" aria-hidden="true"><i style={{width:row.primary_value*100+'%'}}></i></div><strong>{pct(row.primary_value)}</strong></div>)}
+  </div>
+  <figcaption>Reported accuracy on a 0–100% scale. These are configuration-level results, not a controlled runtime comparison or evidence of equivalent weights. Separate from the local routing suite. <a href={overview.source.url}>MCB snapshot ↗</a></figcaption>
+ </>}
+</figure>
+<style>
+/* The article is the surface. Only the media and interactive controls need their own edges. */
+.research-lead-video{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.lead-video-heading,.research-lead-video figcaption,.lead-explore{width:min(100%,520px)}
+.research-lead-video h2{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.3;letter-spacing:-.02em}
+.lead-video{width:min(100%,520px);height:auto;aspect-ratio:4/5;object-fit:contain;display:block;background:#131619;border-radius:var(--radius-sm)}
+.research-lead-video figcaption{margin:0}
+.lead-explore{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);font-size:var(--text-body-sm);text-underline-offset:.2em}
+.lead-model-name small{font-size:.75rem;color:var(--ink-muted);line-height:1.35;overflow-wrap:anywhere}
+.lead-model-table,.lead-decision-list{margin-top:16px;display:grid;gap:0}
+.lead-model-row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.lead-model-head{font-size:.75rem;color:var(--ink-muted);padding:0 0 8px;border-top:0}
+.lead-model-name{display:grid;gap:2px;min-width:0}
+.lead-model-name strong,.lead-decision-row span{font-size:.875rem;line-height:1.35;overflow-wrap:anywhere}
+.lead-metric{display:grid;gap:5px;min-width:0}
+.lead-mobile-label{display:none}
+.lead-metric strong,.lead-decision-row strong{font-size:1.125rem;font-variant-numeric:tabular-nums;color:var(--ink-display);white-space:nowrap}
+.lead-bar{display:block;width:100%;height:7px;background:var(--border-subtle);border-radius:4px;overflow:hidden}
+.lead-bar i{display:block;height:100%;background:var(--accent-teal);border-radius:4px}
+.lead-latency .lead-bar i{background:var(--accent-blue)}
+.lead-decision-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) max-content;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border-subtle)}
+.lead-decision-row:first-child{border-top:0}
+@media(max-width:480px){
+ .research-lead-video{gap:10px}
+ .lead-model-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 0}
+ .lead-model-name{grid-column:1/-1}
+ .lead-model-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .lead-mobile-label{display:block;font-size:.73rem;color:var(--ink-muted);line-height:1.3}
+ .lead-decision-row{grid-template-columns:minmax(0,1fr) max-content;gap:7px 12px}
+ .lead-decision-row .lead-bar{grid-row:2;grid-column:1/-1}
+ .lead-decision-row strong{grid-row:1;grid-column:2}
+}
+</style>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.lead-explore').forEach(link=>{
+    link.addEventListener('click',()=>{
+      const workbench=document.getElementById('full-benchmark');
+      if(workbench instanceof HTMLDetailsElement)workbench.open=true;
+    });
+  });
+</script>

@@ -8,11 +8,11 @@ import type { AboutContent } from '../../../types/about';
 export const aboutData: AboutContent = {
   metaTitle: 'About Daniele Moltisanti | AI Strategy, Engineering & Product Building',
   metaDescription:
-    'Principal Data Scientist and AI Strategy Lead. I connect enterprise AI delivery with hands-on local AI systems and evidence-led product experiments.',
+    'I connect enterprise AI experience with hands-on engineering, independent research and a perspective on what comes next.',
   profile: {
     name: 'Daniele Moltisanti',
-    headline: 'Principal Data Scientist & AI Strategy Lead',
-    affiliation: 'Sky Italia',
+    headline: 'AI builder & strategist',
+    affiliation: 'Experience at Sky Italia',
     location: 'Milan, Italy',
     portraitPath: 'images/profile-photo.jpg',
     portraitAlt: 'Portrait of Daniele Moltisanti',
@@ -24,17 +24,17 @@ export const aboutData: AboutContent = {
   },
   hero: {
     eyebrow: 'AI strategy · Hands-on engineering · Product thinking',
-    titleLead: 'I lead AI at enterprise scale.',
-    titleClose: 'I build it to understand what actually works.',
+    titleLead: 'I build AI to understand what comes next.',
+    titleClose: 'I share what I learn.',
     lead:
-      'I connect AI strategy with hands-on engineering, turning complex problems into working systems. Independently, I build and test AI infrastructure and applications to learn when Local, Hybrid or Cloud creates real value.',
+      'I explore how AI changes life, work and business, by combining enterprise experience with hands-on engineering and independent research.',
   },
   story: {
     kicker: '01 / THE PERSON BEHIND THE WORK',
     title: 'Why I keep building',
     paragraphs: [
       'My background is in computer engineering at Politecnico di Milano. I started by working on machine learning, natural language processing and computer vision. Over time, the interesting question became less about what a model can do in isolation and more about what it takes to make AI useful in the real world.',
-      'At Sky Italia, I have led cross-functional data science teams and AI initiatives across the journey from experimentation to deployment. That experience taught me to balance technical quality with business outcomes, governance, cost and adoption.',
+      'As Principal Data Scientist & AI Strategy Lead at Sky Italia, I led cross-functional data science teams and AI initiatives across the journey from experimentation to deployment. That experience taught me to balance technical quality with business outcomes, governance, cost and adoption.',
       'Outside my enterprise work, I build local AI systems and applications myself. It is how I test assumptions, discover engineering constraints and stay close to the product experience, rather than treating architecture as a purely theoretical exercise.',
     ],
     emphasis:
@@ -181,3 +181,4 @@ export const aboutData: AboutContent = {
     secondaryActionHref: 'https://github.com/daniele21',
   },
 };
+

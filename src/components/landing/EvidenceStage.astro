@@ -306,5 +306,7 @@ const experiments = measureStage.systems[0];
   .research-workbench[open] .workbench-trigger{padding:12px;gap:8px}
   .research-workbench[open] .workbench-kicker{display:none}
   .research-workbench[open] .workbench-action-close{padding:8px;min-height:44px;gap:4px;white-space:nowrap}
+  /* Keep the close button at its natural width; the title wraps instead (no 320px overflow). */
+  .research-workbench[open] .workbench-action{flex-shrink:0}
 }
 </style>
