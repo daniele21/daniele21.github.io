@@ -32,3 +32,8 @@ test('approved future-dated updates are scheduled, never drafts or demos',()=>{
  assert.equal(isScheduled({...d,publishedAt:'2026-12-19'},now),false);
  for(const x of [{...d,draft:true},{...d,demo:true},{...d,localPreview:true},{draft:false}])assert.equal(isScheduled(x,now),false);
 });
+
+test('formatted research paragraphs contribute their actual words to reading time',()=>{
+ const text=Array(440).fill('Parola').join(' ');
+ assert.equal(entryReadMinutes({body:'',data:{researchSections:[{id:'overview',heading:'H',paragraphs:[{kind:'paragraph',runs:[{text,bold:true}]}]}]}}),3);
+});
