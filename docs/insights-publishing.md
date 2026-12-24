@@ -75,6 +75,15 @@ npm run updates:sync-all -- --dry-run
 
 No `NOTION_PAGE_ID` or individual page ID is required for bulk sync.
 
+### Tags as a multi-select (one-time, in Notion)
+The importer accepts both formats, so nothing breaks before or after this change; the multi-select prevents spelling variants at the source.
+1. In Website Articles, open the **Tags** property and change its type from Text to **Multi-select**. Notion turns comma-separated values into options.
+2. Open the property options and merge variants of the same topic (for example `local AI` into `local-ai`), so only vocabulary values remain.
+3. Optionally add the remaining vocabulary values as options: `local-ai`, `on-device`, `privacy`, `ownership`, `anonymization`, `inference`, `performance`, `latency`, `quality`, `benchmark`, `model-evaluation`, `apple-silicon`, `image-generation`, `super-resolution`, `routing`, `decision-systems`, `architecture`, `runtime`, `engineering`, `reversibility`. The source of truth is `insightTags` in [the content model](../src/lib/insights-model.mjs).
+4. Run `npm run updates:sync-all -- --dry-run`: an unknown tag on an approved page is reported as `Unknown tag: ...`.
+
+**Adding a new topic:** add it to `insightTags` in a reviewed change first, then create the option in Notion. Prefer reusing an existing tag: a tag only one update uses never connects anything. Keep the list short (about 15 to 25 topics), use topics rather than model or product names, and give each update two to four tags.
+
 ## 2. How incremental sync works
 
 `npm run updates:sync-all` is a convenience alias for `npm run updates:sync -- --all`. Both always run in **private local preview mode**, with replacement of changed local previews enabled. Neither accepts `--page` or `--release-date` together with `--all`.
@@ -144,7 +153,7 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 | Status | See preview eligibility above; only Approved for website permits publication export. |
 | Published date | Actual date, YYYY-MM-DD. Leave blank for drafts; no Planned date fallback. |
 | Updated date | Optional date property, YYYY-MM-DD, not earlier than Published date. Exported as `updatedAt` (`dateModified`, `article:modified_time`). Set it when you revise a public article. |
-| Tags | Comma-separated. |
+| Tags | Multi-select (preferred) or legacy comma-separated text. Values are normalized (lowercase, spaces to hyphens) and must belong to the vocabulary `insightTags` in [the content model](../src/lib/insights-model.mjs): an unknown tag fails publication export and only warns in local preview. |
 | Summary / Featured | Optional short summary and checkbox. |
 | Cover path / Cover alt | Optional existing local path under /images/ or /evidence/; alt text required when a cover is set. |
 | Social card path | Optional existing PNG under /images/ (recommended 1200×630). |
@@ -156,6 +165,15 @@ Ordinary articles support paragraphs, headings, quotes, bulleted and numbered li
 ### Evidence blocks inside articles
 
 An ordinary article can embed a measured research figure: write a plain paragraph, on its own, containing exactly `Evidence block: <id>` where the figure should appear. Allowed ids live in `src/lib/article-evidence.mjs` (currently `model-capability`, `decision-benchmarks`, `privacy-anonymization`). The build replaces the marker with the same lead figure shown on the research page, plus a "From the research" link, so the data stays in one place. Each id can appear once per article; unknown ids, formatted markers or markers inside lists fail the import. Captions must not suggest the figure measures a different project. Extend the allowlist only with components that render standalone.
+
+### Related reading (automatic)
+There is no manual "related articles" field. "Continue reading" (at most three entries, shown before related projects) is computed at build time from explicit signals only:
+- shared Related project or Related research: 5 points each;
+- shared tag: 1 to 3 points, rarer tags weigh more (a tag used on every update says little);
+- same Category only breaks ties, then the more recent update comes first;
+- at most two picks share the same project, unless nothing else qualifies.
+
+With no shared signal the section is not shown: there is no generic "latest updates" fallback. Every PR preview build prints a related-reading report (picks, scores, shared signals, orphans) in the job summary; it is informational and never blocks the build. Run it locally with `node scripts/report-related.mjs`. To connect a new update, reuse a few tags from the vocabulary rather than inventing new ones; extend `insightTags` in a reviewed change when a genuinely new topic appears.
 
 ## 4. Optional: refresh one page
 

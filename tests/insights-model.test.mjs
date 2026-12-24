@@ -37,3 +37,18 @@ test('formatted research paragraphs contribute their actual words to reading tim
  const text=Array(440).fill('Parola').join(' ');
  assert.equal(entryReadMinutes({body:'',data:{researchSections:[{id:'overview',heading:'H',paragraphs:[{kind:'paragraph',runs:[{text,bold:true}]}]}]}}),3);
 });
+test('related: rare shared tags outweigh common ones, entities still beat tags, recency breaks ties',()=>{
+ const make=(slug,tags,relatedProjects=[],publishedAt='2026-12-01')=>({data:{slug,category:'Local AI',tags,relatedProjects,relatedResearch:[],publishedAt}});
+ const a=make('a',['local-ai','routing']);const common=make('common',['local-ai']);const rare=make('rare',['routing']);const filler=[make('f1',['local-ai']),make('f2',['local-ai'])];
+ assert.deepEqual(rankRelated([a,common,rare,...filler],a).map(x=>x.data.slug)[0],'rare');
+ const older=make('older',['routing'],[],'2026-11-01'),newer=make('newer',['routing'],[],'2026-12-10');
+ assert.deepEqual(rankRelated([a,older,newer],a).map(x=>x.data.slug),['newer','older']);
+ assert.deepEqual(rankRelated([make('x',['Local AI']),make('y',['local-ai'])],make('x',['Local AI'])).map(x=>x.data.slug),['y']);
+});
+test('related: at most two picks per shared project unless nothing else qualifies',()=>{
+ const make=(slug,tags,relatedProjects,publishedAt)=>({data:{slug,category:'Local AI',tags,relatedProjects,relatedResearch:[],publishedAt}});
+ const a=make('a',['privacy'],['harnex'],'2026-12-01');
+ const h=[1,2,3].map(i=>make('h'+i,[],['harnex'],'2026-12-0'+(i+1)));const other=make('other',['privacy'],[],'2026-11-01');
+ assert.deepEqual(rankRelated([a,...h,other],a).map(x=>x.data.slug),['h3','h2','other']);
+ assert.deepEqual(rankRelated([a,...h],a).map(x=>x.data.slug),['h3','h2','h1']);
+});

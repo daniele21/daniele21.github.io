@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {categories,contentTypes,defaultContentType,hasRequiredRelations,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
+import {categories,contentTypes,defaultContentType,hasRequiredRelations,insightTags,normalizeTag,projectLinks,researchLinks} from '../src/lib/insights-model.mjs';
 
 import {researchEditorialTargets,parseResearchBlocks} from '../src/lib/research-editorial.mjs';
 import {articleEvidenceId} from '../src/lib/article-evidence.mjs';
@@ -48,6 +48,11 @@ export function metadata(page,source,{preview=false,releaseDate,revision=false}=
  const updatedAt=p['Updated date']?.date?.start||undefined;
  if(updatedAt&&(!isoDate(updatedAt)||!publishedAt||updatedAt<publishedAt))throw Error('Updated date must be YYYY-MM-DD and not earlier than the Published date');
  const contentType=sel('Content type')||defaultContentType;if(!contentTypes.includes(contentType))throw Error('Invalid Content type');
+ // Tags: Notion multi-select (preferred) or legacy comma text; normalized and checked against the shared vocabulary.
+ const rawTags=p.Tags?.type==='multi_select'?p.Tags.multi_select.map(o=>o.name):split(get('Tags'));
+ const tags=[...new Set(rawTags.map(t=>normalizeTag(normalizeEditorialText(t))).filter(Boolean))];
+ const unknownTags=tags.filter(t=>!insightTags.includes(t));
+ if(unknownTags.length){const msg='Unknown tag: '+unknownTags.join(', ')+' (allowed: '+insightTags.join(', ')+')';if(!preview)throw Error(msg);console.warn('Warning: '+msg)}
  const relatedProjects=split(get('Related projects')),relatedResearch=split(get('Related research'));
  if(relatedProjects.some(x=>!Object.hasOwn(projectLinks,x))||relatedResearch.some(x=>!Object.hasOwn(researchLinks,x)))throw Error('Unknown related entity ID');
  if(!hasRequiredRelations({contentType,relatedProjects,relatedResearch}))throw Error('Project/research updates require their corresponding related entity');
@@ -56,7 +61,7 @@ export function metadata(page,source,{preview=false,releaseDate,revision=false}=
  const cover=get('Cover path').trim(),coverAlt=apostrophes(normalizeEditorialText(get('Cover alt')).trim());
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:apostrophes(normalizeEditorialText(get('Summary')).trim())||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags,summary:apostrophes(normalizeEditorialText(get('Summary')).trim())||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
 // Canonical research editions keep their narrative only in `researchSections` (no duplicated Markdown body).
 export function encodeMarkdown(meta,body){
