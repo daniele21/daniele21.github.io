@@ -7,18 +7,18 @@ const it=Astro.props.language==='it';
 ---
 <aside class="article-follow" aria-labelledby="article-follow-title">
  <h2 id="article-follow-title">{it?'Segui il lavoro':'Follow the work'}</h2>
- <p>{it?'Pubblico qui misure, prototipi e scelte di progetto sull’AI locale, quando ci sono risultati da mostrare.':'I publish measurements, prototypes and design decisions on local AI here, when there are results to show.'}</p>
+ <p>{it?'Se ti interessa dove sta andando l’AI locale, qui pubblico misure, prototipi e scelte di progetto quando ho risultati da mostrare.':'If you care where local AI is heading, I publish measurements, prototypes and design decisions here when I have results to show.'}</p>
  <div class="article-follow-actions">
   <a class="article-follow-primary" href={socialLinks.linkedin} rel="me noopener" target="_blank">{it?'Seguimi su LinkedIn':'Follow on LinkedIn'} <span aria-hidden="true">↗</span></a>
   <a class="article-follow-secondary" href={base+'/rss.xml'}>{it?'Feed RSS':'RSS feed'}</a>
-  <a class="article-follow-secondary" href={base+'/updates/'}>{it?'Tutti gli articoli':'All updates'}</a>
  </div>
 </aside>
 <style>
-.article-follow{margin-top:40px;padding:clamp(20px,3vw,28px);border:1px solid var(--border-medium);border-radius:var(--radius-sm);background:var(--surface-blue-subtle,var(--surface-card))}
-.article-follow h2{margin:0 0 6px;font:var(--weight-heading) 1.2rem/1.3 var(--font-display);color:var(--ink-display)}
-.article-follow p{margin:0;font-size:var(--text-body-sm);line-height:1.55;color:var(--ink-muted)}
-.article-follow-actions{font-size:var(--text-body-sm);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}
+/* Fixed closing step: always last before the footer, quieter than the summary aside at the top. */
+.article-follow{margin-top:48px;padding-top:28px;border-top:1px solid var(--border-medium)}
+.article-follow h2{margin:0 0 8px;font:var(--weight-heading) 1.2rem/1.3 var(--font-display);letter-spacing:-.015em;color:var(--ink-display)}
+.article-follow p{margin:0;max-width:60ch;font-size:var(--text-body-sm);line-height:1.6;color:var(--ink)}
+.article-follow-actions{font-size:var(--text-body-sm);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
 .article-follow-primary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent-blue);color:var(--ink-inverse);font-weight:var(--weight-heading);text-decoration:none}
 .article-follow-primary:hover,.article-follow-primary:focus-visible{background:var(--accent-blue-dark)}
 .article-follow-secondary{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-underline-offset:.2em}
