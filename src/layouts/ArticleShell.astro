@@ -4,9 +4,9 @@ import '../styles/insights-preview.css';
 interface Props {
  title:string;description:string;category:string;contentType:string;language:string;
  demo?:boolean;localPreview?:boolean;scheduled?:boolean;publishedAt?:Date;readingMinutes?:number;summary?:string;
- toc?:{slug:string;text:string}[];cover?:{src:string;alt:string;width:number;height:number};research?:boolean;wideEvidence?:boolean;editorialV2?:boolean;
+ toc?:{slug:string;text:string}[];research?:boolean;wideEvidence?:boolean;editorialV2?:boolean;
 }
-const {title,description,category,contentType,language,demo=false,localPreview=false,scheduled=false,publishedAt,readingMinutes,summary,toc=[],cover,research=false,wideEvidence=false,editorialV2=false}=Astro.props;
+const {title,description,category,contentType,language,demo=false,localPreview=false,scheduled=false,publishedAt,readingMinutes,summary,toc=[],research=false,wideEvidence=false,editorialV2=false}=Astro.props;
 const it=language==='it';
 const labels:Record<string,string>={'Research':'Ricerca','Engineering':'Ingegneria','Strategy':'Strategia','Research update':'Aggiornamento ricerca','Project update':'Aggiornamento progetto','Short note':'Nota breve'};
 const label=(value:string)=>it?(labels[value]||value):value;
@@ -19,7 +19,6 @@ const showDate=publishedAt&&!localPreview&&(!research||!demo);
   <a class="preview-back" href={archiveHref(demo)}>{it?'← Tutti gli articoli':'← All updates'}</a>
   <p class="preview-meta">{meta}</p><h1>{title}</h1><p class="preview-deck">{description}</p>
   <div class="preview-byline"><div class:list={[editorialV2&&"editorial-author-identity"]}>{editorialV2&&<img class="editorial-author-portrait" src={base+"/images/profile-photo.jpg"} width="48" height="48" alt="" decoding="async"/>}<div><a class="editorial-author" rel="author" href={base+'/about/'}><strong>Daniele Moltisanti</strong></a><p class="preview-meta">{showDate&&<time datetime={publishedAt!.toISOString()}>{formatDate(publishedAt!,language)}</time>}{localPreview&&<span role="status">{it?'Bozza locale · non pubblicata':'Local draft · not published'}</span>}{scheduled&&<span role="status">{showDate?' · ':''}{it?'Programmato · non ancora pubblico':'Scheduled · not yet public'}</span>}{contentType!=='Short note'&&readingMinutes!==undefined&&(showDate||localPreview?' · ':'')+readingMinutes+(it?' min di lettura':' min read')}</p></div></div><div class="preview-reader-actions"><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label={it?'Dimensione del testo':'Reading text size'}>Aa</summary><div class="preview-size-menu" role="group" aria-label={it?'Dimensione del testo':'Text size'}><button type="button" data-size="-1" aria-label={it?'Riduci il testo':'Decrease text size'}>A−</button><button type="button" data-size="0" aria-label={it?'Ripristina dimensione':'Reset text size'}>Aa</button><button type="button" data-size="1" aria-label={it?'Ingrandisci il testo':'Increase text size'}>A+</button></div></details><button type="button" class="preview-copy-link" data-copy-update-link hidden>{language==='it'?'Copia link':'Copy link'}</button><span class="sr-only" role="status" data-copy-update-status></span></div></div>
-  {cover&&<figure class="preview-cover"><img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} decoding="async" fetchpriority="high"/></figure>}
   <slot name="lead-evidence"/>
   {summary&&!editorialV2&&<aside class="preview-summary"><p class="preview-meta">{language==='it'?'In breve':'In brief'}</p><p>{summary}</p></aside>}
  </header>

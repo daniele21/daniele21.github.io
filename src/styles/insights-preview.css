@@ -174,9 +174,6 @@
 .editorial-evidence figcaption a{color:var(--accent-blue-dark);text-underline-offset:.2em}
 
 
-/* Article cover: a contained visual anchor under the byline; the archive keeps its own card crop. */
-.preview-cover{margin:6px 0 18px}
-.preview-cover img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface-card)}
 /* Heading anchors: available on hover/focus for pointer devices, hidden on touch screens. */
 .preview-anchor{opacity:0;transition:opacity .15s}
 h2:hover>.preview-anchor,h3:hover>.preview-anchor,.preview-anchor:focus-visible{opacity:.6}
