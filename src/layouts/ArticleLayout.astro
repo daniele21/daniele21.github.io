@@ -19,7 +19,7 @@ const schema=d.demo?undefined:[articleSchema(d,{image:url('/og/updates/'+d.slug+
 ---
 <BaseLayout title={d.title+' | Daniele Moltisanti'} description={d.description} lang={d.language} ogType={d.demo?'website':'article'} canonical={d.demo?undefined:canonical} ogImage={ogImage} ogImageAlt={d.title+' | Updates'} ogImageWidth={1200} ogImageHeight={630} articlePublished={!d.demo?d.publishedAt?.toISOString():undefined} articleModified={!d.demo?(d.updatedAt||d.publishedAt)?.toISOString():undefined} articleSection={!d.demo?d.category:undefined} articleTags={!d.demo?d.tags:[]} jsonLd={schema} noindex={d.demo||scheduled}>
  <ArticleShell title={d.title} description={d.description} category={d.category} contentType={d.contentType} language={d.language} demo={d.demo} localPreview={d.localPreview} scheduled={scheduled} publishedAt={d.publishedAt} readingMinutes={entryReadMinutes(post)} summary={d.summary} toc={toc}>
-  <ArticleBody><Content/></ArticleBody>
+  <ArticleBody language={d.language}><Content/></ArticleBody>
   <ArticleRelations slot="relations" post={post} posts={posts}/>
  </ArticleShell>
 </BaseLayout>

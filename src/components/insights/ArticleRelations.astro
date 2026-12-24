@@ -4,13 +4,14 @@ import EvidenceThumbnail from './EvidenceThumbnail.astro';
 import InsightList from './InsightList.astro';
 interface Props {post?:Insight;posts:Insight[];projectIds?: (keyof typeof projectLinks)[]}
 const {post,posts,projectIds=[]}=Astro.props;
+const it=post?.data.language==='it';
 const related=post?rankRelated(posts,post):posts.slice(0,3);
 const projects=(post?.data.relatedProjects??projectIds).slice(0,2).map(id=>projectLinks[id]);
 const researchIds=(post?.data.relatedResearch??[]).filter(id=>id!==post?.data.canonicalResearch);
 const research=researchIds.map(id=>researchLinks[id]);
 ---
 <footer class="preview-related">
- {research.length>0&&<section><h2>Evidence &amp; methodology</h2>{researchIds.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>Measurements, methodology and limitations</span></a>)}</section>}
- {projects.length>0&&<section><h2>Related projects</h2>{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} ↗</strong></a>)}</section>}
- {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">Continue reading</h2><InsightList posts={related} context="related"/></section>}
+ {research.length>0&&<section><h2>{it?'Evidenze e metodologia':'Evidence & methodology'}</h2>{researchIds.includes('model-capability')&&<EvidenceThumbnail/>}{research.map(p=><a href={base+p.href} data-update-relation="research"><strong>{p.title} ↗</strong><span>{it?'Misure, metodologia e limiti':'Measurements, methodology and limitations'}</span></a>)}</section>}
+ {projects.length>0&&<section><h2>{it?'Progetti correlati':'Related projects'}</h2>{projects.map(p=><a href={base+p.href} data-update-relation="project"><strong>{p.title} ↗</strong></a>)}</section>}
+ {related.length>0&&<section class="preview-related-reading" aria-labelledby="continue-reading-heading"><h2 id="continue-reading-heading">{it?'Continua a leggere':'Continue reading'}</h2><InsightList posts={related} context="related"/></section>}
 </footer>

@@ -11,19 +11,20 @@ const isVideo=(p:Insight)=>!!p.data.canonicalResearch&&Object.hasOwn(researchEdi
 const ordered=highlight?[highlight,...posts.filter(p=>p!==highlight)]:posts;
 const duration=imageManifest.video.duration;
 const videoTime=Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0');
+const labels:Record<string,string>={'Research':'Ricerca','Engineering':'Ingegneria','Strategy':'Strategia','Research update':'Aggiornamento ricerca','Project update':'Aggiornamento progetto','Short note':'Nota breve'};
 ---
 <div class:list={['preview-list',{'preview-list-compact':compact}]} data-preview-list>
- {ordered.map(p=>{const cover=resolveUpdateCover(p.data);return <article class:list={['preview-entry',{'preview-entry-featured':p===highlight}]} data-preview-entry data-category={p.data.category} data-content-type={p.data.contentType} data-search={[p.data.title,p.data.description,p.data.category,p.data.contentType,...p.data.tags].join(' ')}>
+ {ordered.map(p=>{const cover=resolveUpdateCover(p.data);const it=p.data.language==='it';const label=(v:string)=>it?(labels[v]||v):v;return <article class:list={['preview-entry',{'preview-entry-featured':p===highlight}]} data-preview-entry data-category={p.data.category} data-content-type={p.data.contentType} data-search={[p.data.title,p.data.description,p.data.category,p.data.contentType,...p.data.tags].join(' ')}>
   <a class="preview-entry-link" href={articleHref(p)} data-update-link={p.data.slug} data-update-origin={context} data-update-media={isVideo(p)?"video":undefined} rel={p.data.externalUrl?'noopener noreferrer':undefined}>
    <div class="preview-entry-copy">
-    <p class="preview-meta">{scheduledEntry(p)&&'Scheduled · '}{p.data.category}{p.data.contentType!=='Article'?' · '+p.data.contentType:''}{p.data.externalUrl?' · External publication':p.data.contentType==='Short note'?'':' · '+entryReadMinutes(p)+' min read'}</p>
+    <p class="preview-meta">{scheduledEntry(p)&&(it?'Programmato · ':'Scheduled · ')}{label(p.data.category)}{p.data.contentType!=='Article'?' · '+label(p.data.contentType):''}{p.data.externalUrl?(it?' · Pubblicazione esterna':' · External publication'):p.data.contentType==='Short note'?'':' · '+entryReadMinutes(p)+(it?' min di lettura':' min read')}</p>
     <h3>{p.data.title}{p.data.externalUrl?' ↗':''}</h3>
     <p class="preview-description">{p.data.description}</p>
     {p.data.publishedAt&&<time class="preview-entry-date" datetime={p.data.publishedAt.toISOString()}>{formatDate(p.data.publishedAt,p.data.language)}</time>}
    </div>
    <div class="preview-entry-media" data-update-cover>
     <img class="mock-cover editorial-real-cover" src={base+cover.path} alt={cover.alt} width="640" height="360" loading="lazy" decoding="async"/>
-    {isVideo(p)&&<span class="preview-video-duration" aria-label={'Video, '+duration+' seconds'}>▶ {videoTime}</span>}
+    {isVideo(p)&&<span class="preview-video-duration" aria-label={'Video, '+duration+(it?' secondi':' seconds')}>▶ {videoTime}</span>}
    </div>
   </a>
  </article>})}

@@ -54,7 +54,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true}>
-  <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight/>:<ResearchLeadEvidence target={entry.slug}/> }</Fragment>
+  <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/> }</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>

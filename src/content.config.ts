@@ -9,7 +9,7 @@ const insights=defineCollection({
  loader:glob({base:'./src/content/insights',pattern:'**/*.md',generateId:({entry})=>entry.replace(/\.md$/,'')}),
  schema:z.object({
   title:z.string().min(1), slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  description:z.string().min(1), category:z.enum(categories), contentType:z.enum(contentTypes).default(defaultContentType), language:z.enum(['en','it']).default('en'),
+  description:z.string().min(1), category:z.enum(categories), contentType:z.enum(contentTypes).default(defaultContentType), language:z.enum(['en','it']).default('it'),
   publishedAt:z.coerce.date().optional(), updatedAt:z.coerce.date().optional(),
   draft:z.boolean().default(true), demo:z.boolean().default(false), localPreview:z.boolean().default(false), featured:z.boolean().default(false),
   tags:z.array(z.string()).default([]), summary:z.string().optional(), cover:path.optional(), coverAlt:z.string().min(1).optional(), socialImage:path.refine(p=>p.endsWith('.png'),'Use PNG social card').optional(),
