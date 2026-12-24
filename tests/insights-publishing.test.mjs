@@ -310,3 +310,20 @@ test('rendered evidence markers split article HTML and never leak as text',async
  assert.throws(()=>splitArticleHtml('<p>Evidence block: <em>model-capability</em></p>'),/Malformed|Unsupported/);
  assert.equal(stripEvidenceMarkers('One\n\nEvidence block: model-capability\n\nTwo').replace(/\s+/g,' '),'One Two');
 });
+
+test('canonical research preserves semantic emphasis and quotes, and never styles evidence markers',()=>{
+ const target='privacy-anonymization';
+ const blocks=researchEditorialTargets[target].flatMap(id=>[
+  {type:'heading_2',heading_2:{rich_text:rt('Heading '+id)}},
+  {type:'paragraph',paragraph:{rich_text:[...rt('Intro '),{...rt('strong')[0],annotations:{bold:true}},...rt(' and '),{...rt('nuance')[0],annotations:{italic:true}}]}},
+  {type:'quote',quote:{rich_text:rt('A key insight')}},
+  {type:'paragraph',paragraph:{rich_text:rt('Evidence block: '+id)}}]);
+ const sections=parseResearchBlocks(blocks,target);
+ assert.deepEqual(sections[0].paragraphs,[{kind:'paragraph',runs:[{text:'Intro '},{text:'strong',bold:true},{text:' and '},{text:'nuance',italic:true}]},{kind:'quote',runs:[{text:'A key insight'}]}]);
+ const formattedMarker=structuredClone(blocks);formattedMarker[3].paragraph.rich_text[0].annotations={bold:true};
+ assert.throws(()=>parseResearchBlocks(formattedMarker,target),/markers must be plain/);
+ const unsafe=structuredClone(blocks);unsafe[1].paragraph.rich_text[1].annotations={underline:true};
+ assert.throws(()=>parseResearchBlocks(unsafe,target),/bold and italic only/);
+ const formattedHeading=structuredClone(blocks);formattedHeading[0].heading_2.rich_text[0].annotations={italic:true};
+ assert.throws(()=>parseResearchBlocks(formattedHeading,target),/headings must be plain/);
+});

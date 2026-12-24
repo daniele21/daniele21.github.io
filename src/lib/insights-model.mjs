@@ -1,3 +1,4 @@
+import {researchParagraphText} from './research-editorial.mjs';
 import {stripEvidenceMarkers} from './article-evidence.mjs';
 export const categories=['Local AI','Research','Engineering','Strategy'];
 export const contentTypes=['Article','Research update','Project update','Short note'];
@@ -26,7 +27,7 @@ export function rankRelated(entries,entry){
 /** Canonical research narrative lives only in `researchSections`; ordinary articles use the Markdown body. */
 export function entryText(entry){
  const sections=entry.data?.researchSections;
- return sections?sections.map(s=>[s.heading,...s.paragraphs].join(' ')).join(' '):stripEvidenceMarkers(entry.body||'');
+ return sections?sections.map(s=>[s.heading,...s.paragraphs.map(researchParagraphText)].join(' ')).join(' '):stripEvidenceMarkers(entry.body||'');
 }
 export function entryReadMinutes(entry){return readMinutes(entryText(entry))}
 export function readMinutes(body=''){return Math.max(1,Math.ceil(body.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/<[^>]*>/g,'').trim().split(/\s+/).length/220))}

@@ -15,7 +15,7 @@ const insights=defineCollection({
   tags:z.array(z.string()).default([]), summary:z.string().optional(), cover:path.optional(), coverAlt:z.string().min(1).optional(), socialImage:path.refine(p=>p.endsWith('.png'),'Use PNG social card').optional(),
   relatedProjects:z.array(z.string().refine(x=>Object.hasOwn(projectLinks,x),'Unknown project')).default([]),
   relatedResearch:z.array(z.string().refine(x=>Object.hasOwn(researchLinks,x),'Unknown research')).default([]),
-  canonicalResearch:z.string().optional(),researchSections:z.array(z.object({id:z.string(),heading:z.string().min(1),paragraphs:z.array(z.string().min(1))})).optional(),
+  canonicalResearch:z.string().optional(),researchSections:z.array(z.object({id:z.string(),heading:z.string().min(1),paragraphs:z.array(z.union([z.string().min(1),z.object({kind:z.enum(['paragraph','quote']),runs:z.array(z.object({text:z.string(),bold:z.boolean().optional(),italic:z.boolean().optional()})).min(1)})]))})).optional(),
   externalUrl:z.url().refine(x=>x.startsWith('https://')).optional()
  }).refine(d=>d.draft||!!d.publishedAt,'Published entries require a date')
  .refine(d=>!d.cover||!!d.coverAlt,'Cover requires alternative text')

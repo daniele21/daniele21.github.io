@@ -43,15 +43,18 @@ export const researchEditorialTargets={
 };
 const blockText=xs=>(xs||[]).map(x=>x.plain_text??x.text?.content??'').join('').trim();
 
+export const researchParagraphText=p=>typeof p==='string'?p:p.runs.map(r=>r.text).join('');
+const validParagraph=p=>typeof p==='string'?p.trim().length>0:!!p&&['paragraph','quote'].includes(p.kind)&&Array.isArray(p.runs)&&p.runs.length>0&&p.runs.every(r=>r&&typeof r.text==='string'&&(!Object.hasOwn(r,'bold')||typeof r.bold==='boolean')&&(!Object.hasOwn(r,'italic')||typeof r.italic==='boolean'))&&researchParagraphText(p).trim().length>0;
+
 export function validResearchSections(target,sections){
  const ids=researchEditorialTargets[target];
- return !!ids&&Array.isArray(sections)&&sections.length===ids.length&&sections.every((s,i)=>s.id===ids[i]&&typeof s.heading==='string'&&s.heading.trim().length>0&&Array.isArray(s.paragraphs)&&s.paragraphs.length>0&&s.paragraphs.every(p=>typeof p==='string'&&p.trim().length>0));
+ return !!ids&&Array.isArray(sections)&&sections.length===ids.length&&sections.every((s,i)=>s.id===ids[i]&&typeof s.heading==='string'&&s.heading.trim().length>0&&Array.isArray(s.paragraphs)&&s.paragraphs.length>0&&s.paragraphs.every(validParagraph));
 }
 export function validResearchEdition(d){
  if(!d.canonicalResearch)return !d.researchSections;
  return d.contentType==='Research update'&&d.slug===d.canonicalResearch&&!d.externalUrl&&d.relatedResearch.includes(d.canonicalResearch)&&validResearchSections(d.canonicalResearch,d.researchSections);
 }
-/** Plain narrative + typed marker + optional, registered preview image immediately after it.
+/** Narrative paragraphs with optional bold/italic or quote, plus typed marker and registered preview.
  * The image is for Notion only: neither its URL, bytes nor caption enter the web edition.
  */
 export function parseResearchDocument(blocks,target){
@@ -69,21 +72,28 @@ export function parseResearchDocument(blocks,target){
    previousMarker.videoId=block.id||true;continue;
   }
   previousMarker=undefined;
-  if(block.has_children||!['heading_1','heading_2','paragraph'].includes(block.type))throw Error('Research narrative supports plain headings, paragraphs and registered evidence previews only');
+  if(block.has_children||!['heading_1','heading_2','paragraph','quote'].includes(block.type))throw Error('Research narrative supports headings, paragraphs, quotes and registered evidence previews only');
   const rt=block[block.type]?.rich_text||[];
-  if(rt.some(x=>x.type!=='text'&&x.type!==undefined||x.href||x.text?.link||x.annotations?.bold||x.annotations?.italic||x.annotations?.strikethrough||x.annotations?.underline||x.annotations?.code||(x.annotations?.color&&x.annotations.color!=='default')))throw Error('Research narrative supports plain text only');
+  if(rt.some(x=>x.type!=='text'&&x.type!==undefined||x.href||x.text?.link||x.annotations?.strikethrough||x.annotations?.underline||x.annotations?.code||(x.annotations?.color&&x.annotations.color!=='default')))throw Error('Research narrative supports text with bold and italic only');
   const value=rt.map(x=>x.plain_text??x.text?.content??'').join('').trim();
   if(!value)continue;
-  if(block.type!=='paragraph'){
+  const emphasis=rt.some(x=>x.annotations?.bold||x.annotations?.italic);
+  if(block.type==='heading_1'||block.type==='heading_2'){
+   if(emphasis)throw Error('Research headings must be plain text');
    if(current)throw Error('Missing evidence block marker before next heading');
    current={heading:normalizeEditorialText(value).trim(),paragraphs:[]};continue;
   }
   if(!current)throw Error('Each research section starts with a heading');
   if(value.startsWith('Evidence block:')){
+   if(emphasis||block.type!=='paragraph')throw Error('Research evidence block markers must be plain paragraphs');
    const id=value.slice('Evidence block:'.length).trim();
    sections.push({id,...current});previousMarker={id,markerId:block.id,previewId:null};slots.push(previousMarker);current=undefined;continue;
   }
-  current.paragraphs.push(normalizeEditorialText(value).trim());
+  if(emphasis||block.type==='quote'){
+   const runs=rt.map(x=>({text:normalizeEditorialText(x.plain_text??x.text?.content??''),...(x.annotations?.bold?{bold:true}:{}),...(x.annotations?.italic?{italic:true}:{})})).filter(x=>x.text);
+   if(runs.length){runs[0].text=runs[0].text.trimStart();runs[runs.length-1].text=runs[runs.length-1].text.trimEnd()}
+   current.paragraphs.push({kind:block.type==='quote'?'quote':'paragraph',runs:runs.filter(x=>x.text)});
+  }else current.paragraphs.push(normalizeEditorialText(value).trim());
  }
  if(current||!validResearchSections(target,sections))throw Error('Evidence blocks must match the allowlisted order exactly once, with narrative for each');
  return {sections,slots};

@@ -105,7 +105,10 @@
 .editorial-markdown a,.editorial-rss,.editorial-legacy a{color:var(--accent-blue-dark);text-decoration:underline;text-underline-offset:.2em}
 .editorial-markdown ul,.editorial-markdown ol{padding-left:1.4em;margin:0 0 1.2em}
 .editorial-markdown pre{max-width:100%;overflow:auto;padding:16px;border-radius:var(--radius-sm);font-size:.875rem}
-.editorial-markdown blockquote{margin:1em 0;border-left:3px solid var(--border-medium);padding-left:16px;color:var(--ink-muted)}
+.editorial-markdown strong,.research-editorial-narrative strong{font-weight:700;color:var(--ink-display)}
+.editorial-markdown em,.research-editorial-narrative em{font-style:italic}
+.editorial-markdown blockquote,.research-editorial-narrative blockquote{margin:1.55em 0;padding:4px 0 4px clamp(14px,3vw,24px);border-left:3px solid var(--accent-teal);color:var(--ink-display);font-size:1.12em;font-weight:var(--weight-heading);line-height:1.55}
+.editorial-markdown blockquote>p:last-child{margin-bottom:0}
 .editorial-table-scroll{max-width:100%;overflow-x:auto;margin:20px 0}
 .editorial-markdown table{border-collapse:collapse;min-width:100%;font-size:.9em}
 .editorial-markdown td,.editorial-markdown th{padding:10px;border-bottom:1px solid var(--border-medium);text-align:left}
