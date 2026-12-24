@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "privacy-anonymization",
-  "sourceCommit": "61e25528760e782e31190660e8c87584fc6224ba",
+  "sourceCommit": "3f2f6c9bd6d3bf1d0a03a9ff4cc470f79ece5e28",
   "datasetSha256": "33748f7c0fb487504c8f52e86ac0504bf65be178f89ef8ab3837dbf68cfe5b3c",
   "images": [
     {
