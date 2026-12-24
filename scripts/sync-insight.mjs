@@ -23,6 +23,8 @@ const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
 const escape=s=>String(s).replace(/[\\`*_{}\[\]<>#!|]/g,'\\$&');
 // Links to this site become root-relative so the build-time base prefix (/dev/, /pr-preview/N/) applies.
 const siteHref=s=>typeof s==='string'&&s.startsWith(siteOrigin+'/')?s.slice(siteOrigin.length):s;
+// Metadata copy uses the typographic apostrophe, like Notion body text (dell'AI → dell’AI).
+const apostrophes=s=>s.replace(/(?<=\p{L})'(?=\p{L})/gu,'\u2019');
 const safeHref=s=>typeof s==='string'&&(/^https:\/\//.test(s)||/^\/(?!\/)/.test(s))&&!/[\s<>()[\]"]/g.test(s)&&!s.includes('..');
 function rich(xs){return (xs||[]).map(x=>{
  if(x.type!=='text'&&x.type!==undefined)throw Error('Unsupported rich text type: '+x.type);
@@ -39,7 +41,7 @@ export function metadata(page,source,{preview=false,releaseDate,revision=false}=
  const status=sel('Status');
  if(preview){if(!previewStatuses.includes(status))throw Error('Page status is not eligible for local preview');if(releaseDate)throw Error('Release date is not used in local preview')}
  else if(status!=='Approved for website'&&!(revision&&status==='Published'))throw Error('Only explicitly Approved for website pages (or revisions of Published pages with --replace) can be exported');
- const title=normalizeEditorialText(text(p.Title?.title)).trim(),slug=get('Slug').trim(),description=normalizeEditorialText(get('Description')).trim(),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
+ const title=apostrophes(normalizeEditorialText(text(p.Title?.title)).trim()),slug=get('Slug').trim(),description=apostrophes(normalizeEditorialText(get('Description')).trim()),category=sel('Category'),language=sel('Language'),actualDate=p['Published date']?.date?.start,publishedAt=actualDate||releaseDate;
  if(actualDate&&releaseDate&&actualDate!==releaseDate)throw Error('Release date conflicts with actual Published date');
  if(!title||!description||!slugPattern.test(slug)||!categories.includes(category)||!['en','it'].includes(language)||(!preview&&!publishedAt)||(publishedAt&&!isoDate(publishedAt)))throw Error('Invalid required website metadata');
  // Optional Notion date property "Updated date": the date of the latest public revision (dateModified).
@@ -51,10 +53,10 @@ export function metadata(page,source,{preview=false,releaseDate,revision=false}=
  if(!hasRequiredRelations({contentType,relatedProjects,relatedResearch}))throw Error('Project/research updates require their corresponding related entity');
  const canonicalResearch=get('Canonical research').trim();
  if(canonicalResearch&&(!Object.hasOwn(researchEditorialTargets,canonicalResearch)||slug!==canonicalResearch||contentType!=='Research update'||!relatedResearch.includes(canonicalResearch)))throw Error('Invalid canonical research target');
- const cover=get('Cover path').trim(),coverAlt=normalizeEditorialText(get('Cover alt')).trim();
+ const cover=get('Cover path').trim(),coverAlt=apostrophes(normalizeEditorialText(get('Cover alt')).trim());
  if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
- return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:normalizeEditorialText(get('Summary')).trim()||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
+ return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags:split(get('Tags')).map(s=>normalizeEditorialText(s).trim()),summary:apostrophes(normalizeEditorialText(get('Summary')).trim())||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
 // Canonical research editions keep their narrative only in `researchSections` (no duplicated Markdown body).
 export function encodeMarkdown(meta,body){

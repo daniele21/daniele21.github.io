@@ -7,6 +7,17 @@ export function hasRequiredRelations(d){
  return (d.contentType!=='Project update'||d.relatedProjects.length>0)&&(d.contentType!=='Research update'||d.relatedResearch.length>0);
 }
 export const projectLinks={harnex:{title:'Harnex',href:'/harnex/'},closedroom:{title:'ClosedRoom',href:'/closedroom/'},korgis:{title:'Korgis',href:'/korgis/'},'korgis-native':{title:'Korgis Native',href:'/korgis/native/'},'redact-guard':{title:'RedactGuard',href:'/redact-guard/'},'aura-finance':{title:'Aura Finance',href:'/aura-finance/'},decisio:{title:'Decisio',href:'/decisio/'},'local-asr-server':{title:'Local ASR',href:'/local-asr-server/'}};
+// One line per project for article relations: what it is, in the reader's language.
+export const projectSummaries={
+ harnex:{en:'Android local AI runtime: apps use on-device models through one governed boundary.',it:'Runtime di AI locale per Android: le app usano modelli sul dispositivo attraverso un unico confine controllato.'},
+ closedroom:{en:'Private meeting intelligence for macOS, with local AI as the default boundary.',it:'Intelligenza per le riunioni su macOS, con l’AI locale come confine predefinito.'},
+ korgis:{en:'Local LLM server: a stable contract, lifecycle ownership and concurrency rules for local models.',it:'Server LLM locale: contratto stabile, ciclo di vita e regole di concorrenza per i modelli locali.'},
+ 'korgis-native':{en:'Experimental Apple Silicon inference engine with Metal kernels and expert cache management.',it:'Motore di inferenza sperimentale per Apple Silicon, con kernel Metal e gestione della cache degli esperti.'},
+ 'redact-guard':{en:'One privacy workflow, two local execution boundaries.',it:'Un flusso per la privacy, due confini di esecuzione locali.'},
+ 'aura-finance':{en:'Local-first financial workspace with reversible automation.',it:'Spazio di lavoro finanziario local-first con automazioni reversibili.'},
+ decisio:{en:'Stateful local LLM runtime for repeated, bounded decisions.',it:'Runtime LLM locale con stato, per decisioni ripetute e circoscritte.'},
+ 'local-asr-server':{en:'Local speech recognition for private, offline-first voice workflows.',it:'Riconoscimento vocale locale per flussi vocali privati e offline-first.'}
+};
 export const researchLinks={'model-capability':{title:'Model Capability Benchmark',href:'/research/model-capability/'},'inference-efficiency':{title:'Inference Efficiency',href:'/research/inference-efficiency/'},'image-generation':{title:'Local Image Generation',href:'/research/image-generation/'},'privacy-anonymization':{title:'Privacy & Anonymization',href:'/research/privacy-anonymization/'},'decision-benchmarks':{title:'Decision Models vs LLMs',href:'/research/decision-benchmarks/'}};
 // Publication dates are calendar days in the author's time zone: an update dated D goes live at 00:00 Europe/Rome on D.
 export const publicationTimeZone='Europe/Rome';

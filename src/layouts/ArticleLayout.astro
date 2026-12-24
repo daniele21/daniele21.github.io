@@ -3,6 +3,8 @@ import {render} from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import ArticleRelations from '../components/insights/ArticleRelations.astro';
 import ArticleBody from '../components/insights/ArticleBody.astro';
+import ArticleFollow from '../components/insights/ArticleFollow.astro';
+import sharp from 'sharp';
 import {entryReadMinutes,scheduledEntry,base,projectLinks,researchLinks,type Insight} from '../lib/insights';
 import {articleSchema,breadcrumbs,blogId,url} from '../lib/seo.mjs';
 import ArticleShell from './ArticleShell.astro';
@@ -12,14 +14,17 @@ const d=post.data;
 const scheduled=scheduledEntry(post);
 const {Content,headings}=await render(post);
 const toc=headings.filter(h=>h.depth===2);
+// Explicit covers only (never the archive fallback); short notes stay text-only.
+const coverMeta=d.cover&&d.contentType!=='Short note'?await sharp('public'+d.cover).metadata():undefined;
+const cover=coverMeta?{src:base+d.cover,alt:d.coverAlt||'',width:coverMeta.width!,height:coverMeta.height!}:undefined;
 const canonical='https://daniele21.github.io/updates/'+d.slug+'/';
 const ogPath=base+'/og/updates/'+(d.demo?'demo-':'')+d.slug+'.png';
 const ogImage=url(ogPath);
 const schema=d.demo?undefined:[articleSchema(d,{image:url('/og/updates/'+d.slug+'.png'),projects:d.relatedProjects.map(id=>projectLinks[id]),research:d.relatedResearch.map(id=>researchLinks[id])}),{'@context':'https://schema.org','@type':'Blog','@id':blogId,name:'Updates',url:url('/updates/')},breadcrumbs([['Home','/'],['Updates','/updates/'],[d.title,canonical]])];
 ---
 <BaseLayout title={d.title+' | Daniele Moltisanti'} description={d.description} lang={d.language} ogType={d.demo?'website':'article'} canonical={d.demo?undefined:canonical} ogImage={ogImage} ogImageAlt={d.title+' | Updates'} ogImageWidth={1200} ogImageHeight={630} articlePublished={!d.demo?d.publishedAt?.toISOString():undefined} articleModified={!d.demo?(d.updatedAt||d.publishedAt)?.toISOString():undefined} articleSection={!d.demo?d.category:undefined} articleTags={!d.demo?d.tags:[]} jsonLd={schema} noindex={d.demo||scheduled}>
- <ArticleShell title={d.title} description={d.description} category={d.category} contentType={d.contentType} language={d.language} demo={d.demo} localPreview={d.localPreview} scheduled={scheduled} publishedAt={d.publishedAt} readingMinutes={entryReadMinutes(post)} summary={d.summary} toc={toc}>
+ <ArticleShell title={d.title} description={d.description} category={d.category} contentType={d.contentType} language={d.language} demo={d.demo} localPreview={d.localPreview} scheduled={scheduled} publishedAt={d.publishedAt} readingMinutes={entryReadMinutes(post)} summary={d.summary} toc={toc} cover={cover}>
   <ArticleBody language={d.language}><Content/></ArticleBody>
-  <ArticleRelations slot="relations" post={post} posts={posts}/>
+  <Fragment slot="relations"><ArticleRelations post={post} posts={posts}/><ArticleFollow language={d.language}/></Fragment>
  </ArticleShell>
 </BaseLayout>

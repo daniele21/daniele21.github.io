@@ -327,3 +327,7 @@ test('canonical research preserves semantic emphasis and quotes, and never style
  const formattedHeading=structuredClone(blocks);formattedHeading[0].heading_2.rich_text[0].annotations={italic:true};
  assert.throws(()=>parseResearchBlocks(formattedHeading,target),/headings must be plain/);
 });
+test('metadata copy uses typographic apostrophes',()=>{
+ const page=structuredClone(p);page.properties.Title={title:rt("Il futuro dell'AI")};page.properties.Description=prop("Perché l'AI conta");
+ const meta=metadata(page,'abc');assert.equal(meta.title,'Il futuro dell’AI');assert.equal(meta.description,'Perché l’AI conta');
+});
