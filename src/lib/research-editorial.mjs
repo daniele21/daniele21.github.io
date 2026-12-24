@@ -1,25 +1,26 @@
+import {normalizeEditorialText} from '../../scripts/editorial-policy.mjs';
 /** Only explicitly integrated canonical research pages can receive editable narrative. */
 /** Evidence images are editorial snapshots only. The site never downloads them from Notion. */
 export const researchVisuals={
  'inference-efficiency':[
-  {id:'overview',caption:'Evidence preview: overview — Matched generation speed comparison',parts:['overview']},
-  {id:'performance-comparison',caption:'Evidence preview: performance-comparison — All twelve matched trials',parts:['performance-comparison']},
-  {id:'method',caption:'Evidence preview: method — Memory, lookup and scheduling',parts:['method']},
-  {id:'cache-explorer',caption:'Evidence preview: cache-explorer — Cache capacity and GPU profile',parts:['cache-explorer','gpu-profile']},
-  {id:'reproducibility',caption:'Evidence preview: reproducibility — Reference profile and evidence boundary',parts:['decision','evidence-boundary']}
+  {id:'overview',caption:'Evidence preview: overview - Matched generation speed comparison',parts:['overview']},
+  {id:'performance-comparison',caption:'Evidence preview: performance-comparison - All twelve matched trials',parts:['performance-comparison']},
+  {id:'method',caption:'Evidence preview: method - Memory, lookup and scheduling',parts:['method']},
+  {id:'cache-explorer',caption:'Evidence preview: cache-explorer - Cache capacity and GPU profile',parts:['cache-explorer','gpu-profile']},
+  {id:'reproducibility',caption:'Evidence preview: reproducibility - Reference profile and evidence boundary',parts:['decision','evidence-boundary']}
  ],
  'privacy-anonymization':[
-  {id:'overview',caption:'Evidence preview: overview — Ambiguous PII measured run',parts:['privacy-proof']}
+  {id:'overview',caption:'Evidence preview: overview - Ambiguous PII measured run',parts:['privacy-proof']}
  ],
  'image-generation':[
-  {id:'overview',caption:'Evidence preview: overview — Local AI upscaling video',parts:['image-generation-proof']},
-  {id:'results',caption:'Evidence preview: results — Interactive before and after',parts:['image-generation-comparator']}
+  {id:'overview',caption:'Evidence preview: overview - Local AI upscaling video',parts:['image-generation-proof']},
+  {id:'results',caption:'Evidence preview: results - Interactive before and after',parts:['image-generation-comparator']}
  ],
  'model-capability':[
-  {id:'overview',caption:'Evidence preview: overview — Matched local quality and latency',parts:['model-capability-proof']}
+  {id:'overview',caption:'Evidence preview: overview - Matched local quality and latency',parts:['model-capability-proof']}
  ],
  'decision-benchmarks':[
-  {id:'overview',caption:'Evidence preview: overview — Matched intent classification',parts:['decision-benchmarks-proof']}
+  {id:'overview',caption:'Evidence preview: overview - Matched intent classification',parts:['decision-benchmarks-proof']}
  ]
 };
 export const researchVisualEvidenceFiles={
@@ -30,7 +31,7 @@ export const researchVisualEvidenceFiles={
  'decision-benchmarks':'model-capability/v1/overview.json'
 };
 // Notion-only video: allow exactly the registered public evidence file, never arbitrary media.
-export const researchEditorialVideos={'image-generation':{id:'overview',caption:'Evidence video: overview — Local AI upscaling demo',url:'https://daniele21.github.io/evidence/image-generation/v1/video.mp4'}};
+export const researchEditorialVideos={'image-generation':{id:'overview',caption:'Evidence video: overview - Local AI upscaling demo',url:'https://daniele21.github.io/evidence/image-generation/v1/video.mp4'}};
 // The narrative slot registry is independent of the verified screenshot registry.
 const standardSections=['overview','results','implications','boundary'];
 export const researchEditorialTargets={
@@ -59,12 +60,12 @@ export function parseResearchDocument(blocks,target){
  for(const block of blocks){
   if(block.type==='image'){
    const visual=previousMarker&&researchVisuals[target]?.find(item=>item.id===previousMarker.id);
-   if(block.has_children||!visual||previousMarker.previewId||blockText(block.image?.caption)!==visual.caption||!['file','external'].includes(block.image?.type))throw Error('Only one registered evidence preview image is allowed immediately after its matching marker');
+   if(block.has_children||!visual||previousMarker.previewId||normalizeEditorialText(blockText(block.image?.caption))!==visual.caption||!['file','external'].includes(block.image?.type))throw Error('Only one registered evidence preview image is allowed immediately after its matching marker');
    previousMarker.previewId=block.id||true;continue;
   }
   if(block.type==='video'){
    const allowed=previousMarker&&researchEditorialVideos[target];
-   if(block.has_children||!allowed||allowed.id!==previousMarker.id||previousMarker.videoId||block.video?.type!=='external'||block.video.external?.url!==allowed.url||blockText(block.video.caption)!==allowed.caption)throw Error('Only one registered evidence video is allowed at its matching marker');
+   if(block.has_children||!allowed||allowed.id!==previousMarker.id||previousMarker.videoId||block.video?.type!=='external'||block.video.external?.url!==allowed.url||normalizeEditorialText(blockText(block.video.caption))!==allowed.caption)throw Error('Only one registered evidence video is allowed at its matching marker');
    previousMarker.videoId=block.id||true;continue;
   }
   previousMarker=undefined;
@@ -75,14 +76,14 @@ export function parseResearchDocument(blocks,target){
   if(!value)continue;
   if(block.type!=='paragraph'){
    if(current)throw Error('Missing evidence block marker before next heading');
-   current={heading:value,paragraphs:[]};continue;
+   current={heading:normalizeEditorialText(value).trim(),paragraphs:[]};continue;
   }
   if(!current)throw Error('Each research section starts with a heading');
   if(value.startsWith('Evidence block:')){
    const id=value.slice('Evidence block:'.length).trim();
    sections.push({id,...current});previousMarker={id,markerId:block.id,previewId:null};slots.push(previousMarker);current=undefined;continue;
   }
-  current.paragraphs.push(value);
+  current.paragraphs.push(normalizeEditorialText(value).trim());
  }
  if(current||!validResearchSections(target,sections))throw Error('Evidence blocks must match the allowlisted order exactly once, with narrative for each');
  return {sections,slots};

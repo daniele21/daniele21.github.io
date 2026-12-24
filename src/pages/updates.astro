@@ -10,12 +10,12 @@ const demo=published.length===0&&previewEnabled;
 const posts=demo?await entries(true):published;
 const schema={'@context':'https://schema.org','@type':'Blog','@id':blogId,url:url('/updates/'),name:'Updates',author:{'@id':personId}};
 ---
-<BaseLayout title="Updates — Daniele Moltisanti" description="Articles, research findings and project updates." canonical={url('/updates/')} jsonLd={demo?undefined:schema} noindex={demo}>
+<BaseLayout title="Updates | Daniele Moltisanti" description="Articles, research findings and project updates." canonical={url('/updates/')} jsonLd={demo?undefined:schema} noindex={demo}>
  <InsightArchive posts={posts} demo={demo}>
   {!demo&&<>
    <details class="editorial-legacy" open={posts.length===0}><summary>Earlier field notes</summary>{landingData.fieldNotes.notes.map(note=><article><p class="preview-meta">{note.date}</p><h3>{note.title}</h3><p>{note.excerpt}</p></article>)}</details>
    <details class="editorial-legacy"><summary>Core architectural principles</summary>{principles.map(p=><article><h3 set:html={p.title}/><p>{p.description}</p></article>)}</details>
-   <details class="editorial-legacy"><summary>Where to follow</summary>{journeyLinks.map(p=><p><a href={p.url}>{p.title} ↗</a> — {p.description}</p>)}</details>
+   <details class="editorial-legacy"><summary>Where to follow</summary>{journeyLinks.map(p=><p><a href={p.url}>{p.title} ↗</a>: {p.description}</p>)}</details>
   </>}
  </InsightArchive>
 </BaseLayout>

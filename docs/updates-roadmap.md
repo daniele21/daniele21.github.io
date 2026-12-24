@@ -1,4 +1,4 @@
-# Updates — implementation and measurement
+# Updates: implementation and measurement
 ## Editorial contract
 - One chronological archive; a single optional featured entry, category filters and text search (including content type).
 - Four formats: Article, Research update, Project update, Short note. One collection, one reader, one list component.

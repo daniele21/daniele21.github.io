@@ -20,10 +20,10 @@ npm run dev
 
 With the default Astro base and port, open:
 
-- [Updates preview archive](http://localhost:4321/updates-preview/) — local previews and tracked design-review fixtures, including the canonical research cards.
-- `http://localhost:4321/updates-preview/<slug>/` — an ordinary article's preview.
-- [Inference Efficiency](http://localhost:4321/research/inference-efficiency/) — the first integrated research edition, in the same ArticleShell as published articles. The four additional routes are listed below.
-- [Public Updates archive](http://localhost:4321/updates/) — the currently approved, published website content, NOT the draft archive.
+- [Updates preview archive](http://localhost:4321/updates-preview/): local previews and tracked design-review fixtures, including the canonical research cards.
+- `http://localhost:4321/updates-preview/<slug>/`: an ordinary article's preview.
+- [Inference Efficiency](http://localhost:4321/research/inference-efficiency/): the first integrated research edition, in the same ArticleShell as published articles. The four additional routes are listed below.
+- [Public Updates archive](http://localhost:4321/updates/): the currently approved, published website content, NOT the draft archive.
 
 Edit any number of articles in Notion, rerun `npm run updates:sync-all`, then reload the relevant local page if necessary. A dev server can stay running; restart it if the content collection has not picked up a new or changed file. No rebuild or Git commit is necessary just to preview copy changes.
 
@@ -121,7 +121,7 @@ A nonzero exit status indicates at least one failure (or a batch-level error). T
 | --- | --- | --- | --- |
 | `updates:sync-all` | Git-ignored `src/content/insights/local-preview/` | No | No |
 | `updates:sync -- --page … --preview` | Same ignored directory, one page | No | No |
-| `updates:sync -- --page …` | Tracked article Markdown; approved uploaded assets under `public/images/insights/` | No | No — review/commit/deployment are separate |
+| `updates:sync -- --page …` | Tracked article Markdown; approved uploaded assets under `public/images/insights/` | No | No; review/commit/deployment are separate |
 | `updates:capture-evidence` | Generated PNGs and manifest under `dist/editorial-previews/` | No | No |
 | `updates:sync-evidence -- --page … --apply` | Actual image blocks inside the Notion research draft | Yes, registered images only | No |
 
@@ -312,3 +312,11 @@ The PR design preview uses four independent public-source fixtures (not the Noti
 ## One idea, several channel editions
 
 Use the existing Social editorial workflow as the source of truth: one Idea and Core asset, with channel-specific editions linked to them. LinkedIn tests a strategic hook and prompts discussion; short video translates the same insight into an accessible narrative. A Website Article is the durable reference, not an automatic copy of every post: curate ideas that have lasting value, add context, evidence, limitations and related research or projects, and use the website's existing article template and publication review. Preserve the existing Draft → Review → published gating; nothing becomes public simply because a social post has been published. Link social posts to the relevant canonical article when it improves the reader's experience.
+
+## Mandatory punctuation policy
+
+Do not use the em dash (Unicode U+2014) in Notion website editions or repository copy. Prefer commas, colons, periods and natural rewrites. The Notion importer normalizes this punctuation (including HTML entity forms) in prose, titles, descriptions, summaries, tags, image captions and canonical research narratives using a spaced short hyphen as a fallback. Review the generated Markdown and improve the punctuation before approving a revised edition. Code examples and URLs are not silently rewritten: if they contain forbidden forms, export fails and requires editorial review. Existing registered evidence captions using the former separator remain readable by the importer; newly generated captions use the short hyphen.
+
+The standard build runs a blocking copy check over `src` and `public` before compilation, and scans textual files in `dist` after compilation (including HTML, metadata, feeds, JSON, CSS, JS and SVG). This also covers both deployment environments and PR previews. Run `npm run verify` locally before opening a PR. For targeted checks use `npm run check:copy -- src public` or `npm run check:copy -- dist`. Binary media are outside the textual scanner; review embedded lettering when creating visual assets.
+
+The Korgis Native brand import retains the original pinned upstream Git blob hashes. The site applies a punctuation-only override to the title in each of two SVGs and two lines of the copied brand README. The integrity test reverses those exact substitutions before checking the upstream hashes; all other changes still fail.
