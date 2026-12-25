@@ -1,10 +1,11 @@
 /** Archive covers are independent of evidence screenshots and social sharing cards. */
+// Research covers: 1200×675, Italian, generated from public evidence by scripts/generate-research-covers.mjs.
 const topicCovers={
- 'image-generation':{path:'/evidence/image-generation/v1/video-cover.webp',alt:'Matched leaf detail: original and AI-enhanced result.'},
- 'model-capability':{path:'/images/updates/model-capability.png',alt:'Measured quality versus median latency for the three matched local configurations.'},
- 'privacy-anonymization':{path:'/images/updates/privacy-anonymization.png',alt:'Measured system leakage rate in the selected Ambiguous PII benchmark run.'},
- 'decision-benchmarks':{path:'/images/updates/decision-benchmarks.png',alt:'Intent classification accuracy for three matched configurations.'},
- 'inference-efficiency':{path:'/images/updates/inference-efficiency.png',alt:'Six matched Qwen4 decode-speed trial pairs before and after tuning.'}
+ 'image-generation':{path:'/images/updates/covers/image-generation.jpg',alt:'Lo stesso dettaglio di una foglia: originale a sinistra, migliorato con AI a destra.'},
+ 'model-capability':{path:'/images/updates/covers/model-capability.png',alt:'Qualità misurata e latenza mediana delle tre configurazioni locali comparabili.'},
+ 'privacy-anonymization':{path:'/images/updates/covers/privacy-anonymization.png',alt:'Tasso di esposizione residua dei dati misurato nell’esecuzione selezionata del benchmark Ambiguous PII.'},
+ 'decision-benchmarks':{path:'/images/updates/covers/decision-benchmarks.png',alt:'Accuratezza della classificazione degli intenti per tre configurazioni comparabili.'},
+ 'inference-efficiency':{path:'/images/updates/covers/inference-efficiency.png',alt:'Sei coppie di prove comparabili sulla velocità di decode di Qwen4 prima e dopo l’ottimizzazione.'}
 };
 export const defaultUpdateCover={path:'/images/updates/editorial-default.png',alt:''};
 export function resolveUpdateCover(data){
