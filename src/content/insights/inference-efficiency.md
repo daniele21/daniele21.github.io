@@ -12,7 +12,7 @@ canonicalResearch: "inference-efficiency"
 featured: true
 tags: ["inference","apple-silicon","benchmark","local-ai"]
 summary: "Un esperimento con lo stesso checkpoint e hardware: miglioramento mediano del decode del 2,32% sui confronti appaiati e aumento medio della velocità del 17,6% in sei coppie. Cosa potrebbe significare l’ottimizzazione del runtime per il futuro dell’AI locale e cosa resta da verificare."
-cover: "/images/updates/inference-efficiency.png"
+cover: "/images/updates/covers/inference-efficiency.png"
 coverAlt: "Sei coppie di prove comparabili sulla velocità di decode di Qwen4 prima e dopo l’ottimizzazione."
 relatedProjects: ["korgis","korgis-native"]
 relatedResearch: ["inference-efficiency"]

@@ -12,7 +12,7 @@ canonicalResearch: "model-capability"
 featured: false
 tags: ["local-ai","model-evaluation","performance"]
 summary: "Parti dal carico di lavoro e da una soglia minima di qualità, poi valuta le configurazioni disponibili rispetto a latenza, affidabilità e vincoli operativi."
-cover: "/images/updates/model-capability.png"
+cover: "/images/updates/covers/model-capability.png"
 coverAlt: "Qualità misurata e latenza mediana delle tre configurazioni locali comparabili."
 relatedProjects: []
 relatedResearch: ["model-capability"]

@@ -12,7 +12,7 @@ canonicalResearch: "image-generation"
 featured: false
 tags: ["local-ai","image-generation","super-resolution"]
 summary: "Scopri cosa può aggiungere a un’immagine generata il miglioramento con AI locale e distingui il dettaglio percepito dalla fedeltà all’originale."
-cover: "/evidence/image-generation/v1/video-cover.webp"
+cover: "/images/updates/covers/image-generation.jpg"
 coverAlt: "Lo stesso dettaglio di una foglia: originale a sinistra, migliorato con AI a destra."
 relatedProjects: []
 relatedResearch: ["image-generation"]

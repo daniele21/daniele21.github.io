@@ -12,7 +12,7 @@ canonicalResearch: "decision-benchmarks"
 featured: false
 tags: ["local-ai","decision-systems","routing"]
 summary: "Definisci il contratto decisionale, poi confronta i percorsi di esecuzione più adatti per qualità, validità dei risultati, latenza ed escalation."
-cover: "/images/updates/decision-benchmarks.png"
+cover: "/images/updates/covers/decision-benchmarks.png"
 coverAlt: "Accuratezza della classificazione degli intenti per tre configurazioni comparabili."
 relatedProjects: []
 relatedResearch: ["decision-benchmarks"]

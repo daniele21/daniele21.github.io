@@ -12,7 +12,7 @@ canonicalResearch: "privacy-anonymization"
 featured: false
 tags: ["local-ai","privacy","anonymization"]
 summary: "Mantenere i dati in locale ci dà più controllo. La differenza misurata tra le prestazioni del rilevatore e del sistema mostra perché la privacy dipende anche dalla gestione degli errori."
-cover: "/images/updates/privacy-anonymization.png"
+cover: "/images/updates/covers/privacy-anonymization.png"
 coverAlt: "Tasso di esposizione residua dei dati misurato nell’esecuzione selezionata del benchmark Ambiguous PII."
 relatedProjects: []
 relatedResearch: ["privacy-anonymization"]
