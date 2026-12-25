@@ -103,8 +103,9 @@ if (/data-method-journey|data-journey-progress/.test(landingHtml)) {
 
 console.log('\n🔍 4. Verifying homepage internal links resolve...');
 const internalLinks = [...landingHtml.matchAll(/href="(\/[^"#?]*)(?:#[^"]*)?"/g)].map((m) => m[1]);
-// Links carry the deployment base (ASTRO_BASE, e.g. /dev/ on staging); dist itself is unprefixed.
-const deployBase = '/' + (process.env.ASTRO_BASE || '/').replace(/^\/+|\/+$/g, '');
+// Links carry the deployment base (e.g. /dev/ on staging, /pr-preview/N/); dist itself is unprefixed.
+// The base is read from the built page (the favicon lives at the site root), so smoke does not depend on env.
+const deployBase = landingHtml.match(/<link rel="icon" href="([^"]*)\/favicon\.png"/)?.[1] || '/';
 for (const link of new Set(internalLinks)) {
   if (link.startsWith('//')) continue;
   const local = deployBase !== '/' && (link === deployBase || link.startsWith(deployBase + '/')) ? link.slice(deployBase.length) || '/' : link;
