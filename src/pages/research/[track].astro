@@ -15,6 +15,7 @@ import ArticleShell from '../../layouts/ArticleShell.astro';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
 import {researchEdition,scheduledEntry,entryReadMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
+import {resolveUpdateCover} from '../../lib/update-covers.mjs';
 export function getStaticPaths(){
   return researchTracks.filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
 }
@@ -36,6 +37,8 @@ const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):nul
 const canonical=url('/research/'+entry.slug+'/');
 const edition=await researchEdition(entry.slug);
 const data=edition?.data;
+// Cover of the editorial edition (Notion cover, else the generated research cover); none on the evidence-only fallback.
+const researchCover:{path?:string;alt?:string}=data?resolveUpdateCover(data):{};
 const posts=await entries(!!data?.demo);
 const relatedPosts=edition?posts:forEntity(posts,'research',entry.slug);
 const narrative=(id:string)=>data?.researchSections?.find(s=>s.id===id);
@@ -53,7 +56,7 @@ if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
 <BaseLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
- <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true}>
+ <ArticleShell title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>
   <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/> }</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">

@@ -159,7 +159,9 @@ try {
           const proof=page.locator(slug==='privacy-anonymization'?'[data-privacy-proof]':'[data-research-proof="'+slug+'"]');
           assert.equal(await page.locator('[data-editorial-version="2"]').count(),1);
           assert.equal(await proof.count(),1);
-          assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport: '+slug);
+          // The evidence-derived cover or the interactive proof itself must open the article within the first viewport.
+          assert.ok(await page.locator('.preview-article-cover, [data-research-proof], [data-privacy-proof]').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Early evidence is in first viewport: '+slug);
+          assert.equal(await page.locator('.preview-article-cover img').count(),1,'Research edition shows its cover: '+slug);
           assert.ok(await page.locator('.editorial-author-portrait').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Authentic portrait must load');
           if(slug==='image-generation'){assert.equal(await page.locator('#full-benchmark[data-evidence-interactive=results]').count(),1);assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.tagName),'SECTION');}
           else assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Technical workbench is initially collapsed');
