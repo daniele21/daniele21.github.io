@@ -5,11 +5,17 @@ on:
     branches:
       - master
       - dev
-  # Daily production rebuild so Updates with a future publishedAt go live on their date
-  # (the publication gate is evaluated at build time). Scheduled runs use the default branch (master).
+  # One daily run on the default branch (master), 05:17 UTC (06:17 in Italy in winter, 07:17 in summer):
+  # - rebuilds production so Updates with a future publishedAt go live on their date;
+  # - checks the MCB public evidence and syncs it only when the exact source file changed.
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
+    inputs:
+      mcb_check:
+        description: 'Check MCB public evidence and sync it if the source file changed (master only)'
+        type: boolean
+        default: true
 
 # Prevent race conditions during git push to gh-pages branch
 concurrency:
@@ -17,15 +23,90 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  validate-and-deploy:
+  # Metadata only: no npm install, no bundle download. Fails loudly on API errors (never "unchanged").
+  mcb-check:
+    name: MCB evidence check
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mcb_check))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      status: ${{ steps.check.outputs.status }}
+      commit: ${{ steps.check.outputs.commit }}
+      blob: ${{ steps.check.outputs.blob }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/check-mcb-source.mjs
+            src/scripts/mcbAdvanced.mjs
+            public/evidence/model-capability/v2
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-mcb-source.mjs
+
+  # Only when the source blob differs: pinned download, blob verification, contract validation,
+  # then a data-only commit on master so ordinary deploys never restore older evidence.
+  mcb-sync:
+    name: MCB evidence sync
+    needs: mcb-check
+    if: needs.mcb-check.outputs.status == 'sync'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Sync pinned MCB Advanced evidence
+        env:
+          COMMIT: ${{ needs.mcb-check.outputs.commit }}
+          BLOB: ${{ needs.mcb-check.outputs.blob }}
+        run: |
+          node scripts/sync-mcb-advanced.mjs --commit "$COMMIT" --blob "$BLOB" | tee /tmp/mcb-sync.json
+          { echo '### MCB evidence sync'; echo; echo '```json'; cat /tmp/mcb-sync.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - run: node --test tests/mcb-advanced.test.mjs
+      - name: Commit the validated snapshot to master
+        env:
+          COMMIT: ${{ needs.mcb-check.outputs.commit }}
+          BLOB: ${{ needs.mcb-check.outputs.blob }}
+        run: |
+          git add public/evidence/model-capability/v2/advanced.json
+          if git diff --cached --quiet; then echo "Snapshot already current"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync MCB Advanced evidence ${BLOB:0:7} from experiments@${COMMIT:0:7}"
+          # Fast-forward only: if master moved, fail and let the next daily run retry on the new head.
+          git push origin HEAD:master
+
+  validate-and-deploy:
+    needs: [mcb-check, mcb-sync]
+    # Runs for every push/dispatch/schedule; a failed MCB step keeps the last valid evidence and still deploys.
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     name: ${{ github.ref == 'refs/heads/master' && 'Deploy to Production' || 'Deploy to Test (Staging)' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Branch head, not the triggering SHA: includes a snapshot committed by mcb-sync in this run and
+          # prevents a queued older run from redeploying older evidence.
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -61,6 +142,19 @@ jobs:
             dev/**
             pr-preview/**
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Confirm GitHub Pages actually serves the new evidence (propagation can take a few minutes).
+      - name: Verify live MCB evidence
+        if: github.ref == 'refs/heads/master' && (needs.mcb-check.outputs.status == 'sync' || needs.mcb-check.outputs.status == 'redeploy')
+        env:
+          EXPECTED: ${{ needs.mcb-check.outputs.blob }}
+        run: |
+          for attempt in $(seq 1 20); do
+            LIVE=$(curl -fsS "https://daniele21.github.io/evidence/model-capability/v2/advanced.json?check=$(date +%s)" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{try{console.log(JSON.parse(d).source.blob_sha)}catch{console.log("")}})' || true)
+            if [ "$LIVE" = "$EXPECTED" ]; then echo "- Live MCB evidence: \`$LIVE\` (verified)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 30
+          done
+          echo "Live site does not serve MCB blob $EXPECTED (last seen: ${LIVE:-none})"; exit 1
 
       - name: Summary - Production Deployment
         if: github.ref == 'refs/heads/master'

@@ -1,0 +1,984 @@
+{
+  "schema_version": "mcb-advanced-v1",
+  "contract": "advanced-public-v1",
+  "source": {
+    "repository": "daniele21/experiments",
+    "branch": "main",
+    "path": "experiments/model-capability-benchmark/results/published/dashboard-data.json",
+    "commit": "41622f7d0ded740927ee61feed5ef979a2f5013d",
+    "blob_sha": "c4741b33144712e8e662f1fc25eb5f20bd6f7014",
+    "url": "https://github.com/daniele21/experiments/blob/41622f7d0ded740927ee61feed5ef979a2f5013d/experiments/model-capability-benchmark/results/published/dashboard-data.json",
+    "generated_at_utc": "2026-12-25T23:47:47.990360+00:00"
+  },
+  "scope": {
+    "id": "advanced",
+    "label": "Advanced · aligned complete cohort",
+    "quality_policy_id": "advanced-aligned-quality-v1",
+    "capabilities": [
+      "advanced-intent-classification",
+      "advanced-mathematical-reasoning",
+      "advanced-oos-calibration",
+      "advanced-qa-abstention",
+      "advanced-structured-output"
+    ],
+    "expected_cases": {
+      "advanced-intent-classification": 60,
+      "advanced-mathematical-reasoning": 60,
+      "advanced-oos-calibration": 60,
+      "advanced-qa-abstention": 60,
+      "advanced-structured-output": 60
+    },
+    "benchmark_signatures": {
+      "advanced-intent-classification": "sha256:benchmark:ce16d6501df600e14ce3ee38b7a445b6600dc5d965c745756553ad36d78387e2",
+      "advanced-mathematical-reasoning": "sha256:benchmark:b8ab2a78ba44bbf00d72812149cf60ee479c4d95295a1c2b6430100cd63cf213",
+      "advanced-oos-calibration": "sha256:benchmark:c7fd0b733f1431c9ba1595790b8bb03330693890fc3bdd447c24897cd173d5e6",
+      "advanced-qa-abstention": "sha256:benchmark:9c92638f8031005c9176c86cabfcb890713bde294f7db853830b0cde1c0e4db2",
+      "advanced-structured-output": "sha256:benchmark:44cffb6ed683e7bf5e9152b22daffa9b89e865fff72ccd94bb469f6c3877bf2b"
+    },
+    "cases_per_configuration": 300
+  },
+  "counts": {
+    "configurations": 14,
+    "families": 5,
+    "excluded": 1
+  },
+  "models": [
+    {
+      "model_signature": "sha256:model:433bc537d23567dd26dd8e032ad4850951aff361424105b43efccd95567e9c50",
+      "model_key": "muse-glimmer-1.5-30b-q4k-lmstudio-thinking-low-32",
+      "family": "muse-glimmer",
+      "quantization": "Q4_K",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 29.6,
+      "artifact_size_bytes": 15686273760,
+      "configuration_id": null,
+      "source_model_signature": null,
+      "reasoning_budget": null,
+      "requested_thinking": null,
+      "sampling_policy": null,
+      "overall_quality_score": 95.33333333333334,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 36455.93260450005,
+      "latency_p95_ms": 82776.19047884973,
+      "observed_quality_latency_pareto": true,
+      "latest_completed_at_utc": "2026-12-23T20:43:25.384689+00:00",
+      "current_run_ids": [
+        "muse-glimmer-low32-advanced-v1"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 23963.42108349927,
+          "run_id": "muse-glimmer-low32-advanced-v1"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 38323.96606200018,
+          "run_id": "muse-glimmer-low32-advanced-v1"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 95,
+          "failure_count": 0,
+          "latency_p50_ms": 32943.913687498934,
+          "run_id": "muse-glimmer-low32-advanced-v1"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 83.33333333333334,
+          "failure_count": 0,
+          "latency_p50_ms": 45216.68066649909,
+          "run_id": "muse-glimmer-low32-advanced-v1"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 39769.50877099989,
+          "run_id": "muse-glimmer-low32-advanced-v1"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:74e0524e1a84c1089115d66f1ac4f49bf45ef5dfed8ce3a96bae8d98d022f016",
+      "model_key": "qwen4-35b-a3b-native-static2-low",
+      "family": "qwen4",
+      "quantization": "Q4_K-Routed-BF16",
+      "runtime_key": "korgis-native-local",
+      "deployment": "local",
+      "parameters_b": 35,
+      "artifact_size_bytes": 66253568128,
+      "configuration_id": "model-card-1dd5b34e4a750b51",
+      "source_model_signature": "sha256:model:cd5f204a124b163c44cad2bee42d02b7c354f9df8eee502569c4d22e41594f0a",
+      "reasoning_budget": null,
+      "requested_thinking": null,
+      "sampling_policy": "model-card",
+      "overall_quality_score": 90,
+      "observed_case_count": 300,
+      "failure_count": 2,
+      "latency_p50_ms": 26710.785625007702,
+      "latency_p95_ms": 110754.27894229727,
+      "observed_quality_latency_pareto": true,
+      "latest_completed_at_utc": "2026-12-25T04:05:34.320122+00:00",
+      "current_run_ids": [
+        "qwen4-native-model-card-advanced-forced-v1-low"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 13228.098520514322,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-low"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 90,
+          "failure_count": 1,
+          "latency_p50_ms": 40479.04031250073,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-low"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 20946.091832985985,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-low"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 66.66666666666666,
+          "failure_count": 1,
+          "latency_p50_ms": 28660.212979499192,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-low"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 36640.519437001785,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-low"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:0f41f59d5eea9b4955114fb571d79620e429cfa2d6f7a7307828f85003b66cc4",
+      "model_key": "qwen3.8-27b-ud-q4km-compare-on",
+      "family": "qwen3.8",
+      "quantization": "UD-Q4_K_M",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 27,
+      "artifact_size_bytes": 16464440224,
+      "configuration_id": "model-card-437ef99b0ac62570",
+      "source_model_signature": "sha256:model:495f134202b15ee8be642b0623e828596cd8bb30df38f2d237d6a5658398366c",
+      "reasoning_budget": 512,
+      "requested_thinking": "budget-512",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 87.33333333333333,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 36539.29083350158,
+      "latency_p95_ms": 68731.12521875046,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T08:13:52.055085+00:00",
+      "current_run_ids": [
+        "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 16798.748978999356,
+          "run_id": "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 70,
+          "failure_count": 0,
+          "latency_p50_ms": 61175.89002049863,
+          "run_id": "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 93.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 23758.769728501647,
+          "run_id": "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 73.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 44044.6056255023,
+          "run_id": "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 51673.771750000014,
+          "run_id": "83ac0f9b-d790-4f55-bf8d-4d30259cae84"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:b3591d5db2648da8be4e0d0827b9df414c6eafad369d27eceea2be26b1864396",
+      "model_key": "qwen4-35b-a3b-native-static2-high",
+      "family": "qwen4",
+      "quantization": "Q4_K-Routed-BF16",
+      "runtime_key": "korgis-native-local",
+      "deployment": "local",
+      "parameters_b": 35,
+      "artifact_size_bytes": 66253568128,
+      "configuration_id": "model-card-1dd5b34e4a750b51",
+      "source_model_signature": "sha256:model:5966b68a1072b52ad1677c0ea7868a8b5468de741a8e8498752e86024728f6f5",
+      "reasoning_budget": null,
+      "requested_thinking": null,
+      "sampling_policy": "model-card",
+      "overall_quality_score": 86.66666666666667,
+      "observed_case_count": 300,
+      "failure_count": 7,
+      "latency_p50_ms": 38736.97189550148,
+      "latency_p95_ms": 165722.7746895896,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-25T08:49:31.645862+00:00",
+      "current_run_ids": [
+        "qwen4-native-model-card-advanced-forced-v1-high"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 15960.713083506562,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-high"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 81.66666666666667,
+          "failure_count": 4,
+          "latency_p50_ms": 57705.889021017356,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-high"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 90,
+          "failure_count": 2,
+          "latency_p50_ms": 29820.139999996172,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-high"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 65,
+          "failure_count": 0,
+          "latency_p50_ms": 40779.60187497956,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-high"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 1,
+          "latency_p50_ms": 65211.97800000664,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-high"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:75d26f69f0aa18d4c054ba29073a05537951a2a80e543b6760cda16e570b3e54",
+      "model_key": "qwen4-35b-a3b-native-static2-xhigh",
+      "family": "qwen4",
+      "quantization": "Q4_K-Routed-BF16",
+      "runtime_key": "korgis-native-local",
+      "deployment": "local",
+      "parameters_b": 35,
+      "artifact_size_bytes": 66253568128,
+      "configuration_id": "model-card-1dd5b34e4a750b51",
+      "source_model_signature": "sha256:model:df3b3d5c5add42f5e2681e2d6f4893c36494f48fd1dffed01be09f532cb8de07",
+      "reasoning_budget": null,
+      "requested_thinking": null,
+      "sampling_policy": "model-card",
+      "overall_quality_score": 84.66666666666666,
+      "observed_case_count": 300,
+      "failure_count": 11,
+      "latency_p50_ms": 40801.23404150072,
+      "latency_p95_ms": 203688.9452916513,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-25T18:23:40.850106+00:00",
+      "current_run_ids": [
+        "qwen4-native-model-card-advanced-forced-v1-xhigh"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 19202.693750004983,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-xhigh"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 76.66666666666667,
+          "failure_count": 3,
+          "latency_p50_ms": 49925.38979148958,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-xhigh"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 95,
+          "failure_count": 0,
+          "latency_p50_ms": 32873.87995800236,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-xhigh"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 66.66666666666666,
+          "failure_count": 1,
+          "latency_p50_ms": 41719.99537451484,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-xhigh"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 86.66666666666667,
+          "failure_count": 7,
+          "latency_p50_ms": 68876.47937500151,
+          "run_id": "qwen4-native-model-card-advanced-forced-v1-xhigh"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:c949ab488683a50e2c43e1e6e768e9d0d24c6c5d9d1f44b8d984213e0938630d",
+      "model_key": "qwen3.8-27b-ud-q4km-compare-on",
+      "family": "qwen3.8",
+      "quantization": "UD-Q4_K_M",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 27,
+      "artifact_size_bytes": 16464440224,
+      "configuration_id": "model-card-30826b3fa1a4e4f8",
+      "source_model_signature": "sha256:model:495f134202b15ee8be642b0623e828596cd8bb30df38f2d237d6a5658398366c",
+      "reasoning_budget": 256,
+      "requested_thinking": "budget-256",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 79,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 32697.9450204999,
+      "latency_p95_ms": 40152.62908960103,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T04:59:32.361562+00:00",
+      "current_run_ids": [
+        "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 16832.58989550086,
+          "run_id": "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 51.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 32769.603540997196,
+          "run_id": "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 91.66666666666666,
+          "failure_count": 0,
+          "latency_p50_ms": 23001.26391699814,
+          "run_id": "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 73.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 35386.25504200172,
+          "run_id": "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 80,
+          "failure_count": 0,
+          "latency_p50_ms": 39043.06762499982,
+          "run_id": "e6fd4db2-0f07-4831-b00e-5338a7aeee50"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:1180d2f2650dd4a37cb7f7f7c68ace934f2972857c50ece242ba69db4a47e585",
+      "model_key": "gemma-4-26b-a4b-qat-q4_0-thinking",
+      "family": "gemma4",
+      "quantization": "QAT-Q4_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 25.2,
+      "artifact_size_bytes": 14439363264,
+      "configuration_id": "model-card-64c0afb9e6c1c057",
+      "source_model_signature": "sha256:model:6b46e8b536a218bf2922c2f6aca038aa02cc8fe693a0bb80c36b10a884b2ad90",
+      "reasoning_budget": 256,
+      "requested_thinking": "budget-256",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 74,
+      "observed_case_count": 300,
+      "failure_count": 22,
+      "latency_p50_ms": 6594.131395511795,
+      "latency_p95_ms": 46683.16141011019,
+      "observed_quality_latency_pareto": true,
+      "latest_completed_at_utc": "2026-12-25T22:04:45.150328+00:00",
+      "current_run_ids": [
+        "d4c35729-1c35-4635-bc4e-7398dedb825f"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 6292.929604504025,
+          "run_id": "d4c35729-1c35-4635-bc4e-7398dedb825f"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 28.333333333333332,
+          "failure_count": 20,
+          "latency_p50_ms": 6411.345478991279,
+          "run_id": "d4c35729-1c35-4635-bc4e-7398dedb825f"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 91.66666666666666,
+          "failure_count": 1,
+          "latency_p50_ms": 6228.338833505404,
+          "run_id": "d4c35729-1c35-4635-bc4e-7398dedb825f"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 80,
+          "failure_count": 0,
+          "latency_p50_ms": 6789.780292005162,
+          "run_id": "d4c35729-1c35-4635-bc4e-7398dedb825f"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 73.33333333333333,
+          "failure_count": 1,
+          "latency_p50_ms": 7170.824187502149,
+          "run_id": "d4c35729-1c35-4635-bc4e-7398dedb825f"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:25c46bea7ca0010bd9757b3e6e6b7ef43537e6a3d7cb6af5beeec8dee78848a5",
+      "model_key": "loyal-6gb-thinking",
+      "family": "loyal",
+      "quantization": "TQ1_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 26.9,
+      "artifact_size_bytes": 6163839520,
+      "configuration_id": "model-card-23a497b2ded1c6a6",
+      "source_model_signature": "sha256:model:afab4bf9ac0c277eddb70db00c618039e4860fe208c6be1dc3df0477e870ecfb",
+      "reasoning_budget": 256,
+      "requested_thinking": "budget-256",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 74,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 24713.471854498493,
+      "latency_p95_ms": 30538.32861280025,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T21:04:28.837681+00:00",
+      "current_run_ids": [
+        "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 12422.740104499098,
+          "run_id": "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 48.333333333333336,
+          "failure_count": 0,
+          "latency_p50_ms": 24742.60241650336,
+          "run_id": "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 93.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 18460.649333494075,
+          "run_id": "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 76.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 25992.881145502906,
+          "run_id": "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 53.333333333333336,
+          "failure_count": 0,
+          "latency_p50_ms": 29668.548103996727,
+          "run_id": "bf3661aa-90c4-4f2f-84c0-a62c793f3867"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:15c32f8c1e00507e0cc46e83715eeeb39d0cf2a20f4b1313f02370f886fc9d30",
+      "model_key": "qwen3.8-27b-ud-q4km-compare-on",
+      "family": "qwen3.8",
+      "quantization": "UD-Q4_K_M",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 27,
+      "artifact_size_bytes": 16464440224,
+      "configuration_id": "model-card-22b0b8a97812e006",
+      "source_model_signature": "sha256:model:495f134202b15ee8be642b0623e828596cd8bb30df38f2d237d6a5658398366c",
+      "reasoning_budget": 64,
+      "requested_thinking": "budget-64",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 72,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 11890.075145496667,
+      "latency_p95_ms": 17369.159632701303,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T00:54:26.029209+00:00",
+      "current_run_ids": [
+        "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 100,
+          "failure_count": 0,
+          "latency_p50_ms": 11323.59608299521,
+          "run_id": "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 20,
+          "failure_count": 0,
+          "latency_p50_ms": 10595.458437503112,
+          "run_id": "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 11530.839312497847,
+          "run_id": "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 76.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 14167.499354498432,
+          "run_id": "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 66.66666666666666,
+          "failure_count": 0,
+          "latency_p50_ms": 16317.638228998476,
+          "run_id": "c7ae0620-af1a-45e4-9e01-37e6ecad768f"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:54aac8f8056279bc016f6e12759ad1c7b5e92655271770298f1905d9045738ea",
+      "model_key": "qwen3.8-27b-ud-q4km-compare-on",
+      "family": "qwen3.8",
+      "quantization": "UD-Q4_K_M",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 27,
+      "artifact_size_bytes": 16464440224,
+      "configuration_id": "model-card-55259f8ac09915a3",
+      "source_model_signature": "sha256:model:495f134202b15ee8be642b0623e828596cd8bb30df38f2d237d6a5658398366c",
+      "reasoning_budget": 128,
+      "requested_thinking": "budget-128",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 68.66666666666666,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 18778.817499998695,
+      "latency_p95_ms": 27510.894466349055,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T02:33:29.460642+00:00",
+      "current_run_ids": [
+        "2c72b0e9-983a-4fce-84cc-847290c18036"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 98.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 16941.552499501995,
+          "run_id": "2c72b0e9-983a-4fce-84cc-847290c18036"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 11.666666666666666,
+          "failure_count": 0,
+          "latency_p50_ms": 17595.29552100139,
+          "run_id": "2c72b0e9-983a-4fce-84cc-847290c18036"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 93.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 18726.60281250137,
+          "run_id": "2c72b0e9-983a-4fce-84cc-847290c18036"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 71.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 20634.96445850251,
+          "run_id": "2c72b0e9-983a-4fce-84cc-847290c18036"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 68.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 26314.346500501415,
+          "run_id": "2c72b0e9-983a-4fce-84cc-847290c18036"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:32f006bd172407c7df6561f6b4f875bdfb60a8446a5e774b04407d040190f18d",
+      "model_key": "gemma-4-26b-a4b-qat-q4_0-thinking",
+      "family": "gemma4",
+      "quantization": "QAT-Q4_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 25.2,
+      "artifact_size_bytes": 14439363264,
+      "configuration_id": "model-card-83fba28f6f5a10af",
+      "source_model_signature": "sha256:model:6b46e8b536a218bf2922c2f6aca038aa02cc8fe693a0bb80c36b10a884b2ad90",
+      "reasoning_budget": 128,
+      "requested_thinking": "budget-128",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 68.33333333333333,
+      "observed_case_count": 300,
+      "failure_count": 36,
+      "latency_p50_ms": 3638.3767085062573,
+      "latency_p95_ms": 44017.498043732485,
+      "observed_quality_latency_pareto": true,
+      "latest_completed_at_utc": "2026-12-25T21:16:16.425415+00:00",
+      "current_run_ids": [
+        "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 91.66666666666666,
+          "failure_count": 1,
+          "latency_p50_ms": 3298.8672500068787,
+          "run_id": "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 26.666666666666668,
+          "failure_count": 27,
+          "latency_p50_ms": 3299.111375003122,
+          "run_id": "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 88.33333333333333,
+          "failure_count": 4,
+          "latency_p50_ms": 3587.482895483845,
+          "run_id": "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 71.66666666666667,
+          "failure_count": 2,
+          "latency_p50_ms": 3696.884520511958,
+          "run_id": "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 63.33333333333333,
+          "failure_count": 2,
+          "latency_p50_ms": 4217.113854494528,
+          "run_id": "57e08cfa-ef0c-4775-8d49-71377ac2b82d"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:2de86d5a2388f6f7a463f32fcd4da61b3be43b2f0c1ea4051f75ef33e98a9ead",
+      "model_key": "loyal-6gb-thinking",
+      "family": "loyal",
+      "quantization": "TQ1_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 26.9,
+      "artifact_size_bytes": 6163839520,
+      "configuration_id": "model-card-80d650b95c6a3a61",
+      "source_model_signature": "sha256:model:afab4bf9ac0c277eddb70db00c618039e4860fe208c6be1dc3df0477e870ecfb",
+      "reasoning_budget": 64,
+      "requested_thinking": "budget-64",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 65.66666666666666,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 9419.284104500548,
+      "latency_p95_ms": 13294.312997238012,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T17:56:05.039143+00:00",
+      "current_run_ids": [
+        "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 8602.003562999016,
+          "run_id": "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 8.333333333333332,
+          "failure_count": 0,
+          "latency_p50_ms": 7698.712792000151,
+          "run_id": "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 93.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 9413.927208501264,
+          "run_id": "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 81.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 11109.66012449353,
+          "run_id": "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 48.333333333333336,
+          "failure_count": 0,
+          "latency_p50_ms": 12812.871562498913,
+          "run_id": "3ba722f7-a10c-419d-b6cb-b437b306cbd8"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:316aafa66fd3d13fb205ea96cc150f2f4434104aebb20d981ccba5624adb4976",
+      "model_key": "loyal-6gb-thinking",
+      "family": "loyal",
+      "quantization": "TQ1_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 26.9,
+      "artifact_size_bytes": 6163839520,
+      "configuration_id": "model-card-d42d9842fb66d836",
+      "source_model_signature": "sha256:model:afab4bf9ac0c277eddb70db00c618039e4860fe208c6be1dc3df0477e870ecfb",
+      "reasoning_budget": 128,
+      "requested_thinking": "budget-128",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 64,
+      "observed_case_count": 300,
+      "failure_count": 0,
+      "latency_p50_ms": 14984.067166493332,
+      "latency_p95_ms": 19123.163958004443,
+      "observed_quality_latency_pareto": false,
+      "latest_completed_at_utc": "2026-12-24T19:11:57.310168+00:00",
+      "current_run_ids": [
+        "a4ae98d6-0618-422c-b037-8b080ac33da7"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 96.66666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 12480.061395493976,
+          "run_id": "a4ae98d6-0618-422c-b037-8b080ac33da7"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 6.666666666666667,
+          "failure_count": 0,
+          "latency_p50_ms": 13555.226000498806,
+          "run_id": "a4ae98d6-0618-422c-b037-8b080ac33da7"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 93.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 15023.122458493162,
+          "run_id": "a4ae98d6-0618-422c-b037-8b080ac33da7"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 73.33333333333333,
+          "failure_count": 0,
+          "latency_p50_ms": 16816.94420849817,
+          "run_id": "a4ae98d6-0618-422c-b037-8b080ac33da7"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 50,
+          "failure_count": 0,
+          "latency_p50_ms": 18472.493000001123,
+          "run_id": "a4ae98d6-0618-422c-b037-8b080ac33da7"
+        }
+      }
+    },
+    {
+      "model_signature": "sha256:configuration:dd2b452ffefa18e529916dc0b6cd939f667ce62964682de1a3dc95f144865728",
+      "model_key": "gemma-4-26b-a4b-qat-q4_0-thinking",
+      "family": "gemma4",
+      "quantization": "QAT-Q4_0",
+      "runtime_key": "korgis-local",
+      "deployment": "local",
+      "parameters_b": 25.2,
+      "artifact_size_bytes": 14439363264,
+      "configuration_id": "model-card-cc3d69a0966bcddb",
+      "source_model_signature": "sha256:model:6b46e8b536a218bf2922c2f6aca038aa02cc8fe693a0bb80c36b10a884b2ad90",
+      "reasoning_budget": 64,
+      "requested_thinking": "budget-64",
+      "sampling_policy": "model-card",
+      "overall_quality_score": 56,
+      "observed_case_count": 300,
+      "failure_count": 58,
+      "latency_p50_ms": 2515.9793744969647,
+      "latency_p95_ms": 44230.199397909746,
+      "observed_quality_latency_pareto": true,
+      "latest_completed_at_utc": "2026-12-25T20:38:29.723375+00:00",
+      "current_run_ids": [
+        "3469905e-327f-4f71-8e90-153d771ee902"
+      ],
+      "hardware": {
+        "cpu_model": "Apple M6",
+        "total_memory_bytes": 34359738368
+      },
+      "capabilities": {
+        "advanced-intent-classification": {
+          "primary_metric": "accuracy",
+          "normalized_quality_score": 83.33333333333334,
+          "failure_count": 7,
+          "latency_p50_ms": 1962.0787919993745,
+          "run_id": "3469905e-327f-4f71-8e90-153d771ee902"
+        },
+        "advanced-mathematical-reasoning": {
+          "primary_metric": "final_answer_accuracy",
+          "normalized_quality_score": 28.333333333333332,
+          "failure_count": 19,
+          "latency_p50_ms": 9342.210020506172,
+          "run_id": "3469905e-327f-4f71-8e90-153d771ee902"
+        },
+        "advanced-oos-calibration": {
+          "primary_metric": "oos_correct",
+          "normalized_quality_score": 51.66666666666667,
+          "failure_count": 24,
+          "latency_p50_ms": 2164.0362284961157,
+          "run_id": "3469905e-327f-4f71-8e90-153d771ee902"
+        },
+        "advanced-qa-abstention": {
+          "primary_metric": "grounded_correct",
+          "normalized_quality_score": 61.66666666666667,
+          "failure_count": 5,
+          "latency_p50_ms": 2498.9910625008633,
+          "run_id": "3469905e-327f-4f71-8e90-153d771ee902"
+        },
+        "advanced-structured-output": {
+          "primary_metric": "exact_match",
+          "normalized_quality_score": 55.00000000000001,
+          "failure_count": 3,
+          "latency_p50_ms": 2847.8345204785,
+          "run_id": "3469905e-327f-4f71-8e90-153d771ee902"
+        }
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "model_key": "loyal-6gb-thinking",
+      "reasoning_budget": null,
+      "issues": [
+        "[object Object]",
+        "[object Object]",
+        "[object Object]",
+        "[object Object]",
+        "[object Object]"
+      ]
+    }
+  ]
+}
