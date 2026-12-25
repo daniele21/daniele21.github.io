@@ -155,7 +155,7 @@ Bulk previews have `draft: true`, `demo: true` and `localPreview: true`. The sel
 | Updated date | Optional date property, YYYY-MM-DD, not earlier than Published date. Exported as `updatedAt` (`dateModified`, `article:modified_time`). Set it when you revise a public article. |
 | Tags | Multi-select (preferred) or legacy comma-separated text. Values are normalized (lowercase, spaces to hyphens) and must belong to the vocabulary `insightTags` in [the content model](../src/lib/insights-model.mjs): an unknown tag fails publication export and only warns in local preview. |
 | Summary / Featured | Optional short summary and checkbox. |
-| Cover path / Cover alt | Optional existing local path under /images/ or /evidence/; alt text required when a cover is set. |
+| Cover path / Cover alt | Optional existing local path under /images/ or /evidence/; alt text required when a cover is set. The Notion page cover is also read: a cover linking to this repository's public media (raw GitHub file or site URL) resolves to the same local path and must match Cover path when both are set; a cover uploaded to Notion is imported on publication under `/images/insights/<slug>/` (ignored in local preview). Ordinary articles show the cover under the byline; canonical research keeps its evidence figure as the opening and uses the cover only in archive cards. |
 | Social card path | Optional existing PNG under /images/ (recommended 1200×630). |
 | Related projects / Related research | Comma-separated IDs from [the content model](../src/lib/insights-model.mjs). Project/Research updates require at least one corresponding relation. |
 | Canonical research | Optional allowlisted canonical research ID; must match slug and Related research, with Content type Research update. |

@@ -15,6 +15,12 @@ const additionalTracks=[
  ['decision-benchmarks','data-jev-summary']
 ];
 const paths=[];
+// Published canonical research editions share slugs with the CI fixtures below: set them aside during the check, always restore.
+const setAside=new Map();
+for(const slug of ['inference-efficiency',...additionalTracks.map(([slug])=>slug)]){
+ const file='src/content/insights/'+slug+'.md';
+ try{setAside.set(file,await readFile(file));await rm(file)}catch(e){if(e.code!=='ENOENT')throw e}
+}
 try{
  for(const f of fixtures){
   const filename='src/content/insights/'+f.slug+'.md';
@@ -115,4 +121,4 @@ try{
   const sitemap=await readFile('dist/sitemap-0.xml','utf8').catch(()=> '');
   if(!base){assert.ok(sitemap.includes('/updates/ci-approved-article/'));assert.ok(!sitemap.includes('/updates-preview/'));assert.ok(!sitemap.includes('/insights/'));assert.ok(sitemap.includes('/research/inference-efficiency/'));assert.ok(!sitemap.includes('/updates/inference-efficiency/'))}else assert.ok(!sitemap.includes('/dev/'));
  }
-}finally{await Promise.all(paths.map(f=>rm(f,{force:true})))}
+}finally{await Promise.all(paths.map(f=>rm(f,{force:true})));for(const [file,buf] of setAside)await writeFile(file,buf)}

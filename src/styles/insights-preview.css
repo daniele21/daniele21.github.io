@@ -164,8 +164,8 @@
 /* One media slot for every Updates card: image, evidence graphic or video poster. */
 .preview-entry-media{position:relative;min-width:0;width:100%;aspect-ratio:16/9;align-self:start;overflow:hidden;border-radius:var(--radius-sm);background:var(--surface-muted)}
 .preview-entry-media .editorial-real-cover{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0}
-.preview-video-duration{position:absolute;right:6px;bottom:6px;padding:3px 6px;border-radius:4px;background:#131619;color:#fff;font-size:.75rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
-@media(max-width:359px){.preview-entry-link,.preview-list-compact .preview-entry-link{grid-template-columns:minmax(0,1fr) minmax(0,88px);gap:10px}.preview-video-duration{right:4px;bottom:4px;font-size:.65rem;padding:2px 4px}}
+.preview-video-duration{position:absolute;right:6px;bottom:6px;padding:3px 6px;border-radius:4px;background:#131619;color:#fff;font-size:.875rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
+@media(max-width:359px){.preview-entry-link,.preview-list-compact .preview-entry-link{grid-template-columns:minmax(0,1fr) minmax(0,88px);gap:10px}.preview-video-duration{right:4px;bottom:4px;font-size:.875rem;padding:1px 4px}}
 /* Shared editorial evidence: the visual is the object, not a second card around it. */
 .editorial-evidence{margin:clamp(20px,4vw,36px) 0 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink-display);min-width:0}
 .editorial-evidence h2,.editorial-evidence h3{color:var(--ink-display);font:var(--weight-heading) 1.1rem/1.35 var(--font-display);margin:0 0 5px}
@@ -185,6 +185,9 @@ h2:hover>.preview-anchor,h3:hover>.preview-anchor,.preview-anchor:focus-visible{
 .preview-article-header .preview-deck{color:var(--ink)}
 .preview-article-header .preview-byline{margin:28px 0 0}
 .preview-article-header .preview-byline .preview-meta{color:var(--ink-subtle)}
+/* Article cover: the Notion cover of an ordinary article, full header width, natural aspect ratio. */
+.preview-article-cover{margin:28px 0 0}
+.preview-article-cover img{display:block;width:100%;height:auto;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--surface-muted)}
 .preview-summary{margin:24px 0 0;padding:16px 20px;border:0;border-left:3px solid var(--accent-blue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--surface-blue-subtle);font-size:var(--text-body-sm);line-height:1.6;color:var(--ink)}
 .preview-summary .preview-meta{color:var(--accent-blue-dark);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 .preview-summary p:last-child{margin:6px 0 0}
@@ -193,7 +196,7 @@ h2:hover>.preview-anchor,h3:hover>.preview-anchor,.preview-anchor:focus-visible{
 .preview-toc-desktop a{padding:7px 0 7px 14px;line-height:1.45}
 /* Wide screens: give the table of contents real distance from the text column. */
 @media(min-width:1181px){.preview-article .preview-reading-grid:not(.preview-reading-grid--wide-evidence){--grid-width:min(calc(100vw - 48px),1240px);width:var(--grid-width);margin-inline:calc((100% - var(--grid-width))/2);column-gap:clamp(48px,4.5vw,64px)}}
-@media(max-width:640px){.preview-article-header .preview-byline{margin-top:20px}.preview-summary{margin-top:20px;padding:14px 16px}.preview-article .preview-reading-grid{margin-top:28px}}
+@media(max-width:640px){.preview-article-header .preview-byline{margin-top:20px}.preview-article-cover{margin-top:20px}.preview-summary{margin-top:20px;padding:14px 16px}.preview-article .preview-reading-grid{margin-top:28px}}
 
 /* After the article: small labels mark the apparatus, so it never reads as another chapter. */
 .preview-prose .preview-related h2{font:var(--weight-label) .75rem/1.4 var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-subtle);margin:0 0 14px}

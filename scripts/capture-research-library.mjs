@@ -134,7 +134,7 @@ try{
     await verifyImageComparison(page);
    }else if(slug==='privacy-anonymization'){
     assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.open),false);
-    assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
+    assert.match(await page.locator('[data-privacy-leakage]').innerText(),/^32[.,]9%$/);
     await page.locator('#full-benchmark > summary').click();
     await page.locator('[data-rg-dataset="ambiguous"][aria-pressed="true"]').waitFor({state:'visible'});
     assert.equal(await page.locator('[data-rg-dataset-name]').innerText(),'Ambiguous PII');

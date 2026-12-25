@@ -35,15 +35,16 @@ try{
      const toc=page.locator('.preview-toc-mobile');
      await toc.locator('summary').click();
      assert.equal(await toc.getAttribute('open'),'');
-     await toc.getByRole('link',{name:/narrower observed speed range/i}).click();
+     // Second section (performance comparison); its heading text comes from the editorial edition and its language.
+     await toc.locator('a').nth(1).click();
      assert.equal(await toc.getAttribute('open'),null);
      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
      const titleTop=await page.locator('h1').evaluate(el=>el.getBoundingClientRect().top);
      assert.ok(titleTop<=260,'Article content must start in first third of phone viewport');
     }
     // Lead metric is the median paired decode gain (86b8e9a); the 20.09 tok/s mean stays in the comparison bars.
-    assert.match(await page.locator('.proof-value').innerText(),/\+2\.32%/);
-    assert.match(await page.locator('.proof-bar').last().innerText(),/20\.09 tok\/s/);
+    assert.match(await page.locator('.proof-value').innerText(),/\+2[.,]32\s?%/);
+    assert.match(await page.locator('.proof-bar').last().innerText(),/20[.,]09 tok\/s/);
     assert.equal(await page.locator('.point').count(),12);
     await page.locator('[data-cache-button="4"]').click();
     assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');

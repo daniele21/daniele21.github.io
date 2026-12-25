@@ -362,3 +362,37 @@ test('rendered caption is consumed once and returned as escaped-renderable text,
  assert.throws(()=>splitArticleHtml(marker+'<p>Other paragraph</p>'+note),/Malformed/);
  assert.equal(stripEvidenceMarkers('Evidence block: model-capability\n\nEvidence caption: Limit.' ).trim(),'Limit.');
 });
+
+import {notionCover} from '../scripts/sync-insight.mjs';
+test('Notion page cover maps to repository media, agrees with Cover path and fails closed',()=>{
+ const raw=path=>({type:'external',external:{url:'https://raw.githubusercontent.com/daniele21/daniele21.github.io/ef4ed8b2c7edc764a79d2532aabd4ffebca2e23c/public'+path}});
+ assert.deepEqual(notionCover(raw('/images/updates/model-capability.png')),{path:'/images/updates/model-capability.png'});
+ assert.deepEqual(notionCover({type:'external',external:{url:'https://daniele21.github.io/evidence/image-generation/v1/video-cover.webp'}}),{path:'/evidence/image-generation/v1/video-cover.webp'});
+ assert.deepEqual(notionCover({type:'file',file:{url:'https://prod-files-secure.s3.us-west-2.amazonaws.com/x.png'}}),{upload:'https://prod-files-secure.s3.us-west-2.amazonaws.com/x.png'});
+ assert.equal(notionCover(null),undefined);
+ assert.throws(()=>notionCover({type:'external',external:{url:'https://images.unsplash.com/photo.jpg'}}));
+ assert.throws(()=>notionCover({type:'external',external:{url:'https://raw.githubusercontent.com/someone/else/main/public/images/a.png'}}));
+ assert.throws(()=>notionCover(raw('/scripts/a.png')));
+ const withCover=(cover,props={})=>({...p,cover,properties:{...p.properties,...props}});
+ const m=metadata(withCover(raw('/images/updates/model-capability.png'),{'Cover alt':prop('Grafico')}),'abc');
+ assert.equal(m.cover,'/images/updates/model-capability.png');assert.equal(m.coverAlt,'Grafico');
+ assert.equal(metadata(withCover(raw('/images/a.png'),{'Cover path':prop('/images/a.png'),'Cover alt':prop('A')}),'abc').cover,'/images/a.png');
+ assert.throws(()=>metadata(withCover(raw('/images/a.png'),{'Cover path':prop('/images/b.png'),'Cover alt':prop('A')}),'abc'),/different images/);
+ assert.throws(()=>metadata(withCover(raw('/images/a.png')),'abc'),/alt text/);
+ assert.throws(()=>metadata(withCover({type:'file',file:{url:'https://s3.amazonaws.com/x.png'}}),'abc'),/Cover alt/);
+ assert.equal(metadata(withCover({type:'file',file:{url:'https://s3.amazonaws.com/x.png'}},{'Cover alt':prop('A')}),'abc').cover,undefined);
+});
+test('uploaded Notion page cover is imported on publication and ignored in local preview',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'cover-'));const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(32,1)]);
+ const page={...p,id:'00000000-0000-0000-0000-000000000001',object:'page',cover:{type:'file',file:{url:'https://prod-files-secure.s3.us-west-2.amazonaws.com/cover.png'}},properties:{...p.properties,'Cover alt':prop('Copertina')}};
+ const api=async()=>({results:[{type:'paragraph',paragraph:{rich_text:rt('Corpo')}}],has_more:false});
+ const real=globalThis.fetch;globalThis.fetch=async()=>new Response(png,{status:200});
+ try{
+  const out=await syncPage({page,api,source:'abc',root});
+  assert.match(out.output,/cover: "\/images\/insights\/example\/[a-f0-9]{24}\.png"\ncoverAlt: "Copertina"\nrelatedProjects/);
+  assert.equal(out.assets.length,1);assert.ok((await readFile(join(root,out.assets[0]))).equals(png));
+  const draft={...page,properties:{...page.properties,'Published date':{date:null},Status:sel('Draft')}};
+  const prev=await syncPage({page:draft,api,source:'abc',root,preview:true,dryRun:true});
+  assert.doesNotMatch(prev.output,/cover:/);assert.equal(prev.assets.length,0);
+ }finally{globalThis.fetch=real;await rm(root,{recursive:true,force:true})}
+});

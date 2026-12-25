@@ -55,8 +55,10 @@ try {
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Reader must not overflow');
-      assert.equal(await page.locator('.preview-article-header img').count(),0,'No decorative cover above prose');
-      assert.ok(await page.locator('.editorial-markdown > p').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Prose must start in first viewport');
+      // The article cover sits under the byline; the summary (or the prose, without a summary) still starts in the first viewport.
+      assert.equal(await page.locator('.preview-article-cover img').count(),1,'Article shows its cover');
+      assert.ok(await page.locator('.preview-article-cover img').evaluate(img=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().right<=innerWidth),'Cover loads and fits the viewport');
+      assert.ok(await page.locator('.preview-summary, .editorial-markdown > p').first().evaluate(el=>el.getBoundingClientRect().top<innerHeight),'Summary or prose must start in first viewport');
       const related=page.getByRole('region',{name:'Continue reading'});
       const relatedCard=related.locator('[data-preview-entry]');
       assert.equal(await relatedCard.count(),1,'Related articles use the shared article card');
@@ -162,7 +164,7 @@ try {
           if(slug==='image-generation'){assert.equal(await page.locator('#full-benchmark[data-evidence-interactive=results]').count(),1);assert.equal(await page.locator('#full-benchmark').evaluate(el=>el.tagName),'SECTION');}
           else assert.equal(await page.locator('#full-benchmark').getAttribute('open'),null,'Technical workbench is initially collapsed');
           assert.equal(await page.locator('.preview-summary').count(),0,'No duplicate summary');
-          if(slug==='privacy-anonymization')assert.equal(await page.locator('[data-privacy-leakage]').innerText(),'32.9%');
+          if(slug==='privacy-anonymization')assert.match(await page.locator('[data-privacy-leakage]').innerText(),/^32[.,]9%$/,'Locale-formatted leakage rate (Italian edition uses a decimal comma)');
           if(slug==='image-generation'){
             const video=proof.locator('video[data-ig-inline-video]');
             assert.equal(await page.locator('video[data-ig-inline-video]').count(),1);
