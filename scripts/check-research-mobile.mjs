@@ -2,8 +2,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { execFileSync } from 'node:child_process';
-const nativeVideo = JSON.parse(execFileSync('ffprobe', ['-v','error','-select_streams','v:0','-show_entries','stream=width,height,codec_name','-of','json',path.resolve('public/evidence/image-generation/v1/video.mp4')], {encoding:'utf8'})).streams[0];
+import { readFileSync } from 'node:fs';
+// Native video size from the MP4 track header (tkhd: width and height as 16.16 fixed point in its last 8 bytes),
+// read in Node so CI needs no ffmpeg install. The visual track is the one with a non-zero size.
+function mp4VideoSize(file){
+  const buf=readFileSync(file);
+  for(let at=buf.indexOf('tkhd');at!==-1;at=buf.indexOf('tkhd',at+4)){
+    const end=at-4+buf.readUInt32BE(at-4);
+    const width=buf.readUInt32BE(end-8)/65536,height=buf.readUInt32BE(end-4)/65536;
+    if(width>0&&height>0)return {width,height};
+  }
+}
+const nativeVideo = mp4VideoSize(path.resolve('public/evidence/image-generation/v1/video.mp4'));
 assert.ok(nativeVideo?.width > 0 && nativeVideo?.height > 0, 'Published video must have valid native dimensions');
 
 const base = process.env.VISUAL_REVIEW_BASE_URL || 'http://127.0.0.1:4321';

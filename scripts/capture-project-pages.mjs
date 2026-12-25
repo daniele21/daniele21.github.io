@@ -26,13 +26,17 @@ const routeSections = {
   closedroom: product, 'aura-finance': product, 'redact-guard': product, 'redact-guard-android': product,
   'korgis/native': ['architecture','runtime','evidence','status'],
 };
-const viewports = [
+const allViewports = [
   { name: 'desktop-1440', width: 1440, height: 1100 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
   { name: 'mobile-320', width: 320, height: 700 },
   { name: 'mobile-430-dark', width: 430, height: 932, theme: 'dark' },
 ];
+// VISUAL_VIEWPORTS (comma-separated names) runs a subset, so CI can split the viewports across parallel jobs.
+const onlyViewports = process.env.VISUAL_VIEWPORTS?.split(',').map((name) => name.trim()).filter(Boolean);
+const viewports = onlyViewports ? allViewports.filter((viewport) => onlyViewports.includes(viewport.name)) : allViewports;
+if (onlyViewports && viewports.length !== onlyViewports.length) throw new Error('Unknown VISUAL_VIEWPORTS entry: ' + onlyViewports.join(','));
 
 const warmRenderedPage = async (page) => {
   const metrics = await page.evaluate(() => ({

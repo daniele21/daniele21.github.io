@@ -63,10 +63,14 @@ jobs:
             run: node scripts/capture-insights-preview.mjs && node scripts/check-insights-production.mjs
           - suite: home
             run: node scripts/capture-home.mjs && node scripts/check-mobile-home-v2.mjs && node scripts/capture-connect-card.mjs
-          - suite: research
-            run: node scripts/check-research-mobile.mjs && node scripts/capture-inference-research.mjs && node scripts/capture-research-library.mjs
-          - suite: projects
-            run: node scripts/capture-project-pages.mjs
+          - suite: research-media
+            run: node scripts/check-research-mobile.mjs && node scripts/capture-inference-research.mjs
+          - suite: research-library
+            run: node scripts/capture-research-library.mjs
+          - suite: projects-wide
+            run: VISUAL_VIEWPORTS=desktop-1440,tablet-768 node scripts/capture-project-pages.mjs
+          - suite: projects-phone
+            run: VISUAL_VIEWPORTS=mobile-390,mobile-320,mobile-430-dark node scripts/capture-project-pages.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,10 +96,7 @@ jobs:
           python3 -m http.server 4321 --directory dist > /tmp/http.log 2>&1 &
           for attempt in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4321/ > /dev/null && exit 0; sleep 1; done
           cat /tmp/http.log; exit 1
-      # The research suite plays the published H.264 MP4: it needs Google Chrome (preinstalled on the runner) and ffprobe.
-      - name: Research media tools
-        if: matrix.suite == 'research'
-        run: command -v ffprobe > /dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      # research-media plays the published H.264 MP4, which needs Google Chrome (preinstalled on the runner).
       - name: Run ${{ matrix.suite }} checks
         env:
           RESEARCH_BROWSER_CHANNEL: chrome
