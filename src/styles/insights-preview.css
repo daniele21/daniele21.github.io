@@ -164,8 +164,8 @@
 /* One media slot for every Updates card: image, evidence graphic or video poster. */
 .preview-entry-media{position:relative;min-width:0;width:100%;aspect-ratio:16/9;align-self:start;overflow:hidden;border-radius:var(--radius-sm);background:var(--surface-muted)}
 .preview-entry-media .editorial-real-cover{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0}
-.preview-video-duration{position:absolute;right:6px;bottom:6px;padding:3px 6px;border-radius:4px;background:#131619;color:#fff;font-size:.75rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
-@media(max-width:359px){.preview-entry-link,.preview-list-compact .preview-entry-link{grid-template-columns:minmax(0,1fr) minmax(0,88px);gap:10px}.preview-video-duration{right:4px;bottom:4px;font-size:.65rem;padding:2px 4px}}
+.preview-video-duration{position:absolute;right:6px;bottom:6px;padding:3px 6px;border-radius:4px;background:#131619;color:#fff;font-size:.875rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
+@media(max-width:359px){.preview-entry-link,.preview-list-compact .preview-entry-link{grid-template-columns:minmax(0,1fr) minmax(0,88px);gap:10px}.preview-video-duration{right:4px;bottom:4px;font-size:.875rem;padding:1px 4px}}
 /* Shared editorial evidence: the visual is the object, not a second card around it. */
 .editorial-evidence{margin:clamp(20px,4vw,36px) 0 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink-display);min-width:0}
 .editorial-evidence h2,.editorial-evidence h3{color:var(--ink-display);font:var(--weight-heading) 1.1rem/1.35 var(--font-display);margin:0 0 5px}
