@@ -62,7 +62,7 @@ jobs:
           - suite: updates
             run: node scripts/capture-insights-preview.mjs && node scripts/check-insights-production.mjs
           - suite: home
-            run: node scripts/capture-home.mjs && node scripts/check-mobile-home-v2.mjs && node scripts/capture-connect-card.mjs
+            run: node scripts/check-home.mjs && node scripts/capture-connect-card.mjs
           - suite: research-media
             run: node scripts/check-research-mobile.mjs && node scripts/capture-inference-research.mjs
           - suite: research-library

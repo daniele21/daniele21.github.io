@@ -1,0 +1,61 @@
+---
+/** Local AI First ≠ Local AI Only: one-line statement on desktop, deliberate two-line contrast on phone. */
+import { homepage } from '../../content';
+import { entries, articleHref } from '../../lib/insights';
+const p = homepage.perspective;
+const article = (await entries()).find((e) => e.data.slug === p.readMore.slug);
+const readMoreHref = article ? articleHref(article) : undefined;
+---
+<section class="hp-sec hp-band" id="prospettiva" aria-labelledby="hp-persp-title">
+  <div class="hp-d hp-shell">
+    <header class="hp-manifesto">
+      <span class="hp-eyebrow">{p.eyebrow}</span>
+      <h2 class="hp-statement" id="hp-persp-title">
+        <span class="s-a">{p.statementFirst}</span> <span class="hp-neq" role="img" aria-label={p.neqLabel}>≠</span> <span class="s-b">{p.statementOnly}</span>
+      </h2>
+    </header>
+    <div class="hp-persp">
+      <div>
+        <p class="hp-persp-q">{p.question} <b>{p.questionStrong}</b></p>
+        <p class="hp-persp-p"><b>{p.principleLabel}</b> {p.principle}</p>
+        <p class="hp-pull">{p.pull}</p>
+        {readMoreHref && <a class="hp-persp-link" href={readMoreHref}>{p.readMore.label} <span aria-hidden="true">→</span></a>}
+      </div>
+      <div class="hp-modes">
+        {p.modes.map((mode) => (
+          <div class="hp-mode">
+            <h3>{mode.name}</h3>
+            <div>
+              <p class="hp-gain"><b>{p.gainLabel}</b> {mode.gain}</p>
+              <p class="hp-cost"><b>{p.costLabel}</b> {mode.cost}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="hp-m hp-pad">
+    <span class="hp-eyebrow">{p.eyebrow}</span>
+    <h2 class="hp-m-statement">
+      <span>{p.statementFirst}</span>
+      <span><span class="hp-neq" role="img" aria-label={p.neqLabel}>≠</span> {p.statementOnly}</span>
+    </h2>
+    <p class="hp-intro">{p.shortQuestion} <b>{p.questionStrong}</b></p>
+    <p class="hp-intro" style="margin-top:10px">{p.shortPrinciple}</p>
+    <div class="hp-seg" role="tablist" aria-label={p.tablistLabel} data-hp-seg>
+      {p.modes.map((mode, i) => (
+        <button type="button" role="tab" id={`hp-tab-${mode.id}`} aria-controls={`hp-panel-${mode.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{mode.name}</button>
+      ))}
+    </div>
+    <div class="hp-seg-panel">
+      {p.modes.map((mode, i) => (
+        <div role="tabpanel" id={`hp-panel-${mode.id}`} aria-labelledby={`hp-tab-${mode.id}`} hidden={i !== 0}>
+          <p class="hp-gain"><b>{p.gainLabel}</b> {'shortGain' in mode ? mode.shortGain : mode.gain}</p>
+          <p class="hp-cost"><b>{p.costLabel}</b> {'shortCost' in mode ? mode.shortCost : mode.cost}</p>
+        </div>
+      ))}
+    </div>
+    <p class="hp-m-pull">{p.pull}</p>
+  </div>
+</section>

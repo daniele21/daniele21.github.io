@@ -38,7 +38,7 @@ function getHref(href: string) {
       </span>
     </a>
 
-    <nav class="site-nav" id="site-navigation" aria-label="Primary navigation" data-navigation>
+    <nav class="site-nav" id="site-navigation" aria-label="Navigazione principale" data-navigation>
       {navigation.map((item) => (
         <a href={getHref(item.href)} class="nav-link">
           {item.icon && (
@@ -52,16 +52,22 @@ function getHref(href: string) {
     </nav>
 
     <div class="header-actions">
-      <a
-        class="header-cta-btn primary-button"
-        href={socialLinks.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Connect on LinkedIn"
-      >
-        <span>Connect</span>
-        <span aria-hidden="true">↗</span>
-      </a>
+      {hdr.cta ? (
+        <a class="header-cta-btn primary-button" href={getHref(hdr.cta.href)} aria-label={hdr.cta.ariaLabel}>
+          <span>{hdr.cta.label}</span>
+        </a>
+      ) : (
+        <a
+          class="header-cta-btn primary-button"
+          href={socialLinks.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Connect on LinkedIn"
+        >
+          <span>Connect</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
 
       <button class="theme-toggle" type="button" aria-label={hdr.themeToggleAriaLabel} data-theme-toggle>
         <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -329,11 +335,11 @@ function getHref(href: string) {
   }
 
   /*
-   * At and below 1450px, move the full navigation into the accessible menu.
-   * Breakpoints decide presentation only: constrained grid tracks and text
-   * overflow protection prevent collisions at every intermediate width/zoom.
+   * Below 960px (the homepage phone breakpoint), move the navigation into the
+   * accessible menu. Five short Italian labels fit inline above that width;
+   * constrained grid tracks and text overflow protection prevent collisions.
    */
-  @media (max-width: 1450px) {
+  @media (max-width: 959px) {
     .header-inner {
       grid-template-columns: minmax(0, 1fr) max-content;
     }

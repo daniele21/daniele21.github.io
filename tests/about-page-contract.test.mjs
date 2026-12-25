@@ -26,7 +26,10 @@ test('About tells a coherent story with a single hero and a full evidence-to-pro
 test('About represents CV claims accurately, without misleading awards or job titles', () => {
   assert.match(content, /Principal Data Scientist & AI Strategy Lead/);
   assert.match(content, /6/);
-  assert.match(content, /70%/);
+  assert.match(content, /80\+/);
+  // Personal brand: no employer names or internal employer metrics on public pages.
+  assert.doesNotMatch(content, /Sky Italia/);
+  assert.doesNotMatch(content, /70%/);
   assert.match(content, /150\+/);
   assert.match(content, /ML projects reviewed/);
   assert.match(content, /80 articles/);

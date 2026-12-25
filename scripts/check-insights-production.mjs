@@ -78,7 +78,10 @@ try{
    if(f.type==='Short note'){assert.ok(!html.includes('class="preview-toc"'));assert.ok(!html.includes(' min read'));assert.ok(!html.includes('id="continue-reading-heading"'))}
   }
   const home=await readFile('dist/index.html','utf8');const project=await readFile('dist/harnex/index.html','utf8');const research=await readFile('dist/research/model-capability/index.html','utf8');const rss=await readFile('dist/rss.xml','utf8');
-  for(const html of [home,project,research,rss])assert.ok(html.includes(fixtures[0].title),'Published article linked');
+  for(const html of [project,research,rss])assert.ok(html.includes(fixtures[0].title),'Published article linked');
+  // Homepage v6 features only the most recent update (the first RSS item), not every published one.
+  const latest=rss.match(/<item>\s*<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/)?.[1];
+  assert.ok(latest&&home.includes(latest),'Homepage links the latest update: '+latest);
   assert.ok(project.includes(fixtures[2].title));assert.ok(research.includes(fixtures[1].title));
   for(const f of fixtures){assert.ok(rss.includes(f.title));assert.ok(rss.includes('<category>'+f.type+'</category>'))}
   for(const html of [home,archive,rss])assert.ok(!html.includes('CI demo must never leak'));

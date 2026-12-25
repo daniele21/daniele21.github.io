@@ -1,1 +1,1 @@
-export * from './locales/en/site';
+export * from './locales/it/site';

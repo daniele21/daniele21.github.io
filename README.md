@@ -68,7 +68,7 @@ Once the dev server is running, rerun just `npm run updates:sync-all` after maki
 - `src/styles/tokens.css` -canonical design tokens;
 - `design/` -UX, brand and visual-review contracts;
 - `scripts/capture-project-pages.mjs` -rendered project-page diagnostics;
-- `scripts/capture-home.mjs` -rendered homepage diagnostics;
+- `scripts/check-home.mjs` - homepage v6 browser check (desktop and phone layouts);
 - `tests/` -source-level contract and static-output checks.
 
 ## Experience validation

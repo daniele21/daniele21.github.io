@@ -12,7 +12,7 @@ export const aboutData: AboutContent = {
   profile: {
     name: 'Daniele Moltisanti',
     headline: 'AI builder & strategist',
-    affiliation: 'Experience at Sky Italia',
+    affiliation: 'Enterprise AI strategy & engineering',
     location: 'Milan, Italy',
     portraitPath: 'images/profile-photo.jpg',
     portraitAlt: 'Portrait of Daniele Moltisanti',
@@ -34,7 +34,7 @@ export const aboutData: AboutContent = {
     title: 'Why I keep building',
     paragraphs: [
       'My background is in computer engineering at Politecnico di Milano. I started by working on machine learning, natural language processing and computer vision. Over time, the interesting question became less about what a model can do in isolation and more about what it takes to make AI useful in the real world.',
-      'As Principal Data Scientist & AI Strategy Lead at Sky Italia, I led cross-functional data science teams and AI initiatives across the journey from experimentation to deployment. That experience taught me to balance technical quality with business outcomes, governance, cost and adoption.',
+      'In enterprise roles, up to Principal Data Scientist & AI Strategy Lead, I led cross-functional data science teams and AI initiatives across the journey from experimentation to deployment. That experience taught me to balance technical quality with business outcomes, governance, cost and adoption.',
       'Outside my enterprise work, I build local AI systems and applications myself. It is how I test assumptions, discover engineering constraints and stay close to the product experience, rather than treating architecture as a purely theoretical exercise.',
     ],
     emphasis:
@@ -49,12 +49,12 @@ export const aboutData: AboutContent = {
       {
         value: '6',
         label: 'AI projects advanced',
-        context: 'From PoC experimentation toward MVP, production and adoption at Sky Italia.',
+        context: 'From PoC experimentation toward MVP, production and adoption, in enterprise settings.',
       },
       {
-        value: '70%',
-        label: 'Processing-time reduction',
-        context: 'Reported for an NLP / GenAI operational use case.',
+        value: '80+',
+        label: 'Articles published',
+        context: 'Explaining AI concepts and engineering trade-offs on stAI tuned and partner channels.',
       },
       {
         value: '150+',
