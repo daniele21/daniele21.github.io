@@ -34,6 +34,19 @@ function rich(xs){return (xs||[]).map(x=>{
  else{if(x.annotations?.bold)v='**'+v+'**';if(x.annotations?.italic)v='*'+v+'*';if(x.annotations?.strikethrough)v='~~'+v+'~~'}
  const href=siteHref(x.href||x.text?.link?.url);if(href){if(!safeHref(href))throw Error('Unsafe or unsupported link');v='['+v+']('+href+')'}return v;
  }).join('')}
+const repoMedia=/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/;
+// Notion page cover: {path} for this site's public media (raw GitHub file of this repository or a site URL),
+// {upload} for a file hosted by Notion. Anything else fails closed.
+export function notionCover(c){
+ if(!c)return undefined;
+ if(c.type==='file')return {upload:c.file?.url||''};
+ if(c.type!=='external')throw Error('Unsupported Notion page cover type: '+c.type);
+ let u;try{u=new URL(c.external?.url||'')}catch{throw Error('Invalid Notion page cover URL')}
+ const raw=u.hostname==='raw.githubusercontent.com'&&u.pathname.match(/^\/daniele21\/daniele21\.github\.io\/[A-Za-z0-9._-]+\/public(\/.+)$/);
+ const path=raw?raw[1]:u.origin===siteOrigin?u.pathname:undefined;
+ if(u.protocol!=='https:'||!path||!repoMedia.test(path)||path.includes('..'))throw Error('Notion page cover must be uploaded to Notion or point to this site\u2019s /images or /evidence media');
+ return {path};
+}
 // `revision`: re-export of an article that is already public (Status Published) over its existing tracked file.
 export function metadata(page,source,{preview=false,releaseDate,revision=false}={}){
  if(page.archived||page.in_trash||page.parent?.type!=='data_source_id'||id(page.parent.data_source_id)!==id(source))throw Error('Page is outside Website Articles or archived');
@@ -58,8 +71,13 @@ export function metadata(page,source,{preview=false,releaseDate,revision=false}=
  if(!hasRequiredRelations({contentType,relatedProjects,relatedResearch}))throw Error('Project/research updates require their corresponding related entity');
  const canonicalResearch=get('Canonical research').trim();
  if(canonicalResearch&&(!Object.hasOwn(researchEditorialTargets,canonicalResearch)||slug!==canonicalResearch||contentType!=='Research update'||!relatedResearch.includes(canonicalResearch)))throw Error('Invalid canonical research target');
- const cover=get('Cover path').trim(),coverAlt=apostrophes(normalizeEditorialText(get('Cover alt')).trim());
- if(cover&&(!/^\/(images|evidence)\/[a-zA-Z0-9._/-]+$/.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
+ // Cover: the "Cover path" property, or the Notion page cover when it points to this site's own public media.
+ // An uploaded Notion page cover is imported by syncPage (publication only). Both sources must agree when both are set.
+ const pageCover=notionCover(page.cover),coverPath=get('Cover path').trim();
+ if(coverPath&&pageCover?.path&&pageCover.path!==coverPath)throw Error('Notion page cover and Cover path point to different images');
+ const cover=coverPath||pageCover?.path||'',coverAlt=apostrophes(normalizeEditorialText(get('Cover alt')).trim());
+ if(cover&&(!repoMedia.test(cover)||cover.includes('..')||!coverAlt))throw Error('Cover must be a local media path with alt text');
+ if(!cover&&pageCover?.upload!==undefined&&!coverAlt)throw Error('A Notion page cover requires Cover alt');
  const socialImage=get('Social card path').trim();if(socialImage&&(!/^\/images\/[a-zA-Z0-9._/-]+\.png$/.test(socialImage)||socialImage.includes('..')))throw Error('Social card path must be a local PNG');
  return {title,slug,description,category,contentType,language,publishedAt,...(updatedAt?{updatedAt}:{}),...(socialImage?{socialImage}:{}),draft:preview,demo:preview,...(preview?{localPreview:true}:{}),...(canonicalResearch?{canonicalResearch}:{}),featured:p.Featured?.checkbox===true,tags,summary:apostrophes(normalizeEditorialText(get('Summary')).trim())||undefined,...(cover?{cover,coverAlt}:{}),relatedProjects,relatedResearch};
 }
@@ -143,7 +161,7 @@ export async function listWebsitePages(api,source){
 }
 export async function syncPage({page,api,source,preview=false,releaseDate,replace=false,dryRun=false,root=process.cwd()}){
  const revision=!preview&&replace&&page.properties?.Status?.select?.name==='Published';
- const meta=metadata(page,source,{preview,releaseDate,revision});
+ let meta=metadata(page,source,{preview,releaseDate,revision});
  if(revision){try{await stat(resolve(root,'src/content/insights/'+meta.slug+'.md'))}catch{throw Error('A Published page can only be re-exported over its existing tracked article; set Approved for website for a first export')}}
  for(const path of [meta.cover,meta.socialImage].filter(Boolean)){
   const info=await stat(resolve(root,'public'+path));if(!info.isFile())throw Error('Missing local media: '+path);
@@ -166,6 +184,12 @@ export async function syncPage({page,api,source,preview=false,releaseDate,replac
   else if(/^GIF8[79]a$/.test(sig.toString('ascii',0,6)))ext='gif';
   else throw Error('Unsupported image type (PNG/JPEG/WebP/GIF only)');
   const hash=createHash('sha256').update(buf).digest('hex').slice(0,24),path='/images/insights/'+meta.slug+'/'+hash+'.'+ext;assets.set('public'+path,buf);return path;
+ }
+ // Uploaded Notion page cover without a Cover path: import it like a body image (publication only).
+ const upload=meta.cover?undefined:notionCover(page.cover)?.upload;
+ if(upload!==undefined){
+  if(preview)console.warn('Warning: '+meta.slug+': uploaded Notion page cover is not used in local preview');
+  else{const coverAlt=apostrophes(normalizeEditorialText(text(page.properties?.['Cover alt']?.rich_text)).trim()),{relatedProjects,relatedResearch,...head}=meta;meta={...head,cover:await media({type:'file',file:{url:upload}}),coverAlt,relatedProjects,relatedResearch}}
  }
  const blocks=await children(page.id);
  let body;if(meta.canonicalResearch){meta.researchSections=parseResearchBlocks(blocks,meta.canonicalResearch);body=''}else body=await blocksToMarkdown(blocks,{children,media});
