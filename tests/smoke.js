@@ -4,7 +4,7 @@
  * 1. Static dist output exists for all registered routes
  * 2. Internal link integrity (zero 404s)
  * 3. Asset file existence
- * 4. Scroll-linked method path contract and reduced-motion fallback
+ * 4. Homepage composition, internal links and anchors
  * 5. Landmark validity (single <main id="main">, no duplicate main landmarks)
  * 6. Heading hierarchy (single <h1> per page)
  */
@@ -69,253 +69,53 @@ for (const route of expectedRoutes) {
 
   const h1Matches = html.match(/<h1\b/gi) || [];
   // Homepage contains two mutually exclusive responsive experiences. Browser QA checks exactly one visible H1.
-  const expectedH1 = route === 'index.html' && html.includes('data-phone-home') && html.includes('data-desktop-home') ? 2 : 1;
+  // Homepage ships dedicated desktop and phone layouts; CSS shows exactly one H1. Browser QA checks visibility.
+  const expectedH1 = route === 'index.html' && html.includes('class="hp-d') && html.includes('class="hp-m') ? 2 : 1;
   if (h1Matches.length !== expectedH1) {
     console.error(`❌ Page ${route} has ${h1Matches.length} <h1> tags (expected ${expectedH1}).`);
     errors++;
   }
 }
 
-console.log('\n🔍 3. Verifying landing plane composition...');
+console.log('\n🔍 3. Verifying homepage v6 composition...');
 const landingHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
-const methodStageCount = (landingHtml.match(/class="[^"]*\bmethod-stage\b[^"]*"/g) || []).length;
-if (methodStageCount !== 4) {
-  console.error(`❌ Landing has ${methodStageCount} method stages (expected 4).`);
+if (!/<html lang="it"/.test(landingHtml)) {
+  console.error('❌ Homepage must declare lang="it".');
   errors++;
 }
-
-const planeSectionCount = (landingHtml.match(/class="[^"]*\bplane-section\b[^"]*"/g) || []).length;
-if (planeSectionCount !== 3) {
-  console.error(`❌ Landing has ${planeSectionCount} shared plane sections (expected 3 plus the dedicated Evidence stage).`);
-  errors++;
-}
-
-const planeTemplatePath = path.resolve('src/components/landing/PlaneTemplate.astro');
-const planeTemplateSource = fs.readFileSync(planeTemplatePath, 'utf-8');
-const planeCardPath = path.resolve('src/components/landing/PlaneCard.astro');
-const planeCardSource = fs.readFileSync(planeCardPath, 'utf-8');
-const planeCardGridPath = path.resolve('src/components/landing/PlaneCardGrid.astro');
-const planeCardGridSource = fs.readFileSync(planeCardGridPath, 'utf-8');
-const planeConsumers = [
-  'src/components/landing/DecisionStage.astro',
-  'src/components/landing/BuildStage.astro',
-  'src/components/landing/TestStage.astro',
-];
-
-for (const sourcePath of planeConsumers) {
-  const source = fs.readFileSync(path.resolve(sourcePath), 'utf-8');
-  if (!source.includes("import PlaneTemplate from './PlaneTemplate.astro'") || !source.includes('<PlaneTemplate')) {
-    console.error(`❌ ${sourcePath} does not use the shared centered plane template.`);
+for (const id of ['top', 'prospettiva', 'segnali', 'laboratorio', 'progetti', 'insights', 'chi-sono', 'contatti', 'contatti-m']) {
+  const count = (landingHtml.match(new RegExp(`id="${id}"`, 'g')) || []).length;
+  if (count !== 1) {
+    console.error(`❌ Homepage anchor #${id} appears ${count} times (expected exactly 1).`);
     errors++;
   }
 }
-
-const evidenceStageSource = fs.readFileSync(path.resolve('src/components/landing/EvidenceStage.astro'), 'utf-8');
-const explorerSource = fs.readFileSync(path.resolve('src/components/landing/ExperimentResultsExplorer.astro'), 'utf-8');
-for (const fragment of [
-  'data-jev-summary',
-  'data-jev-rows',
-  'data-jev-quality-gap',
-  'data-jev-partial',
-  'data-jev-published-scope',
-  'data-jev-experiment-count',
-  'Standalone Jev suite: head-to-head not published',
-  'data-jev-stage-coverage',
-  'data-mcb-story',
-  'data-mcb-scope',
-  'data-rg-summary',
-  'data-rg-datasets',
-  'data-rg-model-rows',
-  'data-rg-no-models',
-  'redactguard-public-summary',
-]) {
-  if (!explorerSource.includes(fragment)) {
-    console.error(`❌ Experiment explorer is missing the JEV/MCB progressive disclosure contract: ${fragment}`);
-    errors++;
-  }
-}
-if (explorerSource.includes('const plotRouting =')) {
-  console.error('❌ JEV should not render the technical scatter chart on the homepage.');
-  errors++;
-}
-
-for (const fragment of ['method-stage evidence-stage', '<StageRail number={4}', '<ExperimentResultsExplorer', 'tracks={experiments.tracks || []}']) {
-  if (!evidenceStageSource.includes(fragment)) {
-    console.error(`❌ EvidenceStage is missing its dedicated Measure-stage contract fragment: ${fragment}`);
-    errors++;
-  }
-}
-
-for (const fragment of ['stage-copy plane-intro', 'stage-visual plane-visual', '<slot />']) {
-  if (!planeTemplateSource.includes(fragment)) {
-    console.error(`❌ PlaneTemplate is missing its shared layout contract fragment: ${fragment}`);
-    errors++;
-  }
-}
-
-for (const fragment of ['plane-card__header', 'plane-card__body', 'plane-card__footer']) {
-  if (!planeCardSource.includes(fragment)) {
-    console.error(`❌ PlaneCard is missing its shared card contract fragment: ${fragment}`);
-    errors++;
-  }
-}
-
-for (const [sourcePath, fragment] of [
-  ['src/components/landing/TestStage.astro', '<TestProductGallery'],
-  ['src/components/landing/ProjectProofCard.astro', '<PlaneCard'],
-]) {
-  const source = fs.readFileSync(path.resolve(sourcePath), 'utf-8');
-  if (!source.includes(fragment)) {
-    console.error(`❌ ${sourcePath} is missing shared primitive usage: ${fragment}`);
-    errors++;
-  }
-}
-
-for (const fragment of [
-  'id="strategy"',
-  'id="infrastructure"',
-  'id="applications"',
-  'id="evidence"',
-]) {
+for (const fragment of ['class="hp-d', 'class="hp-m', 'data-hp-sticky', 'data-hp-seg', 'data-hp-swipe', 'data-signal="system-advantage"', 'data-evidence="model-capability"']) {
   if (!landingHtml.includes(fragment)) {
-    console.error(`❌ Landing is missing required stage anchor: ${fragment}`);
+    console.error(`❌ Homepage is missing ${fragment}`);
     errors++;
   }
 }
-
-const journeyProgressCount = (landingHtml.match(/data-journey-progress/g) || []).length;
-if (journeyProgressCount !== 1) {
-  console.error(`❌ Landing has ${journeyProgressCount} global journey progress paths (expected exactly 1).`);
-  errors++;
-}
-if (!landingHtml.includes('data-journey-progress pathLength="1"')) {
-  console.error('❌ Landing journey progress path is missing normalized pathLength="1".');
+if (/data-method-journey|data-journey-progress/.test(landingHtml)) {
+  console.error('❌ Legacy method journey markup must not render on the homepage.');
   errors++;
 }
 
-console.log('\n🔍 4. Verifying scroll-linked method path contract...');
-const methodPathSources = [
-  'src/pages/index.astro',
-  'src/components/landing/ContinuousJourneyPath.astro',
-  'src/components/landing/StageRail.astro',
-  'src/components/landing/MethodThread.astro',
-  'src/styles/layout.css',
-  'src/styles/home-mobile.css',
-  'src/styles/tokens.css',
-].map((sourcePath) => [sourcePath, fs.readFileSync(path.resolve(sourcePath), 'utf-8')]);
-
-for (const [sourcePath, fragment] of [
-  ['src/pages/index.astro', 'requestAnimationFrame'],
-  ['src/pages/index.astro', 'appendJourneyStop'],
-  ['src/pages/index.astro', 'interpolateJourneyLength'],
-  ['src/pages/index.astro', 'getViewportPlayhead'],
-  ['src/pages/index.astro', 'window.visualViewport?.offsetTop'],
-  ['src/pages/index.astro', 'window.visualViewport?.height ?? window.innerHeight'],
-  ['src/pages/index.astro', "querySelector<HTMLElement>('#site-header')"],
-  ['src/pages/index.astro', 'const marker = window.scrollY + playheadY'],
-  ['src/pages/index.astro', 'progressPath.dataset.playheadY = format(playheadY)'],
-  ['src/pages/index.astro', "journey.style.setProperty('--journey-playhead-y'"],
-  ['src/pages/index.astro', 'distancePastNode'],
-  ['src/pages/index.astro', "querySelector<SVGPathElement>('[data-journey-progress]')"],
-  ['src/pages/index.astro', "setAttribute('stroke-dashoffset'"],
-  ['src/pages/index.astro', "dataset.methodPathReady = 'pending'"],
-  ['src/pages/index.astro', 'methodWindow.__methodPathCleanup?.()'],
-  ['src/pages/index.astro', "const shouldIsolateVisibleJourney = document.documentElement.dataset.methodPathReady === 'true'"],
-  ['src/pages/index.astro', 'data-phone-workbench'],
-  ['src/pages/index.astro', "journey.dataset.methodPathOwner = 'phone-native'"],
-  ['src/pages/index.astro', 'journey.append(evidence)'],
-  ['src/pages/index.astro', "dataset.methodPathReady = 'mobile-static'"],
-  ['src/pages/index.astro', 'journey.insertBefore(strategy, firstThread)'],
-  ['src/styles/home-mobile.css', '.method-journey .journey-path-layer'],
-  ['src/pages/index.astro', "journey.dataset.methodPathOwner = 'physical-checkpoints-v6'"],
-  ['src/pages/index.astro', "document.addEventListener('astro:before-swap', cleanup"],
-  ['src/pages/index.astro', "const pathEnd = measurePath(commands.join(' '))"],
-  ['src/pages/index.astro', 'stage.dataset.pathNodeLength = format(nodeLength)'],
-  ['src/pages/index.astro', 'progressPath.dataset.drawnLength = format(drawnLength)'],
-  ['src/pages/index.astro', "setAttribute('stroke-dasharray', '1 1')"],
-  ['src/pages/index.astro', 'const normalizedProgress = clamp(drawnLength / totalLength)'],
-  ['src/pages/index.astro', 'ResizeObserver'],
-  ['src/pages/index.astro', 'const getViewportSignature = () =>'],
-  ['src/pages/index.astro', 'function scheduleMeasurement()'],
-  ['src/pages/index.astro', "window.visualViewport?.addEventListener('resize', scheduleMeasurement"],
-  ['src/pages/index.astro', "viewportBreakpoint.addEventListener('change', scheduleMeasurement)"],
-  ['src/pages/index.astro', 'const measureAndRender = () =>'],
-  ['src/pages/index.astro', "progressPath.dataset.mapping = 'piecewise-physical-v6'"],
-  ['src/pages/index.astro', 'progressPath.dataset.headViewportY = format(headViewportY)'],
-  ['src/pages/index.astro', 'progressPath.dataset.alignmentState = reducedMotion'],
-  ['src/pages/index.astro', "journey.dataset.checkpointState = 'valid'"],
-  ['src/pages/index.astro', 'const activateStaticFallback = (error: unknown) =>'],
-  ['src/pages/index.astro', "document.documentElement.dataset.methodPathReady = 'fallback'"],
-  ['src/pages/index.astro', "journey.dataset.checkpointState = 'fallback'"],
-  ['src/pages/index.astro', 'const stagePathStartY = previousThread ? previousThread.bottom : anchor.railTop'],
-  ['src/pages/index.astro', 'const stagePathEndY = upcomingThread ? upcomingThread.top : anchor.railBottom'],
-  ['src/pages/index.astro', 'thread.scrollTop + threadScrollSpan * 0.25'],
-  ['src/pages/index.astro', 'thread.scrollTop + threadScrollSpan * 0.75'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'data-journey-guide'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'data-journey-progress'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'pathLength="1"'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'stroke-dashoffset="1"'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'stroke-width: var(--method-path-width)'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'filter: var(--method-path-glow)'],
-  ['src/components/landing/ContinuousJourneyPath.astro', 'prefers-reduced-motion: reduce'],
-  ['src/components/landing/StageRail.astro', 'var(--node-opacity, 0)'],
-  ['src/components/landing/StageRail.astro', 'width: 0;'],
-  ['src/components/landing/MethodThread.astro', 'var(--thread-copy-opacity)'],
-  ['src/components/landing/MethodThread.astro', 'data-path-geometry="orthogonal"'],
-  ['src/components/landing/MethodThread.astro', 'viewBox="0 0 40 96"'],
-  ['src/components/landing/MethodThread.astro', 'width: 40px;'],
-  ['src/styles/layout.css', '.method-journey'],
-  ['src/styles/layout.css', ".method-journey .thread-curve"],
-  ['src/styles/layout.css', "html[data-method-path-ready='true']"],
-  ['src/styles/tokens.css', '--method-path-width: 4px'],
-  ['src/styles/tokens.css', '--method-path-guide:'],
-  ['src/styles/tokens.css', '--method-path-glow:'],
-]) {
-  const source = methodPathSources.find(([candidate]) => candidate === sourcePath)?.[1] ?? '';
-  if (!source.includes(fragment)) {
-    console.error(`❌ ${sourcePath} is missing the method-path contract fragment: ${fragment}`);
+console.log('\n🔍 4. Verifying homepage internal links resolve...');
+const internalLinks = [...landingHtml.matchAll(/href="(\/[^"#?]*)(?:#[^"]*)?"/g)].map((m) => m[1]);
+for (const link of new Set(internalLinks)) {
+  if (link.startsWith('//')) continue;
+  const clean = link.replace(/^\//, '');
+  const candidates = [clean, path.join(clean, 'index.html'), clean + '.html'].filter(Boolean);
+  const found = clean === '' || candidates.some((c) => fs.existsSync(path.join(distDir, c)));
+  if (!found) {
+    console.error(`❌ Homepage links to missing route: ${link}`);
     errors++;
   }
 }
-
-const layoutSource = methodPathSources.find(([candidate]) => candidate === 'src/styles/layout.css')?.[1] ?? '';
-if (/data-method-path-ready=['"]pending['"][\s\S]{0,240}opacity:\s*0/.test(layoutSource)) {
-  console.error('❌ Pending method-path state must not hide homepage content before enhancement initializes.');
-  errors++;
-}
-
-const tokenSource = methodPathSources.find(([candidate]) => candidate === 'src/styles/tokens.css')?.[1] ?? '';
-if (!tokenSource.includes('var(--accent-blue) 24%')) {
-  console.error('❌ Method path guide must remain visible at the 24% contrast contract.');
-  errors++;
-}
-
-for (const sourcePath of [
-  'src/pages/index.astro',
-  'src/components/landing/StageRail.astro',
-  'src/components/landing/MethodThread.astro',
-]) {
-  const source = methodPathSources.find(([candidate]) => candidate === sourcePath)?.[1] ?? '';
-  if (!source.includes('prefers-reduced-motion')) {
-    console.error(`❌ ${sourcePath} is missing a reduced-motion behavior or fallback.`);
-    errors++;
-  }
-}
-
-const landingControllerSource = methodPathSources.find(([candidate]) => candidate === 'src/pages/index.astro')?.[1] ?? '';
-for (const obsoleteFragment of [
-  "if (document.documentElement.dataset.methodPathReady === 'true') return",
-  'const lengthScale =',
-  'standalonePath',
-  'handoffScrollLead',
-  'window.innerHeight * 0.72',
-  "progressPath.setAttribute('stroke-dashoffset', '1')",
-  'buildTangents',
-  'stopTangents',
-  '--journey-stroke-width',
-]) {
-  if (landingControllerSource.includes(obsoleteFragment)) {
-    console.error(`❌ src/pages/index.astro still contains obsolete journey-path logic: ${obsoleteFragment}`);
+for (const hash of new Set([...landingHtml.matchAll(/href="(?:\/)?#([^"]+)"/g)].map((m) => m[1]))) {
+  if (!landingHtml.includes(`id="${hash}"`)) {
+    console.error(`❌ Homepage links to missing anchor: #${hash}`);
     errors++;
   }
 }

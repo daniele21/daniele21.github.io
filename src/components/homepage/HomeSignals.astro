@@ -1,0 +1,60 @@
+---
+/** Segnali: same data for both layouts. Desktop opens the first signal to show the format. */
+import { homepage, signals, signalsEdition } from '../../content';
+const s = homepage.signals;
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="hp-sec" id="segnali" aria-labelledby="hp-signals-title">
+  <div class="hp-d hp-shell">
+    <div class="hp-head">
+      <div>
+        <span class="hp-eyebrow">{s.eyebrow}</span>
+        <h2 id="hp-signals-title">{s.title}</h2>
+        <p>{s.intro}</p>
+      </div>
+      <span class="hp-scope"><time datetime={signalsEdition.isoDate}>{s.editionPrefix} {signalsEdition.label}</time></span>
+    </div>
+    <div class="hp-sg">
+      {signals.map((sig, i) => (
+        <details open={i === 0} data-signal={sig.id}>
+          <summary>
+            <span class="hp-sg-n" aria-hidden="true">{pad(i)}</span>
+            <h3>{sig.thesis}</h3>
+            <span class="hp-why">{sig.why}</span>
+            <span class="hp-hz">{sig.horizon}</span>
+            <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
+          </summary>
+          <dl class="hp-sg-body">
+            <div><dt class="dt-obs">{s.observedLabel}</dt><dd>{sig.observed.text} <a href={sig.observed.sourceHref}>{s.sourceLabel}</a></dd></div>
+            <div><dt class="dt-int">{s.readingLabel}</dt><dd>{sig.reading}</dd></div>
+            <div><dt class="dt-biz">{s.businessLabel}</dt><dd>{sig.business}</dd></div>
+            <div><dt class="dt-alt">{s.changeMindLabel}</dt><dd>{sig.changeMind}</dd></div>
+          </dl>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <div class="hp-m hp-pad">
+    <span class="hp-eyebrow">{s.eyebrow} · {signalsEdition.label}</span>
+    <h2>{s.title}</h2>
+    <div class="hp-m-sig">
+      {signals.map((sig, i) => (
+        <details data-signal={sig.id}>
+          <summary>
+            <span class="n" aria-hidden="true">{pad(i)}</span>
+            <h3>{sig.shortThesis ?? sig.thesis}</h3>
+            <span class="hp-hz">{sig.horizon}</span>
+            <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
+          </summary>
+          <div class="in">
+            <p><b class="dt-obs">{s.observedLabel}</b>{sig.observed.shortText ?? sig.observed.text} <a href={sig.observed.sourceHref}>{s.sourceLabel}</a></p>
+            <p><b class="dt-int">{s.readingLabel}</b>{sig.shortReading ?? sig.reading}</p>
+            <p><b class="dt-biz">{s.businessLabel}</b>{sig.shortBusiness ?? sig.business}</p>
+            <p><b class="dt-alt">{s.changeMindLabel}</b>{sig.shortChangeMind ?? sig.changeMind}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

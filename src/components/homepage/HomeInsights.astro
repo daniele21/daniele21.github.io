@@ -1,0 +1,61 @@
+---
+/** Insights: the latest published article, plus LinkedIn for the short-form thinking. */
+import { homepage, socialLinks } from '../../content';
+import { homepageUpdates, articleHref, archiveHref, formatDate, entryReadMinutes } from '../../lib/insights';
+import { resolveUpdateCover } from '../../lib/update-covers.mjs';
+const ins = homepage.insights;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { demo, posts } = await homepageUpdates();
+const post = posts[0];
+const resolved = post ? resolveUpdateCover(post.data) : undefined;
+const cover = resolved ? base + resolved.path : undefined;
+const coverAlt = resolved?.alt ?? '';
+const minutes = post ? entryReadMinutes(post) : 0;
+---
+{post && (
+<section class="hp-sec hp-band" id="insights" aria-labelledby="hp-insights-title">
+  <div class="hp-d hp-shell">
+    <div class="hp-head">
+      <div>
+        <span class="hp-eyebrow">{ins.eyebrow}</span>
+        <h2 id="hp-insights-title">{ins.title}</h2>
+        <p>{ins.intro}</p>
+      </div>
+      <a href={archiveHref(demo)}>{ins.all} <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hp-ins">
+      <article class="hp-a-feat">
+        {cover && <img src={cover} alt={coverAlt} width="640" height="400" loading="lazy" decoding="async" />}
+        <div class="body">
+          {post.data.category && <span class="hp-tag">{post.data.category}</span>}
+          <h3>{post.data.title}</h3>
+          <p>{post.data.description}</p>
+          <span class="hp-meta">{post.data.publishedAt && formatDate(post.data.publishedAt, 'it')} · {minutes} {ins.minutes}</span>
+          <a class="hp-more" href={articleHref(post)} style="margin-top:auto">{ins.read} <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <aside class="hp-follow">
+        <span class="hp-eyebrow">{ins.followEyebrow}</span>
+        <h3>{ins.followTitle}</h3>
+        <p>{ins.followText}</p>
+        <a class="hp-btn hp-btn-ghost" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{ins.followCta} <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </div>
+
+  <div class="hp-m hp-pad">
+    <span class="hp-eyebrow">{ins.eyebrow}</span>
+    <h2>{ins.title}</h2>
+    <a class="hp-m-art" href={articleHref(post)}>
+      {cover && <img src={cover} alt={coverAlt} width="640" height="360" loading="lazy" decoding="async" />}
+      <div class="body">
+        {post.data.category && <span class="hp-tag">{post.data.category}</span>}
+        <h3>{post.data.title}</h3>
+        <p>{post.data.description}</p>
+        <p class="hp-meta" style="margin-top:8px">{post.data.publishedAt && formatDate(post.data.publishedAt, 'it')} · {minutes} {ins.minutes}</p>
+      </div>
+    </a>
+    <a class="hp-m-link" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{ins.shortFollow} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+)}

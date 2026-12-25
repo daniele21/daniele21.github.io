@@ -1,0 +1,50 @@
+---
+/**
+ * Chi sono + contatti. `#contatti` (desktop card) is the target of every
+ * "Scrivimi" link; on phones the homepage script redirects it to `#contatti-m`.
+ * LinkedIn is the primary channel.
+ */
+import { homepage, socialLinks } from '../../content';
+const a = homepage.about;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const portrait = `${base}/images/connect-portrait.webp`;
+const pathHref = `${base}/${a.pathCta.href}`;
+---
+<section class="hp-sec" id="chi-sono" aria-labelledby="hp-about-title">
+  <div class="hp-d hp-shell hp-about">
+    <img src={portrait} alt={a.portraitAlt} width="640" height="800" loading="lazy" decoding="async" />
+    <div>
+      <span class="hp-eyebrow">{a.eyebrow}</span>
+      <h2 id="hp-about-title">{a.title}</h2>
+      <p class="hp-lead">{a.lead}</p>
+      <ul class="hp-track">
+        {a.track.map((t) => <li><b>{t.value}</b><span>{t.label}<small>{t.source}</small></span></li>)}
+      </ul>
+      <div class="hp-contact" id="contatti">
+        <h3>{a.contactTitle}</h3>
+        <p>{a.contactText}</p>
+        <div class="acts">
+          <a class="hp-btn hp-btn-primary" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{a.linkedinCta} <span aria-hidden="true">↗</span></a>
+          <a class="hp-btn hp-btn-ghost" href={pathHref}>{a.pathCta.label}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hp-m hp-pad hp-m-about">
+    <span class="hp-eyebrow">{a.eyebrow}</span>
+    <h2>{a.title}</h2>
+    <img src={portrait} alt={a.portraitAlt} width="640" height="480" loading="lazy" decoding="async" />
+    <p class="hp-lead">{a.lead}</p>
+    <ul class="hp-track">
+      {a.track.map((t) => <li><b>{t.value}</b><span>{'shortLabel' in t ? t.shortLabel : t.label}{('shortSource' in t || !('shortLabel' in t)) && <small>{'shortSource' in t ? t.shortSource : t.source}</small>}</span></li>)}
+    </ul>
+    <div class="hp-contact" id="contatti-m">
+      <h3>{a.contactTitle}</h3>
+      <p>{a.contactText}</p>
+      <div class="acts">
+        <a class="hp-btn hp-btn-primary" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{a.linkedinCta} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>

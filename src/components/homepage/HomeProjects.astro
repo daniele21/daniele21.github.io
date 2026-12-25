@@ -1,0 +1,48 @@
+---
+/** Progetti: each project framed as the question it answers. */
+import { homepage } from '../../content';
+const p = homepage.projects;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (h: string) => `${base}/${h}`;
+---
+<section class="hp-sec" id="progetti" aria-labelledby="hp-projects-title">
+  <div class="hp-d hp-shell">
+    <div class="hp-head">
+      <div>
+        <span class="hp-eyebrow">{p.eyebrow}</span>
+        <h2 id="hp-projects-title">{p.title}</h2>
+      </div>
+    </div>
+    <div class="hp-p-grid">
+      {p.items.map((item) => (
+        <article class="hp-p-card">
+          <div class="shot"><img src={href(item.image)} alt={item.imageAlt} width="640" height="400" loading="lazy" decoding="async" /></div>
+          <div class="body">
+            <span class="hp-name">{item.name}</span>
+            <h3>{item.question}</h3>
+            <p>{item.summary}</p>
+            <a class="hp-more" href={href(item.href)} aria-label={`${p.explore} ${item.name}`}>{p.explore} <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="hp-p-foot">{p.infraLabel} {p.infra.map((link, i) => <>{i > 0 && ' · '}<a href={href(link.href)}>{link.label}</a></>)}</p>
+  </div>
+
+  <div class="hp-m hp-pad">
+    <span class="hp-eyebrow">{p.eyebrow}</span>
+    <h2>{p.title}</h2>
+    <div class="hp-m-list">
+      {p.items.map((item) => (
+        <a class="hp-m-proj" href={href(item.href)}>
+          <img src={href(item.image)} alt="" width="84" height="84" loading="lazy" decoding="async" />
+          <div>
+            <span class="hp-name">{item.name}</span>
+            <h3>{'shortQuestion' in item ? item.shortQuestion : item.question}</h3>
+            <p>{item.shortSummary}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

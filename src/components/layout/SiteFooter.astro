@@ -14,7 +14,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 <footer class="site-footer">
   <div class="shell footer-inner">
     <div class="footer-left">
-      <a class="footer-brand" href={`${baseUrl}/#top`} aria-label={`${ftr.brandName}, back to top`}>
+      <a class="footer-brand" href={`${baseUrl}/#top`} aria-label={`${ftr.brandName}, torna in cima`}>
         <img
           src={`${baseUrl}/images/sign_1.png`}
           alt=""
@@ -35,15 +35,15 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
       <span class="footer-copy">{ftr.copyrightTemplate.replace('{year}', currentYear.toString())}</span>
     </div>
 
-    <div class="footer-links" aria-label="Footer and social links">
-      <a href={`${baseUrl}/updates/`} class="footer-text-link">Updates</a>
-      <a href={`${baseUrl}/privacy/`} class="footer-text-link">Privacy & Terms</a>
+    <div class="footer-links" aria-label={ftr.linksAriaLabel ?? 'Footer and social links'}>
+      <a href={`${baseUrl}/updates/`} class="footer-text-link">{ftr.insightsLabel ?? 'Updates'}</a>
+      <a href={`${baseUrl}/privacy/`} class="footer-text-link">{ftr.privacyLabel ?? 'Privacy & Terms'}</a>
       <div class="footer-socials">
         <a
           href={socialLinks.linkedin}
           target="_blank"
           rel="noreferrer"
-          aria-label="LinkedIn profile"
+          aria-label="Profilo LinkedIn"
           title="LinkedIn"
           class="footer-icon-link"
         >
@@ -53,7 +53,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
           href={socialLinks.github}
           target="_blank"
           rel="noreferrer"
-          aria-label="GitHub profile"
+          aria-label="Profilo GitHub"
           title="GitHub"
           class="footer-icon-link"
         >
@@ -62,9 +62,31 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
     </div>
   </div>
+  {(ftr.signature || ftr.disclaimer) && (
+    <div class="shell footer-note">
+      {ftr.signature && <span class="footer-signature">{ftr.signature}</span>}
+      {ftr.disclaimer && <span class="footer-disclaimer">{ftr.disclaimer}</span>}
+    </div>
+  )}
 </footer>
 
 <style>
+  .footer-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+    font-size: 0.8rem;
+    color: var(--ink-subtle);
+  }
+
+  .footer-signature {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
   .site-footer {
     padding: var(--space-6) 0 var(--space-8);
     color: var(--ink-muted);
