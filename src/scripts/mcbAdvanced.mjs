@@ -100,7 +100,9 @@ export function projectAdvancedScope(bundle, source) {
   const coverage = Array.isArray(scope.coverage) ? scope.coverage : [];
   const excluded = coverage.filter((row) => row && row.eligible === false).map((row) => ({
     model_key: nullable(row.model_key), reasoning_budget: nullable(row.reasoning_budget),
-    issues: Array.isArray(row.issues) ? row.issues.map(String) : [],
+    matched_capabilities: Number.isInteger(row.matched_capabilities) ? row.matched_capabilities : null,
+    issues: Array.isArray(row.issues) ? row.issues.map((issue) => (issue && typeof issue === 'object'
+      ? { capability_id: nullable(issue.capability_id), reason: nullable(issue.reason) } : { capability_id: null, reason: String(issue) })) : [],
   }));
 
   return {

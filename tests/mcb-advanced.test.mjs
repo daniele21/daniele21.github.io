@@ -44,7 +44,7 @@ function fixture() {
     schema_version: '1', generated_at_utc: '2026-12-25T00:00:00Z', runs: { 'r-x': {}, 'r-y': {} },
     overview: { comparison_scopes: { advanced: {
       expected_cases: caps, benchmark_signatures: { a: 'lineage-a', b: 'lineage-b' },
-      coverage: [{ model_key: 'z', eligible: false, issues: ['missing capability b'] }],
+      coverage: [{ model_key: 'z', eligible: false, matched_capabilities: 1, issues: [{ capability_id: 'b', reason: 'missing_or_different_lineage' }] }],
       decision: {
         quality_policy: { aggregation: 'mean_normalized_primary_metric', coverage_requirement: 'complete', label: 'Advanced' },
         model_summaries: [row('s-x', 'x', [80, 60], 1000), row('s-y', 'y', [50, 50], 500)],
@@ -59,7 +59,8 @@ test('valid fixture projects, sorted by score, with excluded configurations and 
   const out = projectAdvancedScope(fixture(), source);
   assert.deepEqual(out.models.map((m) => m.model_key), ['x', 'y']);
   assert.equal(out.counts.excluded, 1);
-  assert.deepEqual(out.excluded[0].issues, ['missing capability b']);
+  assert.deepEqual(out.excluded[0].issues, [{ capability_id: 'b', reason: 'missing_or_different_lineage' }]);
+  assert.equal(out.excluded[0].matched_capabilities, 1);
   assert.equal(out.models[0].parameters_b, null, 'absent means not measured, never zero');
 });
 

@@ -972,12 +972,28 @@
     {
       "model_key": "loyal-6gb-thinking",
       "reasoning_budget": null,
+      "matched_capabilities": 0,
       "issues": [
-        "[object Object]",
-        "[object Object]",
-        "[object Object]",
-        "[object Object]",
-        "[object Object]"
+        {
+          "capability_id": "advanced-structured-output",
+          "reason": "missing_or_different_lineage"
+        },
+        {
+          "capability_id": "advanced-qa-abstention",
+          "reason": "missing_or_different_lineage"
+        },
+        {
+          "capability_id": "advanced-mathematical-reasoning",
+          "reason": "missing_or_different_lineage"
+        },
+        {
+          "capability_id": "advanced-intent-classification",
+          "reason": "missing_or_different_lineage"
+        },
+        {
+          "capability_id": "advanced-oos-calibration",
+          "reason": "missing_or_different_lineage"
+        }
       ]
     }
   ]
