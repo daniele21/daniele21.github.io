@@ -92,26 +92,19 @@ try {
       assert.equal(await page.locator('.preview-related-reading').count(),0);
       await page.goto(root+'/harnex/?theme='+theme);
       assert.ok(await page.getByRole('region',{name:'Related updates'}).locator('[data-update-origin="entity"]').count()>=1);
+      // Homepage v6: one visible H1 (desktop or phone layout) and the latest update in #insights, with its cover.
       await page.goto(root+'/?theme='+theme);
-      const hero=page.locator('.hero-section:visible, .phone-hero:visible');
-      assert.equal(await hero.count(),1);
-      assert.match(await hero.locator('h1').innerText(),/Building AI\.\s*Exploring what’s next\./);
-      await hero.locator('img').evaluate(img=>img.decode());
-      assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0));
+      assert.equal(await page.locator('h1:visible').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Personal homepage must not overflow');
-      assert.equal(await hero.getByRole('link',{name:/Read my latest updates/}).count(),1);
-      const section=page.locator('.preview-home:visible');
-      assert.equal(await section.count(),1);
-      assert.equal(await section.getByRole('heading',{name:'Latest updates',exact:true}).count(),1);
-      const homeCards=await section.locator('[data-update-link]').count();
-      assert.ok(homeCards>=1&&homeCards<=3,'Homepage shows one to three updates');
-      await section.screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
-      // Design fixtures appear on the homepage only until the first approved update exists.
-      const researchLink=section.locator('[data-update-link="inference-efficiency"]');
-      if(await researchLink.count()){
-        assert.equal(await researchLink.getAttribute('href'),'/research/inference-efficiency/');
-        await researchLink.click();await page.waitForURL('**/research/inference-efficiency/');
-      }else await page.goto(root+'/research/inference-efficiency/?theme='+theme);
+      const homeUpdate=page.locator('#insights .hp-a-feat:visible, #insights a.hp-m-art:visible');
+      assert.equal(await homeUpdate.count(),1,'Homepage shows the latest update');
+      const homeCover=homeUpdate.locator('img');
+      await homeCover.scrollIntoViewIfNeeded();
+      assert.ok(await homeCover.evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Homepage update cover loads');
+      const homeLink=await page.locator('#insights .hp-a-feat:visible .hp-more, #insights a.hp-m-art:visible').first().getAttribute('href');
+      assert.match(homeLink,/^\/(updates|research)\/[a-z0-9-]+\/$/,'Homepage update links to its article');
+      await page.locator('#insights').screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
+      await page.goto(root+'/research/inference-efficiency/?theme='+theme);
       assert.equal(await page.locator('[data-editorial-article][data-reader]').count(),1);
       assert.equal(await page.locator('.preview-article-header h1').count(),1);
       assert.equal(await page.locator('[data-product-subheader]').count(),0);

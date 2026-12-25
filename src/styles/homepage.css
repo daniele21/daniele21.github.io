@@ -185,7 +185,7 @@ details[open] > summary .hp-toggle .c { display: inline; }
 .hp-m-sig h3 { font-size: 1.03rem; line-height: 1.32; }
 .hp-m-sig .hp-toggle { display: flex; align-items: center; min-height: 32px; padding-top: 4px; font-size: .85rem; }
 .hp-m-sig .in { padding: 0 0 16px 42px; display: flex; flex-direction: column; gap: 12px; font-size: .9rem; }
-.hp-m-sig .in b { display: block; font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+.hp-m-sig .in b { display: block; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; }
 
 /* ---------- Lab ---------- */
 .hp-lab { display: grid; grid-template-columns: 1.25fr .75fr; gap: 20px; }

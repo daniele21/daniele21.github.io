@@ -63,64 +63,7 @@ try{
     await page.screenshot({path:dir+'/'+route.replace('/','-')+'-'+width+'-dark.png',fullPage:true,animations:'disabled'});
    }
   }
-  await page.goto(base+'/?experiment=inference-efficiency#evidence',{waitUntil:'domcontentloaded'});
-  await page.locator('[data-inference-evidence]').waitFor({state:'visible'});
-  // The homepage Lab highlights render only until the first Update is published; afterwards the same slot lists Updates.
-  const labFallback=await page.locator(width<=640?'[data-phone-inference]':'#latest .lab-native-heading').count()>0;
-  if(!labFallback){
-    const updates=page.locator(width<=640?'#m-lab.preview-home':'#latest.preview-home');
-    assert.equal(await updates.count(),1,'Latest updates replaces the Lab highlights');
-    assert.ok(await updates.locator('[data-update-link]').count()>=1);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'homepage overflow '+width);
-  }else if(width<=640){
-    const proof=page.locator('[data-phone-inference]');
-    assert.match(await proof.innerText(),/\+17\.6%/);
-    assert.match(await proof.innerText(),/M5 Max reference/);
-    assert.match(await proof.innerText(),/Both on M6/);
-    assert.ok(await proof.evaluate(el=>el.getBoundingClientRect().height<480));
-    await page.locator('#m-lab').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
-  }else{
-  assert.match(await page.locator('.lab-native-heading h3').innerText(),/Qwen4.*DwarfStar/);
-  assert.equal(await page.locator('#latest .inference-lab-graphic').count(),1);
-  const alignment=await page.evaluate(()=>{
-    const rect=s=>document.querySelector(s).getBoundingClientRect();
-    const left=rect('#latest .lab-native-feature .inference-proof');
-    const top=rect('#latest .lab-other-research .lab-feature');
-    const bottom=rect('#latest .lab-other-research .lab-note');
-    const media=rect('#latest .lab-visual');
-    const hasPoster=!!document.querySelector('#latest .lab-visual img');
-    const lab=rect('#latest');const graphic=rect('#latest .inference-lab-graphic');const copy=rect('#latest .lab-feature-copy');const metric=rect('#latest .proof-value');const gain=rect('#latest .proof-gain');
-    return {top:Math.abs(left.top-top.top),bottom:Math.abs(left.bottom-bottom.bottom),right:Math.abs(top.right-bottom.right),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,gridHeight:left.height,mediaWidth:media.width,mediaHeight:media.height,mediaRatioError:Math.abs(media.height-media.width*1.25),mediaShare:media.width/top.width,hasPoster,labHeight:lab.height,graphicHeight:graphic.height,imageCardHeight:top.height,sideBySide:media.right<=copy.left+1,metricsSideBySide:metric.right<=gain.left+1};
-  });
-  assert.ok(alignment.overflow<=1,'homepage overflow '+width);
-  if(width>820)assert.ok(alignment.top<=2&&alignment.bottom<=2&&alignment.right<=2,'Lab grid misalignment '+JSON.stringify(alignment));
-  if(alignment.hasPoster){
-    assert.ok(alignment.mediaRatioError<=2,'native portrait media ratio '+JSON.stringify(alignment));
-    if(width>820)assert.ok(alignment.mediaShare>=.46,'portrait media should use nearly half of card '+JSON.stringify(alignment));
-  }
-  if(width<=540){
-    assert.ok(alignment.graphicHeight<=100,'mobile graphic too tall '+JSON.stringify(alignment));
-    assert.ok(alignment.gridHeight<=440,'mobile inference card too tall '+JSON.stringify(alignment));
-    assert.ok(alignment.metricsSideBySide,'mobile metrics must be adjacent '+JSON.stringify(alignment));
-    assert.ok(alignment.sideBySide,'mobile image card must use two columns '+JSON.stringify(alignment));
-    const imageCard=page.locator('#latest .lab-feature');
-    assert.match(await imageCard.locator('h3').innerText(),/From 1K to 4K\. Fully local\./);
-    if(alignment.hasPoster){
-      assert.equal(await imageCard.locator('.lab-upscale-badge').innerText(),'4× UPSCALE');
-      assert.equal(await imageCard.locator('.lab-upscale-badge').isVisible(),true);
-      assert.match(await imageCard.locator('.lab-action').innerText(),/See visual proof/);
-      const badgeBelowFrame=await imageCard.evaluate(el=>el.querySelector('.lab-upscale-badge').getBoundingClientRect().top>=el.querySelector('.lab-visual').getBoundingClientRect().bottom-1);
-      assert.ok(badgeBelowFrame,'upscale label must not obscure the real video');
-    }
-    if(alignment.hasPoster)assert.ok(alignment.mediaShare>=.47&&alignment.mediaShare<=.49,'mobile media share '+JSON.stringify(alignment));
-    assert.ok(alignment.labHeight<=1000,'mobile Lab section too tall '+JSON.stringify(alignment));
-  }
-  if(width===1440)assert.ok(alignment.gridHeight<=510,'desktop lab cards too tall '+JSON.stringify(alignment));
-  console.log('Lab geometry '+width+'px '+JSON.stringify(alignment));
-  await page.locator('#latest').screenshot({path:dir+'/lab-'+width+'.png',animations:'disabled'});
-  }
-  assert.match(await page.locator('[data-inference-evidence] .proof-value').innerText(),/20\.09/);
-  assert.equal(await page.locator('[data-standard-evidence]').isVisible(),false);
+  // The legacy homepage Lab (?experiment=...) is gone; homepage v6 lab figures are covered by the homepage checks.
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('Inference research browser smoke PASS '+width);
