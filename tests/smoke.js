@@ -103,9 +103,12 @@ if (/data-method-journey|data-journey-progress/.test(landingHtml)) {
 
 console.log('\n🔍 4. Verifying homepage internal links resolve...');
 const internalLinks = [...landingHtml.matchAll(/href="(\/[^"#?]*)(?:#[^"]*)?"/g)].map((m) => m[1]);
+// Links carry the deployment base (ASTRO_BASE, e.g. /dev/ on staging); dist itself is unprefixed.
+const deployBase = '/' + (process.env.ASTRO_BASE || '/').replace(/^\/+|\/+$/g, '');
 for (const link of new Set(internalLinks)) {
   if (link.startsWith('//')) continue;
-  const clean = link.replace(/^\//, '');
+  const local = deployBase !== '/' && (link === deployBase || link.startsWith(deployBase + '/')) ? link.slice(deployBase.length) || '/' : link;
+  const clean = local.replace(/^\//, '');
   const candidates = [clean, path.join(clean, 'index.html'), clean + '.html'].filter(Boolean);
   const found = clean === '' || candidates.some((c) => fs.existsSync(path.join(distDir, c)));
   if (!found) {

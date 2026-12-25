@@ -21,8 +21,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      # Tests and editorial checks run once, in ci.yml; this job only builds the isolated preview.
-      - run: npm run build
+      # Unit tests run once, in ci.yml. Build and smoke run here because only this job uses a base path
+      # (/pr-preview/N/), like staging (/dev/): base-dependent links are checked before merge.
+      - run: npm run build && npm run smoke
         env:
           ASTRO_BASE: /pr-preview/${{ github.event.number }}/
           INSIGHTS_PREVIEW: '1'
