@@ -5,14 +5,14 @@
  * LinkedIn is the primary channel.
  */
 import { homepage, socialLinks } from '../../content';
+import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
 const a = homepage.about;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const portrait = `${base}/images/connect-portrait.webp`;
 const pathHref = `${base}/${a.pathCta.href}`;
 ---
 <section class="hp-sec" id="chi-sono" aria-label={a.title}>
   <div class="hp-d hp-shell hp-about">
-    <img src={portrait} alt={a.portraitAlt} width="640" height="800" loading="lazy" decoding="async" />
+    <HomeEditorialPhoto kind="about" />
     <div>
       <span class="hp-eyebrow">{a.eyebrow}</span>
       <h2 id="hp-about-title">{a.title}</h2>
@@ -35,7 +35,7 @@ const pathHref = `${base}/${a.pathCta.href}`;
   <div class="hp-m hp-pad hp-m-about">
     <span class="hp-eyebrow">{a.eyebrow}</span>
     <h2>{a.title}</h2>
-    <img src={portrait} alt={a.portraitAlt} width="640" height="480" loading="lazy" decoding="async" />
+    <HomeEditorialPhoto kind="about" />
     <p class="hp-lead">{a.lead}</p>
     <p class="hp-lead">{a.leadMore}</p>
     <ul class="hp-track">

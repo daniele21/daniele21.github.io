@@ -67,7 +67,20 @@ try {
       });
       assert.deepEqual(broken, [], `${label}: images that do not load`);
 
+      const visibleEditorialPhotos = page.locator('[data-editorial-photo]:visible');
+      assert.equal(await visibleEditorialPhotos.count(), 3, `${label}: three editorial photos`);
+      for (const photo of await visibleEditorialPhotos.all()) {
+        assert.match(await photo.locator('figcaption').innerText(), /elaborato con AI/);
+        assert.ok(await photo.locator('img').getAttribute('alt'), `${label}: photo alt text`);
+        const box = await photo.boundingBox();
+        assert.ok(box && box.x >= 0 && box.x + box.width <= viewport.width + 1, `${label}: photo fits`);
+      }
+
       if (phone) {
+        const labPhoto = page.locator('#laboratorio .hp-m [data-editorial-photo="lab"]');
+        const labResults = page.locator('#laboratorio .hp-m [data-mcb-live-entry="home-phone"]');
+        const [photoBox, resultBox] = await Promise.all([labPhoto.boundingBox(), labResults.boundingBox()]);
+        assert.ok(photoBox && resultBox && photoBox.y > resultBox.y + resultBox.height, `${label}: lab results precede the photo`);
         // Perspective tabs: click and keyboard both switch the visible panel.
         const tabs = page.locator('[data-hp-seg] [role="tab"]');
         await tabs.nth(1).click();

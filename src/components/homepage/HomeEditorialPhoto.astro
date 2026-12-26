@@ -1,0 +1,16 @@
+---
+/** Illustrative, AI-edited portraits; never used as experimental evidence. */
+import { homepage } from '../../content';
+interface Props {
+  kind: keyof typeof homepage.editorialPhotos.images;
+  class?: string;
+}
+const { kind, class: className } = Astro.props;
+const { images, caption } = homepage.editorialPhotos;
+const photo = images[kind];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class:list={['hp-editorial-photo', className]} data-editorial-photo={kind}>
+  <img src={`${base}/${photo.src}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+  <figcaption class="hp-scope">{caption}</figcaption>
+</figure>

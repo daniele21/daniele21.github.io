@@ -129,3 +129,19 @@ test('phone interactions are progressive enhancements with accessible semantics'
   assert.match(script, /getElementById\('laboratorio'\)/, 'sticky contact bar waits until the lab is behind the reader');
   assert.doesNotMatch(read('src/scripts/home-lab.ts'), /requestAnimationFrame/, 'the lab figure is shown immediately, never counted up');
 });
+
+test('editorial portraits use optimized assets and are separated from measured evidence', () => {
+  for (const file of ['portrait-local-ai-mac-mini.webp', 'portrait-ai-strategy-whiteboard.webp', 'portrait-home-office.webp']) {
+    assert.ok(existsSync(new URL('../public/images/portraits/' + file, import.meta.url)), file);
+  }
+  assert.match(copy, /Ritratto editoriale elaborato con AI/);
+  const photo = component('HomeEditorialPhoto');
+  assert.match(photo, /loading="lazy"/);
+  assert.match(photo, /import\.meta\.env\.BASE_URL/);
+  const lab = component('HomeLab');
+  const mobile = lab.slice(lab.indexOf('<div class="hp-m">'));
+  assert.ok(mobile.indexOf('data-mcb-live-entry="home-phone"') < mobile.indexOf('<HomeEditorialPhoto kind="lab"'));
+  for (const [name, kind] of [['HomeLab', 'lab'], ['HomePerspective', 'strategy'], ['HomeAbout', 'about']]) {
+    assert.equal(component(name).split('<HomeEditorialPhoto kind="' + kind + '"').length - 1, 2, name);
+  }
+});
