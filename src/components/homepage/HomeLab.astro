@@ -2,12 +2,16 @@
 /** Dal laboratorio: every figure and scope comes from the published evidence files. */
 import { homepage } from '../../content';
 import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
+import liveSnapshot from '../../../public/evidence/model-capability/v2/advanced.json';
+import { liveSummary } from '../../lib/mcb-observatory.mjs';
 const l = homepage.lab;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (h: string) => `${base}/${h}`;
 const model = modelEvidence();
 const runtime = runtimeEvidenceSummary();
 const privacy = privacyEvidence();
+// The scatter stays on the pinned comparison; the live link points to the daily Advanced cohort.
+const live = liveSummary(liveSnapshot);
 
 // Scatter: x = median latency (0 to the next whole 2 s), y = quality.
 const xMax = Math.ceil(Math.max(...model.rows.map((r) => r.latencyS)) / 2) * 2;
@@ -39,7 +43,10 @@ const ariaChart = 'Qualità rispetto al tempo di risposta: ' + model.rows.map((r
           <h3>{l.model.question}</h3>
           <p class="hp-decide"><b>{model.headline}</b> {l.model.takeaway}</p>
           <p class="hp-scope" style="margin:14px 0">{modelScope}</p>
-          <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
+          <div class="hp-links">
+            <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
+            <a class="hp-live" href={href(live.path)} aria-label={`${l.model.liveLabel} ${live.date}`} data-mcb-live-entry="home"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span><span aria-hidden="true">→</span></a>
+          </div>
         </div>
         <svg viewBox="0 0 420 262" role="img" aria-label={ariaChart}>
           <g stroke="var(--hp-line)" stroke-width="1">
@@ -102,7 +109,10 @@ const ariaChart = 'Qualità rispetto al tempo di risposta: ' + model.rows.map((r
         </div>
         <p class="hp-decide"><b>{model.headline}</b></p>
         <p class="hp-scope">{shortModelScope}</p>
-        <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
+        <div class="hp-links">
+          <a class="hp-live" href={href(live.path)} aria-label={`${l.model.liveLabel} ${live.date}`} data-mcb-live-entry="home-phone"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span><span aria-hidden="true">→</span></a>
+          <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
+        </div>
       </article>
       <article class="hp-s-card" data-evidence="inference-efficiency">
         <span class="hp-tag teal">{l.runtime.tag}</span>
