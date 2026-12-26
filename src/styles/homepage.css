@@ -188,27 +188,37 @@ details[open] > summary .hp-toggle .c { display: inline; }
 .hp-m-sig .in b { display: block; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; }
 
 /* ---------- Lab ---------- */
-.hp-lab { display: grid; grid-template-columns: 1.25fr .75fr; gap: 20px; }
-.hp-lab-feat { background: var(--hp-card); border: 1px solid var(--hp-line); border-radius: var(--hp-r-xl); padding: 30px; display: flex; flex-direction: column; gap: 18px; }
-.hp-lab-feat h3 { font-size: 1.35rem; line-height: 1.28; margin: 12px 0 14px; }
+/* The live MCB card spans the row (text left, chart right); the two smaller studies sit side by side below. */
+.hp-lab { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.hp-lab-feat { grid-column: 1 / -1; background: var(--hp-card); border: 1px solid var(--hp-line); border-radius: var(--hp-r-xl); padding: 32px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; }
+.hp-lab-feat h3 { font-size: 1.45rem; line-height: 1.25; margin: 14px 0 20px; }
+.hp-lab-text { display: flex; flex-direction: column; align-items: flex-start; }
+.hp-lab-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-subtle); margin: 0 0 10px; }
+.hp-readings { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 0; width: 100%; }
+.hp-readings li { padding: 12px 0 12px 14px; border-left: 2px solid var(--hp-line); }
+.hp-readings li:nth-child(2) { border-left-color: var(--hp-blue); }
+.hp-readings li span { display: block; font-size: .78rem; font-weight: 600; color: var(--hp-blue); margin-bottom: 2px; }
+.hp-readings li p { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--ink-muted); }
+.hp-readings li b { color: var(--ink-display); }
+.hp-lab-cta { gap: 10px; }
+.hp-lab-fig { margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .hp-lab-feat svg { width: 100%; height: auto; display: block; }
-/* The chart opens the observatory: a whole-chart link with a visible cue. */
-.hp .hp-lab-chart { position: relative; display: block; border-radius: var(--hp-r-md); color: inherit; transition: background .15s; }
+.hp .hp-lab-chart { display: block; border-radius: var(--hp-r-md); color: inherit; transition: background .15s; }
 .hp .hp-lab-chart:hover { text-decoration: none; background: var(--hp-band); }
 .hp .hp-lab-chart:focus-visible { outline: 2px solid var(--hp-blue); outline-offset: 4px; }
-.hp-chart-cta { position: absolute; right: 8px; top: 0; font-size: .85rem; font-weight: 600; color: var(--hp-blue); background: var(--hp-card); padding: 4px 10px; border: 1px solid var(--hp-line); border-radius: 999px; }
-.hp-lab-chart:hover .hp-chart-cta { border-color: var(--hp-blue); }
+.hp-fig-hint { color: var(--hp-blue); font-weight: 600; }
 .hp-tag-live { display: inline-flex; align-items: center; gap: 7px; background: var(--hp-teal-soft); color: var(--hp-teal); }
-.hp-tag-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: hp-live 2.4s ease-out infinite; }
+.hp-tag-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; animation: hp-live 2.4s ease-out infinite; }
+@keyframes hp-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
 @media (prefers-reduced-motion: reduce) { .hp-tag-live i { animation: none; } }
 .hp .hp-bars { color: inherit; }
 .hp .hp-bars:hover { text-decoration: none; }
 .hp-bar small { display: block; font-size: .75rem; color: var(--ink-subtle); }
 .hp-bar .hp-bar-v { white-space: nowrap; align-self: flex-start; }
-.hp-s-card .hp-links .hp-more { gap: 6px; }
 .hp-bar i.is-alt::after { background: var(--hp-blue); }
 .hp-bar i:not(.is-alt)::after { background: var(--ink-subtle); opacity: .6; }
-.hp-lab-side { display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 1120px) { .hp-lab-feat { padding: 26px; gap: 26px; } }
+.hp-lab-side { display: contents; }
 .hp-lab-card { background: var(--hp-card); border: 1px solid var(--hp-line); border-radius: var(--hp-r-lg); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .hp-lab-card h3 { font-size: 1.08rem; line-height: 1.3; }
 
@@ -218,16 +228,7 @@ details[open] > summary .hp-toggle .c { display: inline; }
 .hp-s-card h3 { font-size: 1.1rem; line-height: 1.3; }
 .hp-s-card .hp-big { font-size: 1.9rem; }
 .hp-s-card .hp-more { margin-top: auto; min-height: 44px; display: flex; align-items: center; }
-.hp-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
-.hp-s-card .hp-links { margin-top: auto; flex-direction: column; align-items: stretch; gap: 0; }
-.hp-s-card .hp-links .hp-more { margin-top: 0; }
-/* Live data link: a pill with a pulsing dot, so the daily-updated view reads as alive next to the pinned experiment. */
-.hp .hp-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hp-teal); background: var(--hp-teal-soft); color: var(--hp-teal); font-weight: 600; font-size: .9rem; white-space: nowrap; }
-.hp .hp-live:hover { text-decoration: none; background: var(--hp-teal); color: var(--hp-card); }
-.hp-live i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 0 0 currentColor; animation: hp-live 2.4s ease-out infinite; }
-.hp-s-card .hp-live { justify-content: center; margin-top: 4px; }
-@keyframes hp-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
-@media (prefers-reduced-motion: reduce) { .hp-live i { animation: none; } }
+.hp-s-card .hp-lab-cta { margin-top: auto; width: 100%; }
 .hp-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .hp-dots i { width: 7px; height: 7px; border-radius: 9px; background: var(--hp-line-strong); transition: width .2s; }
 .hp-dots i.on { width: 20px; background: var(--hp-blue); }

@@ -14,7 +14,7 @@ const pct = (ratio: number) => `${ratio >= 0 ? '+' : '-'}${it(Math.abs(ratio) * 
 /** Live MCB Advanced cohort: the published Pareto frontier, refreshed by the daily sync. */
 export function modelEvidence() {
   const view = buildView(liveSnapshot);
-  return { view, lead: homeLead(view), live: liveSummary(liveSnapshot), href: LIVE_PATH, pinnedHref: 'research/model-capability/' };
+  return { view, lead: homeLead(view), live: liveSummary(liveSnapshot), href: LIVE_PATH };
 }
 
 /** Same checkpoint, same Mac mini, different runtime builds. */

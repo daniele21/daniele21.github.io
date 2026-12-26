@@ -2,11 +2,13 @@
 /** Dal laboratorio: every figure and scope comes from the published evidence files. */
 import { homepage } from '../../content';
 import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
-import { pts, secs } from '../../lib/mcb-observatory.mjs';
+import { pts, secs, findings } from '../../lib/mcb-observatory.mjs';
 const l = homepage.lab;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (h: string) => `${base}/${h}`;
-const { view, lead, live, href: liveHref, pinnedHref } = modelEvidence();
+const { view, lead, live, href: liveHref } = modelEvidence();
+// Today's readings: the same deterministic findings the observatory shows, recomputed at every sync.
+const readings = findings(view.models);
 const runtime = runtimeEvidenceSummary();
 const privacy = privacyEvidence();
 
@@ -41,36 +43,37 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
     </div>
     <div class="hp-lab">
       <article class="hp-lab-feat" data-evidence="model-capability">
-        <div>
+        <div class="hp-lab-text">
           <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.tag} · {l.model.live} <time datetime={live.iso}>{live.date}</time></span></span>
           <h3>{l.model.question}</h3>
-          {lead.headline && <p class="hp-decide"><b>{lead.headline}</b> {l.model.takeaway}</p>}
-          <p class="hp-scope" style="margin:14px 0">{modelScope}</p>
-          <div class="hp-links">
-            <a class="hp-live" href={href(liveHref)} data-mcb-live-entry="home"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
-            <a class="hp-more" href={href(pinnedHref)}>{l.model.pinned} <span aria-hidden="true">→</span></a>
-          </div>
+          <p class="hp-lab-kicker">{l.model.readings}</p>
+          <ol class="hp-readings">
+            {readings.map((r: any) => <li><span>{r.what}</span><p set:html={r.text} /></li>)}
+          </ol>
+          <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
         </div>
-        <a class="hp-lab-chart" href={href(liveHref)} aria-label={ariaChart} data-mcb-live-entry="home-chart">
-          <svg viewBox="0 0 420 262" aria-hidden="true">
-            <g stroke="var(--hp-line)" stroke-width="1">
-              <line x1="50" y1="22" x2="50" y2="222" /><line x1="50" y1="222" x2="400" y2="222" />
-              {yTicks.slice(1).map((q) => <line x1="50" y1={Y(q)} x2="400" y2={Y(q)} stroke-dasharray="3 4" />)}
-            </g>
-            <g font-size="12" fill="var(--ink-subtle)" font-family="Inter,sans-serif">
-              {yTicks.map((q) => <text x="42" y={Y(q) + 4} text-anchor="end">{q}</text>)}
-              {xTicks.map((t) => <text x={X(t)} y="240" text-anchor="middle">{t / 1000} s</text>)}
-              <text x="225" y="258" text-anchor="middle">{l.model.chartAxis}</text>
-            </g>
-            {pts50.filter((m: any) => !m.pareto).map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r="5" fill="var(--ink-subtle)" opacity=".35" />)}
-            <path d={frontierD} fill="none" stroke="var(--hp-blue)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7" />
-            {lead.frontier.map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r={lead.alt && m.id === lead.alt.id ? 9 : 6} fill={lead.alt && m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink-subtle)'} />)}
-            <g font-family="Inter,sans-serif" font-size="13" font-weight="600" paint-order="stroke" stroke="var(--hp-card)" stroke-width="5" stroke-linejoin="round">
-              {labelled.map((p: any) => <text x={p.tx} y={p.ty} text-anchor={p.anchor} fill={lead.alt && p.m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink)'}>{p.m.short} · {pts(p.m.score)}</text>)}
-            </g>
-          </svg>
-          <span class="hp-chart-cta" aria-hidden="true">{l.model.explore.replace('{n}', String(view.models.length))} →</span>
-        </a>
+        <figure class="hp-lab-fig">
+          <a class="hp-lab-chart" href={href(liveHref)} aria-label={ariaChart} data-mcb-live-entry="home-chart">
+            <svg viewBox="0 0 420 262" aria-hidden="true">
+              <g stroke="var(--hp-line)" stroke-width="1">
+                <line x1="50" y1="22" x2="50" y2="222" /><line x1="50" y1="222" x2="400" y2="222" />
+                {yTicks.slice(1).map((q) => <line x1="50" y1={Y(q)} x2="400" y2={Y(q)} stroke-dasharray="3 4" />)}
+              </g>
+              <g font-size="12" fill="var(--ink-subtle)" font-family="Inter,sans-serif">
+                {yTicks.map((q) => <text x="42" y={Y(q) + 4} text-anchor="end">{q}</text>)}
+                {xTicks.map((t) => <text x={X(t)} y="240" text-anchor="middle">{t / 1000} s</text>)}
+                <text x="225" y="258" text-anchor="middle">{l.model.chartAxis}</text>
+              </g>
+              {pts50.filter((m: any) => !m.pareto).map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r="5" fill="var(--ink-subtle)" opacity=".35" />)}
+              <path d={frontierD} fill="none" stroke="var(--hp-blue)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7" />
+              {lead.frontier.map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r={lead.alt && m.id === lead.alt.id ? 9 : 6} fill={lead.alt && m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink-subtle)'} />)}
+              <g font-family="Inter,sans-serif" font-size="13" font-weight="600" paint-order="stroke" stroke="var(--hp-card)" stroke-width="5" stroke-linejoin="round">
+                {labelled.map((p: any) => <text x={p.tx} y={p.ty} text-anchor={p.anchor} fill={lead.alt && p.m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink)'}>{p.m.short} · {pts(p.m.score)}</text>)}
+              </g>
+            </svg>
+          </a>
+          <figcaption class="hp-scope">{modelScope} <span class="hp-fig-hint">{l.model.explore.replace('{n}', String(view.models.length))}.</span></figcaption>
+        </figure>
       </article>
       <div class="hp-lab-side">
         <article class="hp-lab-card" data-evidence="inference-efficiency">
@@ -107,10 +110,7 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
         </a>
         {lead.headline && <p class="hp-decide"><b>{lead.headline}</b></p>}
         <p class="hp-scope">{shortModelScope}</p>
-        <div class="hp-links">
-          <a class="hp-live" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
-          <a class="hp-more" href={href(pinnedHref)}>{l.model.pinned} <span aria-hidden="true">→</span></a>
-        </div>
+        <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
       </article>
       <article class="hp-s-card" data-evidence="inference-efficiency">
         <span class="hp-tag teal">{l.runtime.tag}</span>

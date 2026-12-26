@@ -92,8 +92,8 @@ export const homepage = {
       live: 'aggiornato al',
       liveShort: 'Dati aggiornati al',
       open: 'Apri l\'osservatorio',
-      pinned: 'Confronto originale',
-      explore: 'Esplora tutte le {n} configurazioni',
+      readings: 'Cosa dicono i dati oggi',
+      explore: 'Tocca il grafico per esplorare tutte le {n} configurazioni',
     },
     runtime: {
       tag: 'Runtime',
