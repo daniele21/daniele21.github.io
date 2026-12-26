@@ -1,6 +1,7 @@
 ---
 /** Local AI First ≠ Local AI Only: one-line statement on desktop, deliberate two-line contrast on phone. */
 import { homepage } from '../../content';
+import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
 import { entries, articleHref } from '../../lib/insights';
 const p = homepage.perspective;
 const article = (await entries()).find((e) => e.data.slug === p.readMore.slug);
@@ -19,6 +20,7 @@ const readMoreHref = article ? articleHref(article) : undefined;
         <p class="hp-pull hp-pull-lead">{p.pull}</p>
         <p class="hp-persp-p">{p.principle}</p>
         {readMoreHref && <a class="hp-persp-link" href={readMoreHref}>{p.readMore.label} <span aria-hidden="true">→</span></a>}
+        <HomeEditorialPhoto kind="strategy" class="hp-persp-photo" />
       </div>
       <div class="hp-modes">
         {p.modes.map((mode) => (
@@ -56,5 +58,6 @@ const readMoreHref = article ? articleHref(article) : undefined;
       ))}
     </div>
     {readMoreHref && <a class="hp-m-link" href={readMoreHref}>{p.readMore.label} <span aria-hidden="true">→</span></a>}
+    <HomeEditorialPhoto kind="strategy" class="hp-persp-photo" />
   </div>
 </section>

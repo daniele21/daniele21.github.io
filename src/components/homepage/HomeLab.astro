@@ -1,6 +1,7 @@
 ---
 /** Dal laboratorio: the live benchmark leads; every figure and scope comes from the published evidence files. */
 import { homepage } from '../../content';
+import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
 import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
 import { pts, secs, compareToBest } from '../../lib/mcb-observatory.mjs';
 const l = homepage.lab;
@@ -56,7 +57,10 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
         <h2 id="hp-lab-title">{title}</h2>
         <p>{intro}</p>
       </div>
-      <a href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
+      <div class="hp-lab-intro-media">
+        <HomeEditorialPhoto kind="lab" />
+        <a class="hp-more" href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
+      </div>
     </div>
     <div class="hp-lab">
       <article class="hp-lab-feat" data-evidence="model-capability">
@@ -127,6 +131,7 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
         </a>
       ))}
       <a class="hp-m-link" href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
+      <HomeEditorialPhoto kind="lab" />
     </div>
   </div>
 </section>
