@@ -99,8 +99,12 @@ const references = [
         </div>)}
         <div>
           <h3 class="brand brand-symbol"><LinkedInIcon size={34} /><span>LinkedIn</span></h3>
-          <p><strong class="metric">{community.posts}</strong>Condivido regolarmente esperimenti, risultati e riflessioni strategiche sull’AI.</p>
-          <p class="observation">{community.postsPeriod}</p>
+          <p class="community-metrics">
+            <strong class="metric">{community.posts}</strong>
+            <strong class="metric">{community.impressions}</strong>
+          </p>
+          <p class="observation">{community.postsPeriod}<span class="observation">Impression sommate per post, incluse visualizzazioni ripetute.</span></p>
+          <p>Condivido regolarmente esperimenti, risultati e riflessioni strategiche sull’AI.</p>
           <p class="followers"><strong>{community.followers} follower</strong><span class="observation">Al {community.followersDate}</span></p>
         </div>
       </div>
@@ -183,6 +187,9 @@ const references = [
   .teaching-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px; }
   .teaching-grid > div { min-width:0; }
   .observation { font-size:.8rem; color:var(--ink-subtle); margin:0 0 10px; }
+  .community-metrics { margin-bottom:5px; }
+  .community-metrics .metric:last-child { margin-bottom:0; }
+  .observation .observation { margin:3px 0 0; }
   .followers { margin:0; font-size:.96rem; }
   .followers .observation { margin:2px 0 0; }
   @media(max-width:1150px) { .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }

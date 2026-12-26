@@ -61,10 +61,24 @@ test('community aggregates are consistent on both pages and disclose observation
   }
   assert.ok(html.includes(labels.posts));
   assert.ok(html.includes(labels.postsPeriod));
+  assert.ok(html.includes(labels.impressions));
+  assert.ok(!home.includes(labels.impressions), 'Impressions belong on the About page only');
+  assert.match(html, /Impression sommate per post/);
   assert.deepEqual(checkedCommunityUpdate(snapshot, snapshot), snapshot);
   assert.throws(() => validateCommunitySnapshot({ ...snapshot, privateRows: [] }));
   assert.throws(() => validateCommunitySnapshot({ ...snapshot, followers: { ...snapshot.followers, count: -1 } }));
   assert.throws(() => validateCommunitySnapshot({ ...snapshot, posts90d: { ...snapshot.posts90d, from: snapshot.posts90d.through } }));
   assert.throws(() => checkedCommunityUpdate(snapshot, { ...snapshot, followers: { ...snapshot.followers, observedOn: '2020-01-01' } }));
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, impressions90d: undefined }), /structure/);
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, impressions90d: { ...snapshot.impressions90d, count: -1 } }), /count/);
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, impressions90d: { ...snapshot.impressions90d, count: null } }), /count/);
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, impressions90d: { ...snapshot.impressions90d, from: '2026-09-26', through: '2026-12-24' } }), /windows must match/);
+  const oldWindow = { from: '2020-01-01', through: '2020-03-30' };
+  assert.throws(() => checkedCommunityUpdate(snapshot, {
+    ...snapshot,
+    posts90d: { ...snapshot.posts90d, ...oldWindow },
+    impressions90d: { ...snapshot.impressions90d, ...oldWindow },
+  }), /newer observation/);
+  assert.equal(communityLabels({ ...snapshot, impressions90d: { ...snapshot.impressions90d, count: 230365 } }).impressions, '230.000+ impression');
   assert.equal(communityLabels({ ...snapshot, followers: { ...snapshot.followers, count: 10001 } }).followers, '10.000+');
 });
