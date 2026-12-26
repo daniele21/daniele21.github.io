@@ -1,5 +1,5 @@
 /**
- * Homepage behaviour: phone tabs, swipe position, sticky CTA and the
+ * Homepage behaviour: phone tabs, sticky CTA and the
  * `#contatti` anchor that lives in a different place on desktop and phone.
  * Everything degrades gracefully: without JS all content stays readable.
  */
@@ -30,37 +30,19 @@ function initTabs() {
   });
 }
 
-function initSwipe() {
-  const track = document.querySelector<HTMLElement>('[data-hp-swipe]');
-  const dots = Array.from(document.querySelectorAll<HTMLElement>('[data-hp-dots] i'));
-  if (!track || !dots.length) return;
-  let frame = 0;
-  track.addEventListener('scroll', () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      let active = 0;
-      let best = Infinity;
-      Array.from(track.children).forEach((card, i) => {
-        const el = card as HTMLElement;
-        const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid);
-        if (d < best) { best = d; active = i; }
-      });
-      dots.forEach((dot, i) => dot.classList.toggle('on', i === active));
-    });
-  }, { passive: true });
-}
-
 function initSticky() {
   const bar = document.querySelector<HTMLElement>('[data-hp-sticky]');
   const contact = document.getElementById('contatti-m');
+  // The contact bar stays out of the way of the hero and the lab: it appears once the lab is behind the reader.
+  const lab = document.getElementById('laboratorio');
   if (!bar) return;
   let contactVisible = false;
   if (contact && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { contactVisible = entry.isIntersecting; update(); }).observe(contact);
   }
   function update() {
-    const show = phone.matches && window.scrollY > 520 && !contactVisible;
+    const pastLab = lab ? lab.getBoundingClientRect().bottom < 80 : window.scrollY > 520;
+    const show = phone.matches && pastLab && !contactVisible;
     bar!.classList.toggle('show', show);
     bar!.inert = !show;
   }
@@ -87,7 +69,20 @@ function initContactAnchor() {
   });
 }
 
+// The logo links to /#top; with the sticky header the hero anchor would stop below it, so go to the very top.
+function initTopLink() {
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element | null)?.closest?.('a.brand[href]') as HTMLAnchorElement | null;
+    if (!link) return;
+    const url = new URL(link.href, location.href);
+    if (url.pathname !== location.pathname) return;
+    e.preventDefault();
+    history.replaceState(null, '', location.pathname);
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+
 initTabs();
-initSwipe();
 initSticky();
 initContactAnchor();
+initTopLink();

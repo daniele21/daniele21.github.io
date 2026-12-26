@@ -5,7 +5,7 @@ const p = homepage.projects;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (h: string) => `${base}/${h}`;
 ---
-<section class="hp-sec" id="progetti" aria-labelledby="hp-projects-title">
+<section class="hp-sec" id="progetti" aria-label={p.title}>
   <div class="hp-d hp-shell">
     <div class="hp-head">
       <div>

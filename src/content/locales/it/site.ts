@@ -1,8 +1,8 @@
 import type { SiteMetadata, NavItem } from '../../../types/content';
 import { socialLinks as enSocialLinks } from '../en/site';
 
-const title = 'Daniele Moltisanti: costruisco l’AI di oggi per capire quella di domani';
-const description = 'Prodotti, benchmark e analisi indipendenti su dove sta andando l’intelligenza artificiale e cosa significa per chi deve decidere.';
+const title = 'Daniele Moltisanti, AI Strategist & Builder';
+const description = 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Esperienza strategica e ricerca indipendente: prodotti, benchmark su hardware consumer e tesi verificabili.';
 
 export const siteMetadata: SiteMetadata = {
   title,
@@ -15,10 +15,10 @@ export const siteMetadata: SiteMetadata = {
 
 /** Primary navigation. Hash links resolve against the homepage from every route. */
 export const navigation: NavItem[] = [
+  { label: 'Laboratorio', href: '#laboratorio' },
   { label: 'Segnali', href: '#segnali' },
   { label: 'Progetti', href: '#progetti' },
-  { label: 'Ricerca', href: 'research/' },
-  { label: 'Insights', href: 'updates/' },
+  { label: 'Articoli', href: 'updates/' },
   { label: 'Chi sono', href: 'about' },
 ];
 

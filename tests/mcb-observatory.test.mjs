@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   buildView, findings, waitAnswer, bestWithin, chartSvg, chartGeometry, nearestPoint, cardHtml,
-  sliderToWait, waitToSlider, UNCERTAINTY_POINTS, liveSummary, LIVE_PATH, homeLead, compareToBest,
+  sliderToWait, waitToSlider, UNCERTAINTY_POINTS, liveSummary, LIVE_PATH, homeLead, compareToBest, timeDelta,
 } from '../src/lib/mcb-observatory.mjs';
 
 const snapshot = JSON.parse(await readFile(new URL('../public/evidence/model-capability/v2/advanced.json', import.meta.url), 'utf8'));
@@ -111,4 +111,17 @@ test('homepage headline follows new results: no figure is fixed in the page', ()
   const changed = head(next);
   assert.notDeepEqual(changed, today);
   assert.match(changed.note, /rispetto a .* il punteggio più alto .*incertezza/);
+});
+
+test('homepage comparison: response time as a percentage against the best, with the term of comparison', () => {
+  assert.equal(timeDelta(26700, 36500), '\u221227%');
+  assert.equal(timeDelta(40000, 36500), '+10%');
+  assert.equal(timeDelta(36500, 36500), '0%');
+  const lead = homeLead(view);
+  const h = compareToBest(lead.alt, lead.best, view.models.length);
+  assert.equal(h.display, timeDelta(lead.alt.p50, lead.best.p50));
+  assert.equal(h.unit, 'tempo di risposta');
+  assert.match(h.pre, /^Con \d+,\d punti di qualità in meno rispetto a $/);
+  assert.match(h.ref, /il punteggio più alto/);
+  assert.doesNotMatch(Object.values(h).join(' '), /\u2014/);
 });

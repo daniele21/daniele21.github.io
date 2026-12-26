@@ -75,13 +75,22 @@ try {
         assert.equal(await page.locator('[role="tabpanel"]:not([hidden])').count(), 1);
         await tabs.nth(1).press('ArrowRight');
         assert.equal(await tabs.nth(2).getAttribute('aria-selected'), 'true', `${label}: tab arrow key`);
-        // Sticky contact bar: hidden at the top, shown mid page, hidden again at the contact card.
+        // Sticky contact bar: hidden over the hero and the lab, shown once the lab is behind, hidden again at the contact card.
         const sticky = page.locator('[data-hp-sticky]');
         await page.evaluate(() => window.scrollTo(0, 0));
         // Wait for the scroll to settle: a tab click can leave the page just past the threshold.
         await page.waitForFunction(() => scrollY === 0 && !document.querySelector('[data-hp-sticky]').classList.contains('show'));
         assert.equal(await sticky.evaluate((el) => el.inert), true, `${label}: sticky bar inert at top`);
-        await page.locator('#laboratorio').evaluate((el) => el.scrollIntoView());
+        await page.locator('#laboratorio [data-mcb-live-entry="home-phone"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(150);
+        assert.equal(await sticky.evaluate((el) => el.classList.contains('show')), false, `${label}: sticky bar stays away from the lab`);
+        // The two smaller studies are compact links, visible without swiping.
+        assert.equal(await page.locator('#laboratorio .hp-m-study').count(), 2, `${label}: both studies listed`);
+        for (const study of await page.locator('#laboratorio .hp-m-study').all()) {
+          const box = await study.boundingBox();
+          assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= viewport.width, `${label}: study card fits and is tappable`);
+        }
+        await page.locator('#prospettiva').evaluate((el) => el.scrollIntoView());
         await page.waitForFunction(() => document.querySelector('[data-hp-sticky]').classList.contains('show'));
         await page.locator('#contatti-m').evaluate((el) => el.scrollIntoView({ block: 'center' }));
         await page.waitForFunction(() => !document.querySelector('[data-hp-sticky]').classList.contains('show'));

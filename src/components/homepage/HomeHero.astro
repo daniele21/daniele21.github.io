@@ -1,17 +1,17 @@
 ---
-/** Hero: identity first. Desktop uses a large portrait, phone a compact identity row. */
+/** Hero: positioning first. Desktop uses a large portrait, phone a compact identity row; one primary CTA to the lab. */
 import { homepage } from '../../content';
 const { hero } = homepage;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const portrait = `${base}/images/profile-photo.jpg`;
 ---
-<section class="hp-hero-wrap" id="top" aria-labelledby="hp-hero-title-d">
+<section class="hp-hero-wrap" id="top" aria-label={`${hero.titleLead} ${hero.titleAccent}`}>
   <div class="hp-d hp-hero">
     <div class="hp-shell hp-hero-grid">
       <div>
         <p class="hp-who">{hero.name} <span>· {hero.role}</span></p>
         <h1 id="hp-hero-title-d">{hero.titleLead} <em>{hero.titleAccent}</em></h1>
-        <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b>.</p>
+        <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b></p>
         <div class="hp-ctas">
           <a class="hp-btn hp-btn-primary" href={hero.primary.href}>{hero.primary.label} <span aria-hidden="true">→</span></a>
           <a class="hp-btn hp-btn-ghost" href={hero.secondary.href}>{hero.secondary.label}</a>
@@ -30,7 +30,8 @@ const portrait = `${base}/images/profile-photo.jpg`;
       <div><b>{hero.name}</b><span>{hero.role}</span></div>
     </div>
     <h1>{hero.titleLead} <em>{hero.titleAccent}</em></h1>
-    <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b>.</p>
+    <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b></p>
     <a class="hp-btn hp-btn-primary" href={hero.primary.href}>{hero.primary.label} <span aria-hidden="true">→</span></a>
+    <a class="hp-m-link hp-hero-alt" href={hero.secondary.href}>{hero.secondary.label} <span aria-hidden="true">→</span></a>
   </div>
 </section>

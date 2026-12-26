@@ -9,7 +9,7 @@ export const commonContent: CommonContent = {
   ...en,
   header: {
     brandName: 'Daniele Moltisanti',
-    brandRole: 'AI Builder & Strategist',
+    brandRole: 'AI Strategist & Builder',
     brandAltLight: 'Firma di Daniele Moltisanti',
     brandAltDark: 'Firma di Daniele Moltisanti',
     themeToggleAriaLabel: 'Cambia tema chiaro o scuro',
@@ -22,7 +22,7 @@ export const commonContent: CommonContent = {
     brandAltLight: 'Firma di Daniele Moltisanti',
     brandAltDark: 'Firma di Daniele Moltisanti',
     copyrightTemplate: '© {year}',
-    insightsLabel: 'Insights',
+    insightsLabel: 'Articoli',
     privacyLabel: 'Privacy e termini',
     linksAriaLabel: 'Link del footer e profili social',
     signature: 'Building AI. Exploring what’s next.',

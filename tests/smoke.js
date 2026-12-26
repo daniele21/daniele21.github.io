@@ -90,11 +90,15 @@ for (const id of ['top', 'prospettiva', 'segnali', 'laboratorio', 'progetti', 'i
     errors++;
   }
 }
-for (const fragment of ['class="hp-d', 'class="hp-m', 'data-hp-sticky', 'data-hp-seg', 'data-hp-swipe', 'data-signal="system-advantage"', 'data-evidence="model-capability"']) {
+for (const fragment of ['class="hp-d', 'class="hp-m', 'data-hp-sticky', 'data-hp-seg', 'data-mcb-live-entry="home-phone"', 'data-signal="system-advantage"', 'data-evidence="model-capability"']) {
   if (!landingHtml.includes(fragment)) {
     console.error(`❌ Homepage is missing ${fragment}`);
     errors++;
   }
+}
+if (/data-hp-swipe|data-hp-dots/.test(landingHtml)) {
+  console.error('❌ The homepage lab must not use a phone carousel.');
+  errors++;
 }
 if (/data-method-journey|data-journey-progress/.test(landingHtml)) {
   console.error('❌ Legacy method journey markup must not render on the homepage.');

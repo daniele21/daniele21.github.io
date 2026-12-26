@@ -1,7 +1,8 @@
 /**
  * Homepage lab, live MCB card. The card is complete without this script; it adds:
  * hover/tap/keyboard on chart points and taps on the phone bars, which update the headline
- * (configuration versus the best), and an entrance animation (frontier draws, points appear, number counts up).
+ * (configuration versus the best), and an entrance animation (frontier draws, points appear).
+ * The figure itself is never animated: the correct value is visible immediately.
  */
 import { compareToBest, pts } from '../lib/mcb-observatory.mjs';
 
@@ -21,24 +22,11 @@ function init(root: HTMLElement, data: Data) {
   const label = root.querySelector<SVGTextElement>('[data-hl-label]');
   let current = data.selected;
 
-  function count(el: HTMLElement, to: number, suffix: string) {
-    if (reduce) { el.textContent = pts(to) + suffix; return; }
-    const from = parseFloat((el.dataset.shown || '0').replace(',', '.')) || 0;
-    const start = performance.now(), dur = 450;
-    const step = (t: number) => {
-      const k = Math.min(1, (t - start) / dur), e = 1 - (1 - k) ** 3;
-      el.textContent = pts(from + (to - from) * e) + suffix;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    el.dataset.shown = String(to);
-  }
-
-  function select(id: string, animate = true) {
+  function select(id: string) {
     const m = byId.get(id); if (!m) return;
     current = id;
     const h = compareToBest(m, best, data.total);
-    root.querySelectorAll<HTMLElement>('[data-hl-value]').forEach((el) => (animate ? count(el, h.value, h.suffix) : (el.textContent = pts(h.value) + h.suffix, el.dataset.shown = String(h.value))));
+    root.querySelectorAll('[data-hl-value]').forEach((el) => (el.textContent = h.display));
     root.querySelectorAll('[data-hl-unit]').forEach((el) => (el.textContent = h.unit));
     for (const k of ['pre', 'ref', 'post'] as const) root.querySelectorAll(`[data-hl-${k}]`).forEach((el) => (el.textContent = h[k]));
     root.querySelectorAll('[data-hl-subject]').forEach((el) => (el.textContent = h.subject));
@@ -69,7 +57,7 @@ function init(root: HTMLElement, data: Data) {
     // Keyboard: the chart is one stop; arrows walk the configurations by time.
     const order = [...data.models].sort((a, b) => a.p50 - b.p50);
     chart.tabIndex = 0;
-    chart.setAttribute('aria-describedby', 'hp-lab-title');
+    chart.setAttribute('aria-describedby', 'hp-lab-q');
     chart.addEventListener('keydown', (e) => {
       const i = order.findIndex((m) => m.id === current);
       const next = { ArrowRight: order[i + 1], ArrowUp: order[i + 1], ArrowLeft: order[i - 1], ArrowDown: order[i - 1], Home: order[0], End: order.at(-1) }[e.key];
@@ -84,7 +72,7 @@ function init(root: HTMLElement, data: Data) {
   if (hint && !matchMedia('(hover: hover)').matches) hint.textContent = hint.textContent!.replace('Passa su', 'Tocca');
 
   // Entrance: draw once when the card scrolls into view.
-  select(current, false);
+  select(current);
   if (reduce || !('IntersectionObserver' in window)) return;
   root.classList.add('hl-ready');
   const io = new IntersectionObserver((entries) => {
@@ -92,8 +80,6 @@ function init(root: HTMLElement, data: Data) {
       if (!en.isIntersecting) continue;
       io.unobserve(en.target);
       en.target.classList.add('hl-in');
-      const h = compareToBest(byId.get(current)!, best, data.total);
-      en.target.querySelectorAll<HTMLElement>('[data-hl-value]').forEach((el) => { el.dataset.shown = '0'; count(el, h.value, h.suffix); });
     }
   }, { threshold: 0.35 });
   root.querySelectorAll('.hp-lab-feat, .hp-m [data-evidence="model-capability"]').forEach((el) => io.observe(el));

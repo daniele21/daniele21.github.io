@@ -1,8 +1,9 @@
 ---
 /**
  * index.astro
- * Homepage v6 (italiano): identità, prospettiva, segnali, prove, progetti,
- * insights, chi sono e contatti. Desktop e telefono hanno layout dedicati
+ * Homepage v7 (italiano): visione, evidenza, interpretazione, metodo, capacità
+ * realizzativa. Hero, laboratorio, segnali, prospettiva, progetti, articoli,
+ * chi sono e contatti. Desktop e telefono hanno layout dedicati
  * dentro le stesse sezioni; testi e dati arrivano da un'unica fonte.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -27,11 +28,11 @@ const { meta, sticky } = homepage;
   ogImageAlt={meta.ogImageAlt}
   lang="it"
 >
-  <div class="hp" data-homepage="v6">
+  <div class="hp" data-homepage="v7">
     <HomeHero />
-    <HomePerspective />
-    <HomeSignals />
     <HomeLab />
+    <HomeSignals />
+    <HomePerspective />
     <HomeProjects />
     <HomeInsights />
     <HomeAbout />

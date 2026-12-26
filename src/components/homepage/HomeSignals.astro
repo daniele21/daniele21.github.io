@@ -7,7 +7,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Sources are homepage anchors (#laboratorio) or site paths (research/...).
 const source = (h: string) => (h.startsWith('#') ? h : `${base}/${h}`);
 ---
-<section class="hp-sec" id="segnali" aria-labelledby="hp-signals-title">
+<section class="hp-sec" id="segnali" aria-label={s.title}>
   <div class="hp-d hp-shell">
     <div class="hp-head">
       <div>

@@ -310,11 +310,17 @@ export function compareToBest(m, best, total) {
   const subject = m.variant ? `${m.short} · ${m.variant}` : m.short;
   // The note reads pre + ref + post; ref (the term of comparison) is emphasized on the page.
   // "Best" is always scoped to the measured selection, never a global ranking.
-  const out = (value, suffix, unit, pre, ref, post) => ({ subject, value, suffix, unit, pre, ref, post, note: pre + ref + post });
-  if (m.id === best.id) return out(round1(m.score), '', 'su 100', '', 'Il punteggio più alto', ` delle ${total} configurazioni misurate, in ${secs(m.p50)} di risposta.`);
+  // Time is the change in response time versus the best: a percentage reads better than a multiplier.
+  const out = (display, unit, pre, ref, post) => ({ subject, display, unit, pre, ref, post, note: pre + ref + post });
+  if (m.id === best.id) return out(pts(round1(m.score)), 'su 100', '', 'Il punteggio più alto', ` delle ${total} configurazioni misurate, in ${secs(m.p50)} di risposta.`);
   const ref = `${best.short}, il punteggio più alto (${pts(best.score)})`;
   const gap = round1(best.score) - round1(m.score);
   const within = gap < UNCERTAINTY_POINTS ? ', entro l\'incertezza' : '';
-  if (m.p50 < best.p50) return out(round1(best.p50 / m.p50), '×', 'più rapido', `Con ${pts(gap)} punti di qualità in meno rispetto a `, ref, `${within}.`);
-  return out(round1(gap), '', 'punti in meno', 'Rispetto a ', ref, `, ed è ${pts(m.p50 / best.p50)}× più lento${within}.`);
+  return out(timeDelta(m.p50, best.p50), 'tempo di risposta', `Con ${pts(gap)} punti di qualità in meno rispetto a `, ref, `${within}.`);
+}
+
+/** Response-time change of `ms` against `refMs`, as "−27%" or "+4%" (Unicode minus sign, never a dash). */
+export function timeDelta(ms, refMs) {
+  const p = Math.round((ms / refMs - 1) * 100);
+  return p < 0 ? `−${-p}%` : p > 0 ? `+${p}%` : '0%';
 }

@@ -1,5 +1,5 @@
 ---
-/** Dal laboratorio: every figure and scope comes from the published evidence files. */
+/** Dal laboratorio: the live benchmark leads; every figure and scope comes from the published evidence files. */
 import { homepage } from '../../content';
 import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
 import { pts, secs, compareToBest } from '../../lib/mcb-observatory.mjs';
@@ -36,13 +36,18 @@ const chartData = {
 const modelScope = `Qualità /100 e tempo mediano, ${view.hardware}, ${view.total} casi. Selezione di modelli locali, non una classifica globale.`;
 const n = String(view.models.length);
 const hw = view.hardware || 'computer da scrivania';
-const fill = (t: string) => t.replace('{machine}', hw.split(' · ')[0]).replace('{hardware}', hw.replace(' · ', ' da '));
-const title = fill(l.title), intro = fill(l.intro), shortIntro = fill(l.shortIntro);
+const fill = (t: string) => t.replace('{hardware}', hw.replace(' · ', ' da '));
+const title = fill(l.title), shortTitle = fill(l.shortTitle), intro = fill(l.intro), shortIntro = fill(l.shortIntro);
 const openLabel = l.model.open.replace('{n}', n);
-const shortModelScope = `${view.hardware}, ${view.total} casi. Non una classifica globale.`;
+const shortModelScope = `${view.hardware} · ${view.total} casi. Non una classifica globale.`;
+// The two smaller studies: a question and a direct link, on both layouts (no carousel on the phone).
+const studies = [
+  { key: 'inference-efficiency', tag: l.runtime.tag, tone: 'teal', question: l.runtime.question, short: l.runtime.shortQuestion, href: href(runtime.href) },
+  { key: 'privacy-anonymization', tag: l.privacy.tag, tone: 'amber', question: l.privacy.question, short: l.privacy.shortQuestion, href: href(privacy.href) },
+];
 const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazioni: ` + lead.frontier.map((m: any) => `${m.name} ${m.variant} ${pts(m.score)} in ${secs(m.p50)}`).join(', ') + `.`;
 ---
-<section class="hp-sec hp-band" id="laboratorio" aria-labelledby="hp-lab-title" data-hl>
+<section class="hp-sec hp-band" id="laboratorio" aria-label={l.eyebrow} data-hl>
   <script type="application/json" data-hl-data set:html={JSON.stringify(chartData)} />
   <div class="hp-d hp-shell">
     <div class="hp-head">
@@ -56,9 +61,9 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
     <div class="hp-lab">
       <article class="hp-lab-feat" data-evidence="model-capability">
         <div class="hp-lab-text">
-          <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time> · {l.model.signal}</span></span>
-          <h3>{l.model.question}</h3>
-          <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value data-value={head.value} data-suffix={head.suffix}>{pts(head.value)}{head.suffix}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
+          <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time> · {l.model.tag}</span></span>
+          <h3 id="hp-lab-q">{l.model.question}</h3>
+          <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value>{head.display}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
           <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home"><span>{openLabel}</span><span aria-hidden="true">→</span></a>
         </div>
         <figure class="hp-lab-fig">
@@ -87,61 +92,42 @@ const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazi
           <figcaption class="hp-scope">{modelScope} <span class="hp-fig-hint" data-hl-hint>{l.model.hint}</span></figcaption>
         </figure>
       </article>
-      <div class="hp-lab-side">
-        <article class="hp-lab-card" data-evidence="inference-efficiency">
-          <span class="hp-tag teal">{l.runtime.tag} · {l.signalTag} 01</span>
-          <h3>{l.runtime.question}</h3>
-          <p class="hp-big">{runtime.mean} <small>{l.runtime.meanLabel}</small> <span style="font-size:1.3rem;color:var(--ink-display)">· {runtime.median} <small>{l.runtime.medianLabel}</small></span></p>
-          <p class="hp-decide">{l.runtime.takeawayLead} <b>{l.runtime.takeaway}</b></p>
-          <p class="hp-scope">{runtime.pairs} coppie appaiate, {runtime.model}, stesso {runtime.hardware}.</p>
-          <a class="hp-more" href={href(runtime.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="hp-lab-card" data-evidence="privacy-anonymization">
-          <span class="hp-tag amber">{l.privacy.tag} · {l.signalTag} 03</span>
-          <h3>{l.privacy.question}</h3>
-          <ul class="hp-checks">{privacy.datasets.map((d: string) => <li>{d}</li>)}</ul>
-          <p class="hp-scope">{l.privacy.scope}</p>
-          <a class="hp-more" href={href(privacy.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
-        </article>
-      </div>
+      {studies.map((st) => (
+        <a class="hp-lab-card hp-lab-study" href={st.href} data-evidence={st.key}>
+          <span class={`hp-tag ${st.tone}`}>{st.tag}</span>
+          <h3>{st.question}</h3>
+          <span class="hp-more">{l.viewResults} <span aria-hidden="true">→</span></span>
+        </a>
+      ))}
     </div>
   </div>
 
   <div class="hp-m">
     <div class="hp-pad">
       <span class="hp-eyebrow">{l.eyebrow}</span>
-      <h2>{title}</h2>
+      <h2>{shortTitle}</h2>
       <p class="hp-intro">{shortIntro}</p>
     </div>
-    <div class="hp-swipe" data-hp-swipe>
+    <div class="hp-pad hp-m-lab">
       <article class="hp-s-card" data-evidence="model-capability">
         <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span></span>
         <h3>{l.model.shortQuestion}</h3>
-        <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value data-value={head.value} data-suffix={head.suffix}>{pts(head.value)}{head.suffix}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
+        <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value>{head.display}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
         <div class="hp-bars" role="group" aria-label={l.model.barsLabel} data-hl-bars>
           {lead.rows.map((m: any) => <button type="button" class="hp-bar" data-id={m.id} aria-pressed={String(m.id === selected.id)}><span><span>{m.short}</span><span class="hp-bar-v">{pts(m.score)} · {secs(m.p50)}</span></span><i style={`--w:${m.score}%`}></i></button>)}
         </div>
         <p class="hp-scope">{shortModelScope}</p>
-        <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{l.model.openShort}</span><span aria-hidden="true">→</span></a>
+        <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{openLabel}</span><span aria-hidden="true">→</span></a>
       </article>
-      <article class="hp-s-card" data-evidence="inference-efficiency">
-        <span class="hp-tag teal">{l.runtime.tag}</span>
-        <h3>{l.runtime.question}</h3>
-        <p class="hp-big">{runtime.mean} <small>{l.runtime.meanLabel}</small></p>
-        <p class="hp-big" style="font-size:1.35rem;color:var(--ink-display)">{runtime.median} <small>{l.runtime.medianLabel}</small></p>
-        <p class="hp-decide"><b>{l.runtime.takeaway}</b></p>
-        <p class="hp-scope">{runtime.pairs} coppie appaiate, {runtime.model}.</p>
-        <a class="hp-more" href={href(runtime.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
-      </article>
-      <article class="hp-s-card" data-evidence="privacy-anonymization">
-        <span class="hp-tag amber">{l.privacy.tag}</span>
-        <h3>{l.privacy.shortQuestion}</h3>
-        <ul class="hp-checks">{privacy.datasets.map((d: string) => <li>{d}</li>)}</ul>
-        <p class="hp-scope">{l.privacy.scope}</p>
-        <a class="hp-more" href={href(privacy.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
-      </article>
+      {studies.map((st) => (
+        <a class="hp-m-study" href={st.href} data-evidence={st.key}>
+          <span class={`hp-tag ${st.tone}`}>{st.tag}</span>
+          <span class="hp-m-study-q">{st.short}</span>
+          <span class="hp-m-study-go" aria-hidden="true">→</span>
+        </a>
+      ))}
+      <a class="hp-m-link" href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
     </div>
-    <div class="hp-dots" aria-hidden="true" data-hp-dots><i class="on"></i><i></i><i></i></div>
   </div>
 </section>
 

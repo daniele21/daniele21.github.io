@@ -13,12 +13,12 @@ const header = read('src/components/layout/SiteHeader.astro');
 const footer = read('src/components/layout/SiteFooter.astro');
 const commonIt = read('src/content/locales/it/common.ts');
 const i18n = read('src/content/i18n.ts');
-const sections = ['HomeHero', 'HomePerspective', 'HomeSignals', 'HomeLab', 'HomeProjects', 'HomeInsights', 'HomeAbout'];
+const sections = ['HomeHero', 'HomeLab', 'HomeSignals', 'HomePerspective', 'HomeProjects', 'HomeInsights', 'HomeAbout'];
 const component = (name) => read(`src/components/homepage/${name}.astro`);
 const liveView = buildView(JSON.parse(read('public/evidence/model-capability/v2/advanced.json')));
 const liveModel = { view: liveView, lead: homeLead(liveView) };
 
-test('homepage is Italian and composes the approved v6 narrative in order', () => {
+test('homepage is Italian and composes the v7 narrative in order: vision, evidence, reading, method, delivery', () => {
   assert.match(page, /lang="it"/);
   assert.match(i18n, /DEFAULT_LOCALE: Locale = 'it'/);
   let cursor = -1;
@@ -43,7 +43,7 @@ test('every section ships a dedicated desktop and phone layout from one data sou
 
 test('section anchors are unique and shared by both layouts', () => {
   const ids = sections.flatMap((name) => [...component(name).matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]));
-  assert.deepEqual(ids, ['top', 'prospettiva', 'segnali', 'laboratorio', 'progetti', 'insights', 'chi-sono']);
+  assert.deepEqual(ids, ['top', 'laboratorio', 'segnali', 'prospettiva', 'progetti', 'insights', 'chi-sono']);
   const about = component('HomeAbout');
   assert.match(about, /id="contatti"/);
   assert.match(about, /id="contatti-m"/);
@@ -56,7 +56,10 @@ test('signals separate measurement, reading, implication and falsifier, without 
   for (const field of ['horizon:', 'thesis:', 'why:', 'observed:', 'sourceHref:', 'reading:', 'business:', 'changeMind:', 'territory:']) {
     assert.equal((signals.match(new RegExp('^\\s{4,}' + field + " ['{]", 'gm')) || []).length, 3, `each signal needs ${field}`);
   }
-  assert.match(signals, /Il modello più capace non è necessariamente quello che conviene utilizzare\./);
+  assert.match(signals, /Il modello migliore non è sempre la scelta migliore\./);
+  // Each signal points to its own experiment, not to a generic homepage anchor.
+  const hrefs = [...signals.matchAll(/sourceHref: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs, ['research/inference-efficiency/', 'research/model-capability/live/', 'research/privacy-anonymization/']);
   const rendered = component('HomeSignals');
   assert.doesNotMatch(rendered, /conviction|Convinzione/);
   for (const label of ['observedLabel', 'readingLabel', 'businessLabel', 'changeMindLabel']) assert.match(rendered, new RegExp(label));
@@ -70,7 +73,8 @@ test('lab figures are derived from published evidence, never hand-typed', () => 
   const lab = component('HomeLab');
   assert.doesNotMatch(lab + copy, /84[.,]8|81[.,]4|73[.,]8|17[.,]6|2[.,]3%|7[.,]15|2[.,]53/);
   assert.match(lab, /non una classifica globale/, 'model result must keep its scope');
-  assert.match(lab, /coppie appaiate/, 'runtime result must keep its scope');
+  assert.match(lab, /view\.hardware/, 'model result must name the measured hardware');
+  assert.doesNotMatch(lab, /data-hp-swipe|data-hp-dots/, 'no phone carousel: studies are listed, not swiped');
 });
 
 test('built homepage shows the computed evidence with its scope', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {
@@ -78,7 +82,7 @@ test('built homepage shows the computed evidence with its scope', { skip: !exist
   // The model card follows the daily MCB sync: expected figures come from the same snapshot, not from literals.
   const { view, lead } = liveModel;
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-  for (const fragment of [...(() => { const h = compareToBest(lead.alt || lead.best, lead.best, view.models.length); return [pts(h.value) + h.suffix, h.pre.trim(), h.ref]; })(), ...lead.rows.map((m) => pts(m.score)), `Esplora le ${view.models.length} configurazioni`, '+17,6%', '+2,3%', 'non una classifica globale', 'Realistici']) {
+  for (const fragment of [...(() => { const h = compareToBest(lead.alt || lead.best, lead.best, view.models.length); return [h.display, h.unit, h.pre.trim(), h.ref]; })(), ...lead.rows.map((m) => pts(m.score)), `Esplora le ${view.models.length} configurazioni`, 'non una classifica globale', 'research/inference-efficiency/', 'research/privacy-anonymization/', 'Tutti gli esperimenti']) {
     assert.ok(html.includes(fragment) || html.includes(esc(fragment)), `built homepage missing ${fragment}`);
   }
 });
@@ -97,7 +101,20 @@ test('shared header uses Italian navigation, the contact CTA and a phone menu be
   assert.match(header, /hdr\.cta/);
   assert.match(header, /@media \(max-width: 959px\)/);
   const site = read('src/content/locales/it/site.ts');
-  for (const label of ['Segnali', 'Progetti', 'Ricerca', 'Insights', 'Chi sono']) assert.match(site, new RegExp(`label: '${label}'`));
+  const labels = [...site.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['Laboratorio', 'Segnali', 'Progetti', 'Articoli', 'Chi sono'], 'lab first, then signals, projects, articles, about');
+  assert.match(site, /label: 'Laboratorio', href: '#laboratorio'/);
+});
+
+test('hero: strategist positioning, one primary CTA to the lab, ideas as the secondary path', () => {
+  assert.match(copy, /role: 'AI Strategist & Builder'/);
+  assert.match(commonIt, /brandRole: 'AI Strategist & Builder'/);
+  assert.match(copy, /primary: \{ label: 'Esplora il laboratorio', href: '#laboratorio' \}/);
+  assert.match(copy, /secondary: \{ label: 'Le mie idee sull’AI', href: '#segnali' \}/);
+  const hero = component('HomeHero');
+  assert.match(hero, /hp-hero-alt/, 'phone secondary CTA is a text link');
+  // Section names never depend on a heading hidden in the other layout.
+  for (const name of sections) assert.doesNotMatch(component(name), /<section[^>]*aria-labelledby/, `${name} section label must not point at a layout-only heading`);
 });
 
 test('phone interactions are progressive enhancements with accessible semantics', () => {
@@ -109,4 +126,6 @@ test('phone interactions are progressive enhancements with accessible semantics'
   assert.match(script, /ArrowRight/);
   assert.match(script, /inert/);
   assert.match(page, /data-hp-sticky inert/);
+  assert.match(script, /getElementById\('laboratorio'\)/, 'sticky contact bar waits until the lab is behind the reader');
+  assert.doesNotMatch(read('src/scripts/home-lab.ts'), /requestAnimationFrame/, 'the lab figure is shown immediately, never counted up');
 });
