@@ -66,7 +66,7 @@ jobs:
           - suite: research-media
             run: node scripts/check-research-mobile.mjs && node scripts/capture-inference-research.mjs
           - suite: research-library
-            run: node scripts/capture-research-library.mjs
+            run: node scripts/capture-research-library.mjs && node scripts/check-mcb-observatory.mjs
           - suite: projects-wide
             run: VISUAL_VIEWPORTS=desktop-1440,tablet-768 node scripts/capture-project-pages.mjs
           - suite: projects-phone

@@ -1,0 +1,245 @@
+---
+/**
+ * MCB observatory: live, interactive view of the published Advanced v1 cohort.
+ * Mobile first: one column with the card docked under the chart; two columns from 960px.
+ * The page is complete at rest (rendered at build time); src/scripts/mcb-observatory.ts adds interaction.
+ */
+import snapshot from '../../../public/evidence/model-capability/v2/advanced.json';
+import {
+  buildView, chartSvg, cardHtml, findings, findingsHtml, heatHtml, barsHtml, resultsHtml, methodHtml, waitAnswer, waitToSlider, day, esc,
+} from '../../lib/mcb-observatory.mjs';
+
+const view = buildView(snapshot);
+const top = [...view.models].sort((a, b) => b.score - a.score)[0];
+const DEFAULT_WAIT = 10000;
+const answer = waitAnswer(view.models, DEFAULT_WAIT);
+const state = { on: new Set(view.families.map((f) => f.id)), selected: top.id, maxMs: DEFAULT_WAIT, links: true, hoverFamily: null, answer: answer.best };
+---
+<section class="mcb" data-mcb aria-labelledby="mcb-title">
+  <script type="application/json" data-mcb-view set:html={JSON.stringify(view)} />
+
+  <header class="mcb-intro">
+    <h1 id="mcb-title">Quale modello locale si adatta al tuo carico di lavoro?</h1>
+    <p class="mcb-lede">{view.models.length} configurazioni di {view.families.length} famiglie, misurate sugli stessi {view.total} casi sullo stesso computer. Sposta il cursore del tempo o tocca un punto: vedi quanto valgono le risposte e quanto tempo servono.</p>
+    <ul class="mcb-context">
+      <li><span>Suite</span> Advanced v1 · {view.total} casi</li>
+      <li><span>Hardware</span> {view.hardware}</li>
+      <li><span>Dati del</span> {day(view.source.generated)}</li>
+    </ul>
+  </header>
+
+  <div class="mcb-main">
+    <div class="mcb-plot">
+      <div class="mcb-wait" role="group" aria-labelledby="mcb-wait-label">
+        <div class="mcb-wait-row">
+          <label id="mcb-wait-label" for="mcb-wait">Quanto puoi aspettare una risposta?</label>
+          <output id="mcb-wait-value" for="mcb-wait">fino a 10 s</output>
+        </div>
+        <div class="mcb-presets" data-mcb-presets>
+          <button type="button" data-s="5">5 s</button><button type="button" data-s="10" aria-pressed="true">10 s</button><button type="button" data-s="30">30 s</button><button type="button" data-s="0">Nessun limite</button>
+        </div>
+        <input type="range" id="mcb-wait" min="0" max="100" step="1" value={waitToSlider(DEFAULT_WAIT)} aria-valuetext="fino a 10 s" aria-describedby="mcb-answer" />
+        <p class="mcb-answer" id="mcb-answer" aria-live="polite" data-mcb-answer set:html={answer.html} />
+      </div>
+
+      <div class="mcb-families" role="group" aria-label="Famiglie: tocca per mostrare o nascondere" data-mcb-families>
+        {view.families.map((f) => (
+          <button type="button" class="mcb-fam" data-f={f.id} aria-pressed="true" style={`--c:var(--mcb-f${f.color})`}><i></i>{f.name} <span>{f.count}</span></button>
+        ))}
+      </div>
+
+      <div class="mcb-chart" data-mcb-chart>
+        <Fragment set:html={chartSvg(view, state, 720)} />
+        <div class="mcb-tip" data-mcb-tip hidden></div>
+      </div>
+      <div class="mcb-keys">
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--ink-muted)" /></svg>Sulla frontiera</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--surface-canvas)" stroke="var(--ink-muted)" stroke-width="2" /></svg>Superata</span>
+        <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--ink-display)" stroke-width="2" stroke-dasharray="4 3" /></svg>Frontiera</span>
+        <label class="mcb-toggle"><input type="checkbox" data-mcb-links checked /> Linee tra le varianti dello stesso modello</label>
+      </div>
+      <p class="mcb-note">Ogni punto è una configurazione; il colore indica la famiglia. Il punto pieno indica che nessun&rsquo;altra è sia più veloce sia migliore. <span class="mcb-desk">Frecce ← → per spostarti tra i punti.</span></p>
+    </div>
+
+    <aside class="mcb-card" aria-live="polite" aria-label="Configurazione selezionata" data-mcb-card set:html={cardHtml(view, state)} />
+  </div>
+
+  <section class="mcb-block" aria-labelledby="mcb-f-title">
+    <h2 id="mcb-f-title">Cosa dicono i dati</h2>
+    <p class="mcb-sub">Tre letture calcolate dalle misure della selezione, con regole fisse. Differenze sotto i 4 punti restano dentro l&rsquo;incertezza.</p>
+    <ol class="mcb-findings" data-mcb-findings set:html={findingsHtml(findings(view.models))} />
+  </section>
+
+  <section class="mcb-block" aria-labelledby="mcb-c-title">
+    <h2 id="mcb-c-title">Dove si vede la differenza</h2>
+    <p class="mcb-sub">Punteggio per capacità, da 0 a 100, sugli stessi {view.caps[0].cases} casi per ciascuna.</p>
+    <div class="mcb-heat" tabindex="0" role="region" aria-label="Punteggi per capacità di tutte le configurazioni"><table data-mcb-heat set:html={heatHtml(view, state)} /></div>
+    <div class="mcb-bars" data-mcb-bars set:html={barsHtml(view, state)} />
+  </section>
+
+  <section class="mcb-block mcb-two" aria-label="Risultati e metodo">
+    <details class="mcb-details"><summary>Tutti i risultati</summary><div class="mcb-results" set:html={resultsHtml(view)} /></details>
+    <details class="mcb-details"><summary>Metodo e limiti</summary><ul class="mcb-method" set:html={methodHtml(view)} /></details>
+  </section>
+
+  <p class="mcb-source">Fonte: <a href={view.source.url} target="_blank" rel="noopener noreferrer">experiments@{view.source.commit.slice(0, 7)}</a>, dati pubblicati il {day(view.source.generated)}. Si aggiorna ogni giorno quando il benchmark pubblica nuovi risultati. <Fragment set:html={`<span class="mcb-blob">Blob ${esc(view.source.blob.slice(0, 12))}</span>`} /></p>
+</section>
+
+<script>import '../../scripts/mcb-observatory';</script>
+
+<style>
+  .mcb { --mcb-f1:#145bff; --mcb-f2:#0d9488; --mcb-f3:#c2410c; --mcb-f4:#7c3aed; --mcb-f5:#be185d; display:grid; gap:0; min-width:0; }
+  :global(html[data-theme='dark']) .mcb { --mcb-f1:#6f9cff; --mcb-f2:#48cbbf; --mcb-f3:#fb923c; --mcb-f4:#b794ff; --mcb-f5:#f472b6; }
+  .mcb :global(*) { box-sizing:border-box; }
+  .mcb h1, .mcb h2, .mcb h3 { font-family:var(--font-display); color:var(--ink-display); margin:0; text-wrap:balance; }
+  .mcb p { margin:0; }
+
+  .mcb-intro { display:grid; gap:12px; padding-block:8px 18px; }
+  .mcb-intro h1 { font-size:clamp(1.7rem,4.4vw,2.7rem); line-height:1.1; letter-spacing:-.03em; max-width:22ch; }
+  .mcb-lede { color:var(--ink-muted); font-size:clamp(1rem,1.6vw,1.1rem); max-width:62ch; }
+  .mcb-context { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0; }
+  .mcb-context li { padding:6px 12px; border-radius:999px; background:var(--surface-muted); font-size:.875rem; color:var(--ink); }
+  .mcb-context span { color:var(--ink-subtle); }
+
+  .mcb-main { display:grid; gap:16px; padding-block:8px 28px; min-width:0; }
+  .mcb-plot { min-width:0; display:grid; gap:12px; }
+  /* Phones: the card sits right under the chart (before legend and note), so a tap shows its result in view. */
+  @media (max-width:959px) {
+    .mcb-plot { display:contents; }
+    .mcb-wait { order:1; } .mcb-families { order:2; } .mcb-chart { order:3; } .mcb-card { order:4; } .mcb-keys { order:5; } .mcb-note { order:6; }
+  }
+
+  .mcb-wait { display:grid; gap:10px; padding:14px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border-subtle); }
+  .mcb-wait-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; }
+  .mcb-wait label { font-weight:700; color:var(--ink-display); }
+  .mcb-wait output { font:800 1.15rem var(--font-display); color:var(--accent-blue-dark); font-variant-numeric:tabular-nums; }
+  /* Phones: four equal, thumb-sized presets; the slider fine-tunes. */
+  .mcb-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .mcb-presets button { min-height:44px; padding:6px 4px; border-radius:10px; border:1px solid var(--border-medium); background:var(--surface-canvas); color:var(--ink); font:600 .875rem var(--font-body); cursor:pointer; }
+  .mcb-presets button[aria-pressed='true'] { border-color:var(--accent-blue); background:var(--surface-blue-subtle); color:var(--accent-blue-dark); }
+  .mcb-wait input[type=range] { width:100%; min-height:36px; accent-color:var(--accent-blue); margin:0; }
+  .mcb-answer { font-size:.98rem; color:var(--ink); }
+  .mcb-answer :global(b) { color:var(--ink-display); }
+
+  /* Phones: one scrollable row of families instead of three wrapped rows. */
+  .mcb-families { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin-inline:-4px; padding:2px 4px; scroll-snap-type:x proximity; -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent); }
+  .mcb-families::-webkit-scrollbar { display:none; }
+  .mcb-fam { flex:none; scroll-snap-align:start; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--border-medium); background:var(--surface-canvas); color:var(--ink); font:500 .875rem var(--font-body); cursor:pointer; white-space:nowrap; }
+  .mcb-fam i { width:12px; height:12px; border-radius:50%; background:var(--c); flex:none; }
+  .mcb-fam span { color:var(--ink-subtle); font-variant-numeric:tabular-nums; }
+  .mcb-fam[aria-pressed='false'] { color:var(--ink-subtle); border-style:dashed; }
+  .mcb-fam[aria-pressed='false'] i { background:transparent; box-shadow:inset 0 0 0 2px var(--c); }
+
+  .mcb-chart { position:relative; min-width:0; touch-action:manipulation; }
+  .mcb-chart :global(.mcb-svg) { display:block; width:100%; height:auto; overflow:visible; }
+  .mcb-chart :global(.mcb-axis text) { fill:var(--ink-subtle); font:500 12px var(--font-body); }
+  .mcb-chart :global(.mcb-grid line) { stroke:var(--border-subtle); }
+  .mcb-chart :global(.mcb-zone) { fill:var(--surface-muted); opacity:.85; }
+  .mcb-chart :global(.mcb-limit) { stroke:var(--accent-blue); stroke-width:2; }
+  .mcb-chart :global(.mcb-limit-label) { fill:var(--accent-blue-dark); font:700 12px var(--font-body); }
+  .mcb-chart :global(.mcb-frontier) { fill:none; stroke:var(--ink-display); stroke-width:2; stroke-dasharray:5 4; opacity:.5; }
+  .mcb-chart :global(.mcb-variants) { fill:none; stroke-width:2; opacity:.45; }
+  .mcb-chart :global(.mcb-variants.is-dim) { opacity:.08; }
+  .mcb-chart :global(.mcb-pt) { cursor:pointer; transition:opacity .2s; }
+  .mcb-chart :global(.mcb-pt:focus) { outline:none; }
+  .mcb-chart :global(.mcb-pt.is-dim) { opacity:.18; }
+  .mcb-chart :global(.mcb-pt.is-far) { opacity:.3; }
+  .mcb-chart :global(.mcb-hit) { fill:transparent; }
+  .mcb-chart :global(.mcb-ring) { fill:none; stroke:var(--ink-display); stroke-width:2; }
+  .mcb-chart :global(.mcb-pt:focus-visible .mcb-dot) { stroke:var(--border-focus); stroke-width:4; }
+  .mcb-chart :global(.mcb-label) { font:600 12px var(--font-body); fill:var(--ink-display); paint-order:stroke; stroke:var(--surface-canvas); stroke-width:4px; stroke-linejoin:round; }
+  .mcb-tip { position:absolute; z-index:3; pointer-events:none; width:max-content; max-width:240px; padding:10px 12px; border-radius:10px; background:var(--surface-inverse); color:var(--ink-inverse); font-size:.84rem; line-height:1.45; box-shadow:0 8px 24px rgba(8,19,51,.25); }
+  .mcb-tip :global(b) { display:block; font-size:.92rem; }
+  .mcb-tip :global(.v) { display:flex; gap:12px; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .mcb-tip :global(strong) { font:800 1rem var(--font-display); }
+
+  .mcb-keys { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:.84rem; color:var(--ink-muted); }
+  .mcb-keys span { display:inline-flex; align-items:center; gap:6px; }
+  .mcb-toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+  .mcb-toggle input { width:18px; height:18px; accent-color:var(--accent-blue); }
+  .mcb-note { font-size:.84rem; color:var(--ink-subtle); }
+  .mcb-desk { display:none; }
+
+  .mcb-card { border:1px solid var(--border-subtle); border-radius:12px; padding:16px; display:grid; gap:12px; align-content:start; background:var(--surface-canvas); min-width:0; }
+  .mcb-card :global(.mcb-card-top) { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .mcb-card :global(.mcb-k) { font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; font-weight:700; color:var(--ink-subtle); }
+  .mcb-card :global(.mcb-k-sub) { text-transform:none; letter-spacing:0; font-weight:500; }
+  .mcb-card :global(.mcb-step) { display:flex; gap:6px; }
+  .mcb-card :global(.mcb-step button) { width:44px; height:44px; border-radius:50%; border:1px solid var(--border-medium); background:var(--surface-canvas); color:var(--ink-display); font:600 1.3rem/1 var(--font-body); cursor:pointer; }
+  .mcb-card :global(.mcb-step button:disabled) { opacity:.35; cursor:default; }
+  .mcb-card :global(.mcb-name) { display:flex; gap:10px; align-items:flex-start; }
+  .mcb-card :global(.mcb-name h3) { font-size:1.15rem; line-height:1.25; }
+  .mcb-card :global(.mcb-name p) { color:var(--ink-muted); font-size:.92rem; }
+  .mcb :global(.mcb-swatch) { display:inline-block; width:12px; height:12px; border-radius:50%; flex:none; margin-top:6px; margin-right:8px; }
+  .mcb-card :global(.mcb-big) { display:flex; gap:22px; flex-wrap:wrap; }
+  .mcb-card :global(.mcb-big div) { display:grid; }
+  .mcb-card :global(.mcb-big b) { font:800 1.8rem/1.1 var(--font-display); color:var(--ink-display); font-variant-numeric:tabular-nums; }
+  .mcb-card :global(.mcb-big span) { font-size:.84rem; color:var(--ink-subtle); }
+  .mcb-card :global(.mcb-status) { font-size:.875rem; font-weight:600; color:var(--ink-muted); }
+  .mcb-card :global(.mcb-status.is-on) { color:var(--accent-blue-dark); }
+  .mcb-card :global(.mcb-gap) { font-size:.92rem; color:var(--ink); }
+  .mcb-card :global(.mcb-more summary) { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; color:var(--accent-blue-dark); }
+  .mcb-card :global(.mcb-more dl) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; margin:4px 0 0; font-size:.9rem; }
+  .mcb-card :global(.mcb-more dt) { color:var(--ink-subtle); }
+  .mcb-card :global(.mcb-more dd) { margin:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+
+  .mcb-block { padding-block:26px; border-top:1px solid var(--border-subtle); min-width:0; }
+  .mcb-block > h2 { font-size:1.3rem; margin-bottom:6px; }
+  .mcb-sub { color:var(--ink-muted); margin-bottom:16px !important; max-width:68ch; }
+  .mcb-findings { display:grid; gap:4px; list-style:none; margin:0; padding:0; }
+  .mcb-findings :global(li) { display:grid; gap:4px; padding:14px 0; border-top:2px solid var(--accent-blue); }
+  .mcb-findings :global(.mcb-what) { font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; font-weight:700; color:var(--ink-subtle); }
+  .mcb-findings :global(p) { font-variant-numeric:tabular-nums; }
+  .mcb-findings :global(.mcb-scope) { font-size:.84rem; color:var(--ink-subtle); }
+
+  /* Phones: bars for the selected configuration; the full matrix from 720px. */
+  .mcb-heat { display:none; overflow-x:auto; border:1px solid var(--border-subtle); border-radius:12px; }
+  .mcb-heat table, .mcb-results :global(table) { border-collapse:collapse; width:100%; font-size:.9rem; }
+  .mcb-heat :global(th), .mcb-heat :global(td), .mcb-results :global(th), .mcb-results :global(td) { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border-subtle); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .mcb-heat :global(thead th), .mcb-results :global(thead th) { font-weight:600; color:var(--ink-muted); font-size:.82rem; background:var(--surface-subtle); }
+  .mcb-heat :global(tbody th) { font-weight:700; color:var(--ink-display); position:sticky; left:0; background:var(--surface-canvas); }
+  .mcb-heat :global(tbody th small) { display:block; font-weight:500; color:var(--ink-subtle); font-size:.82rem; margin-left:20px; }
+  .mcb-heat :global(td) { text-align:center; font-weight:600; color:var(--ink-display); min-width:84px; }
+  .mcb-heat :global(tr.is-sel th) { box-shadow:inset 3px 0 0 var(--accent-blue); }
+  .mcb-heat :global(tbody tr) { cursor:pointer; }
+  .mcb-bars { display:grid; gap:14px; }
+  .mcb-bars :global(.mcb-bars-for) { font-weight:700; color:var(--ink-display); }
+  .mcb-bars :global(.mcb-bar) { display:grid; gap:6px; }
+  .mcb-bars :global(.mcb-bar > div:first-child) { display:flex; justify-content:space-between; gap:12px; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  .mcb-bars :global(.mcb-track) { position:relative; height:10px; border-radius:6px; background:var(--surface-muted); }
+  .mcb-bars :global(.mcb-fill) { position:absolute; inset:0 auto 0 0; border-radius:6px; background:var(--accent-blue); }
+  .mcb-bars :global(.mcb-best) { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink-display); }
+  .mcb-bars :global(.mcb-hint) { font-size:.84rem; color:var(--ink-subtle); }
+
+  .mcb-two { display:grid; gap:14px; }
+  .mcb-details { border:1px solid var(--border-subtle); border-radius:12px; padding:0 16px; min-width:0; }
+  .mcb-details summary { min-height:52px; display:flex; align-items:center; cursor:pointer; font-weight:700; color:var(--ink-display); }
+  .mcb-details[open] summary { border-bottom:1px solid var(--border-subtle); margin-bottom:12px; }
+  .mcb-results { overflow-x:auto; margin:0 -16px 14px; padding:0 16px; }
+  .mcb-results :global(table) { display:none; }
+  .mcb-results :global(.mcb-list) { list-style:none; margin:0; padding:0; display:grid; }
+  .mcb-results :global(.mcb-list li) { display:grid; gap:2px; padding:10px 0; border-bottom:1px solid var(--border-subtle); }
+  .mcb-results :global(.mcb-list span) { color:var(--ink-muted); font-size:.9rem; }
+  .mcb-results :global(.mcb-list-v) { font-variant-numeric:tabular-nums; color:var(--ink) !important; }
+  .mcb-method { margin:0 0 16px; padding-left:20px; display:grid; gap:8px; color:var(--ink-muted); }
+  .mcb-source { font-size:.875rem; color:var(--ink-subtle); padding-block:18px 8px; }
+  .mcb-blob { font-variant-numeric:tabular-nums; }
+
+  @media (min-width:720px) {
+    .mcb-heat { display:block; }
+    .mcb-bars { display:none; }
+    .mcb-results :global(table) { display:table; }
+    .mcb-results :global(.mcb-list) { display:none; }
+    .mcb-findings { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .mcb-presets { display:flex; flex-wrap:wrap; }
+    .mcb-presets button { padding:6px 14px; border-radius:999px; }
+    .mcb-families { flex-wrap:wrap; overflow:visible; margin-inline:0; padding:0; -webkit-mask-image:none; mask-image:none; }
+  }
+  @media (min-width:960px) {
+    .mcb-main { grid-template-columns:minmax(0,1fr) 330px; gap:28px; }
+    .mcb-card { position:sticky; top:84px; align-self:start; }
+    .mcb-two { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  }
+  @media (hover:hover) and (pointer:fine) { .mcb-desk { display:inline; } }
+  @media (prefers-reduced-motion:reduce) { .mcb-chart :global(.mcb-pt) { transition:none; } }
+</style>
