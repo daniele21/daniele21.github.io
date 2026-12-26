@@ -27,7 +27,7 @@ export const homepage = {
     images: {
       lab: { src: 'images/portraits/portrait-local-ai-mac-mini.webp', alt: 'Daniele Moltisanti con un Mac mini in mano alla scrivania', width: 960, height: 640 },
       strategy: { src: 'images/portraits/portrait-ai-strategy-whiteboard.webp', alt: 'Daniele Moltisanti davanti a una lavagna con le opzioni locale, ibrida e cloud', width: 960, height: 640 },
-      about: { src: 'images/portraits/portrait-home-office.webp', alt: 'Daniele Moltisanti seduto in poltrona accanto alla scrivania', width: 1200, height: 800 },
+      about: { src: 'images/portraits/portrait-facing-right-ai.webp', alt: 'Ritratto di Daniele Moltisanti con lo sguardo rivolto verso destra', width: 800, height: 1200 },
     },
   },
   perspective: {
