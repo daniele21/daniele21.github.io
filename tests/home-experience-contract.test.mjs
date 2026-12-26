@@ -131,7 +131,7 @@ test('phone interactions are progressive enhancements with accessible semantics'
 });
 
 test('editorial portraits use optimized assets and are separated from measured evidence', () => {
-  for (const file of ['portrait-local-ai-mac-mini.webp', 'portrait-ai-strategy-whiteboard.webp', 'portrait-home-office.webp']) {
+  for (const file of ['portrait-local-ai-mac-mini.webp', 'portrait-ai-strategy-whiteboard.webp', 'portrait-facing-right-ai.webp']) {
     assert.ok(existsSync(new URL('../public/images/portraits/' + file, import.meta.url)), file);
   }
   assert.match(copy, /Ritratto editoriale elaborato con AI/);

@@ -317,11 +317,12 @@ details[open] > summary .hp-toggle .c { display: inline; }
 .hp-persp-photo { margin-top: 20px; max-width: 340px; }
 .hp-m-lab > .hp-editorial-photo { margin-top: 4px; max-width: 440px; }
 .hp-m .hp-persp-photo { margin-top: 16px; max-width: 440px; }
-.hp-m-about > .hp-editorial-photo { margin: 16px 0; }
+.hp-m-about > .hp-editorial-photo { margin: 16px auto; max-width: 320px; }
+.hp-m-about > .hp-editorial-photo img { aspect-ratio: 4 / 5; object-position: center top; }
 
 /* ---------- About & contact ---------- */
 .hp-about { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
-.hp-about > .hp-editorial-photo img { border-radius: var(--hp-r-xl); }
+.hp-about > .hp-editorial-photo img { aspect-ratio: 2 / 3; border-radius: var(--hp-r-xl); object-position: center top; }
 .hp-about h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.12; margin: 10px 0 16px; }
 .hp-about .hp-lead { font-size: 1.05rem; max-width: none; }
 .hp-track { list-style: none; padding: 0; margin: 26px 0; display: flex; flex-direction: column; border-top: 1px solid var(--hp-line); }

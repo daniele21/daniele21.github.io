@@ -76,6 +76,10 @@ try {
         assert.ok(box && box.x >= 0 && box.x + box.width <= viewport.width + 1, `${label}: photo fits`);
       }
 
+      const aboutPortrait = page.locator('#chi-sono [data-editorial-photo="about"]:visible img');
+      assert.match(await aboutPortrait.getAttribute('src'), /portrait-facing-right-ai\.webp$/);
+      const portraitBox = await aboutPortrait.boundingBox();
+      assert.ok(portraitBox && Math.abs(portraitBox.width / portraitBox.height - (phone ? 4 / 5 : 2 / 3)) < 0.02, `${label}: portrait aspect ratio`);
       if (phone) {
         const labPhoto = page.locator('#laboratorio .hp-m [data-editorial-photo="lab"]');
         const labResults = page.locator('#laboratorio .hp-m [data-mcb-live-entry="home-phone"]');
