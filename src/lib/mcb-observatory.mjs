@@ -263,3 +263,16 @@ export function methodHtml(view) {
 const W_MIN = 2000, W_MAX = 45000;
 export const sliderToWait = (v) => (v >= 100 ? 0 : Math.round(Math.exp(Math.log(W_MIN) + (v / 99) * (Math.log(W_MAX) - Math.log(W_MIN))) / 100) * 100);
 export const waitToSlider = (ms) => (!ms ? 100 : Math.round((Math.log(ms) - Math.log(W_MIN)) / (Math.log(W_MAX) - Math.log(W_MIN)) * 99));
+
+/** Entry points (homepage, research library, research navigation) share one path and one summary. */
+export const LIVE_PATH = 'research/model-capability/live/';
+export function liveSummary(snapshot) {
+  return {
+    path: LIVE_PATH,
+    date: day(snapshot.source.generated_at_utc),
+    iso: snapshot.source.generated_at_utc,
+    configurations: snapshot.counts.configurations,
+    cases: snapshot.scope.cases_per_configuration,
+    families: new Set(snapshot.models.map((m) => m.family || m.model_key)).size,
+  };
+}

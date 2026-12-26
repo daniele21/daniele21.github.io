@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResearchHub from '../../components/landing/ResearchHub.astro';
 import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
+import McbLiveBanner from '../../components/research/McbLiveBanner.astro';
 import { landingData } from '../../content/locales/en/landing';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const experiments=landingData.measureStage.systems[0];
@@ -10,6 +11,7 @@ const experiments=landingData.measureStage.systems[0];
  <div class="shell research-library">
   <ResearchNavigation/>
   <header class="library-hero"><p>RESEARCH &amp; EVIDENCE</p><h1>Evidence over assumptions.</h1><p>Explore what local AI systems can actually do, measured on real workloads. Each study makes its findings, scope and limitations explicit.</p></header>
+  <McbLiveBanner/>
   <ResearchHub tracks={experiments.tracks || []}/>
   <footer><a href={base+'/#evidence'}>← Back to portfolio</a><a href={experiments.href} target="_blank" rel="noopener noreferrer">Experiments repository ↗</a></footer>
  </div>

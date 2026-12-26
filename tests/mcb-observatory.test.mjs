@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   buildView, findings, waitAnswer, bestWithin, chartSvg, chartGeometry, nearestPoint, cardHtml,
-  sliderToWait, waitToSlider, UNCERTAINTY_POINTS,
+  sliderToWait, waitToSlider, UNCERTAINTY_POINTS, liveSummary, LIVE_PATH,
 } from '../src/lib/mcb-observatory.mjs';
 
 const snapshot = JSON.parse(await readFile(new URL('../public/evidence/model-capability/v2/advanced.json', import.meta.url), 'utf8'));
@@ -75,4 +75,14 @@ test('card states measurement scope and missing values as N/A', () => {
   assert.match(html, /di \d+ <span class="mcb-k-sub">dalla più veloce/);
   const noP95 = { ...view, models: view.models.map((m, i) => (i === 0 ? { ...m, p95: null } : m)) };
   assert.match(cardHtml(noP95, all()), /N\/A/);
+});
+
+test('live summary feeds the entry points from the same snapshot', () => {
+  const s = liveSummary(snapshot);
+  assert.equal(s.path, LIVE_PATH);
+  assert.equal(s.configurations, view.models.length);
+  assert.equal(s.families, view.families.length);
+  assert.equal(s.cases, view.total);
+  assert.equal(s.iso, snapshot.source.generated_at_utc);
+  assert.match(s.date, /^\d{1,2} \w{3} \d{4}$/);
 });

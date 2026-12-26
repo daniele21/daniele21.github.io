@@ -79,6 +79,25 @@ try {
   const page = await browser.newPage();
   await page.goto(`${base}/research/model-capability/`, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('[data-mcb-live-link]').getAttribute('href'), '/research/model-capability/live/');
+  // Entry points: homepage lab card (desktop and phone), research library banner and navigation.
+  const live = '/research/model-capability/live/';
+  for (const [width, entry] of [[1440, 'home'], [390, 'home-phone']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 768, hasTouch: width < 768 });
+    const p = await ctx.newPage();
+    await p.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+    const link = p.locator(`[data-mcb-live-entry="${entry}"]`);
+    assert.equal(await link.getAttribute('href'), live);
+    await link.scrollIntoViewIfNeeded();
+    assert.ok(await link.isVisible(), `homepage ${width}px: live link visible`);
+    assert.ok((await link.boundingBox()).height >= 44, `homepage ${width}px: live link tap size`);
+    assert.match(await link.innerText(), /^Dati aggiornati al \d{1,2} \w{3} \d{4}/);
+    await p.goto(`${base}/research/`, { waitUntil: 'domcontentloaded' });
+    assert.ok(await p.locator('[data-mcb-live-entry="research"]').isVisible(), `research ${width}px: banner visible`);
+    assert.equal(await p.locator('[data-mcb-live-entry="research"]').getAttribute('href'), live);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, true, `research ${width}px: overflow`);
+    if (width >= 768) assert.equal(await p.locator('[data-mcb-live-entry="nav"]').getAttribute('href'), live);
+    await ctx.close();
+  }
   console.log('MCB observatory checks passed');
 } finally {
   await browser.close();
