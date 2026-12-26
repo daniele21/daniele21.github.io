@@ -64,7 +64,7 @@ test('community aggregates are consistent on both pages and disclose observation
   assert.ok(html.includes(labels.posts));
   assert.ok(html.includes(labels.postsPeriod));
   assert.ok(html.includes(labels.impressions));
-  for (const count of [snapshot.followers.count,snapshot.posts90d.count,snapshot.impressions90d.count]) {
+  for (const count of [snapshot.followers.count,snapshot.impressions90d.count]) {
     assert.ok(home.includes(count.toLocaleString('it-IT',{useGrouping:'always'})));
   }
   assert.ok(home.includes('Impression sommate per post'));

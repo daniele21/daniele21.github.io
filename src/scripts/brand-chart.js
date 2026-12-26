@@ -55,14 +55,14 @@
         f(b.p50 / 1000) +
         " s" +
         (delta === 0
-          ? ", a parità di qualità."
+          ? ", a parità di punteggio."
           : ", con " +
             f(Math.abs(delta)) +
-            " punti di qualità in " +
-            (delta > 0 ? "più." : "meno."))
+            " punti in " +
+            (delta > 0 ? "più nel test." : "meno nel test."))
       : "Con " +
         f(Math.abs(delta)) +
-        " punti di qualità in meno rispetto al punteggio più alto.";
+        " punti in meno nel test rispetto al modello con il punteggio più alto.";
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       anim?.cancel();
       anim = q(".bigstat").animate(

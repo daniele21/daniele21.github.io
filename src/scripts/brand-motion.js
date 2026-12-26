@@ -349,7 +349,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
           )
           .to({}, { duration: 1 }, 0);
         for (const [box, selector, idx] of [
-          [stats, ".social-grid>div", 2],
+          [stats, ".social-grid>div", 1],
           [teaching, ".teach-rows>div", 1],
         ]) {
           const row = $$(selector),

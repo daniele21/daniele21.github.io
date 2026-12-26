@@ -12,7 +12,7 @@ const community = communityLabels(linkedinSnapshot);
 export const homepage = {
   meta: {
     title: 'Daniele Moltisanti, AI Strategist & Builder',
-    description: 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Esperienza strategica e ricerca indipendente: prodotti, benchmark su hardware consumer e tesi verificabili.',
+    description: 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Costruisco prodotti e confronto modelli per capire quando usare l’AI sui nostri dispositivi e quando conviene il cloud.',
     ogImageAlt: 'Daniele Moltisanti, AI Strategist & Builder',
   },
   hero: {

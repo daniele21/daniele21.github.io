@@ -53,7 +53,7 @@ test('signals separate measurement, reading, implication and falsifier, without 
   assert.deepEqual(hrefs, ['research/inference-efficiency/', 'research/model-capability/live/', 'research/privacy-anonymization/']);
   const rendered = component('HomeSignals');
   assert.doesNotMatch(rendered, /conviction|Convinzione/);
-  for (const label of ['signal-proof','Per chi decide','Vedi l’evidenza','class="glyph"']) assert.equal(rendered.split(label).length,4);
+  for (const label of ['signal-proof','class="signal-action"','class="textlink"','class="glyph"']) assert.equal(rendered.split(label).length,4);
 });
 
 test('lab figures are derived from published evidence, never hand-typed', () => {

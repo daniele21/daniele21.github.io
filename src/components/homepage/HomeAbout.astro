@@ -2,10 +2,6 @@
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 import snapshot from "../../../public/evidence/community/linkedin.json";
 import { socialLinks } from "../../content";
-const current =
-  snapshot.posts90d.through === "2026-12-25" &&
-  snapshot.impressions90d.count === 230365 &&
-  snapshot.posts90d.count === 75;
 const num = (v: number) => v.toLocaleString("it-IT", { useGrouping: "always" });
 const date = (v: string) =>
   new Date(v).toLocaleDateString("it-IT", {
@@ -27,16 +23,12 @@ const date = (v: string) =>
       />
       <div>
         <div class="eyebrow">Chi sono</div>
-        <h2>Chi c’è dietro.</h2>
+        <h2>Daniele Moltisanti</h2>
         <p class="lead">
-          Sono Daniele Moltisanti, ingegnere informatico. Ho guidato lo sviluppo
-          di una piattaforma di AI conversazionale e, in Sky, team di Data
-          Science e iniziative di strategia AI.
+          Sono ingegnere informatico. Ho guidato lo sviluppo di una piattaforma di AI conversazionale. In Sky ho coordinato team di Data Science e lavorato alla strategia AI.
         </p>
         <p class="lead">
-          Oggi sviluppo prodotti AI in Talentware. Nel mio laboratorio
-          indipendente esploro cosa possiamo fare con l’AI sui nostri
-          dispositivi.
+          Oggi sviluppo prodotti AI in Talentware. Nel mio laboratorio indipendente studio quanto possiamo fare con l’AI sui computer e sui telefoni che abbiamo già.
         </p>
         <a
           class="textlink"
@@ -51,11 +43,6 @@ const date = (v: string) =>
     <div class="bio-metrics">
       <div class="bio-metrics-top">
         <h3>Divulgazione su LinkedIn</h3>
-        <p>
-          Attività e risultati dei contenuti pubblicati dal{" "}
-          {date(snapshot.posts90d.from)} al {date(snapshot.posts90d.through)}{" "}
-          (90 giorni).
-        </p>
       </div>
       <div class="social-grid">
         <div>
@@ -64,31 +51,11 @@ const date = (v: string) =>
           <small>Al {date(snapshot.followers.observedOn)}</small>
         </div>
         <div>
-          <strong>{num(snapshot.posts90d.count)}</strong>
-          <span>post pubblicati</span>
-          <small>Nel periodo di 90 giorni</small>
-        </div>
-        <div>
           <strong>{num(snapshot.impressions90d.count)}</strong>
           <span>impression</span>
-          <small>Somma delle impression per post</small>
-        </div>
-        <div>
-          <strong>{current ? "1.913" : "N/A"}</strong>
-          <span>interazioni</span>
-          <small>
-            {current
-              ? "0,83% engagement rate aggregato"
-              : "Interazioni non disponibili"}
-          </small>
+          <small>Impression sommate per post dal {date(snapshot.posts90d.from)} al {date(snapshot.posts90d.through)}, incluse le visualizzazioni ripetute</small>
         </div>
       </div>
-      <p class="metrics-note">
-        Impression sommate per post, incluse visualizzazioni ripetute. Le
-        interazioni comprendono reazioni, commenti, repost, salvataggi e invii.
-        Engagement rate aggregato = interazioni / impression. Snapshot al{" "}
-        {date(snapshot.posts90d.through)}.
-      </p>
       <a
         class="textlink"
         target="_blank"
@@ -133,10 +100,9 @@ const date = (v: string) =>
         <div class="nova-membership">
           <div class="nova-kicker">Network professionale</div>
           <h3>Nova Talent</h3>
-          <div class="nova-member-title">Member &amp; Mentor</div>
+          <div class="nova-member-title">Mentore dal 2023</div>
           <p>
-            Faccio parte del network Nova Talent e dal 2023 affianco
-            professionisti nel loro percorso di crescita.
+            Affianco i professionisti della rete nelle loro scelte di carriera.
           </p>
           <a
             class="textlink"
@@ -179,8 +145,8 @@ const date = (v: string) =>
   <span id="contatti-m" hidden></span>
   <div class="shell">
     <div>
-      <h2>Stai decidendo come usare l’AI?</h2>
-      <p>Confrontiamoci sul problema che vuoi risolvere.</p>
+      <h2>Cosa vorresti sapere prima di investire nell’AI?</h2>
+      <p>Forse mi sono già fatto la stessa domanda. Oppure potrebbe diventare il mio prossimo esperimento.</p>
     </div>
     <a
       class="primary"
@@ -188,7 +154,7 @@ const date = (v: string) =>
       rel="noopener noreferrer"
       href={socialLinks.linkedin}
     >
-      Scrivimi su LinkedIn ↗
+      Parliamone su LinkedIn ↗
     </a>
   </div>
 </section>

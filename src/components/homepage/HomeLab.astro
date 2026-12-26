@@ -66,6 +66,7 @@ const items = models.map(
       <div>
         <div class="eyebrow">Dal laboratorio</div>
         <h2>Benchmark AI. Sulla mia scrivania.</h2>
+        <p>Vale la pena aspettare di più per una risposta migliore? Dipende da quanto costa un errore.</p>
         <p>
           {models.length} configurazioni · {view.hardware.replace(" · ", ", ")}{" "}
           · {view.total} casi per configurazione
@@ -92,10 +93,9 @@ const items = models.map(
         <p>
           Con{" "}
           <strong>
-            {format(best.score - (alt?.score ?? best.score))} punti di qualità
-            in meno
+            {format(best.score - (alt?.score ?? best.score))} punti in meno nel test
           </strong>{" "}
-          rispetto al punteggio più alto.
+          rispetto al modello con il punteggio più alto.
         </p>
         <a
           class="textlink"
@@ -103,7 +103,7 @@ const items = models.map(
           rel="noopener noreferrer"
           href={base + "/research/model-capability/live/"}
         >
-          Esplora tutti i risultati →
+          Confronta i modelli →
         </a>
       </div>
       <figure class="bench-figure">
@@ -224,7 +224,7 @@ const items = models.map(
           </div>
         </div>
         <div class="families">
-          <b>╱ Frontiera di Pareto</b>
+          <b>╱ Migliori combinazioni di qualità e velocità</b>
           {families.map((name) => (
             <span style={{ "--c": palette[name] || "#50698e" }}>
               {name === "Gemma 4" ? "Gemma" : name}

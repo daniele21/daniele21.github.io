@@ -9,8 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <div class="eyebrow">Segnali · Dicembre 2026</div>
         <h2>Dove sta andando l’AI</h2>
         <p>
-          Tre tesi basate sulle evidenze che osservo, con un’implicazione
-          concreta per chi decide.
+          Tre domande che mi faccio prima di scegliere come usare l’AI.
         </p>
       </div>
     </div>
@@ -91,24 +90,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             style="filter:drop-shadow(0 5px 5px #3560ba42)"
           />
         </svg>
-        <h3>
-          Il vantaggio si sposta <em>dal modello al sistema.</em>
-        </h3>
-        <p>
-          <strong>Per chi decide.</strong> Investire in dati, integrazione e
-          valutazione.
-        </p>
-        <div class="signal-proof">
-          Stesso modello, stesso hardware: cambiare il runtime cambia la
-          velocità. È un indizio, non una prova del vantaggio competitivo.
-        </div>
+        <h3>Serve davvero <em>cambiare modello?</em></h3>
+        <p class="signal-action">Prima di sostituirlo, misura dove si perde tempo.</p>
+        <div class="signal-proof">Sul mio Mac ho velocizzato lo stesso modello cambiando il modo in cui lo eseguo.</div>
         <a
           class="textlink"
           target="_blank"
           rel="noopener noreferrer"
           href={base + "/research/inference-efficiency/"}
         >
-          Vedi l’evidenza →
+          Guarda i tempi misurati →
         </a>
       </article>
       <article class="signal-tile">
@@ -178,24 +169,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             style="filter:drop-shadow(0 5px 5px #3560ba42)"
           />
         </svg>
-        <h3>
-          Il modello giusto <em>dipende dal compito.</em>
-        </h3>
-        <p>
-          <strong>Per chi decide.</strong> Definire la qualità minima
-          necessaria, poi scegliere il modello.
-        </p>
-        <div class="signal-proof">
-          Nei miei test esistono alternative più rapide con pochi punti di
-          qualità in meno.
-        </div>
+        <h3>Quanto vale <em>un punto in più?</em></h3>
+        <p class="signal-action">Decidi quali errori puoi tollerare e quanto puoi aspettare.</p>
+        <div class="signal-proof">Nei miei test alcuni modelli rispondono molto prima e perdono pochi punti nel test di qualità.</div>
         <a
           class="textlink"
           target="_blank"
           rel="noopener noreferrer"
           href={base + "/research/model-capability/live/"}
         >
-          Vedi l’evidenza →
+          Confronta i risultati →
         </a>
       </article>
       <article class="signal-tile">
@@ -251,24 +234,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           />
           <path d="M151 72l6 6 12-14" stroke="white" stroke-width="3" />
         </svg>
-        <h3>
-          La privacy dipende <em>dall’intero sistema.</em>
-        </h3>
-        <p>
-          <strong>Per chi decide.</strong> Valutare tutto il percorso delle
-          informazioni.
-        </p>
-        <div class="signal-proof">
-          Riconoscere i dati sensibili ed evitare che escano sono due misure
-          diverse.
-        </div>
+        <h3>Dove finiscono <em>i tuoi dati?</em></h3>
+        <p class="signal-action">Segui un documento dal caricamento alla risposta. Chi può leggerlo?</p>
+        <div class="signal-proof">Un filtro può riconoscere un dato sensibile e lasciarlo comunque nel testo inviato.</div>
         <a
           class="textlink"
           target="_blank"
           rel="noopener noreferrer"
           href={base + "/research/privacy-anonymization/"}
         >
-          Vedi l’evidenza →
+          Guarda come testo i filtri →
         </a>
       </article>
     </div>
