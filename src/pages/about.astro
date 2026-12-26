@@ -34,9 +34,21 @@ const journey = [
   },
 ];
 const teaching = [
-  ['stAI tuned', 'Ho pubblicato oltre 80 articoli tra stAI tuned e i canali partner, dalle basi dei modelli linguistici alle scelte di architettura.', links.staituned],
-  ['ProfessionAI', 'Come AI Coach ho revisionato oltre 150 progetti di machine learning e più di 50 contenuti didattici sull’AI.'],
-  ['Deep Learning Italia', 'Ho realizzato due corsi pratici di PyTorch, per circa sette ore di lezione.', 'https://deeplearningitalia.com/corsi/pytorch-c0052/'],
+  { name: 'stAI tuned', logo: 'stai-tuned.webp', metric: '80+ articoli pubblicati', body: 'Su stAI tuned e i canali partner, dalle basi dei modelli linguistici alle scelte di architettura AI.' },
+  { name: 'ProfessionAI', logo: 'profession-ai.svg', metric: '150+ progetti revisionati', body: 'Come AI Coach ho affiancato professionisti nello sviluppo di progetti di machine learning e revisionato oltre 50 contenuti didattici.' },
+  { name: 'Deep Learning Italia', logo: 'deep-learning-italia.webp', metric: '2 corsi realizzati', body: 'Circa sette ore di formazione pratica sul deep learning con PyTorch.', showName: true },
+];
+const media = [
+  {
+    kind: 'Podcast', title: 'Il futuro del Data Scientist', source: 'AI: La Nuova Era · Samuel Algherini',
+    href: 'https://www.youtube.com/watch?v=MXMEVMcKwnk', image: 'podcast-data-scientist.webp',
+    imageAlt: 'Copertina originale dell’intervista con Daniele Moltisanti', action: 'Guarda l’intervista',
+  },
+  {
+    kind: 'Talk', title: 'Riconoscere le anomalie con il deep learning', source: 'Deep Learning Italia · AperiTech',
+    href: 'https://community.codemotion.com/deep-learning-italia/meetups/online-meetup-aperitech-di-aprile-2022-di-deep-learning-italia',
+    image: 'aperitech-cover.webp', imageAlt: '', action: 'Scopri l’evento', date: '26 aprile 2022',
+  },
 ];
 const references = [
   ['Fabio Oppini', 'Responsabile diretto · Gruppo Distribuzione', 'La responsabilità sul prodotto, dai modelli linguistici ai servizi backend della piattaforma conversazionale.'],
@@ -69,11 +81,17 @@ const references = [
         </li>)}
       </ol>
     </section>
-    <section>
+    <section class="teaching" aria-labelledby="teaching-title">
       <small>02 / Formazione e divulgazione</small>
-      <h2>Spiegare è un modo per capire meglio.</h2>
+      <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
       <div class="columns">
-        {teaching.map(([name,body,url]) => <div><h3>{url ? <a href={url}>{name} ↗</a> : name}</h3><p>{body}</p></div>)}
+        {teaching.map(({name,logo,metric,body,showName}) => <div>
+          <h3 class:list={['brand',showName && 'brand-symbol']}>
+            <img src={base+'/images/about/'+logo} alt={showName ? '' : name} loading="lazy" decoding="async" />
+            {showName && <span>{name}</span>}
+          </h3>
+          <p><strong class="metric">{metric}</strong>{body}</p>
+        </div>)}
       </div>
       <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
     </section>
@@ -99,8 +117,18 @@ const references = [
       <small>05 / Eventi e podcast</small>
       <h2>Interventi e conversazioni</h2>
       <div class="media">
-        <a href="https://www.youtube.com/watch?v=MXMEVMcKwnk"><span>AI: La Nuova Era · Samuel Algherini</span>Il futuro del Data Scientist ↗</a>
-        <a href="https://community.codemotion.com/deep-learning-italia/meetups/online-meetup-aperitech-di-aprile-2022-di-deep-learning-italia"><span>Deep Learning Italia · AperiTech</span>Riconoscere le anomalie con il deep learning ↗</a>
+        {media.map(item => <a class="media-link" href={item.href}>
+          <div class:list={['media-preview', item.date && 'event-preview']}>
+            <img src={base+'/images/about/'+item.image} alt={item.imageAlt} width={item.date ? 800 : 960} height={item.date ? 512 : 540} loading="lazy" decoding="async" />
+            {item.date && <div class="event-label">
+              <strong>AperiTech</strong>
+              <span>{item.date}</span>
+            </div>}
+          </div>
+          <div class="media-meta"><span class="media-kind">{item.kind}</span><span>{item.source}</span></div>
+          <h3>{item.title}</h3>
+          <span class="media-action">{item.action} ↗</span>
+        </a>)}
       </div>
       <p>Per un evento o un podcast sulla strategia AI, sui prodotti o sui modelli locali, scrivimi indicando il tema e il pubblico.</p>
       <a href={'mailto:'+links.email+'?subject=Invito%20evento%20o%20podcast'}>Invitami a partecipare →</a>
@@ -141,14 +169,39 @@ const references = [
   .columns { grid-template-columns:repeat(3,1fr); margin:28px 0 12px; }
   .columns div,.media a { border-top:2px solid var(--border-subtle); padding-top:10px; }
   span { display:block; margin-bottom:12px; font-size:.9rem; color:var(--ink-subtle); }
-  h3 a { padding:0; }
-  .media { grid-template-columns:1fr 1fr; margin-bottom:24px; font-size:1.25rem; }
+  .teaching h2 { font-size:clamp(2rem,3.6vw,3.2rem); }
+  .teaching .brand { display:flex; align-items:center; gap:10px; height:44px; margin:14px 0 18px; }
+  .brand img { width:auto; height:34px; max-width:100%; object-fit:contain; object-position:left center; border-radius:0; filter:brightness(0); }
+  :global(html[data-theme="dark"]) .brand img { filter:brightness(0) invert(1); }
+  .brand-symbol img { height:42px; }
+  .brand span { color:var(--ink-display); font-size:clamp(1rem,1.5vw,1.3rem); margin:0; line-height:1.2; }
+  .metric { display:block; color:var(--ink-display); margin-bottom:5px; font-size:1.08rem; }
+  .media { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:24px; }
+  .media-link { min-width:0; text-decoration:none; }
+  .media-preview { aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:#fff; border:1px solid var(--border-subtle); }
+  .media-preview img { width:100%; height:100%; object-fit:cover; border-radius:0; transition:transform .28s ease; }
+  .media-link:hover .media-preview img { transform:scale(1.025); }
+  .media-link:hover { text-decoration:none; }
+  .media-link:hover h3 { text-decoration:underline; text-underline-offset:4px; }
+  .media-link:focus-visible { outline:2px solid var(--accent-blue); outline-offset:5px; border-radius:14px; }
+  .event-preview { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:6%; gap:4%; background:#fff; }
+  .event-preview img { object-fit:contain; }
+  .event-label { color:#17243a; min-width:0; }
+  .event-label strong { display:block; letter-spacing:-.04em; font-family:var(--font-display); font-size:clamp(1.2rem,3vw,2.4rem); line-height:1.1; }
+  .event-label span { color:#526174; font-size:clamp(.75rem,1.3vw,.95rem); margin:8px 0 0; }
+  .media-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .media-meta span { margin:0; font-size:.8rem; }
+  .media-kind { border:1px solid var(--border-subtle); border-radius:6px; padding:2px 6px; color:var(--ink-display); }
+  .media-link h3 { font-size:clamp(1.2rem,2.1vw,1.6rem); margin:12px 0 8px; }
+  .media-action { color:var(--accent-blue); font-size:1rem; margin-bottom:0; }
+  @media(prefers-reduced-motion:reduce) { .media-preview img { transition:none; } .media-link:hover .media-preview img { transform:none; } }
   .future a { margin-right:22px; }
   @media(max-width:760px) {
     .intro,.recognition,li,.media,.columns { grid-template-columns:1fr; }
     .intro img { width:114px; order:-1; }
     .recognition img { max-width:320px; order:1; }
     li { gap:0; padding-left:20px; }
-    .columns,.media { gap:14px; }
+    .columns,.media { gap:20px; }
+    .event-label strong { font-size:clamp(1.25rem,5vw,2.1rem); }
   }
 </style>
