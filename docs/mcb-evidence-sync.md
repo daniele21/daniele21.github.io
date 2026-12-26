@@ -7,7 +7,7 @@ Operational guide for the live Model Capability Benchmark evidence. Plan: `docs/
 | File | Content | Updates |
 | --- | --- | --- |
 | `public/evidence/model-capability/v1/overview.json` | Core portfolio, pinned 2026-12-09 | Manual only (`npm run mcb:sync -- <commit>`). Homepage lab, published articles, evidence blocks and covers read it: their figures stay reproducible. |
-| `public/evidence/model-capability/v2/advanced.json` | Advanced v1 scope, compact (about 40 KB of a 13 MB bundle) | Daily, automatic, only when the source file changes. Feeds the live research view. |
+| `public/evidence/model-capability/v2/advanced.json` | Advanced v1 scope, compact (about 40 KB of a 13 MB bundle) | Daily, automatic, only when the source file changes. Feeds the live view at `/research/model-capability/live/` (`McbObservatory.astro`, logic in `src/lib/mcb-observatory.mjs`). |
 
 The website never rescores or reranks. `src/scripts/mcbAdvanced.mjs` extracts `overview.comparison_scopes.advanced` and validates it as the contract describes (types, 0-100 scores, exact case counts, lineage, overall score equal to the capability mean, resolvable runs, no duplicates). Any violation fails closed and the current snapshot stays.
 

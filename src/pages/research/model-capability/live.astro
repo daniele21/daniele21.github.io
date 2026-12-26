@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import McbObservatory from '../../../components/research/McbObservatory.astro';
+import snapshot from '../../../../public/evidence/model-capability/v2/advanced.json';
+import { url } from '../../../lib/seo.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = url('/research/model-capability/live/');
+const description = `Confronto aggiornato ogni giorno di ${snapshot.counts.configurations} configurazioni di modelli locali: qualità e tempo di risposta sugli stessi ${snapshot.scope.cases_per_configuration} casi, dal Model Capability Benchmark.`;
+---
+<BaseLayout title="Osservatorio dei modelli locali | Daniele Moltisanti" description={description} lang="it" canonical={canonical}>
+  <div class="shell mcb-page">
+    <nav class="mcb-crumb" aria-label="Percorso">
+      <a href={`${base}/research/`}>Ricerca</a><span aria-hidden="true">/</span><a href={`${base}/research/model-capability/`}>Model Capability Benchmark</a><span aria-hidden="true">/</span><span aria-current="page">Dati aggiornati</span>
+    </nav>
+    <McbObservatory />
+  </div>
+</BaseLayout>
+<style>
+  .mcb-page { max-width:1180px; padding-block:clamp(16px,3vw,40px) 56px; min-width:0; }
+  .mcb-crumb { display:flex; flex-wrap:wrap; gap:6px; font-size:.875rem; color:var(--ink-subtle); margin-bottom:12px; }
+  .mcb-crumb a { color:var(--accent-blue-dark); text-decoration:none; min-height:32px; display:inline-flex; align-items:center; }
+  .mcb-crumb a:hover { text-decoration:underline; }
+  .mcb-crumb span { display:inline-flex; align-items:center; }
+</style>
