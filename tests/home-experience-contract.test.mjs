@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { buildView, homeLead, pts } from '../src/lib/mcb-observatory.mjs';
+import { buildView, homeLead, compareToBest, pts } from '../src/lib/mcb-observatory.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const page = read('src/pages/index.astro');
@@ -56,7 +56,7 @@ test('signals separate measurement, reading, implication and falsifier, without 
   for (const field of ['horizon:', 'thesis:', 'why:', 'observed:', 'sourceHref:', 'reading:', 'business:', 'changeMind:', 'territory:']) {
     assert.equal((signals.match(new RegExp('^\\s{4,}' + field + " ['{]", 'gm')) || []).length, 3, `each signal needs ${field}`);
   }
-  assert.match(signals, /Per molti compiti strutturati, un modello medio può bastare\./);
+  assert.match(signals, /Il modello più capace non è necessariamente quello che conviene utilizzare\./);
   const rendered = component('HomeSignals');
   assert.doesNotMatch(rendered, /conviction|Convinzione/);
   for (const label of ['observedLabel', 'readingLabel', 'businessLabel', 'changeMindLabel']) assert.match(rendered, new RegExp(label));
@@ -78,7 +78,7 @@ test('built homepage shows the computed evidence with its scope', { skip: !exist
   // The model card follows the daily MCB sync: expected figures come from the same snapshot, not from literals.
   const { view, lead } = liveModel;
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-  for (const fragment of [lead.headline, ...lead.rows.map((m) => pts(m.score)), `${view.models.length} configurazioni`, '+17,6%', '+2,3%', 'Gruppo selezionato di modelli locali', 'Realistici']) {
+  for (const fragment of [...(() => { const h = compareToBest(lead.alt || lead.best, lead.best, view.models.length); return [pts(h.value) + h.suffix, h.pre.trim(), h.ref]; })(), ...lead.rows.map((m) => pts(m.score)), `Esplora le ${view.models.length} configurazioni`, '+17,6%', '+2,3%', 'non una classifica globale', 'Realistici']) {
     assert.ok(html.includes(fragment) || html.includes(esc(fragment)), `built homepage missing ${fragment}`);
   }
 });
