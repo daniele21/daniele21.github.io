@@ -59,12 +59,16 @@ test('community aggregates are consistent on both pages and disclose observation
   const home = read('dist/index.html');
   for (const label of [labels.followers, labels.followersDate]) {
     assert.ok(html.includes(label), label);
-    assert.ok(home.includes(label), label);
+
   }
   assert.ok(html.includes(labels.posts));
   assert.ok(html.includes(labels.postsPeriod));
   assert.ok(html.includes(labels.impressions));
-  assert.ok(!home.includes(labels.impressions), 'Impressions belong on the About page only');
+  for (const count of [snapshot.followers.count,snapshot.posts90d.count,snapshot.impressions90d.count]) {
+    assert.ok(home.includes(count.toLocaleString('it-IT',{useGrouping:'always'})));
+  }
+  assert.ok(home.includes('Impression sommate per post'));
+  assert.ok(home.includes(new Date(snapshot.followers.observedOn).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})));
   assert.match(html, /Impression sommate per post/);
   assert.deepEqual(checkedCommunityUpdate(snapshot, snapshot), snapshot);
   assert.throws(() => validateCommunitySnapshot({ ...snapshot, privateRows: [] }));

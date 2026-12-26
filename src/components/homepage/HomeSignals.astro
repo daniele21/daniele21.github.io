@@ -1,63 +1,276 @@
 ---
-/** Segnali: same data for both layouts. Desktop opens the first signal to show the format. */
-import { homepage, signals, signalsEdition } from '../../content';
-const s = homepage.signals;
-const pad = (i: number) => String(i + 1).padStart(2, '0');
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Sources are homepage anchors (#laboratorio) or site paths (research/...).
-const source = (h: string) => (h.startsWith('#') ? h : `${base}/${h}`);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
-<section class="hp-sec" id="segnali" aria-label={s.title}>
-  <div class="hp-d hp-shell">
-    <div class="hp-head">
-      <div>
-        <span class="hp-eyebrow">{s.eyebrow}</span>
-        <h2 id="hp-signals-title">{s.title}</h2>
-        <p>{s.intro}</p>
-      </div>
-      <span class="hp-scope"><time datetime={signalsEdition.isoDate}>{s.editionPrefix} {signalsEdition.label}</time></span>
-    </div>
-    <div class="hp-sg">
-      {signals.map((sig, i) => (
-        <details open={i === 0} data-signal={sig.id}>
-          <summary>
-            <span class="hp-sg-n" aria-hidden="true">{pad(i)}</span>
-            <h3>{sig.thesis}</h3>
-            <span class="hp-why">{sig.why}</span>
-            <span class="hp-hz">{sig.horizon}</span>
-            <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
-          </summary>
-          <dl class="hp-sg-body">
-            <div><dt class="dt-obs">{s.observedLabel}</dt><dd>{sig.observed.text} <a href={source(sig.observed.sourceHref)}>{s.sourceLabel}</a></dd></div>
-            <div><dt class="dt-int">{s.readingLabel}</dt><dd>{sig.reading}</dd></div>
-            <div><dt class="dt-biz">{s.businessLabel}</dt><dd>{sig.business}</dd></div>
-            <div><dt class="dt-alt">{s.changeMindLabel}</dt><dd>{sig.changeMind}</dd></div>
-          </dl>
-        </details>
-      ))}
-    </div>
-  </div>
 
-  <div class="hp-m hp-pad">
-    <span class="hp-eyebrow">{s.eyebrow} · {signalsEdition.label}</span>
-    <h2>{s.title}</h2>
-    <div class="hp-m-sig">
-      {signals.map((sig, i) => (
-        <details data-signal={sig.id}>
-          <summary>
-            <span class="n" aria-hidden="true">{pad(i)}</span>
-            <h3>{sig.shortThesis ?? sig.thesis}</h3>
-            <span class="hp-hz">{sig.horizon}</span>
-            <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
-          </summary>
-          <div class="in">
-            <p><b class="dt-obs">{s.observedLabel}</b>{sig.observed.shortText ?? sig.observed.text} <a href={source(sig.observed.sourceHref)}>{s.sourceLabel}</a></p>
-            <p><b class="dt-int">{s.readingLabel}</b>{sig.shortReading ?? sig.reading}</p>
-            <p><b class="dt-biz">{s.businessLabel}</b>{sig.shortBusiness ?? sig.business}</p>
-            <p><b class="dt-alt">{s.changeMindLabel}</b>{sig.shortChangeMind ?? sig.changeMind}</p>
-          </div>
-        </details>
-      ))}
+<section class="section signals" id="segnali">
+  <div class="shell">
+    <div class="section-intro">
+      <div>
+        <div class="eyebrow">Segnali · Dicembre 2026</div>
+        <h2>Dove sta andando l’AI</h2>
+        <p>
+          Tre tesi basate sulle evidenze che osservo, con un’implicazione
+          concreta per chi decide.
+        </p>
+      </div>
+    </div>
+    <div class="signal-grid">
+      <article class="signal-tile">
+        <span class="signal-topic">Strategia</span>
+        <svg
+          class="glyph"
+          role="img"
+          aria-label="Il modello è una componente di un sistema composto da dati, integrazione e valutazione"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball0" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(-23 160 72)"
+            opacity="0.85"
+          />
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(23 160 72)"
+            opacity="0.45"
+          />
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(0 160 72)"
+            opacity="0.3"
+          />
+          <circle
+            cx="160"
+            cy="72"
+            r="23"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="75"
+            cy="108"
+            r="7"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="248"
+            cy="44"
+            r="9"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="209"
+            cy="115"
+            r="5"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+        </svg>
+        <h3>
+          Il vantaggio si sposta <em>dal modello al sistema.</em>
+        </h3>
+        <p>
+          <strong>Per chi decide.</strong> Investire in dati, integrazione e
+          valutazione.
+        </p>
+        <div class="signal-proof">
+          Stesso modello, stesso hardware: cambiare il runtime cambia la
+          velocità. È un indizio, non una prova del vantaggio competitivo.
+        </div>
+        <a
+          class="textlink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={base + "/research/inference-efficiency/"}
+        >
+          Vedi l’evidenza →
+        </a>
+      </article>
+      <article class="signal-tile">
+        <span class="signal-topic">Tecnologia</span>
+        <svg
+          class="glyph"
+          role="img"
+          aria-label="I requisiti del compito, per qualità e tempo, determinano quale modello scegliere"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball1" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M43 72 C127 72 133 20 209 25 S243 37 276 31"
+            stroke-width="1.5"
+            opacity="0.4"
+          />
+          <path
+            d="M43 72 C136 72 155 139 269 107"
+            stroke-width="1.5"
+            opacity="0.4"
+          />
+          <path
+            d="M43 72 C130 111 162 44 263 72"
+            stroke-width="3"
+            opacity="1"
+          />
+          <circle
+            cx="43"
+            cy="72"
+            r="11"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="263"
+            cy="72"
+            r="17"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="276"
+            cy="31"
+            r="5"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="269"
+            cy="107"
+            r="5"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+        </svg>
+        <h3>
+          Il modello giusto <em>dipende dal compito.</em>
+        </h3>
+        <p>
+          <strong>Per chi decide.</strong> Definire la qualità minima
+          necessaria, poi scegliere il modello.
+        </p>
+        <div class="signal-proof">
+          Nei miei test esistono alternative più rapide con pochi punti di
+          qualità in meno.
+        </div>
+        <a
+          class="textlink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={base + "/research/model-capability/live/"}
+        >
+          Vedi l’evidenza →
+        </a>
+      </article>
+      <article class="signal-tile">
+        <span class="signal-topic">Privacy</span>
+        <svg
+          class="glyph"
+          role="img"
+          aria-label="Proteggere i dati richiede controlli lungo il percorso tra ingresso e output"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball2" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <circle cx="160" cy="72" r="61" opacity="0.22" />
+          <circle cx="160" cy="72" r="49" opacity="0.55" />
+          <circle cx="160" cy="72" r="36" opacity="0.85" />
+          <path
+            d="M20 88 Q52 43 99 72 M221 72 Q249 99 300 56"
+            stroke-width="2"
+            opacity="0.7"
+          />
+          <circle
+            cx="99"
+            cy="72"
+            r="6"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="221"
+            cy="72"
+            r="6"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="160"
+            cy="72"
+            r="21"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <path d="M151 72l6 6 12-14" stroke="white" stroke-width="3" />
+        </svg>
+        <h3>
+          La privacy dipende <em>dall’intero sistema.</em>
+        </h3>
+        <p>
+          <strong>Per chi decide.</strong> Valutare tutto il percorso delle
+          informazioni.
+        </p>
+        <div class="signal-proof">
+          Riconoscere i dati sensibili ed evitare che escano sono due misure
+          diverse.
+        </div>
+        <a
+          class="textlink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={base + "/research/privacy-anonymization/"}
+        >
+          Vedi l’evidenza →
+        </a>
+      </article>
     </div>
   </div>
 </section>

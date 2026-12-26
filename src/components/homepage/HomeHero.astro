@@ -1,55 +1,123 @@
 ---
-/** Hero: positioning first. Desktop uses a large portrait, phone a compact identity row; one primary CTA to the lab. */
-import { homepage } from '../../content';
-const { hero } = homepage;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const portrait = `${base}/images/profile-photo.jpg`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
-<section class="hp-hero-wrap" id="top" aria-label={`${hero.titleLead} ${hero.titleAccent}`}>
-  <div class="hp-d hp-hero">
-    <div class="hp-shell hp-hero-grid">
-      <div>
-        <p class="hp-who">{hero.name} <span>· {hero.role}</span></p>
-        <h1 id="hp-hero-title-d">{hero.titleLead} <em>{hero.titleAccent}</em></h1>
-        <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b></p>
-        <div class="hp-ctas">
-          <a class="hp-btn hp-btn-primary" href={hero.primary.href}>{hero.primary.label} <span aria-hidden="true">→</span></a>
-          <a class="hp-btn hp-btn-ghost" href={hero.secondary.href}>{hero.secondary.label}</a>
+
+<div class="aura"></div>
+<header class="site-header">
+  <div class="header-inner shell">
+    <a class="header-brand" href="#top" aria-label="Homepage">
+      dm.
+    </a>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Apri menu"
+      aria-controls="site-menu"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+  <nav id="site-menu" class="menu-panel" hidden>
+    <a href="#top">Inizio</a>
+    <a href="#posizione">Percorso</a>
+    <a href="#laboratorio">Benchmark AI</a>
+    <a href="#segnali">Dove sta andando l’AI</a>
+    <a href="#prospettiva">Local AI First</a>
+    <a href="#progetti">Progetti</a>
+    <a href="#articoli">Articoli</a>
+    <a href="#chi-sono">Chi sono</a>
+    <a href={base + "/about/#interventi"}>Interventi</a>
+    <a href="#contatti">Contatti</a>
+  </nav>
+</header>
+<div class="mast" id="top" tabindex="-1">
+  <div class="hero-scroll-range">
+    <section
+      class="layer-hero"
+      aria-label="Daniele Moltisanti, AI Strategist &amp; Builder"
+    >
+      <div class="layer-inner shell">
+        <button type="button" class="hero-scroll-cue">
+          <span aria-hidden="true">↓</span> Scorri per scoprire
+        </button>
+        <div class="hero-left">
+          <div class="hero-role">AI Strategist &amp; Builder</div>
+          <div class="hero-message">
+            <h1>
+              <span class="keyword keyword-capire">
+                Capire
+                <span class="word-glow" aria-hidden="true">
+                  Capire
+                </span>
+              </span>{" "}
+              dove va l’AI.
+              <em>
+                <span class="keyword keyword-scegliere">
+                  Scegliere
+                  <span class="word-glow" aria-hidden="true">
+                    Scegliere
+                  </span>
+                </span>{" "}
+                cosa ha senso fare oggi.
+              </em>
+            </h1>
+            <p class="desc">
+              Ho lavorato sull’AI in consulenza, in startup e in grandi aziende.{" "}
+              <strong>
+                Oggi metto alla prova le mie idee{" "}
+                <span class="keyword proof-keyword">
+                  costruendo prodotti
+                  <span class="word-glow" aria-hidden="true">
+                    costruendo prodotti
+                  </span>
+                </span>{" "}
+                e{" "}
+                <span class="keyword proof-keyword">
+                  misurando i risultati
+                  <span class="word-glow" aria-hidden="true">
+                    misurando i risultati
+                  </span>
+                </span>
+                .
+              </strong>
+            </p>
+            <div class="buttons">
+              <a class="primary" href="#laboratorio">
+                Esplora il laboratorio <span>→</span>
+              </a>
+              <a class="secondary" href="#posizione">
+                Il mio percorso <span>↘</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="photo-stage">
+          <div class="identity-role" aria-hidden="true">
+            AI Strategist &amp; Builder
+          </div>
+          <div class="layer-name name-back">
+            <span class="name-first">Daniele</span>
+            <span class="name-last">Moltisanti</span>
+          </div>
+          <figure class="hero-person">
+            <img
+              src={base + "/brand/hero.png"}
+              fetchpriority="high" width="1330" height="1182"
+              alt="Ritratto di Daniele Moltisanti"
+            />
+          </figure>
+          <div class="layer-name name-front" aria-hidden="true">
+            <span class="name-first">Daniele</span>
+            <span class="name-last">Moltisanti</span>
+          </div>
+          <span class="hero-note">
+            Progetti personali
+            <br />e ricerca indipendente.
+          </span>
         </div>
       </div>
-      <figure class="hp-portrait">
-        <img src={portrait} alt={hero.portraitAlt} width="800" height="864" loading="eager" decoding="async" fetchpriority="high" />
-        <figcaption>{hero.portraitCaption}</figcaption>
-      </figure>
-    </div>
+    </section>
   </div>
-
-  <div class="hp-m hp-m-hero hp-pad">
-    <div class="hp-m-id">
-      <img src={portrait} alt={hero.portraitAlt} width="88" height="88" loading="eager" decoding="async" />
-      <div><b>{hero.name}</b><span>{hero.role}</span></div>
-    </div>
-    <h1>{hero.titleLead} <em>{hero.titleAccent}</em></h1>
-    <p class="hp-lead">{hero.lead} <b>{hero.leadStrong}</b></p>
-    <a class="hp-btn hp-btn-primary" href={hero.primary.href}>{hero.primary.label} <span aria-hidden="true">→</span></a>
-    <a class="hp-m-link hp-hero-alt" href={hero.secondary.href}>{hero.secondary.label} <span aria-hidden="true">→</span></a>
-  </div>
-</section>
-
-<a class="career hp-shell" href={`${base}/about/#percorso`}>
-  <span>Percorso →</span>
-  {hero.background.map(([name, role]) => <strong>{name}<small>{role}</small></strong>)}
-</a>
-<style>
-  .career { display:grid; grid-template-columns:repeat(6,auto); align-items:center; justify-content:space-between; gap:18px; padding-block:26px; border-top:1px solid var(--hp-line); color:var(--ink-display); text-decoration:none; }
-  .career span { color:var(--hp-blue); font-weight:600; font-size:.88rem; }
-  .career:hover span { text-decoration:underline; }
-  .career strong { font:700 1.06rem/1.3 var(--font-display); letter-spacing:-.03em; }
-  .career small { display:block; font:400 .8rem/1.5 var(--font-body, sans-serif); color:var(--ink-subtle); letter-spacing:normal; }
-  @media(max-width:950px) { .career { grid-template-columns:repeat(3,1fr); } }
-  @media(max-width:600px) {
-    .career { padding:20px; gap:18px 8px; grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .career span,.career strong { font-size:.87rem; }
-    .career small { font-size:.75rem; }
-  }
-</style>
+</div>

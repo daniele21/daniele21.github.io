@@ -1,61 +1,98 @@
 ---
-/** Insights: the latest published article, plus LinkedIn for the short-form thinking. */
-import { homepage, socialLinks } from '../../content';
-import { homepageUpdates, articleHref, archiveHref, formatDate, entryReadMinutes } from '../../lib/insights';
-import { resolveUpdateCover } from '../../lib/update-covers.mjs';
-const ins = homepage.insights;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const { demo, posts } = await homepageUpdates();
-const post = posts[0];
-const resolved = post ? resolveUpdateCover(post.data) : undefined;
-const cover = resolved ? base + resolved.path : undefined;
-const coverAlt = resolved?.alt ?? '';
-const minutes = post ? entryReadMinutes(post) : 0;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
-{post && (
-<section class="hp-sec hp-band" id="insights" aria-label={ins.title}>
-  <div class="hp-d hp-shell">
-    <div class="hp-head">
-      <div>
-        <span class="hp-eyebrow">{ins.eyebrow}</span>
-        <h2 id="hp-insights-title">{ins.title}</h2>
-        <p>{ins.intro}</p>
-      </div>
-      <a href={archiveHref(demo)}>{ins.all} <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="hp-ins">
-      <article class="hp-a-feat">
-        {cover && <img src={cover} alt={coverAlt} width="640" height="400" loading="lazy" decoding="async" />}
-        <div class="body">
-          {post.data.category && <span class="hp-tag">{post.data.category}</span>}
-          <h3>{post.data.title}</h3>
-          <p>{post.data.description}</p>
-          <span class="hp-meta">{post.data.publishedAt && formatDate(post.data.publishedAt, 'it')} · {minutes} {ins.minutes}</span>
-          <a class="hp-more" href={articleHref(post)} style="margin-top:auto">{ins.read} <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <aside class="hp-follow">
-        <span class="hp-eyebrow">{ins.followEyebrow}</span>
-        <h3>{ins.followTitle}</h3>
-        <p>{ins.followText}</p>
-        <a class="hp-btn hp-btn-ghost" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{ins.followCta} <span aria-hidden="true">↗</span></a>
-      </aside>
-    </div>
-  </div>
 
-  <div class="hp-m hp-pad">
-    <span class="hp-eyebrow">{ins.eyebrow}</span>
-    <h2>{ins.title}</h2>
-    <a class="hp-m-art" href={articleHref(post)}>
-      {cover && <img src={cover} alt={coverAlt} width="640" height="360" loading="lazy" decoding="async" />}
-      <div class="body">
-        {post.data.category && <span class="hp-tag">{post.data.category}</span>}
-        <h3>{post.data.title}</h3>
-        <p>{post.data.description}</p>
-        <p class="hp-meta" style="margin-top:8px">{post.data.publishedAt && formatDate(post.data.publishedAt, 'it')} · {minutes} {ins.minutes}</p>
+<section class="section insights" id="articoli">
+  <div class="shell" id="insights">
+    <div class="section-intro">
+      <div>
+        <div class="eyebrow">Articoli</div>
+        <h2>Da leggere per decidere meglio.</h2>
+        <p>
+          Strategia, efficienza e scelta dei modelli AI, con esempi e risultati
+          concreti.
+        </p>
       </div>
-    </a>
-    <a class="hp-m-link" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{ins.shortFollow} <span aria-hidden="true">↗</span></a>
+      <a
+        class="textlink"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={base + "/updates/"}
+      >
+        Tutti gli articoli →
+      </a>
+    </div>
+    <div class="article-grid">
+      <a
+        class="article-card"
+        href={base + "/updates/the-future-of-ai-is-personal/"}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src={base + "/brand/harnex.png"}
+          alt="Harnex, il runtime per l’AI locale su Android"
+        />
+        <span class="ameta">Controllo dei dati · 24 dic 2026</span>
+        <h3>Il futuro dell’AI è personale</h3>
+        <p>
+          Capisci quando ha senso eseguire l’AI sul tuo dispositivo e cosa
+          cambia per il controllo dei dati.
+        </p>
+        <span class="textlink">Capire il ruolo dell’AI locale →</span>
+      </a>
+      <a
+        class="article-card"
+        href={base + "/research/inference-efficiency/"}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src={base + "/brand/efficiency.png"}
+          alt="Sei coppie di prove comparabili sulla velocità di decode di Qwen4 prima e dopo l’ottimizzazione."
+        />
+        <span class="ameta">Efficienza · 25 dic 2026</span>
+        <h3>Per rendere l’AI più veloce non serve sempre un nuovo modello</h3>
+        <p>
+          Scopri dove migliorare le prestazioni senza cambiare modello,
+          attraverso le misure di Korgis Native.
+        </p>
+        <span class="textlink">Vedi cosa incide sulla velocità →</span>
+      </a>
+      <a
+        class="article-card"
+        href={base + "/research/model-capability/"}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src={base + "/brand/capability.png"}
+          alt="Qualità misurata e latenza mediana delle tre configurazioni locali comparabili."
+        />
+        <span class="ameta">Scelta del modello · 25 dic 2026</span>
+        <h3>
+          Il modello AI migliore dipende dal compito, non dalla classifica
+        </h3>
+        <p>
+          Impara a bilanciare qualità e tempi di risposta quando scegli un
+          modello per un compito concreto.
+        </p>
+        <span class="textlink">Vedi come confrontare i modelli →</span>
+      </a>
+    </div>
+    <div class="articles-follow">
+      <p>
+        Le idee nascono su LinkedIn. Quelle che reggono ai dati diventano
+        articoli.
+      </p>
+      <a
+        class="textlink"
+        href="https://www.linkedin.com/in/daniele-moltisanti/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Seguimi su LinkedIn ↗
+      </a>
+    </div>
   </div>
 </section>
-)}

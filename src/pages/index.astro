@@ -1,48 +1,78 @@
 ---
-/**
- * index.astro
- * Homepage v7 (italiano): visione, evidenza, interpretazione, metodo, capacità
- * realizzativa. Hero, laboratorio, segnali, prospettiva, progetti, articoli,
- * chi sono e contatti. Desktop e telefono hanno layout dedicati
- * dentro le stesse sezioni; testi e dati arrivano da un'unica fonte.
- */
-import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/homepage.css';
-import { homepage, socialLinks } from '../content';
-import HomeHero from '../components/homepage/HomeHero.astro';
-import HomePerspective from '../components/homepage/HomePerspective.astro';
-import HomeSignals from '../components/homepage/HomeSignals.astro';
-import HomeLab from '../components/homepage/HomeLab.astro';
-import HomeProjects from '../components/homepage/HomeProjects.astro';
-import HomeInsights from '../components/homepage/HomeInsights.astro';
-import HomeAbout from '../components/homepage/HomeAbout.astro';
-
-const { meta, sticky } = homepage;
+import DocumentMeta from "../layouts/DocumentMeta.astro";
+import { homepage } from "../content";
+const { meta } = homepage;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import HomeHero from "../components/homepage/HomeHero.astro";
+import HomePerspective from "../components/homepage/HomePerspective.astro";
+import HomeSignals from "../components/homepage/HomeSignals.astro";
+import HomeLab from "../components/homepage/HomeLab.astro";
+import HomeProjects from "../components/homepage/HomeProjects.astro";
+import HomeInsights from "../components/homepage/HomeInsights.astro";
+import HomeAbout from "../components/homepage/HomeAbout.astro";
 ---
 
-<BaseLayout
-  title={meta.title}
-  description={meta.description}
-  ogTitle={meta.title}
-  ogDescription={meta.description}
-  ogImageAlt={meta.ogImageAlt}
-  lang="it"
->
-  <div class="hp" data-homepage="v7">
+<!doctype html>
+<html lang="it">
+  <head>
+    <DocumentMeta
+      title={meta.title}
+      description={meta.description}
+      ogImageAlt={meta.ogImageAlt}
+      lang="it"
+    />
+    <link rel="stylesheet" href={base + "/brand/home.css"} />
+  </head>
+  <body class="full b v2 v3 v4 v5 v8">
+    <a class="skip-home" href="#laboratorio">
+      Vai al laboratorio
+    </a>
     <HomeHero />
-    <HomeLab />
-    <HomeSignals />
-    <HomePerspective />
-    <HomeProjects />
-    <HomeInsights />
-    <HomeAbout />
-    <div class="hp-sticky-spacer" aria-hidden="true"></div>
-    <div class="hp-sticky" data-hp-sticky inert>
-      <a class="hp-btn hp-btn-primary" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{sticky.label} <span aria-hidden="true">↗</span></a>
-    </div>
-  </div>
-</BaseLayout>
-
-<script>
-  import '../scripts/homepage.ts';
-</script>
+    <main class="v8-handoff">
+      <a
+        id="posizione"
+        class="career shell"
+        href={base + "/about/#percorso"}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="career-label">Il mio percorso ↗</span>
+        <div>
+          <strong>Accenture</strong>
+          <small>Consulenza</small>
+        </div>
+        <div>
+          <strong>Sky</strong>
+          <small>Strategia AI</small>
+        </div>
+        <div>
+          <strong>Talentware</strong>
+          <small>AI Engineering</small>
+        </div>
+        <div>
+          <strong>Politecnico di Milano</strong>
+          <small>Formazione</small>
+        </div>
+        <div>
+          <strong>Nova</strong>
+          <small>Nova 111 List</small>
+        </div>
+      </a>
+      <HomeLab />
+      <HomeSignals />
+      <HomePerspective />
+      <HomeProjects />
+      <HomeInsights />
+      <HomeAbout />
+    </main>
+    <footer class="footer">
+      <div class="shell">
+        Daniele Moltisanti · Progetti personali e ricerca indipendente
+      </div>
+    </footer>
+    <script>
+      import "../scripts/brand-chart.js";
+      import "../scripts/brand-motion.js";
+    </script>
+  </body>
+</html>

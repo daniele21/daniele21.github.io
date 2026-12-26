@@ -1,63 +1,35 @@
 ---
-/** Local AI First ≠ Local AI Only: one-line statement on desktop, deliberate two-line contrast on phone. */
-import { homepage } from '../../content';
-import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
-import { entries, articleHref } from '../../lib/insights';
-const p = homepage.perspective;
-const article = (await entries()).find((e) => e.data.slug === p.readMore.slug);
-const readMoreHref = article ? articleHref(article) : undefined;
 ---
-<section class="hp-sec hp-band" id="prospettiva" aria-label={`${p.statementFirst} ${p.neqLabel} ${p.statementOnly}`}>
-  <div class="hp-d hp-shell">
-    <header class="hp-manifesto">
-      <span class="hp-eyebrow">{p.eyebrow}</span>
-      <h2 class="hp-statement" id="hp-persp-title">
-        <span class="s-a">{p.statementFirst}</span> <span class="hp-neq" role="img" aria-label={p.neqLabel}>≠</span> <span class="s-b">{p.statementOnly}</span>
-      </h2>
-    </header>
-    <div class="hp-persp">
-      <div>
-        <p class="hp-pull hp-pull-lead">{p.pull}</p>
-        <p class="hp-persp-p">{p.principle}</p>
-        {readMoreHref && <a class="hp-persp-link" href={readMoreHref}>{p.readMore.label} <span aria-hidden="true">→</span></a>}
-        <HomeEditorialPhoto kind="strategy" class="hp-persp-photo" />
-      </div>
-      <div class="hp-modes">
-        {p.modes.map((mode) => (
-          <div class="hp-mode">
-            <h3>{mode.name}</h3>
-            <div>
-              <p class="hp-gain"><b>{p.gainLabel}</b> {mode.gain}</p>
-              <p class="hp-cost"><b>{p.costLabel}</b> {mode.cost}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
 
-  <div class="hp-m hp-pad">
-    <span class="hp-eyebrow">{p.eyebrow}</span>
-    <h2 class="hp-m-statement">
-      <span>{p.statementFirst}</span>
-      <span><span class="hp-neq" role="img" aria-label={p.neqLabel}>≠</span> {p.statementOnly}</span>
+<section class="section manifesto" id="prospettiva">
+  <div class="shell">
+    <div class="eyebrow">La mia prospettiva</div>
+    <h2>
+      <span class="manifest-part manifest-first">Local AI First</span>{" "}
+      <em class="manifest-em">
+        <span class="manifest-symbol">≠</span>{" "}
+        <span class="manifest-part manifest-last">Local AI Only</span>
+      </em>
     </h2>
-    <p class="hp-m-pull hp-m-pull-lead">{p.pull}</p>
-    <p class="hp-intro" style="margin-top:12px">{p.principle}</p>
-    <div class="hp-seg" role="tablist" aria-label={p.tablistLabel} data-hp-seg>
-      {p.modes.map((mode, i) => (
-        <button type="button" role="tab" id={`hp-tab-${mode.id}`} aria-controls={`hp-panel-${mode.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{mode.name}</button>
-      ))}
+    <p class="pull">L’AI dovrebbe darci più controllo, non meno.</p>
+    <p>
+      Prima di scegliere un servizio cloud, mi chiedo se posso ottenere lo
+      stesso risultato mantenendo il controllo dei dati e dei sistemi. Poi
+      scelgo tra locale, ibrido e cloud in base al problema.
+    </p>
+    <div class="modes">
+      <div>
+        <b>Locale</b>
+        <p>Maggiore controllo e possibilità di funzionare offline.</p>
+      </div>
+      <div>
+        <b>Ibrido</b>
+        <p>Separare le attività in base alle esigenze.</p>
+      </div>
+      <div>
+        <b>Cloud</b>
+        <p>Accesso a modelli e capacità di calcolo senza gestire hardware.</p>
+      </div>
     </div>
-    <div class="hp-seg-panel">
-      {p.modes.map((mode, i) => (
-        <div role="tabpanel" id={`hp-panel-${mode.id}`} aria-labelledby={`hp-tab-${mode.id}`} hidden={i !== 0}>
-          <p class="hp-gain"><b>{p.gainLabel}</b> {mode.gain}</p>
-          <p class="hp-cost"><b>{p.costLabel}</b> {mode.cost}</p>
-        </div>
-      ))}
-    </div>
-    {readMoreHref && <a class="hp-m-link" href={readMoreHref}>{p.readMore.label} <span aria-hidden="true">→</span></a>}
-    <HomeEditorialPhoto kind="strategy" class="hp-persp-photo" />
   </div>
 </section>

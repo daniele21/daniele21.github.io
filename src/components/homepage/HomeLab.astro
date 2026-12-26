@@ -1,141 +1,257 @@
 ---
-/** Dal laboratorio: the live benchmark leads; every figure and scope comes from the published evidence files. */
-import { homepage } from '../../content';
-import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
-import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
-import { pts, secs, compareToBest } from '../../lib/mcb-observatory.mjs';
-const l = homepage.lab;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const href = (h: string) => `${base}/${h}`;
-const { view, lead, live, href: liveHref } = modelEvidence();
-const runtime = runtimeEvidenceSummary();
-const privacy = privacyEvidence();
-
-// Pareto chart of the live cohort: log time axis, every configuration faint, the published frontier joined.
-const pts50 = view.models.filter((m: any) => m.p50 != null);
-const tLo = 2000, tHi = Math.max(50000, Math.ceil(Math.max(...pts50.map((m: any) => m.p50)) / 10000) * 10000);
-const qMin = Math.max(0, Math.floor(Math.min(...pts50.map((m: any) => m.score)) / 10) * 10), qMax = 100;
-// Wide plot (viewBox 600 x 300) so the chart fills its column; labels stay near 16px on desktop.
-const X = (ms: number) => 42 + (Math.log(Math.max(ms, tLo) / tLo) / Math.log(tHi / tLo)) * 536;
-const Y = (q: number) => 250 - ((q - qMin) / (qMax - qMin)) * 232;
-const yTicks = Array.from({ length: (qMax - qMin) / 10 + 1 }, (_, i) => qMin + i * 10);
-const xTicks = [2000, 5000, 10000, 20000, 50000].filter((t) => t <= tHi);
-const frontierD = lead.frontier.map((m: any, i: number) => `${i ? 'L' : 'M'}${X(m.p50).toFixed(1)} ${Y(m.score).toFixed(1)}`).join(' ');
-// Static labels for the best and the fastest on the frontier; the selected point (default: the faster alternative) gets the live label.
-const selected = lead.alt || lead.best;
-const total = view.models.length;
-const head = compareToBest(selected, lead.best, total);
-const fixedLabels = [lead.best, lead.fastest].filter((m: any, i: number, a: any[]) => m && a.indexOf(m) === i && m.id !== selected.id).map((m: any) => {
-  const x = X(m.p50), y = Y(m.score), right = x < 330;
-  return { m, tx: right ? x + 15 : x - 15, ty: y + 6, anchor: right ? 'start' : 'end' };
+import { modelEvidence } from "../../lib/homepage-evidence";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const { view, lead } = modelEvidence();
+const { best, alt, frontier, rows } = lead;
+const models = view.models.filter((m) => m.p50 > 0);
+const format = (v: number) =>
+  v.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+const updated = new Date(view.source.generated).toLocaleDateString("it-IT", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
 });
-// Client data: positions in viewBox units plus what the headline needs.
-const chartData = {
-  best: lead.best.id, selected: selected.id, total,
-  models: pts50.map((m: any) => ({ id: m.id, short: m.short, variant: m.variant, score: m.score, p50: m.p50, pareto: m.pareto, x: +X(m.p50).toFixed(1), y: +Y(m.score).toFixed(1) })),
+const lo = Math.min(2000, ...models.map((m) => m.p50));
+const hi = Math.max(50000, ...models.map((m) => m.p50));
+const floor = Math.min(50, ...models.map((m) => Math.floor(m.score / 10) * 10));
+const x = (ms: number) => 48 + (525 * Math.log(ms / lo)) / Math.log(hi / lo);
+const y = (score: number) => 163 - (143 * (score - floor)) / (100 - floor);
+const line = frontier
+  .map((m, i) => (i ? "L" : "M") + x(m.p50) + " " + y(m.score))
+  .join(" ");
+const palette: Record<string, string> = {
+  "Muse Glimmer": "#c05618",
+  "Qwen 4": "#7046c8",
+  "Qwen 3.8": "#c13479",
+  "Gemma 4": "#00796f",
+  Loyal: "#3873c9",
 };
-const modelScope = `Qualità /100 e tempo mediano, ${view.hardware}, ${view.total} casi. Selezione di modelli locali, non una classifica globale.`;
-const n = String(view.models.length);
-const hw = view.hardware || 'computer da scrivania';
-const fill = (t: string) => t.replace('{hardware}', hw.replace(' · ', ' da '));
-const title = fill(l.title), shortTitle = fill(l.shortTitle), intro = fill(l.intro), shortIntro = fill(l.shortIntro);
-const openLabel = l.model.open.replace('{n}', n);
-const shortModelScope = `${view.hardware} · ${view.total} casi. Non una classifica globale.`;
-// The two smaller studies: a question and a direct link, on both layouts (no carousel on the phone).
-const studies = [
-  { key: 'inference-efficiency', tag: l.runtime.tag, tone: 'teal', question: l.runtime.question, short: l.runtime.shortQuestion, href: href(runtime.href) },
-  { key: 'privacy-anonymization', tag: l.privacy.tag, tone: 'amber', question: l.privacy.question, short: l.privacy.shortQuestion, href: href(privacy.href) },
-];
-const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazioni: ` + lead.frontier.map((m: any) => `${m.name} ${m.variant} ${pts(m.score)} in ${secs(m.p50)}`).join(', ') + `.`;
+const families = Array.from(new Set(models.map((m) => m.short))).sort(
+  (a, b) => Object.keys(palette).indexOf(a) - Object.keys(palette).indexOf(b),
+);
+// Break the halo at large gaps so it never spans unrelated clusters.
+const clouds = families.flatMap((name) => {
+  const groups: string[][] = [];
+  let previous = -Infinity;
+  for (const m of models
+    .filter((m) => m.short === name)
+    .sort((a, b) => a.p50 - b.p50)) {
+    const px = x(m.p50);
+    if (px - previous > 110) groups.push([]);
+    groups.at(-1)!.push(px + " " + y(m.score));
+    previous = px;
+  }
+  return groups.map((g) => ({
+    color: palette[name] || "#50698e",
+    d: "M" + g.join(" L") + (g.length === 1 ? "h.1" : ""),
+  }));
+});
+const items = models.map(
+  ({ id, name, short, variant, score, p50, pareto }) => ({
+    id,
+    name,
+    short,
+    variant,
+    score,
+    p50,
+    pareto,
+  }),
+);
 ---
-<section class="hp-sec hp-band" id="laboratorio" aria-label={l.eyebrow} data-hl>
-  <script type="application/json" data-hl-data set:html={JSON.stringify(chartData)} />
-  <div class="hp-d hp-shell">
-    <div class="hp-head">
-      <div>
-        <span class="hp-eyebrow">{l.eyebrow}</span>
-        <h2 id="hp-lab-title">{title}</h2>
-        <p>{intro}</p>
-      </div>
-      <div class="hp-lab-intro-media">
-        <HomeEditorialPhoto kind="lab" />
-        <a class="hp-more" href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-    <div class="hp-lab">
-      <article class="hp-lab-feat" data-evidence="model-capability">
-        <div class="hp-lab-text">
-          <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time> · {l.model.tag}</span></span>
-          <h3 id="hp-lab-q">{l.model.question}</h3>
-          <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value>{head.display}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
-          <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home"><span>{openLabel}</span><span aria-hidden="true">→</span></a>
-        </div>
-        <figure class="hp-lab-fig">
-          <div class="hp-lab-chart" data-hl-chart>
-            <svg viewBox="0 0 600 300" role="img" aria-label={ariaChart}>
-              <g stroke="var(--hp-line)" stroke-width="1">
-                <line x1="42" y1="12" x2="42" y2="250" /><line x1="42" y1="250" x2="590" y2="250" />
-                {yTicks.slice(1).map((q) => <line x1="42" y1={Y(q)} x2="590" y2={Y(q)} stroke-dasharray="3 4" />)}
-              </g>
-              <g font-size="14" fill="var(--ink-subtle)" font-family="Inter,sans-serif">
-                {yTicks.map((q) => <text x="34" y={Y(q) + 4} text-anchor="end">{q}</text>)}
-                {xTicks.map((t, i) => <text x={X(t)} y="270" text-anchor={i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'}>{t / 1000} s</text>)}
-                <text x="316" y="294" text-anchor="middle">{l.model.chartAxis}</text>
-              </g>
-              <path class="hl-frontier" d={frontierD} pathLength="1" fill="none" stroke="var(--hp-blue)" stroke-width="2" opacity=".75" />
-              {chartData.models.map((m, i) => <g class:list={['hl-pt', m.pareto ? 'is-front' : 'is-off', m.id === selected.id && 'is-sel']} data-id={m.id} style={`--i:${i}`}>
-                <circle class="hl-dot" cx={m.x} cy={m.y} r={m.pareto ? 7.5 : 6} />
-                <circle class="hl-hit" cx={m.x} cy={m.y} r="18" />
-              </g>)}
-              <g class="hl-labels" font-family="Inter,sans-serif" font-size="16" font-weight="600" paint-order="stroke" stroke="var(--hp-card)" stroke-width="5" stroke-linejoin="round">
-                {fixedLabels.map((p: any) => <text class="hl-fixed" data-for={p.m.id} x={p.tx} y={p.ty} text-anchor={p.anchor} fill="var(--ink)">{p.m.short} · {pts(p.m.score)}</text>)}
-                <text class="hl-sel-label" data-hl-label x={X(selected.p50) - 16} y={Y(selected.score) + 30} text-anchor="end" fill="var(--hp-blue)">{selected.short} · {pts(selected.score)}</text>
-              </g>
-            </svg>
-          </div>
-          <figcaption class="hp-scope">{modelScope} <span class="hp-fig-hint" data-hl-hint>{l.model.hint}</span></figcaption>
-        </figure>
-      </article>
-      {studies.map((st) => (
-        <a class="hp-lab-card hp-lab-study" href={st.href} data-evidence={st.key}>
-          <span class={`hp-tag ${st.tone}`}>{st.tag}</span>
-          <h3>{st.question}</h3>
-          <span class="hp-more">{l.viewResults} <span aria-hidden="true">→</span></span>
-        </a>
-      ))}
-    </div>
-  </div>
 
-  <div class="hp-m">
-    <div class="hp-pad">
-      <span class="hp-eyebrow">{l.eyebrow}</span>
-      <h2>{shortTitle}</h2>
-      <p class="hp-intro">{shortIntro}</p>
+<section class="section lab" id="laboratorio">
+  <div class="shell">
+    <div class="section-intro">
+      <div>
+        <div class="eyebrow">Dal laboratorio</div>
+        <h2>Benchmark AI. Sulla mia scrivania.</h2>
+        <p>
+          {models.length} configurazioni · {view.hardware.replace(" · ", ", ")}{" "}
+          · {view.total} casi per configurazione
+        </p>
+      </div>
+      <a
+        class="textlink"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={base + "/research/"}
+      >
+        Tutti gli esperimenti →
+      </a>
     </div>
-    <div class="hp-pad hp-m-lab">
-      <article class="hp-s-card" data-evidence="model-capability">
-        <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span></span>
-        <h3>{l.model.shortQuestion}</h3>
-        <p class="hp-kpi" aria-live="polite" data-hl-kpi><b class="hp-kpi-who" data-hl-subject>{head.subject}</b><strong data-hl-value>{head.display}</strong> <span data-hl-unit>{head.unit}</span><small data-hl-note><span data-hl-pre>{head.pre}</span><b class="hp-kpi-ref" data-hl-ref>{head.ref}</b><span data-hl-post>{head.post}</span></small></p>
-        <div class="hp-bars" role="group" aria-label={l.model.barsLabel} data-hl-bars>
-          {lead.rows.map((m: any) => <button type="button" class="hp-bar" data-id={m.id} aria-pressed={String(m.id === selected.id)}><span><span>{m.short}</span><span class="hp-bar-v">{pts(m.score)} · {secs(m.p50)}</span></span><i style={`--w:${m.score}%`}></i></button>)}
+    <div class="bench-feature">
+      <div class="bench-copy">
+        <div class="modelname">
+          {alt?.short ?? best.short} vs {best.short}
         </div>
-        <p class="hp-scope">{shortModelScope}</p>
-        <a class="hp-btn hp-btn-primary hp-lab-cta" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{openLabel}</span><span aria-hidden="true">→</span></a>
-      </article>
-      {studies.map((st) => (
-        <a class="hp-m-study" href={st.href} data-evidence={st.key}>
-          <span class={`hp-tag ${st.tone}`}>{st.tag}</span>
-          <span class="hp-m-study-q">{st.short}</span>
-          <span class="hp-m-study-go" aria-hidden="true">→</span>
+        <div class="bigstat">
+          {alt ? "−" + Math.round(100 * (1 - alt.p50 / best.p50)) + "%" : "N/A"}
+        </div>
+        <div class="bench-unit">tempo mediano di risposta</div>
+        <p>
+          Con{" "}
+          <strong>
+            {format(best.score - (alt?.score ?? best.score))} punti di qualità
+            in meno
+          </strong>{" "}
+          rispetto al punteggio più alto.
+        </p>
+        <a
+          class="textlink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={base + "/research/model-capability/live/"}
+        >
+          Esplora tutti i risultati →
         </a>
-      ))}
-      <a class="hp-m-link" href={href('research/')}>{l.allResearch} <span aria-hidden="true">→</span></a>
-      <HomeEditorialPhoto kind="lab" />
+      </div>
+      <figure class="bench-figure">
+        <div class="chart-read">
+          <strong>Qualità / 100</strong>
+          <span>↑ Più qualità · ← Più veloce</span>
+        </div>
+        <div class="chart-wrap">
+          <svg
+            class="p-chart"
+            data-models={JSON.stringify(items)}
+            viewBox="0 0 607 211"
+            role="group"
+            aria-label={`Frontiera di Pareto qualità e tempo, ${models.length} configurazioni, scala temporale logaritmica`}
+          >
+            <g pointer-events="none" aria-hidden="true">
+              <defs>
+                <filter
+                  id="soft"
+                  filterUnits="userSpaceOnUse"
+                  x="30"
+                  y="0"
+                  width="560"
+                  height="180"
+                >
+                  <feGaussianBlur stdDeviation="6" />
+                </filter>
+              </defs>
+              {clouds.map((c) => (
+                <g class="fog" opacity=".34">
+                  <path
+                    d={c.d}
+                    stroke={c.color}
+                    stroke-width="23"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    fill="none"
+                    filter="url(#soft)"
+                  />
+                </g>
+              ))}
+            </g>
+            {Array.from(
+              { length: 1 + (100 - floor) / 10 },
+              (_, i) => floor + 10 * i,
+            ).map((v) => (
+              <g>
+                <path
+                  class="chart-grid"
+                  d={`M48 ${y(v)}H573`}
+                  stroke-dasharray="3 4"
+                />
+                <text class="chart-axis" x="39" y={y(v) + 4} text-anchor="end">
+                  {v}
+                </text>
+              </g>
+            ))}
+            <path class="chart-grid" d="M48 20V163H573" fill="none" />
+            {[2, 5, 10, 20, 50].map((sec) => (
+              <text
+                class="chart-axis"
+                x={x(sec * 1000)}
+                y="183"
+                text-anchor="middle"
+              >
+                {sec} s
+              </text>
+            ))}
+            <path
+              class="chart-frontier-ghost"
+              aria-hidden="true"
+              d={line}
+              pathLength="1"
+            />
+            <path class="chart-frontier" d={line} pathLength="1" />
+            {[...models]
+              .sort((a, b) => Number(a.pareto) - Number(b.pareto))
+              .map((m) => (
+                <g
+                  class:list={["chart-point", { frontier: m.pareto }]}
+                  tabindex="0"
+                  role="img"
+                  data-id={m.id}
+                  aria-label={`${m.name} · ${m.variant}, qualità ${format(m.score)}, tempo ${format(m.p50 / 1000)} secondi`}
+                >
+                  <circle class="hit" cx={x(m.p50)} cy={y(m.score)} r="13" />
+                  <circle
+                    class="dot"
+                    cx={x(m.p50)}
+                    cy={y(m.score)}
+                    r={m.pareto ? 5.7 : 4.4}
+                    style={{ fill: palette[m.short] || "#50698e" }}
+                  />
+                </g>
+              ))}
+            {rows.map((m) => (
+              <text
+                class="p-label"
+                x={x(m.p50) + (x(m.p50) < 230 ? 11 : -10)}
+                y={
+                  m === best
+                    ? Math.max(14, y(m.score) - 13)
+                    : Math.min(158, y(m.score) + (m === alt ? 17 : 5))
+                }
+                text-anchor={x(m.p50) < 230 ? "start" : "end"}
+              >
+                {m.short} · {format(m.score)}
+              </text>
+            ))}
+            <text class="chart-axis" x="310" y="205" text-anchor="middle">
+              Tempo di risposta mediano (scala log)
+            </text>
+          </svg>
+          <div id="chart-tip" class="chart-tip" role="tooltip" hidden>
+            <b id="tip-name"></b>
+            <small id="tip-variant"></small>
+            <span id="tip-values"></span>
+          </div>
+        </div>
+        <div class="families">
+          <b>╱ Frontiera di Pareto</b>
+          {families.map((name) => (
+            <span style={{ "--c": palette[name] || "#50698e" }}>
+              {name === "Gemma 4" ? "Gemma" : name}
+            </span>
+          ))}
+        </div>
+        <figcaption class="bench-foot">
+          Aggiornato al {updated} · Selezione di modelli locali, non una
+          classifica globale.
+        </figcaption>
+      </figure>
+    </div>
+    <div class="two">
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        href={base + "/research/inference-efficiency/"}
+      >
+        <small>Efficienza</small>Velocizzare lo stesso modello →
+      </a>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        href={base + "/research/privacy-anonymization/"}
+      >
+        <small>Privacy</small>Proteggere i dati prima di usare l’AI →
+      </a>
     </div>
   </div>
 </section>
-
-<script>
-  import '../../scripts/home-lab';
-</script>

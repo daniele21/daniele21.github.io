@@ -77,7 +77,7 @@ for (const route of expectedRoutes) {
   }
 }
 
-console.log('\n🔍 3. Verifying homepage v6 composition...');
+console.log('\n🔍 3. Verifying homepage V16B composition...');
 const landingHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 if (!/<html lang="it"/.test(landingHtml)) {
   console.error('❌ Homepage must declare lang="it".');
@@ -90,7 +90,7 @@ for (const id of ['top', 'prospettiva', 'segnali', 'laboratorio', 'progetti', 'i
     errors++;
   }
 }
-for (const fragment of ['class="hp-d', 'class="hp-m', 'data-hp-sticky', 'data-hp-seg', 'data-mcb-live-entry="home-phone"', 'data-signal="system-advantage"', 'data-evidence="model-capability"']) {
+for (const fragment of ['class="hero-scroll-range"', 'class="menu-toggle"', 'class="p-chart"', 'data-models=', 'class="social-grid"', 'class="nova-feature"', 'class="signal-grid"']) {
   if (!landingHtml.includes(fragment)) {
     console.error(`❌ Homepage is missing ${fragment}`);
     errors++;
