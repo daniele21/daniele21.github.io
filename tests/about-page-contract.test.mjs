@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+// Page assertions need a build: they run in `npm run verify` and skip in the pre-build test step of the deploy.
+const built = { skip: !fs.existsSync('dist/about/index.html') && 'site not built' };
 
 const page = fs.readFileSync('src/pages/about.astro', 'utf8');
 const read = path => fs.readFileSync(path, 'utf8');
 
-test('Italian biography connects the home, career, speaking and lab across deployment bases', () => {
+test('Italian biography connects the home, career, speaking and lab across deployment bases', built, () => {
   assert.equal((page.match(/<h1\b/g) || []).length, 1);
   assert.match(page, /lang="it"/);
   assert.match(page, /ProfilePage/);
@@ -34,7 +36,7 @@ test('public career facts distinguish employers, education and independent work'
   assert.match(page, /community\.codemotion\.com/);
 });
 
-test('brand logos are local, accessible and not links; the two media previews are links', () => {
+test('brand logos are local, accessible and not links; the two media previews are links', built, () => {
   const html = read('dist/about/index.html');
   for (const asset of ['stai-tuned.webp','profession-ai.svg','deep-learning-italia.webp','podcast-data-scientist.webp','aperitech-cover.webp']) {
     assert.ok(fs.existsSync('dist/images/about/'+asset), asset);
@@ -49,7 +51,7 @@ test('brand logos are local, accessible and not links; the two media previews ar
   assert.match(media, /26 aprile 2022/);
 });
 
-test('community aggregates are consistent on both pages and disclose observation dates', async () => {
+test('community aggregates are consistent on both pages and disclose observation dates', built, async () => {
   const { communityLabels, checkedCommunityUpdate, validateCommunitySnapshot } = await import('../src/lib/social-community.mjs');
   const snapshot = JSON.parse(read('public/evidence/community/linkedin.json'));
   const labels = communityLabels(snapshot);
