@@ -8,7 +8,7 @@ import { homepage, socialLinks } from '../../content';
 import HomeEditorialPhoto from './HomeEditorialPhoto.astro';
 const a = homepage.about;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const pathHref = `${base}/${a.pathCta.href}`;
+const pathHref = `${base}/${a.pathCta.href}/`;
 ---
 <section class="hp-sec" id="chi-sono" aria-label={a.title}>
   <div class="hp-d hp-shell hp-about">
@@ -21,12 +21,13 @@ const pathHref = `${base}/${a.pathCta.href}`;
       <ul class="hp-track">
         {a.track.map((t) => <li><b>{t.value}</b><span>{t.label}<small>{t.source}</small></span></li>)}
       </ul>
+      <a class="journey" href={pathHref}>{a.pathCta.label} →</a>
       <div class="hp-contact" id="contatti">
         <h3>{a.contactTitle}</h3>
         <p>{a.contactText}</p>
         <div class="acts">
           <a class="hp-btn hp-btn-primary" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{a.linkedinCta} <span aria-hidden="true">↗</span></a>
-          <a class="hp-btn hp-btn-ghost" href={pathHref}>{a.pathCta.label}</a>
+          <a class="invite" href={`${pathHref}#interventi`}>{a.invite} →</a>
         </div>
       </div>
     </div>
@@ -41,12 +42,20 @@ const pathHref = `${base}/${a.pathCta.href}`;
     <ul class="hp-track">
       {a.track.map((t) => <li><b>{t.value}</b><span>{'shortLabel' in t ? t.shortLabel : t.label}{('shortSource' in t || !('shortLabel' in t)) && <small>{'shortSource' in t ? t.shortSource : t.source}</small>}</span></li>)}
     </ul>
+    <a class="journey" href={pathHref}>{a.pathCta.label} →</a>
     <div class="hp-contact" id="contatti-m">
       <h3>{a.contactTitle}</h3>
       <p>{a.contactText}</p>
       <div class="acts">
         <a class="hp-btn hp-btn-primary" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">{a.linkedinCta} <span aria-hidden="true">↗</span></a>
+          <a class="invite" href={`${pathHref}#interventi`}>{a.invite} →</a>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .journey, .invite { display:inline-block; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .journey { margin-bottom:18px; color:var(--hp-blue); }
+  .invite { color:white; align-self:center; font-size:.9rem; padding:10px 0; }
+</style>

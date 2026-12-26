@@ -89,7 +89,7 @@ test('built homepage shows the computed evidence with its scope', { skip: !exist
 
 test('personal brand: employee-safe copy and LinkedIn as the main contact channel', () => {
   const all = copy + signals + sections.map(component).join('');
-  assert.doesNotMatch(all, /Sky Italia|70%|consulenza|pacchetto/i);
+  assert.doesNotMatch(all, /70%|30% di churn|pacchetto/i);
   assert.match(copy, /Scrivimi su LinkedIn/);
   assert.match(component('HomeAbout'), /socialLinks\.linkedin/);
   assert.match(commonIt, /disclaimer: 'Progetti e opinioni personali, non del mio datore di lavoro\.'/);

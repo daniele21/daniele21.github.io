@@ -1,655 +1,154 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { aboutData } from '../content/locales/en/about';
-import LinkedInIcon from '../components/icons/LinkedInIcon.astro';
-import GitHubIcon from '../components/icons/GitHubIcon.astro';
+import { socialLinks as links } from '../content';
 
-const { profile, hero, story, impact, projects, principles, beyond, direction, cta } = aboutData;
-const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
-const asset = (path: string) => `${baseUrl}/${path.replace(/^\//, '')}`;
-const route = (href: string) => href.startsWith('/') ? `${baseUrl}${href}` : href;
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': 'https://daniele21.github.io/#person',
-  name: profile.name,
-  jobTitle: profile.headline,
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = 'https://daniele21.github.io/about/';
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', '@id': 'https://daniele21.github.io/#person',
+  name: 'Daniele Moltisanti', jobTitle: 'AI Strategist & Builder', url: canonical,
   alumniOf: { '@type': 'EducationalOrganization', name: 'Politecnico di Milano' },
-  url: 'https://daniele21.github.io/about',
-  sameAs: [profile.socialLinks.linkedin, profile.socialLinks.github, profile.socialLinks.staituned],
-  knowsAbout: ['AI Strategy', 'Generative AI', 'Applied Machine Learning', 'Local AI', 'On-device inference', 'AI Product Engineering'],
+  sameAs: [links.linkedin, links.github, links.staituned],
+  knowsAbout: ['AI Strategy', 'Generative AI', 'Local AI', 'Machine Learning', 'Natural Language Processing'],
 };
+const journey = [
+  {
+    where: 'Politecnico di Milano · Reply · Accenture', title: 'Imparare a costruire',
+    text: 'Ho studiato ingegneria informatica al Politecnico di Milano, con un periodo a Valencia. In Reply ho lavorato a un assistente che riconosceva capi di abbigliamento dalle foto. In Accenture ho sviluppato modelli per estrarre informazioni dai documenti finanziari.',
+    lesson: 'Una scansione poco leggibile poteva compromettere tutto il lavoro a valle. Per migliorare il risultato, a volte conveniva partire dalla qualità dell’immagine.',
+  },
+  {
+    where: 'Youtility Center · Gruppo Distribuzione', title: 'Costruire un prodotto',
+    text: 'Ho guidato lo sviluppo tecnico di una piattaforma conversazionale multilingue. Il sistema distingueva oltre 150 tipi di richiesta. Mi occupavo dei modelli, del backend e dell’infrastruttura che collegava più assistenti.',
+    lesson: 'Da allora, quando provo un assistente, mi interessa soprattutto cosa succede quando interpreta male una richiesta.',
+  },
+  {
+    where: 'Sky Italia · 2022–2026', title: 'Decidere dove investire',
+    text: 'In Sky ho guidato team di Data Science e seguito sei progetti AI in diverse fasi, dalla sperimentazione all’adozione. Ho contribuito a definire le priorità della strategia AI e a valutare quali soluzioni sviluppare internamente e quali acquistare.',
+    lesson: 'Per decidere se portare un prototipo in produzione, bisognava capire chi lo avrebbe usato, quanto sarebbe costato mantenerlo e come misurarne l’impatto.',
+  },
+  {
+    where: 'Talentware · Dal 2026', title: 'Tornare vicino al prodotto',
+    text: 'Oggi sono Senior AI Engineer in Talentware. Sviluppo tecnologie per comprendere e rappresentare le competenze professionali.',
+    lesson: 'È un problema che conosco anche da mentor. Due persone possono avere lo stesso titolo professionale e saper fare cose molto diverse.',
+  },
+];
+const teaching = [
+  ['stAI tuned', 'Ho pubblicato oltre 80 articoli tra stAI tuned e i canali partner, dalle basi dei modelli linguistici alle scelte di architettura.', links.staituned],
+  ['ProfessionAI', 'Come AI Coach ho revisionato oltre 150 progetti di machine learning e più di 50 contenuti didattici sull’AI.'],
+  ['Deep Learning Italia', 'Ho realizzato due corsi pratici di PyTorch, per circa sette ore di lezione.', 'https://deeplearningitalia.com/corsi/pytorch-c0052/'],
+];
+const references = [
+  ['Fabio Oppini', 'Responsabile diretto · Gruppo Distribuzione', 'La responsabilità sul prodotto, dai modelli linguistici ai servizi backend della piattaforma conversazionale.'],
+  ['Andrea Ierardi', 'Collega · Sky Italia', 'La capacità di tradurre analisi complesse in indicazioni chiare per chi deve prendere una decisione.'],
+  ['Giuseppe Gullo', 'Fondatore · ProfessionAI', 'La chiarezza nello spiegare concetti avanzati e la passione trasmessa agli studenti.'],
+];
 ---
-
-<BaseLayout title={aboutData.metaTitle} description={aboutData.metaDescription} jsonLd={[jsonLd,{'@context':'https://schema.org','@type':'ProfilePage','@id':'https://daniele21.github.io/about/#profile',url:'https://daniele21.github.io/about/',mainEntity:{'@id':'https://daniele21.github.io/#person'}}]}>
-  <div class="about-page">
-    <div class="about-shell">
-      <section class="about-hero" aria-labelledby="about-title">
-        <div class="hero-copy">
-          <p class="eyebrow">{hero.eyebrow}</p>
-          <h1 id="about-title"><span>{hero.titleLead}</span> {hero.titleClose}</h1>
-          <p class="hero-lead">
-            I'm <strong>{profile.name}</strong>, based in {profile.location}. {hero.lead}
-          </p>
-          <div class="hero-meta" aria-label="Professional background">
-            <span>{profile.headline}</span>
-            <span class="meta-divider" aria-hidden="true">·</span>
-            <span>{profile.affiliation}</span>
-          </div>
-          <div class="hero-actions">
-            <a class="primary-button" href="#projects">Explore what I'm building <span aria-hidden="true">↓</span></a>
-            <a class="hero-text-link" href={profile.socialLinks.linkedin} target="_blank" rel="noopener noreferrer">
-              Connect on LinkedIn <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-        <div class="hero-portrait-wrap">
-          <img
-            src={asset(profile.portraitPath)}
-            alt={profile.portraitAlt}
-            width="300"
-            height="360"
-            loading="eager"
-            decoding="async"
-          />
-        </div>
-      </section>
-
-      <section class="about-section story-section" aria-labelledby="story-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">{story.kicker}</p>
-            <h2 id="story-title">{story.title}</h2>
-          </div>
-          <p>My perspective comes from working with AI in large organizations and building small, testable systems on my own.</p>
-        </header>
-        <div class="story-layout">
-          <div class="story-copy">
-            {story.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-          </div>
-          <aside class="story-thesis" aria-label="What drives my work">
-            <span class="thesis-marker" aria-hidden="true">↗</span>
-            <p>{story.emphasis}</p>
-            <span class="thesis-attribution">Strategy, engineering and product</span>
-          </aside>
-        </div>
-      </section>
-
-      <section class="about-section impact-section" aria-labelledby="impact-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">{impact.kicker}</p>
-            <h2 id="impact-title">{impact.title}</h2>
-          </div>
-          <p>{impact.intro}</p>
-        </header>
-        <div class="impact-grid" aria-label="Selected professional outcomes">
-          {impact.metrics.map((metric) => (
-            <article class="impact-item">
-              <strong class="metric-value">{metric.value}</strong>
-              <h3>{metric.label}</h3>
-              <p>{metric.context}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section class="about-section projects-section" id="projects" aria-labelledby="projects-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">{projects.kicker}</p>
-            <h2 id="projects-title">{projects.title}</h2>
-          </div>
-          <p>{projects.intro}</p>
-        </header>
-        <div class="project-grid">
-          {projects.items.map((project, index) => (
-            <a class="project-card" href={route(project.href)}>
-              <div class="project-card-top">
-                <span class="project-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <span class="project-category">{project.category}</span>
-              </div>
-              <h3>{project.name}</h3>
-              <span class="project-purpose">{project.purpose}</span>
-              <p>{project.description}</p>
-              <span class="project-visit">Explore project <span aria-hidden="true">↗</span></span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section class="about-section principles-section" aria-labelledby="principles-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">{principles.kicker}</p>
-            <h2 id="principles-title">{principles.title}</h2>
-          </div>
-          <p>{principles.intro}</p>
-        </header>
-        <div class="principles-list">
-          {principles.items.map((principle, index) => (
-            <article class="principle-row">
-              <span class="principle-number" aria-hidden="true">0{index + 1}</span>
-              <h3>{principle.title}</h3>
-              <p>{principle.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section class="about-section beyond-section" aria-labelledby="beyond-title">
-        <header class="section-heading">
-          <div>
-            <p class="eyebrow">{beyond.kicker}</p>
-            <h2 id="beyond-title">{beyond.title}</h2>
-          </div>
-          <p>Sharing ideas, reviewing other people's work and learning in public are part of how I improve my own.</p>
-        </header>
-        <div class="beyond-grid">
-          {beyond.items.map((item) => (
-            <article class="beyond-card">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              {item.href && item.linkLabel && (
-                <a href={item.href} target="_blank" rel="noopener noreferrer">
-                  {item.linkLabel} <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section class="direction-section" aria-labelledby="direction-title">
-        <p class="eyebrow">{direction.kicker}</p>
-        <h2 id="direction-title">{direction.title}</h2>
-        <p>{direction.description}</p>
-      </section>
-
-      <section class="about-cta" aria-labelledby="about-cta-title">
-        <div class="about-cta-copy">
-          <h2 id="about-cta-title">{cta.title}</h2>
-          <p>{cta.description}</p>
-        </div>
-        <div class="about-cta-actions">
-          <a class="primary-button" href={cta.primaryActionHref} target="_blank" rel="noopener noreferrer">
-            <LinkedInIcon size={17} /> {cta.primaryActionLabel}
-          </a>
-          <a class="secondary-button" href={cta.secondaryActionHref} target="_blank" rel="noopener noreferrer">
-            <GitHubIcon size={17} /> {cta.secondaryActionLabel}
-          </a>
-        </div>
-      </section>
-    </div>
-  </div>
+<BaseLayout lang="it" title="Chi sono | Daniele Moltisanti, AI Strategist & Builder"
+  description="Dai primi assistenti virtuali alla strategia AI in Sky e al prodotto in Talentware. Il mio percorso, la formazione e la ricerca indipendente sulla Local AI."
+  ogImageAlt="Daniele Moltisanti, AI Strategist & Builder"
+  jsonLd={[person, {'@context':'https://schema.org','@type':'ProfilePage','@id':canonical+'#profile',url:canonical,mainEntity:{'@id':person['@id']}}]}>
+  <article class="bio">
+    <header class="intro">
+      <div>
+        <small>Daniele Moltisanti · Milano</small>
+        <h1>Ho visto l’AI da <em>prospettive diverse.</em></h1>
+        <p>Ho sviluppato modelli, costruito prodotti, guidato team e contribuito a decidere dove investire nell’intelligenza artificiale.</p>
+        <p>Oggi mi chiedo quanto di quello che abbiamo costruito nelle grandi aziende possa stare sul computer o sul telefono che usiamo ogni giorno.</p>
+        <a href="#percorso">Il mio percorso ↓</a>
+      </div>
+      <img src={base+'/images/profile-photo.jpg'} width="800" height="864" alt="Daniele Moltisanti" fetchpriority="high" />
+    </header>
+    <section id="percorso">
+      <small>01 / Esperienza</small>
+      <h2>Il mio percorso</h2>
+      <ol>
+        {journey.map(({where,title,text,lesson}) => <li>
+          <div><small>{where}</small><h3>{title}</h3></div>
+          <div><p>{text}</p><p>{lesson}</p></div>
+        </li>)}
+      </ol>
+    </section>
+    <section>
+      <small>02 / Formazione e divulgazione</small>
+      <h2>Spiegare è un modo per capire meglio.</h2>
+      <div class="columns">
+        {teaching.map(([name,body,url]) => <div><h3>{url ? <a href={url}>{name} ↗</a> : name}</h3><p>{body}</p></div>)}
+      </div>
+      <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
+    </section>
+    <section class="recognition">
+      <img src={base+'/images/nova-111-2022.webp'} loading="lazy" width="760" height="760" alt="Daniele Moltisanti nella Nova 111 List Italia 2022, categoria Entertainment, Media & Communications" />
+      <div>
+        <small>03 / Riconoscimenti e mentoring</small>
+        <h2>Nova 111 List</h2>
+        <p>Nel 2022 sono stato selezionato per la lista italiana di Nova nella categoria Entertainment, Media &amp; Communications.</p>
+        <p>Dal 2023 partecipo al programma di mentoring di Nova. Ho affiancato professionisti in Italia e in Spagna nelle loro scelte di carriera.</p>
+      </div>
+    </section>
+    <section>
+      <small>04 / Referenze</small>
+      <h2>Chi ha lavorato con me</h2>
+      <p>Tre aspetti del mio lavoro che emergono dalle raccomandazioni ricevute su LinkedIn.</p>
+      <div class="columns">
+        {references.map(([name,role,body]) => <div><h3>{name}</h3><span>{role}</span><p>{body}</p></div>)}
+      </div>
+      <a href={links.linkedin+'details/recommendations/'}>Leggi le raccomandazioni originali ↗</a>
+    </section>
+    <section id="interventi">
+      <small>05 / Eventi e podcast</small>
+      <h2>Interventi e conversazioni</h2>
+      <div class="media">
+        <a href="https://www.youtube.com/watch?v=MXMEVMcKwnk"><span>AI: La Nuova Era · Samuel Algherini</span>Il futuro del Data Scientist ↗</a>
+        <a href="https://community.codemotion.com/deep-learning-italia/meetups/online-meetup-aperitech-di-aprile-2022-di-deep-learning-italia"><span>Deep Learning Italia · AperiTech</span>Riconoscere le anomalie con il deep learning ↗</a>
+      </div>
+      <p>Per un evento o un podcast sulla strategia AI, sui prodotti o sui modelli locali, scrivimi indicando il tema e il pubblico.</p>
+      <a href={'mailto:'+links.email+'?subject=Invito%20evento%20o%20podcast'}>Invitami a partecipare →</a>
+    </section>
+    <section class="future">
+      <small>06 / Ricerca indipendente</small>
+      <h2>Il futuro dell’AI è personale.</h2>
+      <p>Possiamo trascrivere una riunione senza inviare l’audio a un server? Possiamo consultare documenti riservati direttamente sul telefono?</p>
+      <p>Nel mio laboratorio costruisco applicazioni e misuro come funzionano sui dispositivi che abbiamo già. È da qui che nasce <strong>Local AI First</strong>.</p>
+      <a href={base+'/#laboratorio'}>Esplora il laboratorio →</a>
+      <a href={base+'/#prospettiva'}>Leggi la mia visione →</a>
+    </section>
+  </article>
 </BaseLayout>
 
 <style>
-  .about-page {
-    background: var(--surface-canvas);
-    padding: clamp(28px, 4vw, 48px) 0 clamp(72px, 9vw, 116px);
-  }
-
-  .about-shell {
-    width: min(calc(100% - clamp(28px, 5vw, 64px)), 1100px);
-    margin-inline: auto;
-  }
-
-  .eyebrow {
-    margin: 0 0 17px;
-    color: var(--accent-blue-dark);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 740;
-    line-height: 1.5;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-  }
-
-  .about-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 285px);
-    gap: clamp(36px, 6vw, 82px);
-    align-items: center;
-    min-height: min(620px, calc(100svh - var(--header-height) - 28px));
-    padding: clamp(48px, 7vw, 88px) 0;
-    border-bottom: 1px solid var(--border-medium);
-  }
-
-  .hero-copy { min-width: 0; }
-
-  .hero-copy h1 {
-    max-width: 790px;
-    margin: 0 0 24px;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 4.7vw, 4.3rem);
-    font-weight: 850;
-    letter-spacing: -0.052em;
-    line-height: 1.07;
-    text-wrap: balance;
-  }
-
-  .hero-copy h1 span { display: block; }
-
-  .hero-lead {
-    max-width: 710px;
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: clamp(1rem, 1.45vw, 1.15rem);
-    line-height: 1.72;
-    text-wrap: pretty;
-  }
-
-  .hero-lead strong { color: var(--ink-display); font-weight: 720; }
-
-  .hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px;
-    margin-top: 18px;
-    color: var(--ink-subtle);
-    font-size: 0.81rem;
-    line-height: 1.5;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 15px 24px;
-    margin-top: 30px;
-  }
-
-  .hero-text-link {
-    color: var(--ink-display);
-    font-size: 0.88rem;
-    font-weight: 720;
-    text-decoration: none;
-    text-underline-offset: 4px;
-  }
-
-  .hero-text-link:hover,
-  .hero-text-link:focus-visible { color: var(--accent-blue-dark); text-decoration: underline; }
-
-  .hero-portrait-wrap {
-    overflow: hidden;
-    border: 1px solid var(--border-medium);
-    border-radius: clamp(22px, 3vw, 32px);
-    background: var(--surface-subtle);
-    box-shadow: var(--shadow-card);
-  }
-
-  .hero-portrait-wrap img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 5 / 6;
-    object-fit: cover;
-  }
-
-  .about-section {
-    padding: clamp(64px, 7.5vw, 98px) 0;
-    border-bottom: 1px solid var(--border-medium);
-    scroll-margin-top: calc(var(--header-height) + 18px);
-  }
-
-  .section-heading {
-    display: grid;
-    grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(20px, 4.5vw, 58px);
-    margin-bottom: clamp(30px, 4vw, 46px);
-  }
-
-  .section-heading .eyebrow { margin-bottom: 11px; }
-
-  .section-heading h2,
-  .direction-section h2 {
-    max-width: 590px;
-    margin: 0;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: clamp(1.95rem, 3.2vw, 2.8rem);
-    font-weight: 830;
-    line-height: 1.12;
-    letter-spacing: -0.041em;
-    text-wrap: balance;
-  }
-
-  .section-heading > p {
-    margin: 0 0 3px;
-    color: var(--ink-muted);
-    font-size: 0.96rem;
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
-
-  .story-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
-    gap: clamp(28px, 5vw, 68px);
-    align-items: start;
-  }
-
-  .story-copy { display: grid; gap: 18px; }
-
-  .story-copy p {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: 0.98rem;
-    line-height: 1.77;
-    text-wrap: pretty;
-  }
-
-  .story-thesis {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 25px;
-    border: 1px solid var(--border-medium);
-    border-radius: var(--radius-lg);
-    background: var(--surface-subtle);
-  }
-
-  .thesis-marker {
-    color: var(--accent-blue-dark);
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    line-height: 1;
-  }
-
-  .story-thesis p {
-    margin: 0;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 1.8vw, 1.36rem);
-    font-weight: 725;
-    line-height: 1.43;
-    letter-spacing: -0.02em;
-  }
-
-  .thesis-attribution {
-    color: var(--ink-subtle);
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-
-  .impact-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--border-medium);
-  }
-
-  .impact-item {
-    min-width: 0;
-    padding: 28px clamp(18px, 2.6vw, 34px) 12px;
-  }
-
-  .impact-item:first-child { padding-left: 0; }
-  .impact-item + .impact-item { border-left: 1px solid var(--border-subtle); }
-
-  .metric-value {
-    display: block;
-    margin-bottom: 15px;
-    color: var(--accent-blue-dark);
-    font-family: var(--font-display);
-    font-size: clamp(2.6rem, 5vw, 4.25rem);
-    font-weight: 850;
-    line-height: 1;
-    letter-spacing: -0.065em;
-  }
-
-  .impact-item h3,
-  .principle-row h3,
-  .beyond-card h3 {
-    margin: 0 0 9px;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: 1.04rem;
-    font-weight: 770;
-    line-height: 1.4;
-  }
-
-  .impact-item p,
-  .principle-row p,
-  .beyond-card p {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: 0.87rem;
-    line-height: 1.65;
-  }
-
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .project-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: clamp(22px, 3vw, 30px);
-    border: 1px solid var(--border-medium);
-    border-radius: var(--radius-lg);
-    background: var(--surface-card);
-    color: inherit;
-    text-decoration: none;
-    transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease;
-  }
-
-  .project-card:hover,
-  .project-card:focus-visible {
-    transform: translateY(-3px);
-    border-color: var(--accent-blue);
-    box-shadow: var(--shadow-md);
-  }
-
-  .project-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 29px;
-  }
-
-  .project-number {
-    color: var(--ink-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-  }
-
-  .project-category {
-    padding: 5px 10px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
-    background: var(--surface-subtle);
-    color: var(--ink-muted);
-    font-size: 0.72rem;
-    line-height: 1.3;
-  }
-
-  .project-card h3 {
-    margin: 0 0 4px;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: clamp(1.42rem, 2.5vw, 1.88rem);
-    font-weight: 820;
-    letter-spacing: -0.038em;
-    line-height: 1.2;
-  }
-
-  .project-purpose {
-    color: var(--accent-blue-dark);
-    font-size: 0.81rem;
-    font-weight: 725;
-    line-height: 1.5;
-  }
-
-  .project-card p {
-    margin: 14px 0 22px;
-    color: var(--ink-muted);
-    font-size: 0.9rem;
-    line-height: 1.67;
-    text-wrap: pretty;
-  }
-
-  .project-visit {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 15px;
-    border-top: 1px solid var(--border-subtle);
-    color: var(--ink-display);
-    font-size: 0.82rem;
-    font-weight: 750;
-  }
-
-  .project-card:hover .project-visit { color: var(--accent-blue-dark); }
-
-  .principles-list { border-top: 1px solid var(--border-medium); }
-
-  .principle-row {
-    display: grid;
-    grid-template-columns: 52px minmax(190px, 0.85fr) minmax(0, 1.35fr);
-    gap: clamp(14px, 3vw, 35px);
-    align-items: baseline;
-    padding: 25px 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .principle-number {
-    color: var(--accent-blue-dark);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  .principle-row h3 { margin: 0; }
-
-  .beyond-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .beyond-card {
-    display: flex;
-    flex-direction: column;
-    min-height: 190px;
-    padding: 23px;
-    border: 1px solid var(--border-medium);
-    border-radius: var(--radius-lg);
-    background: var(--surface-card);
-  }
-
-  .beyond-card a {
-    margin-top: auto;
-    padding-top: 18px;
-    color: var(--accent-blue-dark);
-    font-size: 0.82rem;
-    font-weight: 720;
-    text-decoration: none;
-  }
-
-  .beyond-card a:hover,
-  .beyond-card a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-
-  .direction-section {
-    margin-top: clamp(60px, 8vw, 102px);
-    padding: clamp(29px, 5vw, 54px);
-    border: 1px solid var(--border-medium);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 95% 5%, color-mix(in srgb, var(--accent-blue) 9%, transparent), transparent 46%),
-      var(--surface-subtle);
-  }
-
-  .direction-section h2 { max-width: 700px; }
-
-  .direction-section > p:last-child {
-    max-width: 750px;
-    margin: 19px 0 0;
-    color: var(--ink-muted);
-    font-size: 1rem;
-    line-height: 1.75;
-  }
-
-  .about-cta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    padding: clamp(64px, 8vw, 95px) 0 0;
-  }
-
-  .about-cta-copy { min-width: 0; }
-
-  .about-cta h2 {
-    margin: 0 0 9px;
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.8vw, 2.35rem);
-    letter-spacing: -0.035em;
-    line-height: 1.2;
-  }
-
-  .about-cta p {
-    max-width: 530px;
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: 0.9rem;
-    line-height: 1.65;
-  }
-
-  .about-cta-actions { display: flex; gap: 10px; flex-shrink: 0; }
-
-  .about-cta-actions a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-
-  @media (max-width: 900px) {
-    .about-hero {
-      min-height: auto;
-      grid-template-columns: minmax(0, 1fr) minmax(175px, 220px);
-      gap: 30px;
-    }
-    .about-cta { align-items: flex-start; flex-direction: column; }
-  }
-
-  @media (max-width: 760px) {
-    .about-hero { grid-template-columns: 1fr; }
-    .hero-portrait-wrap { max-width: 200px; order: -1; }
-    .section-heading { grid-template-columns: 1fr; gap: 14px; }
-    .story-layout { grid-template-columns: 1fr; }
-    .impact-grid { grid-template-columns: 1fr; }
-    .impact-item, .impact-item:first-child { padding: 20px 0; }
-    .impact-item + .impact-item { border-left: 0; border-top: 1px solid var(--border-subtle); }
-    .principle-row { grid-template-columns: 40px minmax(0, 1fr); gap: 7px 15px; }
-    .principle-row p { grid-column: 2; }
-    .beyond-grid { grid-template-columns: 1fr; }
-    .beyond-card { min-height: auto; }
-  }
-
-  @media (max-width: 600px) {
-    .about-page { padding-top: 22px; }
-    .about-hero { padding: 34px 0 52px; }
-    .hero-portrait-wrap { max-width: 140px; }
-    .hero-meta .meta-divider { display: none; }
-    .hero-meta { flex-direction: column; align-items: flex-start; gap: 2px; }
-    .hero-actions { align-items: stretch; flex-direction: column; }
-    .hero-actions .primary-button { justify-content: center; }
-    .project-grid { grid-template-columns: 1fr; }
-    .about-cta-actions { flex-direction: column; align-items: stretch; width: 100%; }
-    .about-cta-actions a { justify-content: center; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .project-card { transition: none; }
-    .project-card:hover,
-    .project-card:focus-visible { transform: none; }
+  .bio { max-width:1180px; margin:auto; padding:0 clamp(20px,4vw,40px); color:var(--ink); }
+  header,section { padding-block:clamp(44px,6vw,84px); scroll-margin-top:96px; }
+  section { border-top:1px solid var(--border-subtle); }
+  .intro,.recognition,li,.media,.columns { display:grid; gap:clamp(22px,4vw,64px); }
+  .intro,.recognition { align-items:center; grid-template-columns:1.55fr 1fr; }
+  .recognition { grid-template-columns:1fr 1.65fr; }
+  img { display:block; width:100%; height:auto; border-radius:20px; }
+  h1,h2,h3 { font-family:var(--font-display); color:var(--ink-display); letter-spacing:-.043em; line-height:1.1; text-wrap:balance; margin:14px 0; }
+  h1 { font-size:clamp(2.4rem,5.2vw,4.7rem); }
+  h2 { font-size:clamp(2rem,4vw,3.55rem); max-width:24ch; margin-bottom:28px; }
+  h3 { font-size:clamp(1.35rem,2vw,1.8rem); }
+  em,small,a { color:var(--accent-blue); font-style:normal; }
+  small { font-size:.78rem; font-weight:700; letter-spacing:.065em; text-transform:uppercase; }
+  p { line-height:1.65; max-width:63ch; font-size:1.06rem; margin:0 0 14px; }
+  .intro p,.future p { font-size:clamp(1.06rem,1.5vw,1.25rem); }
+  a { display:inline-block; padding-block:10px; text-decoration:none; font-weight:650; }
+  a:hover { text-decoration:underline; text-underline-offset:4px; }
+  ol { margin:42px 0 0 7px; padding:0; list-style:none; }
+  li { position:relative; border-left:1px solid var(--border-subtle); padding:0 0 40px 32px; grid-template-columns:2fr 3fr; }
+  li:last-child { padding-bottom:0; }
+  li::before { content:''; position:absolute; left:-6px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--accent-blue); }
+  .columns { grid-template-columns:repeat(3,1fr); margin:28px 0 12px; }
+  .columns div,.media a { border-top:2px solid var(--border-subtle); padding-top:10px; }
+  span { display:block; margin-bottom:12px; font-size:.9rem; color:var(--ink-subtle); }
+  h3 a { padding:0; }
+  .media { grid-template-columns:1fr 1fr; margin-bottom:24px; font-size:1.25rem; }
+  .future a { margin-right:22px; }
+  @media(max-width:760px) {
+    .intro,.recognition,li,.media,.columns { grid-template-columns:1fr; }
+    .intro img { width:114px; order:-1; }
+    .recognition img { max-width:320px; order:1; }
+    li { gap:0; padding-left:20px; }
+    .columns,.media { gap:14px; }
   }
 </style>
-
