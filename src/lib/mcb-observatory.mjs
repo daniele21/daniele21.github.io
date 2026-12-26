@@ -276,3 +276,45 @@ export function liveSummary(snapshot) {
     families: new Set(snapshot.models.map((m) => m.family || m.model_key)).size,
   };
 }
+
+/**
+ * Homepage lead: the highest-quality configuration and the best faster alternative on the published frontier.
+ * Deterministic and derived from the snapshot, so the homepage follows each daily sync without hand-typed figures.
+ */
+export function homeLead(view) {
+  const ms = view.models.filter((m) => m.p50 != null);
+  const best = [...ms].sort((a, b) => b.score - a.score || a.p50 - b.p50)[0];
+  const frontier = ms.filter((m) => m.pareto).sort((a, b) => a.p50 - b.p50);
+  const alt = frontier.filter((m) => m.id !== best.id && m.p50 < best.p50).sort((a, b) => b.score - a.score)[0] || null;
+  const fastest = frontier[0] || null;
+  const round1 = (n) => Math.round(n * 10) / 10;
+  let headline = null, gap = null, ratio = null;
+  if (alt) {
+    gap = round1(best.score) - round1(alt.score);
+    ratio = best.p50 / alt.p50;
+    const speed = ratio >= 1.95 ? `${ratio < Math.round(ratio) ? 'quasi' : 'più di'} ${Math.round(ratio)} volte più veloce` : `${pts(ratio)} volte più veloce`;
+    headline = `${alt.name}: ${pts(gap)} punti in meno, ${speed} del migliore.`;
+    if (gap < UNCERTAINTY_POINTS) headline += ' Differenza entro l\'incertezza.';
+  }
+  const rows = [best, alt, fastest].filter((m, i, a) => m && a.findIndex((x) => x && x.id === m.id) === i);
+  const kpi = alt ? { ratio: `${pts(ratio)}×`, gap: pts(gap), withinUncertainty: gap < UNCERTAINTY_POINTS } : null;
+  return { best, alt, fastest, frontier, headline, kpi, rows };
+}
+
+/**
+ * One configuration against the highest-quality one, as a short headline for the homepage.
+ * Used at build time (default: the faster frontier alternative) and in the browser when a point is hovered or tapped.
+ */
+export function compareToBest(m, best, total) {
+  const round1 = (n) => Math.round(n * 10) / 10;
+  const subject = m.variant ? `${m.short} · ${m.variant}` : m.short;
+  // The note reads pre + ref + post; ref (the term of comparison) is emphasized on the page.
+  // "Best" is always scoped to the measured selection, never a global ranking.
+  const out = (value, suffix, unit, pre, ref, post) => ({ subject, value, suffix, unit, pre, ref, post, note: pre + ref + post });
+  if (m.id === best.id) return out(round1(m.score), '', 'su 100', '', 'Il punteggio più alto', ` delle ${total} configurazioni misurate, in ${secs(m.p50)} di risposta.`);
+  const ref = `${best.short}, il punteggio più alto (${pts(best.score)})`;
+  const gap = round1(best.score) - round1(m.score);
+  const within = gap < UNCERTAINTY_POINTS ? ', entro l\'incertezza' : '';
+  if (m.p50 < best.p50) return out(round1(best.p50 / m.p50), '×', 'più rapido', `Con ${pts(gap)} punti di qualità in meno rispetto a `, ref, `${within}.`);
+  return out(round1(gap), '', 'punti in meno', 'Rispetto a ', ref, `, ed è ${pts(m.p50 / best.p50)}× più lento${within}.`);
+}

@@ -90,7 +90,17 @@ try {
     await link.scrollIntoViewIfNeeded();
     assert.ok(await link.isVisible(), `homepage ${width}px: live link visible`);
     assert.ok((await link.boundingBox()).height >= 44, `homepage ${width}px: live link tap size`);
-    assert.match(await link.innerText(), /^Dati aggiornati al \d{1,2} \w{3} \d{4}/);
+    assert.match(await link.innerText(), /^Esplora/);
+    // The card states the date of the live data it shows; the chart (desktop) or the bars (phone) open the observatory too.
+    const card = link.locator('xpath=ancestor::article[1]');
+    assert.match(await card.locator('.hp-tag-live').innerText(), /^Aggiornato al \d{1,2} \w{3} \d{4}/);
+    // The headline follows the chart (desktop: point under the pointer) or the bars (phone: tap).
+    const kpi = card.locator('[data-hl-kpi]');
+    const before = await kpi.innerText();
+    if (width < 768) await card.locator('[data-hl-bars] button[aria-pressed="false"]').first().tap();
+    else { const dot = await card.locator('.hl-pt:not(.is-sel) .hl-dot').first().boundingBox(); await p.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2); }
+    await p.waitForTimeout(600);
+    assert.notEqual(await kpi.innerText(), before, `homepage ${width}px: headline follows the selection`);
     await p.goto(`${base}/research/`, { waitUntil: 'domcontentloaded' });
     assert.ok(await p.locator('[data-mcb-live-entry="research"]').isVisible(), `research ${width}px: banner visible`);
     assert.equal(await p.locator('[data-mcb-live-entry="research"]').getAttribute('href'), live);

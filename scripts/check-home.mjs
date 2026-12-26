@@ -78,7 +78,8 @@ try {
         // Sticky contact bar: hidden at the top, shown mid page, hidden again at the contact card.
         const sticky = page.locator('[data-hp-sticky]');
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForFunction(() => !document.querySelector('[data-hp-sticky]').classList.contains('show'));
+        // Wait for the scroll to settle: a tab click can leave the page just past the threshold.
+        await page.waitForFunction(() => scrollY === 0 && !document.querySelector('[data-hp-sticky]').classList.contains('show'));
         assert.equal(await sticky.evaluate((el) => el.inert), true, `${label}: sticky bar inert at top`);
         await page.locator('#laboratorio').evaluate((el) => el.scrollIntoView());
         await page.waitForFunction(() => document.querySelector('[data-hp-sticky]').classList.contains('show'));

@@ -3,6 +3,9 @@
 import { homepage, signals, signalsEdition } from '../../content';
 const s = homepage.signals;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Sources are homepage anchors (#laboratorio) or site paths (research/...).
+const source = (h: string) => (h.startsWith('#') ? h : `${base}/${h}`);
 ---
 <section class="hp-sec" id="segnali" aria-labelledby="hp-signals-title">
   <div class="hp-d hp-shell">
@@ -25,7 +28,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
             <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
           </summary>
           <dl class="hp-sg-body">
-            <div><dt class="dt-obs">{s.observedLabel}</dt><dd>{sig.observed.text} <a href={sig.observed.sourceHref}>{s.sourceLabel}</a></dd></div>
+            <div><dt class="dt-obs">{s.observedLabel}</dt><dd>{sig.observed.text} <a href={source(sig.observed.sourceHref)}>{s.sourceLabel}</a></dd></div>
             <div><dt class="dt-int">{s.readingLabel}</dt><dd>{sig.reading}</dd></div>
             <div><dt class="dt-biz">{s.businessLabel}</dt><dd>{sig.business}</dd></div>
             <div><dt class="dt-alt">{s.changeMindLabel}</dt><dd>{sig.changeMind}</dd></div>
@@ -48,7 +51,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
             <span class="hp-toggle" aria-hidden="true"><span class="o">{s.openLabel}</span><span class="c">{s.closeLabel}</span></span>
           </summary>
           <div class="in">
-            <p><b class="dt-obs">{s.observedLabel}</b>{sig.observed.shortText ?? sig.observed.text} <a href={sig.observed.sourceHref}>{s.sourceLabel}</a></p>
+            <p><b class="dt-obs">{s.observedLabel}</b>{sig.observed.shortText ?? sig.observed.text} <a href={source(sig.observed.sourceHref)}>{s.sourceLabel}</a></p>
             <p><b class="dt-int">{s.readingLabel}</b>{sig.shortReading ?? sig.reading}</p>
             <p><b class="dt-biz">{s.businessLabel}</b>{sig.shortBusiness ?? sig.business}</p>
             <p><b class="dt-alt">{s.changeMindLabel}</b>{sig.shortChangeMind ?? sig.changeMind}</p>
