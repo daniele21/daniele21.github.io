@@ -90,13 +90,6 @@ const references = [
       <small>02 / Formazione e divulgazione</small>
       <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
       <div class="columns teaching-grid">
-        {teaching.map(({name,logo,metric,body,showName}) => <div>
-          <h3 class:list={['brand',showName && 'brand-symbol']}>
-            <img src={base+'/images/about/'+logo} alt={showName ? '' : name} loading="lazy" decoding="async" />
-            {showName && <span>{name}</span>}
-          </h3>
-          <p><strong class="metric">{metric}</strong>{body}</p>
-        </div>)}
         <div>
           <h3 class="brand brand-symbol"><LinkedInIcon size={34} /><span>LinkedIn</span></h3>
           <p class="community-metrics">
@@ -107,6 +100,13 @@ const references = [
           <p>Condivido regolarmente esperimenti, risultati e riflessioni strategiche sull’AI.</p>
           <p class="followers"><strong>{community.followers} follower</strong><span class="observation">Al {community.followersDate}</span></p>
         </div>
+        {teaching.map(({name,logo,metric,body,showName}) => <div>
+          <h3 class:list={['brand',showName && 'brand-symbol']}>
+            <img src={base+'/images/about/'+logo} alt={showName ? '' : name} loading="lazy" decoding="async" />
+            {showName && <span>{name}</span>}
+          </h3>
+          <p><strong class="metric">{metric}</strong>{body}</p>
+        </div>)}
       </div>
       <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
     </section>
@@ -116,6 +116,10 @@ const references = [
         <small>03 / Riconoscimenti e mentoring</small>
         <h2>Nova 111 List</h2>
         <p>Nel 2022 sono stato selezionato per la lista italiana di Nova nella categoria Entertainment, Media &amp; Communications.</p>
+        <figure class="nova-cohort">
+          <img src={base+'/images/about/nova-111-2022-category.webp'} loading="lazy" decoding="async" width="1175" height="508" alt="Il profilo di Daniele Moltisanti evidenziato tra i selezionati della categoria Entertainment, Media & Communications della Nova 111 List 2022" />
+          <figcaption>La categoria Entertainment, Media &amp; Communications nella Nova 111 List 2022. Gli altri profili sono sfocati per rispetto della loro privacy.</figcaption>
+        </figure>
         <p>Dal 2023 partecipo al programma di mentoring di Nova. Ho affiancato professionisti in Italia e in Spagna nelle loro scelte di carriera.</p>
       </div>
     </section>
@@ -166,6 +170,9 @@ const references = [
   .intro,.recognition,li,.media,.columns { display:grid; gap:clamp(22px,4vw,64px); }
   .intro,.recognition { align-items:center; grid-template-columns:1.55fr 1fr; }
   .recognition { grid-template-columns:1fr 1.65fr; }
+  .nova-cohort { margin:6px 0 22px; }
+  .nova-cohort img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--border-subtle); }
+  .nova-cohort figcaption { margin-top:8px; font-size:.8rem; color:var(--ink-subtle); }
   img { display:block; width:100%; height:auto; border-radius:20px; }
   h1,h2,h3 { font-family:var(--font-display); color:var(--ink-display); letter-spacing:-.043em; line-height:1.1; text-wrap:balance; margin:14px 0; }
   h1 { font-size:clamp(2.4rem,5.2vw,4.7rem); }
@@ -223,7 +230,7 @@ const references = [
   @media(max-width:760px) {
     .intro,.recognition,li,.media,.columns { grid-template-columns:1fr; }
     .intro img { width:114px; order:-1; }
-    .recognition img { max-width:320px; order:1; }
+    .recognition > img { max-width:320px; order:1; }
     li { gap:0; padding-left:20px; }
     .columns,.media { gap:20px; }
     .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
