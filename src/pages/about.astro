@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { socialLinks as links } from '../content';
+import LinkedInIcon from '../components/icons/LinkedInIcon.astro';
+import linkedinSnapshot from '../../public/evidence/community/linkedin.json';
+import { communityLabels } from '../lib/social-community.mjs';
+
+const community = communityLabels(linkedinSnapshot);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = 'https://daniele21.github.io/about/';
@@ -84,7 +89,7 @@ const references = [
     <section class="teaching" aria-labelledby="teaching-title">
       <small>02 / Formazione e divulgazione</small>
       <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
-      <div class="columns">
+      <div class="columns teaching-grid">
         {teaching.map(({name,logo,metric,body,showName}) => <div>
           <h3 class:list={['brand',showName && 'brand-symbol']}>
             <img src={base+'/images/about/'+logo} alt={showName ? '' : name} loading="lazy" decoding="async" />
@@ -92,6 +97,12 @@ const references = [
           </h3>
           <p><strong class="metric">{metric}</strong>{body}</p>
         </div>)}
+        <div>
+          <h3 class="brand brand-symbol"><LinkedInIcon size={34} /><span>LinkedIn</span></h3>
+          <p><strong class="metric">{community.posts}</strong>Condivido regolarmente esperimenti, risultati e riflessioni strategiche sull’AI.</p>
+          <p class="observation">{community.postsPeriod}</p>
+          <p class="followers"><strong>{community.followers} follower</strong><span class="observation">Al {community.followersDate}</span></p>
+        </div>
       </div>
       <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
     </section>
@@ -169,6 +180,12 @@ const references = [
   .columns { grid-template-columns:repeat(3,1fr); margin:28px 0 12px; }
   .columns div,.media a { border-top:2px solid var(--border-subtle); padding-top:10px; }
   span { display:block; margin-bottom:12px; font-size:.9rem; color:var(--ink-subtle); }
+  .teaching-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px; }
+  .teaching-grid > div { min-width:0; }
+  .observation { font-size:.8rem; color:var(--ink-subtle); margin:0 0 10px; }
+  .followers { margin:0; font-size:.96rem; }
+  .followers .observation { margin:2px 0 0; }
+  @media(max-width:1150px) { .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   .teaching h2 { font-size:clamp(2rem,3.6vw,3.2rem); }
   .teaching .brand { display:flex; align-items:center; gap:10px; height:44px; margin:14px 0 18px; }
   .brand img { width:auto; height:34px; max-width:100%; object-fit:contain; object-position:left center; border-radius:0; filter:brightness(0); }
@@ -202,6 +219,8 @@ const references = [
     .recognition img { max-width:320px; order:1; }
     li { gap:0; padding-left:20px; }
     .columns,.media { gap:20px; }
+    .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .event-label strong { font-size:clamp(1.25rem,5vw,2.1rem); }
   }
+  @media(max-width:600px) { .teaching-grid { grid-template-columns:1fr; } }
 </style>

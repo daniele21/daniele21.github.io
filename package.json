@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "mcb:sync": "node scripts/sync-mcb-overview.mjs",
     "mcb:sync-advanced": "node scripts/sync-mcb-advanced.mjs",
+    "community:sync": "node scripts/sync-social-community.mjs",
     "mcb:check": "node scripts/check-mcb-source.mjs",
     "build": "npm run check:copy -- src public && astro build && npm run check:copy -- dist",
     "preview": "astro preview",

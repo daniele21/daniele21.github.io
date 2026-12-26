@@ -48,3 +48,23 @@ test('brand logos are local, accessible and not links; the two media previews ar
   assert.equal((media.match(/class="media-link"/g) || []).length, 2);
   assert.match(media, /26 aprile 2022/);
 });
+
+test('community aggregates are consistent on both pages and disclose observation dates', async () => {
+  const { communityLabels, checkedCommunityUpdate, validateCommunitySnapshot } = await import('../src/lib/social-community.mjs');
+  const snapshot = JSON.parse(read('public/evidence/community/linkedin.json'));
+  const labels = communityLabels(snapshot);
+  const html = read('dist/about/index.html');
+  const home = read('dist/index.html');
+  for (const label of [labels.followers, labels.followersDate]) {
+    assert.ok(html.includes(label), label);
+    assert.ok(home.includes(label), label);
+  }
+  assert.ok(html.includes(labels.posts));
+  assert.ok(html.includes(labels.postsPeriod));
+  assert.deepEqual(checkedCommunityUpdate(snapshot, snapshot), snapshot);
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, privateRows: [] }));
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, followers: { ...snapshot.followers, count: -1 } }));
+  assert.throws(() => validateCommunitySnapshot({ ...snapshot, posts90d: { ...snapshot.posts90d, from: snapshot.posts90d.through } }));
+  assert.throws(() => checkedCommunityUpdate(snapshot, { ...snapshot, followers: { ...snapshot.followers, observedOn: '2020-01-01' } }));
+  assert.equal(communityLabels({ ...snapshot, followers: { ...snapshot.followers, count: 10001 } }).followers, '10.000+');
+});

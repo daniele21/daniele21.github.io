@@ -4,6 +4,11 @@
  * Numeri e perimetri del laboratorio non stanno qui: arrivano dagli evidence JSON.
  */
 
+import linkedinSnapshot from '../../../../public/evidence/community/linkedin.json';
+import { communityLabels } from '../../../lib/social-community.mjs';
+
+const community = communityLabels(linkedinSnapshot);
+
 export const homepage = {
   meta: {
     title: 'Daniele Moltisanti, AI Strategist & Builder',
@@ -171,7 +176,7 @@ export const homepage = {
     lead: 'Sono Daniele Moltisanti, ingegnere informatico. Ho guidato lo sviluppo di una piattaforma di AI conversazionale e, in Sky, team di Data Science e iniziative di strategia AI.',
     leadMore: 'Oggi sviluppo prodotti AI in Talentware. Nel mio laboratorio indipendente esploro cosa possiamo fare con l’AI sui nostri dispositivi.',
     track: [
-      { value: '9.800+', label: 'follower su LinkedIn', source: 'Dicembre 2026' },
+      { value: community.followers, label: 'follower su LinkedIn', source: community.followersDate },
       { value: '80+', label: 'articoli per spiegare l’AI senza gergo', shortLabel: 'articoli su stAI tuned', source: 'stAI tuned e canali partner' },
       { value: '150+', label: 'progetti di machine learning revisionati come coach', shortLabel: 'progetti ML revisionati', source: 'ProfessionAI', shortSource: 'ProfessionAI' },
     ],
