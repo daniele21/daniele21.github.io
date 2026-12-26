@@ -89,8 +89,11 @@ export const homepage = {
       shortQuestion: 'Meglio il più bravo o il più veloce?',
       takeaway: 'Scegliere un modello è una decisione di prodotto, non una gara.',
       chartAxis: 'tempo di risposta mediano',
-      live: 'Dati aggiornati al',
-      liveLabel: 'Osservatorio dei modelli locali, dati aggiornati al',
+      live: 'aggiornato al',
+      liveShort: 'Dati aggiornati al',
+      open: 'Apri l\'osservatorio',
+      pinned: 'Confronto originale',
+      explore: 'Esplora tutte le {n} configurazioni',
     },
     runtime: {
       tag: 'Runtime',

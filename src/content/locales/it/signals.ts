@@ -63,7 +63,7 @@ export const signals: Signal[] = [
     observed: {
       text: 'Nei miei test, un 12B resta a pochi punti dal migliore e risponde in circa un terzo del tempo.',
       shortText: 'Un 12B resta a pochi punti dal migliore, in circa un terzo del tempo.',
-      sourceHref: '#laboratorio',
+      sourceHref: 'research/model-capability/',
     },
     reading: 'Conta la qualità che serve al compito, non la classifica.',
     shortReading: 'Conta la qualità che serve, non la classifica.',

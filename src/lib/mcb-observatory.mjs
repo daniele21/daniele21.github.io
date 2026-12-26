@@ -276,3 +276,26 @@ export function liveSummary(snapshot) {
     families: new Set(snapshot.models.map((m) => m.family || m.model_key)).size,
   };
 }
+
+/**
+ * Homepage lead: the highest-quality configuration and the best faster alternative on the published frontier.
+ * Deterministic and derived from the snapshot, so the homepage follows each daily sync without hand-typed figures.
+ */
+export function homeLead(view) {
+  const ms = view.models.filter((m) => m.p50 != null);
+  const best = [...ms].sort((a, b) => b.score - a.score || a.p50 - b.p50)[0];
+  const frontier = ms.filter((m) => m.pareto).sort((a, b) => a.p50 - b.p50);
+  const alt = frontier.filter((m) => m.id !== best.id && m.p50 < best.p50).sort((a, b) => b.score - a.score)[0] || null;
+  const fastest = frontier[0] || null;
+  const round1 = (n) => Math.round(n * 10) / 10;
+  let headline = null;
+  if (alt) {
+    const gap = round1(best.score) - round1(alt.score);
+    const ratio = best.p50 / alt.p50;
+    const speed = ratio >= 1.95 ? `${ratio < Math.round(ratio) ? 'quasi' : 'più di'} ${Math.round(ratio)} volte più veloce` : `${pts(ratio)} volte più veloce`;
+    headline = `${alt.name}: ${pts(gap)} punti in meno, ${speed} del migliore.`;
+    if (gap < UNCERTAINTY_POINTS) headline += ' Differenza entro l\'incertezza.';
+  }
+  const rows = [best, alt, fastest].filter((m, i, a) => m && a.findIndex((x) => x && x.id === m.id) === i);
+  return { best, alt, fastest, frontier, headline, rows };
+}

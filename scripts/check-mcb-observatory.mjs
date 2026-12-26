@@ -90,7 +90,11 @@ try {
     await link.scrollIntoViewIfNeeded();
     assert.ok(await link.isVisible(), `homepage ${width}px: live link visible`);
     assert.ok((await link.boundingBox()).height >= 44, `homepage ${width}px: live link tap size`);
-    assert.match(await link.innerText(), /^Dati aggiornati al \d{1,2} \w{3} \d{4}/);
+    assert.match(await link.innerText(), /^Apri l'osservatorio/);
+    // The card states the date of the live data it shows; the chart (desktop) or the bars (phone) open the observatory too.
+    const card = link.locator('xpath=ancestor::article[1]');
+    assert.match(await card.locator('.hp-tag-live').innerText(), /aggiornat[oi] al \d{1,2} \w{3} \d{4}/i);
+    assert.equal(await card.locator(width < 768 ? '[data-mcb-live-entry="home-phone-bars"]' : '[data-mcb-live-entry="home-chart"]').getAttribute('href'), live);
     await p.goto(`${base}/research/`, { waitUntil: 'domcontentloaded' });
     assert.ok(await p.locator('[data-mcb-live-entry="research"]').isVisible(), `research ${width}px: banner visible`);
     assert.equal(await p.locator('[data-mcb-live-entry="research"]').getAttribute('href'), live);

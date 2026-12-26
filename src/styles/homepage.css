@@ -191,7 +191,23 @@ details[open] > summary .hp-toggle .c { display: inline; }
 .hp-lab { display: grid; grid-template-columns: 1.25fr .75fr; gap: 20px; }
 .hp-lab-feat { background: var(--hp-card); border: 1px solid var(--hp-line); border-radius: var(--hp-r-xl); padding: 30px; display: flex; flex-direction: column; gap: 18px; }
 .hp-lab-feat h3 { font-size: 1.35rem; line-height: 1.28; margin: 12px 0 14px; }
-.hp-lab-feat svg { width: 100%; height: auto; }
+.hp-lab-feat svg { width: 100%; height: auto; display: block; }
+/* The chart opens the observatory: a whole-chart link with a visible cue. */
+.hp .hp-lab-chart { position: relative; display: block; border-radius: var(--hp-r-md); color: inherit; transition: background .15s; }
+.hp .hp-lab-chart:hover { text-decoration: none; background: var(--hp-band); }
+.hp .hp-lab-chart:focus-visible { outline: 2px solid var(--hp-blue); outline-offset: 4px; }
+.hp-chart-cta { position: absolute; right: 8px; top: 0; font-size: .85rem; font-weight: 600; color: var(--hp-blue); background: var(--hp-card); padding: 4px 10px; border: 1px solid var(--hp-line); border-radius: 999px; }
+.hp-lab-chart:hover .hp-chart-cta { border-color: var(--hp-blue); }
+.hp-tag-live { display: inline-flex; align-items: center; gap: 7px; background: var(--hp-teal-soft); color: var(--hp-teal); }
+.hp-tag-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: hp-live 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hp-tag-live i { animation: none; } }
+.hp .hp-bars { color: inherit; }
+.hp .hp-bars:hover { text-decoration: none; }
+.hp-bar small { display: block; font-size: .75rem; color: var(--ink-subtle); }
+.hp-bar .hp-bar-v { white-space: nowrap; align-self: flex-start; }
+.hp-s-card .hp-links .hp-more { gap: 6px; }
+.hp-bar i.is-alt::after { background: var(--hp-blue); }
+.hp-bar i:not(.is-alt)::after { background: var(--ink-subtle); opacity: .6; }
 .hp-lab-side { display: flex; flex-direction: column; gap: 20px; }
 .hp-lab-card { background: var(--hp-card); border: 1px solid var(--hp-line); border-radius: var(--hp-r-lg); padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .hp-lab-card h3 { font-size: 1.08rem; line-height: 1.3; }

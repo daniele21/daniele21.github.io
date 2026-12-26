@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   buildView, findings, waitAnswer, bestWithin, chartSvg, chartGeometry, nearestPoint, cardHtml,
-  sliderToWait, waitToSlider, UNCERTAINTY_POINTS, liveSummary, LIVE_PATH,
+  sliderToWait, waitToSlider, UNCERTAINTY_POINTS, liveSummary, LIVE_PATH, homeLead,
 } from '../src/lib/mcb-observatory.mjs';
 
 const snapshot = JSON.parse(await readFile(new URL('../public/evidence/model-capability/v2/advanced.json', import.meta.url), 'utf8'));
@@ -85,4 +85,17 @@ test('live summary feeds the entry points from the same snapshot', () => {
   assert.equal(s.cases, view.total);
   assert.equal(s.iso, snapshot.source.generated_at_utc);
   assert.match(s.date, /^\d{1,2} \w{3} \d{4}$/);
+});
+
+test('homepage lead: best overall and the best faster alternative on the frontier', () => {
+  const lead = homeLead(view);
+  assert.equal(lead.best.score, Math.max(...view.models.map((m) => m.score)));
+  assert.ok(lead.alt.pareto && lead.alt.p50 < lead.best.p50);
+  for (const m of view.models) if (m.pareto && m.p50 < lead.best.p50 && m.id !== lead.best.id) assert.ok(m.score <= lead.alt.score);
+  assert.equal(lead.fastest.p50, Math.min(...view.models.filter((m) => m.pareto).map((m) => m.p50)));
+  assert.match(lead.headline, /punti in meno, .* più veloce del migliore\.$/);
+  assert.equal(new Set(lead.rows.map((m) => m.id)).size, lead.rows.length);
+  // A frontier gap within the uncertainty is said so.
+  const close = [{ ...view.models[0], id: 'a', score: 90, p50: 30000, pareto: true }, { ...view.models[0], id: 'b', score: 88, p50: 10000, pareto: true }];
+  assert.match(homeLead({ models: close }).headline, /incertezza/);
 });

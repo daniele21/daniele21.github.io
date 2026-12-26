@@ -2,29 +2,32 @@
 /** Dal laboratorio: every figure and scope comes from the published evidence files. */
 import { homepage } from '../../content';
 import { modelEvidence, runtimeEvidenceSummary, privacyEvidence } from '../../lib/homepage-evidence';
-import liveSnapshot from '../../../public/evidence/model-capability/v2/advanced.json';
-import { liveSummary } from '../../lib/mcb-observatory.mjs';
+import { pts, secs } from '../../lib/mcb-observatory.mjs';
 const l = homepage.lab;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = (h: string) => `${base}/${h}`;
-const model = modelEvidence();
+const { view, lead, live, href: liveHref, pinnedHref } = modelEvidence();
 const runtime = runtimeEvidenceSummary();
 const privacy = privacyEvidence();
-// The scatter stays on the pinned comparison; the live link points to the daily Advanced cohort.
-const live = liveSummary(liveSnapshot);
 
-// Scatter: x = median latency (0 to the next whole 2 s), y = quality.
-const xMax = Math.ceil(Math.max(...model.rows.map((r) => r.latencyS)) / 2) * 2;
-const qMin = Math.floor(Math.min(...model.rows.map((r) => r.quality)) / 5) * 5;
-const qMax = Math.ceil(Math.max(...model.rows.map((r) => r.quality)) / 5) * 5;
-const X = (s: number) => 50 + (s / xMax) * 350;
-const Y = (q: number) => 220 - ((q - qMin) / (qMax - qMin)) * 200;
-const yTicks = Array.from({ length: (qMax - qMin) / 5 + 1 }, (_, i) => qMin + i * 5);
-const points = [...model.rows].sort((a, b) => a.latencyS - b.latencyS);
-const pathD = points.map((r, i) => `${i ? 'L' : 'M'}${X(r.latencyS).toFixed(1)} ${Y(r.quality).toFixed(1)}`).join(' ');
-const modelScope = `Qualità /100 e latenza mediana osservata. ${model.hardware}, ${model.memoryGiB} GiB, ${model.cases} casi per configurazione, runtime diversi. Gruppo selezionato di modelli locali, non una classifica globale.`;
-const shortModelScope = `${model.hardware}, ${model.memoryGiB} GiB, ${model.cases} casi. Gruppo selezionato di modelli locali.`;
-const ariaChart = 'Qualità rispetto al tempo di risposta: ' + model.rows.map((r) => `${r.label} ${r.qualityText} in ${r.latencyText}`).join(', ') + '.';
+// Pareto chart of the live cohort: log time axis, every configuration faint, the published frontier joined.
+const pts50 = view.models.filter((m: any) => m.p50 != null);
+const tLo = 2000, tHi = Math.max(50000, Math.ceil(Math.max(...pts50.map((m: any) => m.p50)) / 10000) * 10000);
+const qMin = Math.max(0, Math.floor(Math.min(...pts50.map((m: any) => m.score)) / 10) * 10), qMax = 100;
+const X = (ms: number) => 50 + (Math.log(Math.max(ms, tLo) / tLo) / Math.log(tHi / tLo)) * 340;
+const Y = (q: number) => 222 - ((q - qMin) / (qMax - qMin)) * 190;
+const yTicks = Array.from({ length: (qMax - qMin) / 10 + 1 }, (_, i) => qMin + i * 10);
+const xTicks = [2000, 5000, 10000, 20000, 50000].filter((t) => t <= tHi);
+const frontierD = lead.frontier.map((m: any, i: number) => `${i ? 'L' : 'M'}${X(m.p50).toFixed(1)} ${Y(m.score).toFixed(1)}`).join(' ');
+const labelled = lead.rows.map((m: any) => {
+  const x = X(m.p50), y = Y(m.score), right = x < 230;
+  // The faster alternative sits just under the best on the right: its label goes below-left to stay clear.
+  const isAlt = lead.alt && m.id === lead.alt.id && lead.best && Math.abs(Y(lead.best.score) - y) < 40;
+  return { m, x, y, tx: right ? x + 13 : x - 13, ty: isAlt ? y + 26 : y + 5, anchor: right ? 'start' : 'end' };
+});
+const modelScope = `Qualità /100 e tempo di risposta mediano, scala logaritmica. ${view.hardware}, ${view.total} casi per configurazione, ${view.models.length} configurazioni di ${view.families.length} famiglie. Gruppo selezionato di modelli locali, non una classifica globale.`;
+const shortModelScope = `${view.hardware}, ${view.total} casi, ${view.models.length} configurazioni. Gruppo selezionato di modelli locali.`;
+const ariaChart = `Frontiera qualità e tempo, ${view.models.length} configurazioni: ` + lead.frontier.map((m: any) => `${m.name} ${m.variant} ${pts(m.score)} in ${secs(m.p50)}`).join(', ') + `. Apri l'osservatorio per esplorarle.`;
 ---
 <section class="hp-sec hp-band" id="laboratorio" aria-labelledby="hp-lab-title">
   <div class="hp-d hp-shell">
@@ -39,40 +42,35 @@ const ariaChart = 'Qualità rispetto al tempo di risposta: ' + model.rows.map((r
     <div class="hp-lab">
       <article class="hp-lab-feat" data-evidence="model-capability">
         <div>
-          <span class="hp-tag">{l.model.tag} · {l.signalTag} 02</span>
+          <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.tag} · {l.model.live} <time datetime={live.iso}>{live.date}</time></span></span>
           <h3>{l.model.question}</h3>
-          <p class="hp-decide"><b>{model.headline}</b> {l.model.takeaway}</p>
+          {lead.headline && <p class="hp-decide"><b>{lead.headline}</b> {l.model.takeaway}</p>}
           <p class="hp-scope" style="margin:14px 0">{modelScope}</p>
           <div class="hp-links">
-            <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
-            <a class="hp-live" href={href(live.path)} aria-label={`${l.model.liveLabel} ${live.date}`} data-mcb-live-entry="home"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span><span aria-hidden="true">→</span></a>
+            <a class="hp-live" href={href(liveHref)} data-mcb-live-entry="home"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
+            <a class="hp-more" href={href(pinnedHref)}>{l.model.pinned} <span aria-hidden="true">→</span></a>
           </div>
         </div>
-        <svg viewBox="0 0 420 262" role="img" aria-label={ariaChart}>
-          <g stroke="var(--hp-line)" stroke-width="1">
-            <line x1="50" y1="20" x2="50" y2="220" /><line x1="50" y1="220" x2="400" y2="220" />
-            {yTicks.slice(1).map((q) => <line x1="50" y1={Y(q)} x2="400" y2={Y(q)} stroke-dasharray="3 4" />)}
-          </g>
-          <g font-size="12" fill="var(--ink-subtle)" font-family="Inter,sans-serif">
-            {yTicks.map((q) => <text x="42" y={Y(q) + 4} text-anchor="end">{q}</text>)}
-            <text x="50" y="240">0 s</text>
-            <text x="225" y="240" text-anchor="middle">{xMax / 2} s</text>
-            <text x="400" y="240" text-anchor="end">{xMax} s</text>
-            <text x="225" y="258" text-anchor="middle" font-size="12">{l.model.chartAxis}</text>
-          </g>
-          <path d={pathD} fill="none" stroke="var(--hp-line-strong)" stroke-width="1.5" stroke-dasharray="4 4" />
-          <g font-family="Inter,sans-serif" font-size="13" font-weight="600">
-            {points.map((r) => {
-              const hi = r.key === model.highlightKey;
-              const x = X(r.latencyS), y = Y(r.quality);
-              const right = x < 300;
-              return <g>
-                <circle cx={x} cy={y} r={hi ? 9 : 7} fill={hi ? 'var(--hp-blue)' : 'var(--ink-subtle)'} />
-                <text x={right ? x + 14 : x - 8} y={right ? y + (hi ? 5 : 20) : y - 16} text-anchor={right ? 'start' : 'end'} fill={hi ? 'var(--hp-blue)' : 'var(--ink)'}>{r.label} · {r.qualityText}</text>
-              </g>;
-            })}
-          </g>
-        </svg>
+        <a class="hp-lab-chart" href={href(liveHref)} aria-label={ariaChart} data-mcb-live-entry="home-chart">
+          <svg viewBox="0 0 420 262" aria-hidden="true">
+            <g stroke="var(--hp-line)" stroke-width="1">
+              <line x1="50" y1="22" x2="50" y2="222" /><line x1="50" y1="222" x2="400" y2="222" />
+              {yTicks.slice(1).map((q) => <line x1="50" y1={Y(q)} x2="400" y2={Y(q)} stroke-dasharray="3 4" />)}
+            </g>
+            <g font-size="12" fill="var(--ink-subtle)" font-family="Inter,sans-serif">
+              {yTicks.map((q) => <text x="42" y={Y(q) + 4} text-anchor="end">{q}</text>)}
+              {xTicks.map((t) => <text x={X(t)} y="240" text-anchor="middle">{t / 1000} s</text>)}
+              <text x="225" y="258" text-anchor="middle">{l.model.chartAxis}</text>
+            </g>
+            {pts50.filter((m: any) => !m.pareto).map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r="5" fill="var(--ink-subtle)" opacity=".35" />)}
+            <path d={frontierD} fill="none" stroke="var(--hp-blue)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7" />
+            {lead.frontier.map((m: any) => <circle cx={X(m.p50)} cy={Y(m.score)} r={lead.alt && m.id === lead.alt.id ? 9 : 6} fill={lead.alt && m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink-subtle)'} />)}
+            <g font-family="Inter,sans-serif" font-size="13" font-weight="600" paint-order="stroke" stroke="var(--hp-card)" stroke-width="5" stroke-linejoin="round">
+              {labelled.map((p: any) => <text x={p.tx} y={p.ty} text-anchor={p.anchor} fill={lead.alt && p.m.id === lead.alt.id ? 'var(--hp-blue)' : 'var(--ink)'}>{p.m.short} · {pts(p.m.score)}</text>)}
+            </g>
+          </svg>
+          <span class="hp-chart-cta" aria-hidden="true">{l.model.explore.replace('{n}', String(view.models.length))} →</span>
+        </a>
       </article>
       <div class="hp-lab-side">
         <article class="hp-lab-card" data-evidence="inference-efficiency">
@@ -102,16 +100,16 @@ const ariaChart = 'Qualità rispetto al tempo di risposta: ' + model.rows.map((r
     </div>
     <div class="hp-swipe" data-hp-swipe>
       <article class="hp-s-card" data-evidence="model-capability">
-        <span class="hp-tag">{l.model.tag}</span>
+        <span class="hp-tag hp-tag-live"><i aria-hidden="true"></i><span>{l.model.liveShort} <time datetime={live.iso}>{live.date}</time></span></span>
         <h3>{l.model.shortQuestion}</h3>
-        <div class="hp-bars">
-          {model.rows.map((r) => <div class="hp-bar"><span><span>{r.label}</span><span>{r.qualityText} · {r.latencyText}</span></span><i style={`--w:${r.quality}%`}></i></div>)}
-        </div>
-        <p class="hp-decide"><b>{model.headline}</b></p>
+        <a class="hp-bars" href={href(liveHref)} aria-label={ariaChart} data-mcb-live-entry="home-phone-bars">
+          {lead.rows.map((m: any) => <div class="hp-bar"><span><span>{m.short} <small>{m.variant}</small></span><span class="hp-bar-v">{pts(m.score)} · {secs(m.p50)}</span></span><i style={`--w:${m.score}%`} class={lead.alt && m.id === lead.alt.id ? 'is-alt' : undefined}></i></div>)}
+        </a>
+        {lead.headline && <p class="hp-decide"><b>{lead.headline}</b></p>}
         <p class="hp-scope">{shortModelScope}</p>
         <div class="hp-links">
-          <a class="hp-live" href={href(live.path)} aria-label={`${l.model.liveLabel} ${live.date}`} data-mcb-live-entry="home-phone"><i aria-hidden="true"></i><span>{l.model.live} <time datetime={live.iso}>{live.date}</time></span><span aria-hidden="true">→</span></a>
-          <a class="hp-more" href={href(model.href)}>{l.fullExperiment} <span aria-hidden="true">→</span></a>
+          <a class="hp-live" href={href(liveHref)} data-mcb-live-entry="home-phone"><span>{l.model.open}</span><span aria-hidden="true">→</span></a>
+          <a class="hp-more" href={href(pinnedHref)}>{l.model.pinned} <span aria-hidden="true">→</span></a>
         </div>
       </article>
       <article class="hp-s-card" data-evidence="inference-efficiency">

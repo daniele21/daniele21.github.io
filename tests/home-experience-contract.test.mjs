@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { buildView, homeLead, pts } from '../src/lib/mcb-observatory.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const page = read('src/pages/index.astro');
@@ -14,6 +15,8 @@ const commonIt = read('src/content/locales/it/common.ts');
 const i18n = read('src/content/i18n.ts');
 const sections = ['HomeHero', 'HomePerspective', 'HomeSignals', 'HomeLab', 'HomeProjects', 'HomeInsights', 'HomeAbout'];
 const component = (name) => read(`src/components/homepage/${name}.astro`);
+const liveView = buildView(JSON.parse(read('public/evidence/model-capability/v2/advanced.json')));
+const liveModel = { view: liveView, lead: homeLead(liveView) };
 
 test('homepage is Italian and composes the approved v6 narrative in order', () => {
   assert.match(page, /lang="it"/);
@@ -60,9 +63,9 @@ test('signals separate measurement, reading, implication and falsifier, without 
 });
 
 test('lab figures are derived from published evidence, never hand-typed', () => {
-  assert.match(evidence, /public\/evidence\/model-capability\/v1\/overview\.json/);
+  assert.match(evidence, /public\/evidence\/model-capability\/v2\/advanced\.json/);
   assert.match(evidence, /public\/evidence\/privacy-anonymization\/v1\/portfolio-summary\.json/);
-  assert.match(evidence, /selectModelLead/);
+  assert.match(evidence, /homeLead/);
   assert.match(evidence, /content\/research\/inferenceEfficiency/);
   const lab = component('HomeLab');
   assert.doesNotMatch(lab + copy, /84[.,]8|81[.,]4|73[.,]8|17[.,]6|2[.,]3%|7[.,]15|2[.,]53/);
@@ -72,8 +75,11 @@ test('lab figures are derived from published evidence, never hand-typed', () => 
 
 test('built homepage shows the computed evidence with its scope', { skip: !existsSync(new URL('../dist/index.html', import.meta.url)) }, () => {
   const html = read('dist/index.html');
-  for (const fragment of ['84,8', '81,4', '73,8', '+17,6%', '+2,3%', '3,4 punti in meno', 'Gruppo selezionato di modelli locali', 'Realistici']) {
-    assert.ok(html.includes(fragment), `built homepage missing ${fragment}`);
+  // The model card follows the daily MCB sync: expected figures come from the same snapshot, not from literals.
+  const { view, lead } = liveModel;
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+  for (const fragment of [lead.headline, ...lead.rows.map((m) => pts(m.score)), `${view.models.length} configurazioni`, '+17,6%', '+2,3%', 'Gruppo selezionato di modelli locali', 'Realistici']) {
+    assert.ok(html.includes(fragment) || html.includes(esc(fragment)), `built homepage missing ${fragment}`);
   }
 });
 
