@@ -1,4 +1,6 @@
 ---
+import { articleHref, entries } from "../../lib/insights";
+const latest = (await entries())[0];
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -32,7 +34,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <span class="ameta">Controllo dei dati · 24 dic 2026</span>
         <h3>Il futuro dell’AI è personale</h3>
         <p>
-          Cosa cambia quando il tuo assistente può lavorare direttamente sul telefono?
+          Cosa cambia quando il tuo assistente può lavorare direttamente sul
+          telefono?
         </p>
         <span class="textlink">Leggi l’articolo →</span>
       </a>
@@ -49,7 +52,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <span class="ameta">Efficienza · 25 dic 2026</span>
         <h3>Per rendere l’AI più veloce non serve sempre un nuovo modello</h3>
         <p>
-          Ho provato due modi di eseguire Qwen sullo stesso Mac. Quanto tempo si guadagna?
+          Ho provato due modi di eseguire Qwen sullo stesso Mac. Quanto tempo si
+          guadagna?
         </p>
         <span class="textlink">Guarda le prove →</span>
       </a>
@@ -68,11 +72,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           Il modello AI migliore dipende dal compito, non dalla classifica
         </h3>
         <p>
-          Il primo in classifica è anche il più adatto al tuo lavoro? Dipende da quali prove contano per te.
+          Il primo in classifica è anche il più adatto al tuo lavoro? Dipende da
+          quali prove contano per te.
         </p>
         <span class="textlink">Confronta i modelli →</span>
       </a>
     </div>
+    {latest &&
+      ![
+        "the-future-of-ai-is-personal",
+        "inference-efficiency",
+        "model-capability",
+      ].includes(latest.data.slug) && (
+        <a class="textlink latest-update" href={articleHref(latest)}>
+          Ultima pubblicazione · {latest.data.title} →
+        </a>
+      )}
     <div class="articles-follow">
       <p>
         Le idee nascono su LinkedIn. Quelle che reggono ai dati diventano

@@ -848,3 +848,72 @@ footer.studio-footer .row {
 .studio [data-studio-project] .bench .row {
   font-size: 14px;
 }
+.studio .preview-article[data-editorial-article] .preview-article-header {
+  max-width: 720px;
+}
+.studio .preview-article[data-editorial-article] h1 {
+  font-size: clamp(32px, 4.6vw, 58px);
+}
+html[data-theme="dark"] .studio {
+  background: #0b1628;
+  color: #f0f5ff;
+  --navy: #f0f5ff;
+  --blue: #a8c8ff;
+  --paper: #132643;
+}
+html[data-theme="dark"]
+  .studio
+  :is(.hero, .mcb-intro, .studio-header, .bench, .tile, .result) {
+  background: #132643;
+  color: #f0f5ff;
+}
+html[data-theme="dark"]
+  .studio
+  :is(.deck, .note, .chapter p, .small, .identity, .chapter p b) {
+  color: #d5deef;
+}
+html[data-theme="dark"] .studio .identity img {
+  filter: brightness(0) invert(1);
+}
+html[data-theme="dark"] .studio .filters :is(button, input) {
+  background: #132643;
+  color: white;
+}
+html[data-theme="dark"] .studio .filters button.on {
+  background: #145bff;
+}
+html[data-theme="dark"] .studio .preview-article-header::before {
+  background: linear-gradient(130deg, #0b1628, #132643);
+}
+html[data-theme="dark"]
+  .studio
+  :is(.tabs, .preview-kicker, .tile small, .bench small, .flow small) {
+  color: #c6d6ef;
+}
+@media (min-width: 1000px) {
+  .studio .preview-article-header {
+    padding-block: 0 12px;
+  }
+  .studio .preview-article-header .preview-kicker {
+    display: inline;
+    margin-left: 20px;
+  }
+  .studio .preview-article-header h1 {
+    font-size: clamp(54px, 4.7vw, 72px);
+    margin: 12px auto;
+  }
+  .studio .preview-article-header .preview-deck {
+    margin: 12px auto;
+    font-size: 21px;
+  }
+  .studio .preview-article-header .preview-byline {
+    margin: 14px auto 0;
+  }
+  .studio .preview-article-cover {
+    max-width: min(100%, 72vh);
+    margin: 16px auto 0;
+  }
+  .studio .preview-article[data-editorial-article] h1 {
+    font-size: 48px;
+  }
+}

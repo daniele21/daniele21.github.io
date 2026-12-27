@@ -47,7 +47,8 @@ try {
     await page.locator('[data-mcb-chart]').scrollIntoViewIfNeeded();
     const target = page.locator('.mcb-pt:not(.is-sel)').first();
     const id = await target.getAttribute('data-id');
-    const box = await target.locator('.mcb-dot').boundingBox();
+    await target.locator('.mcb-dot').waitFor({state:'visible'});
+    const box = await target.locator('.mcb-dot').evaluate(el=>el.getBoundingClientRect().toJSON());
     const x = box.x + box.width / 2 + 10, y = box.y + box.height / 2 + 8;
     if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
     assert.equal(await page.locator('.mcb-pt.is-sel').getAttribute('data-id'), id, `${label}: nearest-point selection`);
@@ -81,26 +82,23 @@ try {
   assert.equal(await page.locator('[data-mcb-live-link]').getAttribute('href'), '/research/model-capability/live/');
   // Entry points: homepage lab card (desktop and phone), research library banner and navigation.
   const live = '/research/model-capability/live/';
-  for (const [width, entry] of [[1440, 'home'], [390, 'home-phone']]) {
+  for (const width of [1440,390]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 768, hasTouch: width < 768 });
     const p = await ctx.newPage();
     await p.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
-    const link = p.locator(`[data-mcb-live-entry="${entry}"]`);
+    const link = p.locator('.bench-copy a.textlink');
     assert.equal(await link.getAttribute('href'), live);
     await link.scrollIntoViewIfNeeded();
     assert.ok(await link.isVisible(), `homepage ${width}px: live link visible`);
     assert.ok((await link.boundingBox()).height >= 44, `homepage ${width}px: live link tap size`);
-    assert.match(await link.innerText(), /^Esplora/);
-    // The card states the date of the live data it shows; the chart (desktop) or the bars (phone) open the observatory too.
-    const card = link.locator('xpath=ancestor::article[1]');
-    assert.match(await card.locator('.hp-tag-live').innerText(), /^Aggiornato al \d{1,2} \w{3} \d{4}/);
-    // The headline follows the chart (desktop: point under the pointer) or the bars (phone: tap).
-    const kpi = card.locator('[data-hl-kpi]');
-    const before = await kpi.innerText();
-    if (width < 768) await card.locator('[data-hl-bars] button[aria-pressed="false"]').first().tap();
-    else { const dot = await card.locator('.hl-pt:not(.is-sel) .hl-dot').first().boundingBox(); await p.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2); }
-    await p.waitForTimeout(600);
-    assert.notEqual(await kpi.innerText(), before, `homepage ${width}px: headline follows the selection`);
+    assert.match(await link.innerText(), /Confronta/);
+    const card=p.locator('.bench-feature');
+    assert.match(await card.innerText(), /Aggiornato al \d{1,2} \w{3} \d{4}/);
+    const kpi=card.locator('.bench-copy p');
+    const before=await kpi.innerText();
+    if(width<768) await card.locator('.mobile-comparison').selectOption({index:1});
+    else await card.locator('.chart-point').first().focus();
+    assert.notEqual(await kpi.innerText(),before);
     await p.goto(`${base}/research/`, { waitUntil: 'domcontentloaded' });
     assert.ok(await p.locator('[data-mcb-live-entry="research"]').isVisible(), `research ${width}px: banner visible`);
     assert.equal(await p.locator('[data-mcb-live-entry="research"]').getAttribute('href'), live);

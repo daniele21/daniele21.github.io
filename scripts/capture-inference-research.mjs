@@ -10,6 +10,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:900}});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(base+'/korgis/?theme=light',{waitUntil:'domcontentloaded'});
+  await page.locator(".technical > summary").click();
   const family=page.locator('[data-korgis-family]');
   await family.waitFor({state:'visible'});
   assert.equal(await family.locator('a').count(),2);
@@ -20,6 +21,7 @@ try{
   await page.locator('.project-hero').screenshot({path:dir+'/korgis-hero-'+width+'.png',animations:'disabled'});
   await family.locator('a:not([aria-current])').click();
   await page.waitForURL('**/korgis/native/');
+  await page.locator('.technical > summary').click();
   assert.match(await page.locator('[data-korgis-family] [aria-current="page"]').innerText(),/Inference engine research/);
   await page.locator('[data-korgis-family] a:not([aria-current])').click();
   await page.waitForURL('**/korgis/');
