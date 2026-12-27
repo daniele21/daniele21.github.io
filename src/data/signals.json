@@ -1,10 +1,10 @@
 [
   {
     "slug": "inference-efficiency",
-    "headline": "Quanto conta l’hardware su cui gira la tua AI?",
+    "headline": "E se avessimo già l’hardware necessario per l’AI?",
     "category": "Strategia",
-    "thesis": "Prima di comprare un computer più potente, proverei a cambiare come esegue l’AI. Sul mio Mac ho più che dimezzato il picco di memoria del processo, accettando risposte più lente.",
-    "action": "Misura quanto puoi aspettare e quanta memoria serve alle altre app. Poi prova più configurazioni sul dispositivo che userai.",
+    "thesis": "Credo che una delle prossime opportunità dell’AI sia far funzionare più applicazioni sui dispositivi che già possediamo. Per chi sviluppa un prodotto, questo potrebbe cambiare quanti clienti possono usarlo fin dal primo giorno.",
+    "action": "Prima di cambiare computer, prova due modi di eseguire lo stesso modello. Misura il tempo di risposta e controlla se le altre app restano fluide.",
     "history": [
       {
         "date": "2026-12-27",
@@ -36,7 +36,7 @@
       },
       {
         "date": "2026-12-26",
-        "result": "Sul mio Mac mini M6, Korgis Native ha usato il 52–62% in meno di memoria residente al picco rispetto a llama.cpp. Per generare 512 token di codice ha impiegato 49 secondi invece di 22.",
+        "result": "Sul mio Mac, Korgis Native ha più che dimezzato il picco di memoria del processo rispetto a llama.cpp. Per scrivere codice ha impiegato 49 secondi invece di 22.",
         "limit": "Due giri con MTP spento su un Mac già sotto carico. Il picco RSS non misura la memoria totale del sistema.",
         "supports": true,
         "registered": false

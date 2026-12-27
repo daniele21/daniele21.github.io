@@ -2,6 +2,18 @@
 
 Notion is the editorial source of truth for website copy. Astro renders the website from local Markdown and repository-owned evidence; the deployed site does not call Notion at runtime. The public section is called **Updates** (internal filenames and the `insights` content collection are intentionally retained).
 
+## Articoli del sito e Segnali
+
+Scrivi per chi deve decidere cosa provare, adottare o acquistare. Nei primi due periodi il lettore deve riconoscere una decisione e capire che cosa rischia di perdere o può ottenere. Prova a leggerli senza il resto della pagina e senza conoscere i nomi dei progetti.
+
+1. **Apri con la scelta.** Usa una domanda concreta nel titolo. Il sottotitolo chiarisce perché conta oggi. Evita sigle e nomi di configurazioni in apertura.
+2. **Dai una prospettiva.** Spiega quale cambiamento intravedi, per chi e con quali conseguenze. Distingui la previsione personale da ciò che hai già misurato.
+3. **Mostra la prova.** Racconta un caso comprensibile, con termine di confronto, beneficio e costo visibili insieme. Spiega perché il risultato può cambiare una decisione. Attribuisci il lavoro da cui sei partito e identifica il tuo contributo.
+4. **Approfondisci dopo il risultato.** Definisci ogni termine tecnico al primo uso. Accompagna i grafici con domanda, unità, legenda e interpretazione. Evidenzia in grassetto solo le parole o i numeri necessari alla lettura rapida.
+5. **Chiudi con un’azione.** Indica cosa provare, cosa misurare e quando cambieresti scelta. Dichiara i limiti e separa le prove incomplete dai risultati confermati.
+
+In homepage usa una domanda, un passo concreto e un riscontro approvato con il suo limite. Verifica su mobile che si capiscano senza aprire l’articolo. Mantieni gli identificativi delle evidenze e le approvazioni distinte per articolo, tesi e riscontro.
+
 **Reading hierarchy:** use selective bold for the main idea, key findings and decisions (typically one short span in a paragraph, not every paragraph); italic for a meaningful qualification or contrast; lists for actual criteria/steps; short paragraphs and descriptive headings. Use a standalone quote for an especially memorable author insight, not decorative duplication. Never style evidence markers or technical captions. Preserve benchmark context and uncertainty.
 
 **Italian first:** every new editorial edition is authored in Italian in Notion (including title, description, summary and alt text). Set `Language` to `it`. Keep existing stable slugs, technical IDs and evidence markers unchanged. English remains a supported future translation language, not an automatic second edition. Do not introduce duplicate URLs, a translation switch or automatic translations until an English edition is explicitly requested and reviewed.
