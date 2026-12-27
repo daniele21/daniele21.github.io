@@ -22,8 +22,8 @@ export const homepage = {
     titleAccent: 'Scegliere cosa ha senso fare oggi.',
     lead: 'Ho lavorato sull’AI in consulenza, in startup e in grandi aziende.',
     leadStrong: 'Oggi metto alla prova le mie idee costruendo prodotti e misurando i risultati.',
-    primary: { label: 'Esplora il laboratorio', href: '#laboratorio' },
-    secondary: { label: 'Le mie idee sull’AI', href: '#segnali' },
+    primary: { label: 'Le mie idee sull’AI', href: '#segnali' },
+    secondary: { label: 'Il mio percorso', href: '#posizione' },
     portraitAlt: 'Daniele Moltisanti',
     background: [
       ['Accenture', 'Consulenza'], ['Sky', 'Strategia AI'], ['Talentware', 'AI Engineering'],

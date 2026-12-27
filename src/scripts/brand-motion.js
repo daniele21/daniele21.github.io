@@ -415,7 +415,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
         ["#progetti", ".k-projects article", 1],
         ["#articoli", ".article-card", -1],
       ]) {
-        if (!desktop.matches) {
+        if (!desktop.matches || id === "#segnali") {
           cards(id, sel, dir);
           continue;
         }

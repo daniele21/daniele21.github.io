@@ -15,8 +15,8 @@ export const siteMetadata: SiteMetadata = {
 
 /** Primary navigation. Hash links resolve against the homepage from every route. */
 export const navigation: NavItem[] = [
-  { label: 'Laboratorio', href: '#laboratorio' },
   { label: 'Segnali', href: '#segnali' },
+  { label: 'Laboratorio', href: '#laboratorio' },
   { label: 'Progetti', href: '#progetti' },
   { label: 'Articoli', href: 'updates/' },
   { label: 'Chi sono', href: 'about' },

@@ -13,7 +13,7 @@ const header = read('src/components/layout/SiteHeader.astro');
 const footer = read('src/components/layout/SiteFooter.astro');
 const commonIt = read('src/content/locales/it/common.ts');
 const i18n = read('src/content/i18n.ts');
-const sections = ['HomeHero', 'HomeLab', 'HomeSignals', 'HomePerspective', 'HomeProjects', 'HomeInsights', 'HomeAbout'];
+const sections = ['HomeHero', 'HomeSignals', 'HomeLab', 'HomePerspective', 'HomeProjects', 'HomeInsights', 'HomeAbout'];
 const component = (name) => read(`src/components/homepage/${name}.astro`);
 const liveView = buildView(JSON.parse(read('public/evidence/model-capability/v2/advanced.json')));
 const liveModel = { view: liveView, lead: homeLead(liveView) };
@@ -93,14 +93,15 @@ test('shared header uses Italian navigation, the contact CTA and a phone menu be
   assert.match(header, /@media \(max-width: 959px\)/);
   const site = read('src/content/locales/it/site.ts');
   const labels = [...site.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ['Laboratorio', 'Segnali', 'Progetti', 'Articoli', 'Chi sono'], 'lab first, then signals, projects, articles, about');
+  assert.deepEqual(labels, ['Segnali', 'Laboratorio', 'Progetti', 'Articoli', 'Chi sono'], 'signals first, then lab, projects, articles, about');
   assert.match(site, /label: 'Laboratorio', href: '#laboratorio'/);
 });
 
 test('hero, navigation and Pareto interactions preserve the compact design',()=>{
  const hero=component('HomeHero');
  assert.match(hero,/AI Strategist &amp; Builder/);
- assert.match(hero,/class="primary" href="#laboratorio"/);
+ assert.ok(hero.indexOf('href="#segnali"') < hero.indexOf('href="#laboratorio"'));
+ assert.match(hero,/class="primary" href="#segnali"/);
  assert.match(hero,/class="secondary" href="#posizione"/);
  const motion=read('src/scripts/brand-motion.js');
  for(const key of ['ScrollTrigger','Lenis','prefers-reduced-motion','Escape','aria-expanded','refreshInit']) assert.ok(motion.includes(key));
