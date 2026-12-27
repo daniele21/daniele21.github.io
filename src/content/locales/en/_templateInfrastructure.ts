@@ -1,16 +1,4 @@
-/**
- * _templateInfrastructure.ts
- *
- * Example content file for the infrastructure project template.
- * Copy this file, rename it, and replace placeholder values
- * with your project's real data.
- *
- * USAGE:
- *   1. Copy this file: cp _templateInfrastructure.ts myProject.ts
- *   2. Replace all "TODO:" values with real content
- *   3. Update the export name to match your project
- *   4. Import in the page template
- */
+/** @deprecated Legacy technical example. New pages use src/content/studioProjects.ts and docs/studio.md. */
 import type { InfrastructureProjectData } from '../../../types/projectInfrastructure';
 
 export const templateInfrastructureData: InfrastructureProjectData = {

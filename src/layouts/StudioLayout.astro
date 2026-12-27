@@ -129,11 +129,16 @@ const pages = [
     <script>
       function revealTarget() {
         const target = document.getElementById(location.hash.slice(1));
-        const details = target?.closest("details");
-        if (details && !details.open) {
-          details.open = true;
-          target?.scrollIntoView();
+        let details = target?.closest("details");
+        let changed = false;
+        while (details) {
+          if (!details.open) {
+            details.open = true;
+            changed = true;
+          }
+          details = details.parentElement?.closest("details");
         }
+        if (changed) target?.scrollIntoView();
       }
       revealTarget();
       window.addEventListener("hashchange", revealTarget);

@@ -1,16 +1,4 @@
-/**
- * _templateApp.ts
- *
- * Example content file for the app / product project template.
- * Copy this file, rename it, and replace placeholder values
- * with your project's real data.
- *
- * USAGE:
- *   1. Copy this file: cp _templateApp.ts myProduct.ts
- *   2. Replace all "TODO:" values with real content
- *   3. Update the export name to match your project
- *   4. Import in the page template
- */
+/** @deprecated Legacy technical example. New pages use src/content/studioProjects.ts and docs/studio.md. */
 import type { AppProjectData } from '../../../types/projectApp';
 
 export const templateAppData: AppProjectData = {

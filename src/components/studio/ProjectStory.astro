@@ -1,0 +1,253 @@
+---
+import { base } from "../../lib/insights";
+import type { ProjectStory } from "../../content/studioProjects";
+import KorgisStory from "./KorgisStory.astro";
+interface Props {
+  story: ProjectStory;
+  engineProof?: boolean;
+  server?: boolean;
+}
+const { story: p, engineProof, server } = Astro.props;
+const shots = p.steps.map(([label, caption, image]) => ({
+  label,
+  caption,
+  src: image ? base + "/images/" + image : "",
+}));
+const cover = shots[p.cover ?? 0];
+if (!cover || shots.some((shot) => Boolean(shot.src) !== Boolean(cover.src))) {
+  throw new Error(
+    p.name +
+      ": scegli una copertina valida e fornisci immagini per tutti i passaggi oppure per nessuno.",
+  );
+}
+const app = p.kind === "app";
+---
+
+<div data-studio-project={p.kind}>
+  <div id="top" class="hero product">
+    <div class="frame split">
+      <div>
+        <small class="small">
+          {p.name} /{" "}
+          {server
+            ? "Progetto in sviluppo"
+            : app
+              ? "Applicazione"
+              : "Infrastruttura"}
+        </small>
+        <h1>
+          {p.title[0]} <em>{p.title[1]}</em>
+        </h1>
+        <p class="deck">{p.intro}</p>
+        <a class="btn" href="#demo">
+          Guarda come funziona <b>↓</b>
+        </a>
+      </div>
+      {cover.src ? (
+        <a href="#demo" aria-label={"Guarda la demo di " + p.name}>
+          <img class="feature" src={cover.src} alt={cover.caption} />
+        </a>
+      ) : (
+        <div class="flow">
+          <small>Come funziona</small>
+          {shots.map(({ label }, i) => (
+            <a href={"#passo-" + i}>
+              <span>0{i + 1}</span>
+              {label}
+              <span>↓</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="frame pad split">
+    <div>
+      <small class="small">
+        {app ? "Il problema" : "La scelta progettuale"}
+      </small>
+      <h2>
+        {p.choice[0]} <em>{p.choice[1]}</em>
+      </h2>
+    </div>
+    <p class="deck">{p.choice[2]}</p>
+  </div>
+  <div class="dark" id="demo">
+    <div class="frame pad">
+      <small class="small">{app ? "Dentro l’app" : "Dentro il progetto"}</small>
+      <h2>
+        {p.demo[0]} <em>{p.demo[1]}</em>
+      </h2>
+      {cover.src ? (
+        <Fragment>
+          <div class="filters" id="demoTabs">
+            {shots.map(({ label, src, caption }, i) => (
+              <button
+                class:list={[i === 0 && "on"]}
+                data-src={src}
+                data-caption={caption}
+                aria-pressed={i === 0 ? "true" : "false"}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p id="caption" aria-live="polite">
+            {shots[0].caption}
+          </p>
+          <button class="demo" aria-label="Ingrandisci schermata">
+            <img id="shot" src={shots[0].src} alt={shots[0].caption} />
+          </button>
+
+          <p class="note">Tocca l’immagine per ingrandirla.</p>
+        </Fragment>
+      ) : (
+        <div class="tiles">
+          {shots.map(({ label, caption }, i) => (
+            <div id={"passo-" + i} class="chapter">
+              <small>0{i + 1}</small>
+              <h3>{label}</h3>
+              <p>{caption}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+  {engineProof && <KorgisStory />}
+  {p.proof && (
+    <div class="frame pad split">
+      <div>
+        <small class="small">
+          {app ? "Nell’uso quotidiano" : "Risultati e limiti"}
+        </small>
+        <h2>
+          {p.proof[0]} <em>{p.proof[1]}</em>
+        </h2>
+      </div>
+      <div>
+        <p class="deck">{p.proof[2]}</p>
+        {p.related && (
+          <a class="link" href={base + p.related[1]}>
+            {p.related[0]} →
+          </a>
+        )}
+      </div>
+    </div>
+  )}
+  <div class="frame" style="padding-bottom:60px">
+    {server && (
+      <Fragment>
+        {" "}
+        <h2>Per chi sviluppa</h2>
+        <details>
+          <summary>Korgis e Korgis Native fanno la stessa cosa?</summary>
+          <p>
+            Korgis gestisce modelli, API e motori. Korgis Native è un motore
+            sperimentale per Apple Silicon.
+          </p>
+          <a class="link" href={base + "/korgis/native/"}>
+            Esplora il motore ↗
+          </a>
+        </details>
+        <details>
+          <summary>Quando ha senso provarlo?</summary>
+          <p>
+            Se hai un’app che deve interrogare modelli locali e vuoi mantenere
+            stabile l’integrazione. Verifica prima memoria, supporto dei modelli
+            e tempi sul tuo hardware.
+          </p>
+        </details>
+      </Fragment>
+    )}
+    <div class="flex actions">
+      {p.repo && (
+        <a class="btn" href={"https://github.com/daniele21/" + p.repo}>
+          Codice su GitHub ↗
+        </a>
+      )}
+      <a
+        class="link"
+        href={base + (engineProof && p.related ? p.related[1] : "/research/")}
+      >
+        {engineProof && p.related ? p.related[0] : "Torna al laboratorio"} →
+      </a>
+    </div>
+  </div>
+</div>
+<style>
+  .flow {
+    display: grid;
+    background: #0b1628;
+    color: white;
+    border-radius: 32px;
+    padding: clamp(20px, 4vw, 48px);
+    box-shadow: 0 24px 60px #102e5620;
+  }
+  .flow small,
+  .flow span {
+    color: #a8c8ff;
+    font-size: 15px;
+  }
+  .flow a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 20px;
+    border-bottom: 1px solid #ffffff33;
+    font: 700 clamp(19px, 2.4vw, 34px)/1.2 "Plus Jakarta Sans";
+  }
+  .flow a:hover {
+    color: #a8c8ff;
+  }
+  .flow span:last-child {
+    margin-left: auto;
+  }
+  .actions {
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .product img.feature,
+  .demo img {
+    width: auto;
+    max-height: 68vh;
+    object-fit: contain;
+    margin: auto;
+  }
+  @media (max-width: 740px) {
+    .product img.feature {
+      max-height: 320px;
+    }
+  }
+</style>
+<dialog id="zoom">
+  <button class="closeZoom">Chiudi ×</button>
+  <img alt="Schermata ingrandita" />
+</dialog>
+<script>
+  const shot = document.querySelector<HTMLImageElement>("#shot")!;
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>("#demoTabs button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        shot.src = b.dataset.src!;
+        shot.alt = b.dataset.caption!;
+        document.getElementById("caption")!.textContent = shot.alt;
+        buttons.forEach((el) => {
+          el.classList.toggle("on", b === el);
+          el.setAttribute("aria-pressed", String(b === el));
+        });
+      }),
+  );
+  const zoom = document.querySelector<HTMLDialogElement>("#zoom")!;
+  const demo = document.querySelector<HTMLButtonElement>(".demo");
+  if (demo)
+    demo.onclick = () => {
+      const img = zoom.querySelector("img")!;
+      img.src = shot.src;
+      img.alt = shot.alt;
+      zoom.showModal();
+    };
+  zoom.querySelector("button")!.onclick = () => zoom.close();
+</script>

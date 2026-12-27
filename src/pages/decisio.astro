@@ -1,6 +1,6 @@
 ---
 import EntityInsights from '../components/insights/EntityInsights.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectPhase from '../components/project/ProjectPhase.astro';
 import ProjectEvidenceNote from '../components/project/ProjectEvidenceNote.astro';
@@ -34,7 +34,7 @@ const schema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="decisio"
   title="Decisio - Daniele Moltisanti"
   description="Stateful local-LLM decision runtime for repeated bounded decisions with reusable model context."
   jsonLd={schema}
@@ -47,15 +47,15 @@ const schema = {
     cta={{ label: 'GitHub ↗', href: 'https://github.com/daniele21/decisio' }}
   />
 
-  <div id="top" data-project-page data-project-archetype="infrastructure">
+  <div id="technical-overview" data-project-page data-project-archetype="infrastructure">
     <section class="project-hero">
       <div class="shell project-shell">
-        <a class="back" href={`${baseUrl}/#infrastructure`}>← Architecture & Infrastructure</a>
+        <a class="back" href={`${baseUrl}/#progetti`}>← Projects</a>
 
         <div class="hero-grid">
           <div>
             <p class="eyebrow">STATEFUL DECISIONS · LOCAL LLM</p>
-            <h1>Decisio</h1>
+            <h2 class="technical-title">Decisio</h2>
             <p class="lede">
               Make repeated local-LLM decisions without re-prefilling the same stable context every time.
             </p>
@@ -222,7 +222,7 @@ const schema = {
     </ProjectPhase>
   </div>
   <EntityInsights kind="project" id="decisio" />
-</BaseLayout>
+</ProjectLayout>
 
 <style>
   .project-hero {
@@ -261,7 +261,7 @@ const schema = {
     letter-spacing: .12em;
   }
 
-  h1 {
+  .technical-title {
     margin: .75rem 0 0;
     font-family: var(--font-display);
     font-size: clamp(3.4rem, 7vw, 6.6rem);

@@ -81,6 +81,6 @@ Before treating structural UX work as complete:
 - preserve 44×44px interaction targets where applicable;
 - validate keyboard/focus and reduced-motion behavior;
 - confirm the home remains readable if the scroll-path enhancement cannot initialize;
-- confirm project pages preserve `Overview → Decide → Build → Test → Measure → Decide again`;
+- check the [Studio project templates](docs/studio.md) and technical deep links;
 - reject page-level horizontal overflow, browser/page errors and hidden active mobile navigation;
 - distinguish verified evidence from planned or still-unmeasured work.

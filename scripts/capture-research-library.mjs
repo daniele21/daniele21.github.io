@@ -9,7 +9,7 @@ await mkdir(dir,{recursive:true});
 const overview=JSON.parse(await readFile(new URL('../public/evidence/model-capability/v1/overview.json',import.meta.url),'utf8'));
 const expected=selectLatestLocalCohort(overview);
 const plotted=overview.frontier.points.filter(p=>Number.isFinite(p.quality)&&Number.isFinite(p.latency_p50_ms)&&p.latency_p50_ms>0);
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 try{
  for(const width of [1440,768,390,320]) for(const theme of ['light','dark']){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
@@ -22,7 +22,7 @@ try{
   };
   await page.goto(base+'/research/?theme='+theme,{waitUntil:'domcontentloaded'});
   assert.equal(await page.locator('[data-research-card]').count(),5);
-  const surfaces=await page.locator('[data-research-hub] [data-evidence-surface]').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
+  const surfaces=await page.locator('main [data-evidence-surface]').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
   assert.equal(surfaces.length,3);
   assert.equal(new Set(surfaces).size,3,'Research overview, featured and secondary surfaces must be visually distinct');
   await check();

@@ -780,3 +780,71 @@ footer.studio-footer .row {
     width: max-content;
   }
 }
+
+.studio {
+  --header-height: 80px;
+}
+.studio-header {
+  z-index: 60;
+}
+.studio .technical :is([id], section) {
+  scroll-margin-top: 56px;
+}
+.studio .technical summary {
+  min-height: 44px;
+}
+.studio [data-studio-project] :is(small, .note),
+.studio .technical small {
+  font-size: 14px;
+}
+.studio .technical small {
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+.studio .technical .project-hero {
+  background: var(--paper);
+}
+.studio .technical .project-section {
+  scroll-margin-top: 56px;
+}
+.studio .mcb-intro {
+  padding: clamp(20px, 4vw, 48px);
+  background: linear-gradient(115deg, #f0f5ff, #dae8ff);
+  border-radius: 24px;
+}
+.studio .mcb-intro h1 {
+  font: 800 clamp(30px, 4vw, 60px)/1.09 "Plus Jakarta Sans";
+  letter-spacing: -0.05em;
+  color: var(--navy);
+}
+.studio .preview-article-header h1 {
+  overflow-wrap: anywhere;
+}
+.studio .preview-article-header h1 em {
+  display: inline;
+}
+.studio #zoom img {
+  margin: auto;
+  max-height: 80dvh;
+  object-fit: contain;
+}
+.studio #zoom .closeZoom {
+  position: sticky;
+  top: 0;
+  min-height: 44px;
+}
+@media (max-width: 740px) {
+  .studio {
+    --header-height: 66px;
+  }
+}
+.studio
+  .technical
+  [data-project-page]
+  :is(.project-anchor, .project-section, .project-phase, section.section)[id] {
+  scroll-margin-top: 56px;
+}
+.studio [data-studio-project] .bench .row {
+  font-size: 14px;
+}
