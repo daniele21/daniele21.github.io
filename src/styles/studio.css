@@ -930,3 +930,16 @@ body.studio .frame {
 @media (max-width:365px){body.studio .frame{padding-inline:16px}}
 [data-studio-project]{overflow:clip}
 [data-studio-project] :is(#demo,.chapter){scroll-margin-top:84px}
+
+/* Shared reading layout */
+.studio:has(.preview-article) .studio-header .frame {max-width:960px}
+.studio .preview-article .preview-article-header {max-width:720px;padding-block:0 12px}
+.studio .preview-article .preview-article-header h1 {font-size:clamp(32px,4.2vw,54px);max-width:24ch;margin:8px auto 16px}
+.studio .preview-article .preview-article-header .preview-back {margin-bottom:0}
+.studio .preview-article .signal-take {margin:20px auto 12px}
+.studio .preview-article .signal-take>div {padding:20px 24px}
+.studio .preview-article .signal-take p {margin:6px 0 0}
+.studio .research-editorial-narrative strong {font-weight:750}
+.studio .studio-header > .preview-progress {position:absolute;top:100%;height:2px;background:transparent}
+.studio .studio-header > .preview-progress div {background:var(--blue)}
+.studio .preview-article .preview-article-header h1 em {display:inline}

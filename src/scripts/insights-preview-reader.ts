@@ -3,6 +3,7 @@ const body=document.querySelector<HTMLElement>('[data-reading-body]');
 const progress=document.querySelector<HTMLElement>('[data-reading-progress]');
 const controls=document.querySelector<HTMLElement>('[data-reader-controls]');
 if(article&&body&&progress&&controls){
+  document.querySelector(".studio-header")?.append(progress);
   const key='insights-reading-size-v1';
   const sizes=['-1','0','1'];
   let size='0';

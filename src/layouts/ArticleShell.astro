@@ -26,7 +26,7 @@ const showDate=publishedAt&&!localPreview&&(!research||!demo);
   <p class="preview-meta preview-kicker">{signal ? "Segnali · "+signal.category : meta}</p><h1>{<>{title.split(' ').slice(0,-2).join(' ')} <em>{title.split(' ').slice(-2).join(' ')}</em></>}</h1><p class="preview-deck">{description}</p>
   <div class="preview-byline"><div class="editorial-author-identity">{<img class="editorial-author-portrait" src={base+"/images/profile-photo.jpg"} width="48" height="48" alt="" decoding="async"/>}<div><a class="editorial-author" rel="author" href={base+'/about/'}><strong>Daniele Moltisanti</strong></a><p class="preview-meta">{showDate&&<time datetime={publishedAt!.toISOString()}>{formatDate(publishedAt!,language)}</time>}{localPreview&&<span role="status">{it?'Bozza locale · non pubblicata':'Local draft · not published'}</span>}{scheduled&&<span role="status">{showDate?' · ':''}{it?'Programmato · non ancora pubblico':'Scheduled · not yet public'}</span>}{contentType!=='Short note'&&readingMinutes!==undefined&&(showDate||localPreview?' · ':'')+readingMinutes+(it?' min di lettura':' min read')}</p></div></div><div class="preview-reader-actions"><details class="preview-reader-controls" data-reader-controls hidden><summary aria-label={it?'Dimensione del testo':'Reading text size'}>Aa</summary><div class="preview-size-menu" role="group" aria-label={it?'Dimensione del testo':'Text size'}><button type="button" data-size="-1" aria-label={it?'Riduci il testo':'Decrease text size'}>A−</button><button type="button" data-size="0" aria-label={it?'Ripristina dimensione':'Reset text size'}>Aa</button><button type="button" data-size="1" aria-label={it?'Ingrandisci il testo':'Increase text size'}>A+</button></div></details><button type="button" class="preview-copy-link" data-copy-update-link hidden>{language==='it'?'Copia link':'Copy link'}</button><span class="sr-only" role="status" data-copy-update-status></span></div></div>
    {signal && <aside class="signal-take">
-    <div><span class="preview-meta">La mia lettura</span><p>{signal.thesis}</p><a href="#riscontri">Vai alle evidenze ↓</a></div>
+    <div><span class="preview-meta">La mia lettura</span><p>{signal.thesis}</p></div>
     {cover && <img src={base+cover} alt={coverAlt} width={coverSize?.width} height={coverSize?.height}/>}
   </aside>}
   {cover&&!signal&&<figure class="preview-article-cover"><img src={base+cover} alt={coverAlt} width={coverSize?.width} height={coverSize?.height} decoding="async" fetchpriority="high"/></figure>}
@@ -37,10 +37,9 @@ const showDate=publishedAt&&!localPreview&&(!research||!demo);
   {toc.length>=3&&<aside class="preview-toc"><nav aria-label={it?'In questo articolo':'On this page'} class="preview-toc-desktop"><p class="preview-meta preview-toc-label">{it?'In questo articolo':'On this page'}</p>{toc.map(s=><a href={'#'+s.slug}>{s.text}</a>)}</nav><details class="preview-toc-mobile"><summary>{it?'In questo articolo':'On this page'}</summary><nav aria-label={it?'Sezioni dell’articolo':'Article sections'}>{toc.map(s=><a href={'#'+s.slug}>{s.text}</a>)}</nav></details></aside>}
   <div class="preview-prose"><div class:list={[research?'research-article-body':'editorial-markdown']} data-reading-body><slot/></div>{signal && <section id="riscontri" class="signal-record">
     <h2>La scelta che farei</h2><p>{signal.action}</p>
-    <h2>Cosa mi farebbe cambiare idea</h2>
-    <p>{signal.history[0].limit}</p>
+
     <details>
-      <summary>Come si è evoluta la tesi</summary>
+      <summary>Risultati e limiti delle prove</summary>
       <ol>{signal.history.map(item=><li>
         <time datetime={item.date}>{item.registered?'Registrata il ':''}{formatDate(new Date(item.date),'it')}</time>
         <p>{item.result}</p>

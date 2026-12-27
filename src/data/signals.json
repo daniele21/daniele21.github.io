@@ -3,8 +3,8 @@
     "slug": "inference-efficiency",
     "headline": "Quanto conta l’hardware su cui gira la tua AI?",
     "category": "Strategia",
-    "thesis": "Ogni chip offre opportunità diverse. Per sfruttarle, scelgo come eseguire il modello in base alla memoria disponibile e al tempo che una persona può aspettare.",
-    "action": "Prima di acquistare hardware più potente, prova lo stesso modello con profili diversi sul dispositivo che userai.",
+    "thesis": "Prima di comprare un computer più potente, proverei a cambiare come esegue l’AI. Sul mio Mac ho più che dimezzato il picco di memoria del processo, accettando risposte più lente.",
+    "action": "Misura quanto puoi aspettare e quanta memoria serve alle altre app. Poi prova più configurazioni sul dispositivo che userai.",
     "history": [
       {
         "date": "2026-12-27",
@@ -29,16 +29,16 @@
       },
       {
         "date": "2026-12-26",
-        "result": "Con Qwen4 su M6, Korgis Static2 ha ridotto il picco RSS del processo del 52–62% rispetto a llama.cpp. Per 512 token di codice ha richiesto 27 secondi in più.",
-        "limit": "Due giri con MTP spento su un Mac già sotto carico. Il picco RSS non misura la memoria totale del sistema.",
-        "supports": true,
+        "result": "llama.cpp ha generato 24,11 token/s contro 10,79 di Static2 e ha vinto in velocità su tutti e quattro i compiti.",
+        "limit": "Server caldo, MTP spento. La qualità relativa delle risposte resta aperta.",
+        "supports": false,
         "registered": false
       },
       {
         "date": "2026-12-26",
-        "result": "llama.cpp ha generato 24,11 token/s contro 10,79 di Static2 e ha vinto in velocità su tutti e quattro i compiti.",
-        "limit": "Server caldo, MTP spento. La qualità relativa delle risposte resta aperta.",
-        "supports": false,
+        "result": "Sul mio Mac mini M6, Korgis Native ha usato il 52–62% in meno di memoria residente al picco rispetto a llama.cpp. Per generare 512 token di codice ha impiegato 49 secondi invece di 22.",
+        "limit": "Due giri con MTP spento su un Mac già sotto carico. Il picco RSS non misura la memoria totale del sistema.",
+        "supports": true,
         "registered": false
       }
     ],
