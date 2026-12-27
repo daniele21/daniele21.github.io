@@ -16,7 +16,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "signals:sync": "node scripts/sync-signals.mjs",
-    "test": "node --test tests/signals.test.mjs tests/journey-path-model.test.mjs tests/home-experience-contract.test.mjs tests/project-page-contract.test.mjs tests/redactguard-evidence.test.mjs tests/redactguard-summary.test.mjs tests/about-page-contract.test.mjs tests/connect-card-contract.test.mjs tests/image-generation-evidence.test.mjs tests/mcb-portfolio.test.mjs tests/inference-evidence.test.mjs tests/insights-model.test.mjs tests/insights-publishing.test.mjs tests/insights-seo.test.mjs tests/privacy-evidence.test.mjs tests/research-lead-evidence.test.mjs tests/editorial-policy.test.mjs tests/update-covers.test.mjs tests/mcb-advanced.test.mjs tests/mcb-observatory.test.mjs",
+    "test": "node --test tests/signals.test.mjs tests/signals-connector.test.mjs tests/journey-path-model.test.mjs tests/home-experience-contract.test.mjs tests/project-page-contract.test.mjs tests/redactguard-evidence.test.mjs tests/redactguard-summary.test.mjs tests/about-page-contract.test.mjs tests/connect-card-contract.test.mjs tests/image-generation-evidence.test.mjs tests/mcb-portfolio.test.mjs tests/inference-evidence.test.mjs tests/insights-model.test.mjs tests/insights-publishing.test.mjs tests/insights-seo.test.mjs tests/privacy-evidence.test.mjs tests/research-lead-evidence.test.mjs tests/editorial-policy.test.mjs tests/update-covers.test.mjs tests/mcb-advanced.test.mjs tests/mcb-observatory.test.mjs",
     "smoke": "node tests/smoke.js",
     "verify": "npm run build && npm run test && npm run smoke",
     "astro": "astro",

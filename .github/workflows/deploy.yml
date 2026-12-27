@@ -180,7 +180,7 @@ jobs:
           if [ -n "$NOTION_TOKEN" ] && [ -n "$NOTION_WEBSITE_DATA_SOURCE_ID" ] && [ -n "$NOTION_EVIDENCE_DATA_SOURCE_ID" ]; then
             npm run signals:sync
           else
-            echo "::warning::Notion sync is not configured. Using the reviewed repository snapshot."
+            echo "REST Notion sync disabled. Using the approved connector snapshot from dev."
           fi
 
       - name: Build Astro for Test / Dev Preview
