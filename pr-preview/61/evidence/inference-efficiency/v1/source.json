@@ -1,0 +1,8 @@
+{
+  "schema": "qwen4-native-evidence-source/v1",
+  "repository": "daniele21/experiments",
+  "commit": "8e93e52e2f690d1022ef4671178d6d73598f3d75",
+  "path": "experiments/local-inference-efficiency/web/src/native-evidence.json",
+  "blob": "f722c3189b24a8339050d6daccb20fc2777f0695",
+  "publication": "Pinned research branch snapshot; no production qualification."
+}
