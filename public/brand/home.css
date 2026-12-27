@@ -1,20 +1,13 @@
 @font-face {
   font-family: Inter;
-  src: url(inter.woff) format("woff");
-  font-weight: 400;
+  src: url(inter.woff2) format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Inter;
-  src: url(inter-bold.woff) format("woff");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Display;
-  src: url(display.woff) format("woff");
-  font-weight: 400;
-  font-style: italic;
+  font-family: "Plus Jakarta Sans";
+  src: url(plus-jakarta-sans.woff2) format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 * {
@@ -29,24 +22,24 @@ body {
     15px/1.65 Inter,
     Arial,
     sans-serif;
-  --paper: #f5f3ed;
-  --ink: #17243a;
-  --sub: #4c5869;
-  --line: #d5d9de;
-  --accent: #2456b8;
+  --paper: #f8fafc;
+  --ink: #081333;
+  --sub: #4a5b78;
+  --line: #d5deef;
+  --accent: #145bff;
   --surface: #fffdf7;
-  --tint: #e5e9ef;
+  --tint: #f0f5ff;
   color: var(--ink);
   background: var(--paper);
 }
 body.b {
-  --paper: #f4f3ef;
-  --ink: #111e33;
-  --sub: #526074;
-  --line: #d4d7db;
-  --accent: #2159b8;
-  --surface: #f9f8f4;
-  --tint: #e7edf5;
+  --paper: #f8fafc;
+  --ink: #081333;
+  --sub: #4a5b78;
+  --line: #d5deef;
+  --accent: #145bff;
+  --surface: #f8fafc;
+  --tint: #f0f5ff;
 }
 a {
   color: inherit;
@@ -148,10 +141,10 @@ img {
 }
 .hero h1 em {
   display: block;
-  font-family: Display, Georgia, serif;
+  font-family: "Plus Jakarta Sans", Inter, sans-serif;
   font-weight: 400;
   letter-spacing: -0.055em;
-  font-style: italic;
+  font-style: normal;
   color: var(--accent);
   font-size: 1.03em;
   line-height: 1.02;
@@ -446,7 +439,7 @@ details[open] summary::after {
   letter-spacing: -0.06em;
 }
 .manifesto h2 em {
-  font-family: Display, Georgia, serif;
+  font-family: "Plus Jakarta Sans", Inter, sans-serif;
   color: #b8d5ff;
   font-weight: 400;
 }
@@ -576,9 +569,9 @@ details[open] summary::after {
 /* B: name as a distinctive visual signature, photo extending into the masthead. */
 .b .mast {
   background: #111c30;
-  color: #f5f3ed;
+  color: #f8fafc;
   --line: #38455c;
-  --ink: #f5f3ed;
+  --ink: #f8fafc;
   --sub: #ced7e4;
   --accent: #9dc2ff;
 }
@@ -629,7 +622,7 @@ details[open] summary::after {
   letter-spacing: -0.055em;
   line-height: 1.1;
   margin-top: 5px;
-  color: #a6c7ff;
+  color: #6f9cff;
 }
 .b .hero .desc {
   font-size: 15px;
@@ -696,7 +689,7 @@ details[open] summary::after {
 }
 .b .manifesto .eyebrow,
 .b .manifesto h2 em {
-  color: #2557b5;
+  color: #145bff;
 }
 .b .manifesto p {
   color: #39495e;
@@ -1234,7 +1227,7 @@ details[open] summary::after {
   white-space: nowrap;
   margin: 0;
   pointer-events: none;
-  color: #f5f3ed;
+  color: #f8fafc;
 }
 .name-back {
   z-index: 1;
@@ -1305,7 +1298,7 @@ details[open] summary::after {
 }
 .v2 .layer-hero h1 em {
   display: block;
-  color: #a6c7ff;
+  color: #6f9cff;
   font-style: normal;
   font-weight: 700;
   line-height: 1.1;
@@ -1320,13 +1313,13 @@ details[open] summary::after {
   max-width: 478px;
 }
 .v2 .layer-hero .desc strong {
-  color: #f5f3ed;
+  color: #f8fafc;
 }
 .v2 .layer-hero .buttons {
   margin-bottom: 0;
 }
 .v2 .layer-hero .secondary {
-  color: #f5f3ed;
+  color: #f8fafc;
 }
 .v2 .career {
   padding-top: 22px;
@@ -1473,7 +1466,7 @@ details[open] summary::after {
 }
 .chart-current > div:last-child {
   white-space: nowrap;
-  color: #2459b4;
+  color: #145bff;
   font-weight: 700;
   font-size: 12px;
   text-align: right;
@@ -1581,7 +1574,7 @@ details[open] summary::after {
   margin-top: auto;
 }
 .article-card:hover h3 {
-  color: #2459b4;
+  color: #145bff;
 }
 .articles-follow {
   display: flex;
@@ -1634,7 +1627,7 @@ details[open] summary::after {
   font-size: 11px;
   max-width: 450px;
   margin: 0;
-  color: #526074;
+  color: #4a5b78;
 }
 .social-grid {
   display: grid;
@@ -1649,7 +1642,7 @@ details[open] summary::after {
   font-size: clamp(29px, 3.1vw, 41px);
   letter-spacing: -0.06em;
   line-height: 1.02;
-  color: #2459b4;
+  color: #145bff;
   display: block;
 }
 .social-grid span {
@@ -1703,13 +1696,13 @@ details[open] summary::after {
 .teach-rows strong {
   font-size: 28px;
   letter-spacing: -0.055em;
-  color: #2459b4;
+  color: #145bff;
   display: block;
   line-height: 1.1;
 }
 .teach-rows small {
   font-size: 11px;
-  color: #526074;
+  color: #4a5b78;
   line-height: 1.4;
   display: block;
   margin: 7px 0 4px;
@@ -2282,7 +2275,7 @@ details[open] summary::after {
 }
 .bench-copy .modelname {
   margin-bottom: 6px;
-  color: #2459b4;
+  color: #145bff;
   font-size: 12px;
 }
 .bench-copy .bigstat {
@@ -2328,7 +2321,7 @@ details[open] summary::after {
   stroke-width: 1.5;
 }
 .v3 .chart-point.frontier .dot {
-  fill: #3868bc;
+  fill: #145bff;
 }
 .v3 .chart-point.is-near .dot,
 .v3 .chart-point:focus-visible .dot {
@@ -2343,7 +2336,7 @@ details[open] summary::after {
   fill: #375277;
 }
 .v3 .chart-frontier {
-  stroke: #3868bc;
+  stroke: #145bff;
   stroke-width: 2.3;
 }
 .chart-read {
@@ -2441,7 +2434,7 @@ details[open] summary::after {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.075em;
-  color: #2458af;
+  color: #145bff;
   text-transform: uppercase;
   margin-bottom: 12px;
 }
@@ -2455,7 +2448,7 @@ details[open] summary::after {
 }
 .signal-tile h3 em {
   font-style: normal;
-  color: #2459b4;
+  color: #145bff;
 }
 .signal-tile p {
   font-size: 14px;
@@ -2469,7 +2462,7 @@ details[open] summary::after {
   font-size: 12px;
   line-height: 1.5;
   margin: 0 0 12px;
-  color: #526074;
+  color: #4a5b78;
 }
 .signal-tile .textlink {
   margin-top: auto;
@@ -2484,7 +2477,7 @@ details[open] summary::after {
 }
 /* Articles: put the decision/rationale next to the cover, not below a generic label. */
 .v3 .article-card .ameta {
-  color: #2458af;
+  color: #145bff;
   letter-spacing: 0.035em;
   text-transform: uppercase;
   font-size: 10px;
@@ -2499,7 +2492,7 @@ details[open] summary::after {
 }
 .v3 .article-card .textlink {
   font-size: 13px;
-  color: #2458af;
+  color: #145bff;
 }
 .v3 .article-card {
   padding-bottom: 18px;
@@ -3091,10 +3084,10 @@ details[open] summary::after {
   align-items: center;
   justify-content: center;
   gap: 11px;
-  color: #2459b4;
+  color: #145bff;
   --diagram-line: #94abc9;
   --diagram-ink: #213b63;
-  --diagram-accent: #285db6;
+  --diagram-accent: #145bff;
   --diagram-surface: #f9fbfd;
 }
 .signal-visual span {
@@ -3131,7 +3124,7 @@ details[open] summary::after {
   box-shadow: 0 0 0 5px #cbd9ed55;
 }
 .chip-symbol i {
-  background: #3868bc;
+  background: #145bff;
   border-radius: 1px;
 }
 .vis-arrow {
@@ -3196,9 +3189,9 @@ details[open] summary::after {
   grid-column: 1/-1;
   justify-self: center;
   z-index: 2;
-  background: #285db6;
+  background: #145bff;
   color: #fff;
-  border-color: #285db6;
+  border-color: #145bff;
   min-width: 55px;
   min-height: 21px;
 }
@@ -3247,7 +3240,7 @@ details[open] summary::after {
 }
 .vis-task i:before {
   content: "·";
-  color: #285db6;
+  color: #145bff;
   margin-right: 4px;
 }
 .route-icon {
@@ -3273,7 +3266,7 @@ details[open] summary::after {
   right: 0;
   height: 2px;
   top: 28px;
-  background: #285db6;
+  background: #145bff;
   transform-origin: left;
 }
 .route-models {
@@ -3296,10 +3289,10 @@ details[open] summary::after {
   font-size: 9.5px !important;
 }
 .route-model.is-model {
-  background: #285db6;
+  background: #145bff;
   color: white;
-  border: 1px solid #285db6;
-  box-shadow: 0 4px 10px #285db624;
+  border: 1px solid #145bff;
+  box-shadow: 0 4px 10px #145bff24;
 }
 .route-model .tick {
   font-size: 12px;
@@ -3324,14 +3317,14 @@ details[open] summary::after {
   height: 37px;
   background: var(--diagram-surface);
   border: 1.5px solid #9aaccc;
-  color: #285db6;
+  color: #145bff;
 }
 .privacy-symbol.doc:before {
   content: "";
   display: block;
   width: 15px;
   height: 20px;
-  border: 1.4px solid #3868bc;
+  border: 1.4px solid #145bff;
   background: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -3350,8 +3343,8 @@ details[open] summary::after {
   height: 5px;
   width: 13px;
   transform: rotate(-45deg);
-  border-bottom: 2px solid #285db6;
-  border-left: 2px solid #285db6;
+  border-bottom: 2px solid #145bff;
+  border-left: 2px solid #145bff;
 }
 .privacy-node.gate {
   width: 67px;
@@ -3362,8 +3355,8 @@ details[open] summary::after {
   box-shadow: inset 0 0 0 3px #f4f7fc88;
 }
 .privacy-node.gate .privacy-symbol {
-  background: #285db6;
-  border-color: #285db6;
+  background: #145bff;
+  border-color: #145bff;
   color: #fff;
   width: 32px;
   height: 32px;
@@ -3809,7 +3802,7 @@ details[open] summary::after {
   .v5.scroll-motion .layer-hero h1 em {
     color: color-mix(
       in srgb,
-      #a6c7ff calc(100% - var(--hero-p, 0) * 65%),
+      #6f9cff calc(100% - var(--hero-p, 0) * 65%),
       #e2edff
     );
   }
@@ -3829,7 +3822,7 @@ details[open] summary::after {
   }
   .v5.scroll-motion .bench-copy .bigstat {
     transform: translate3d(0, calc((1 - var(--p, 1)) * 8px), 0);
-    color: color-mix(in srgb, #365784 calc((1 - var(--p, 1)) * 100%), #2459b4);
+    color: color-mix(in srgb, #365784 calc((1 - var(--p, 1)) * 100%), #145bff);
   }
   /* The three diagrams reveal the relationships, not the information itself. */
   .v5.scroll-motion .signal-visual {
@@ -3841,7 +3834,7 @@ details[open] summary::after {
     color: color-mix(
       in srgb,
       #182c4a calc((1 - var(--em-p, 1)) * 100%),
-      #2459b4
+      #145bff
     );
   }
   .v5.scroll-motion .strategy-vis .vis-model {
@@ -3854,7 +3847,7 @@ details[open] summary::after {
     content: "";
     position: absolute;
     inset: -1px;
-    border: 1.5px solid #3868bc;
+    border: 1.5px solid #145bff;
     clip-path: inset(0 calc((1 - var(--stage-c)) * 100%) 0 0);
     pointer-events: none;
     z-index: 3;
@@ -3887,7 +3880,7 @@ details[open] summary::after {
   .v5.scroll-motion .route-icon::after {
     background: linear-gradient(
       90deg,
-      #285db6 calc(var(--stage-b) * 100%),
+      #145bff calc(var(--stage-b) * 100%),
       #a2b3cd 0
     );
   }
@@ -3901,8 +3894,8 @@ details[open] summary::after {
   }
   .v5.scroll-motion .route-model.is-model {
     box-shadow:
-      0 0 0 calc(var(--stage-c) * 3px) #285db62b,
-      0 4px 10px #285db624;
+      0 0 0 calc(var(--stage-c) * 3px) #145bff2b,
+      0 4px 10px #145bff24;
   }
   .v5.scroll-motion .route-model.is-model .tick {
     transform: scale(calc(0.8 + 0.2 * var(--stage-c)));
@@ -3912,11 +3905,11 @@ details[open] summary::after {
     border-color: color-mix(
       in srgb,
       #b8c5d8 calc((1 - var(--stage-b)) * 100%),
-      #285db6
+      #145bff
     );
     box-shadow:
       inset 0 0 0 3px #f4f7fc88,
-      0 0 0 calc(var(--stage-c) * 3px) #285db616;
+      0 0 0 calc(var(--stage-c) * 3px) #145bff16;
   }
   .v5.scroll-motion .privacy-vis .privacy-node:last-child {
     transform: translate3d(calc((1 - var(--stage-c)) * 6px), 0, 0);
@@ -3930,8 +3923,8 @@ details[open] summary::after {
   }
   /* The manifesto's emphasis advances with the reader, without pinning the section. */
   .v5.scroll-motion #prospettiva h2 em {
-    color: color-mix(in srgb, #253b5a calc((1 - var(--p, 1)) * 100%), #2557b5);
-    background: linear-gradient(#2557b5, #2557b5) left bottom /
+    color: color-mix(in srgb, #253b5a calc((1 - var(--p, 1)) * 100%), #145bff);
+    background: linear-gradient(#145bff, #145bff) left bottom /
       calc(var(--p, 1) * 100%) 2px no-repeat;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -4045,8 +4038,8 @@ details[open] summary::after {
 .v8 .header-brand,
 .v8 .menu-toggle {
   pointer-events: auto;
-  background: #111e30;
-  color: #f5f3ed;
+  background: #0b1628;
+  color: #f8fafc;
   border: 1px solid #53637b;
   border-radius: 12px;
   display: grid;
@@ -4056,9 +4049,11 @@ details[open] summary::after {
   text-decoration: none;
 }
 .v8 .header-brand {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.08em;
+  padding: 4px;
+}
+.v8 .header-brand img {
+  width: 36px;
+  height: 36px;
 }
 .v8 .menu-toggle {
   cursor: pointer;
@@ -4070,7 +4065,7 @@ details[open] summary::after {
   display: block;
   width: 22px;
   height: 1.5px;
-  background: #f5f3ed;
+  background: #f8fafc;
   transition: transform 0.23s;
 }
 .v8 .menu-toggle[aria-expanded="true"] span:first-child {
@@ -4086,8 +4081,8 @@ details[open] summary::after {
   right: max(24px, calc((100vw - 1260px) / 2 + 28px));
   width: min(310px, calc(100vw - 36px));
   padding: 16px 21px;
-  background: #111e30;
-  color: #f5f3ed;
+  background: #0b1628;
+  color: #f8fafc;
   border: 1px solid #53637b;
   border-radius: 14px;
   box-shadow: 0 16px 43px #090f1940;
@@ -4099,16 +4094,16 @@ details[open] summary::after {
   display: block;
   padding: 13px 3px;
   border-bottom: 1px solid #34465d;
-  color: #eef3ff;
+  color: #f4f7fb;
   text-decoration: none;
   font-size: 16px;
 }
 .v8 .menu-panel a:last-child {
   border: 0;
-  color: #a6c7ff;
+  color: #6f9cff;
 }
 .v8 .menu-panel a:hover {
-  color: #a6c7ff;
+  color: #6f9cff;
 }
 .v8 .site-header :focus-visible {
   outline: 2px solid #aad0ff;
@@ -4519,19 +4514,19 @@ body.v8 {
 .v8 .hero-left h1,
 .v8 .hero-left .desc strong,
 .v8 .hero-left .secondary {
-  color: #10213c;
+  color: #081333;
 }
 .v8 .hero-left h1 em,
 .v8 .hero-left .hero-role,
 .v8.v8-active .identity-role,
 .v8.v8-active .hero-scroll-cue {
-  color: #2858ab;
+  color: #145bff;
 }
 .v8 .hero-left .desc {
-  color: #34445c;
+  color: #1f2d48;
 }
 .v8 .hero-left .primary {
-  background: #183c7b;
+  background: #145bff;
   color: white;
 }
 .v8 .hero-person {
@@ -4640,11 +4635,11 @@ body.v8 {
   max-width: 470px;
 }
 .v8 .hero-message .desc strong {
-  display: block;
+  display: inline;
   margin-top: 0.6em;
 }
 .v8 .hero-message .proof-keyword {
-  color: #2456aa;
+  color: #145bff;
 }
 .v8 .hero-person {
   mask-image: linear-gradient(black 71%, transparent 99%);
@@ -4653,10 +4648,10 @@ body.v8 {
 .v8 .menu-toggle {
   border: none;
   background: transparent;
-  color: #13294c;
+  color: #081333;
 }
 .v8 .menu-toggle span {
-  background: #13294c;
+  background: #081333;
 }
 .lab .chart-frontier-ghost {
   display: none;
@@ -4667,8 +4662,8 @@ body.v8 {
   left: 50%;
   transform: translateX(-50%);
   z-index: 110;
-  background: #10223c;
-  box-shadow: 0 6px 25px #10223c26;
+  background: #081333;
+  box-shadow: 0 6px 25px #08133326;
   border-radius: 28px;
   padding: 5px;
   display: flex;
@@ -4687,7 +4682,7 @@ body.v8 {
   white-space: nowrap;
 }
 .switch button[aria-pressed="true"] {
-  color: #10223c;
+  color: #081333;
   background: #eef5ff;
 }
 .switch button:focus-visible {
@@ -5096,15 +5091,15 @@ body.full .photo-stage .layer-name.name-front {
 .full main .contact,
 .full .footer {
   background: transparent;
-  color: #13294c;
+  color: #081333;
   border: none;
 }
 .full main .contact p,
 .full .footer .shell {
-  color: #375172;
+  color: #4a5b78;
 }
 .full main .contact .primary {
-  background: #183c7b;
+  background: #145bff;
   color: white;
 }
 .full .aura {
@@ -5384,7 +5379,7 @@ body.full #chi-sono .bio-credentials .nova-feature {
 .mobile-comparison { display: none; }
 @media (max-width: 999px), (max-height: 669px) {
   .full .site-header {
-    background: linear-gradient(#edf4fff5, #edf4ffcc 75%, transparent);
+    background: linear-gradient(#f0f5fff5, #f0f5ffcc 75%, transparent);
     backdrop-filter: blur(10px);
   }
   .full :is(main > section, #posizione) { scroll-margin-top: 68px; }
@@ -5399,7 +5394,7 @@ body.full #chi-sono .bio-credentials .nova-feature {
     border: 1px solid #9db6e0;
     border-radius: 12px;
     background: #ffffffab;
-    color: #183c7b;
+    color: #145bff;
     font: inherit;
     font-size: 16px;
   }
@@ -5430,4 +5425,23 @@ body.full #chi-sono .bio-credentials .nova-feature {
   }
   .full .k-projects .project-links { flex-wrap: wrap; }
   .full .layer-hero .secondary { min-height: 44px; }
+}
+
+/* Personal Brand Guidelines v2.0. Preserve the chart's categorical colours. */
+body.full { font-weight: 500; color: #1f2d48; }
+.full :is(h1, h2, h3, .layer-name) {
+  font-family: "Plus Jakarta Sans", Inter, sans-serif;
+  font-weight: 800;
+}
+.full :is(h1, h2, h3) { color: #081333; }
+.full :is(h1, h2, h3) em {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  color: #145bff;
+}
+.full .bigstat { font-weight: 600; }
+.full #laboratorio .mobile-comparison { color: #081333; }
+@media (max-width: 365px) {
+  body.full .layer-hero .hero-message h1 { font-size: 8.6vw; }
 }

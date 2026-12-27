@@ -16,18 +16,18 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
     <div class="footer-left">
       <a class="footer-brand" href={`${baseUrl}/#top`} aria-label={`${ftr.brandName}, torna in cima`}>
         <img
-          src={`${baseUrl}/images/sign_1.png`}
+          src={`${baseUrl}/brand/b5-micro-navy.svg`}
           alt=""
           class="brand-signature brand-signature-light"
           width="32"
-          height="22"
+          height="32"
         />
         <img
-          src={`${baseUrl}/images/sign_dark.png`}
+          src={`${baseUrl}/brand/b5-micro-white.svg`}
           alt=""
           class="brand-signature brand-signature-dark"
           width="32"
-          height="22"
+          height="32"
         />
         <span class="brand-name">{ftr.brandName}</span>
       </a>
@@ -120,7 +120,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   .brand-signature {
     display: block;
     width: 32px;
-    height: 22px;
+    height: 32px;
     object-fit: contain;
   }
 
