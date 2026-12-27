@@ -1,0 +1,153 @@
+---
+import {
+  articleHref,
+  formatDate,
+  base,
+  entryReadMinutes,
+  scheduledEntry,
+  type Insight,
+} from "../../lib/insights";
+import { resolveUpdateCover } from "../../lib/update-covers.mjs";
+import imageManifest from "../../../public/evidence/image-generation/v1/manifest.json";
+interface Props {
+  posts: Insight[];
+  filters?: boolean;
+}
+const { posts, filters = false } = Astro.props;
+const topics: Record<string, string> = {
+  "model-capability": "Prestazioni",
+  "inference-efficiency": "Prestazioni",
+  "privacy-anonymization": "Privacy",
+  "image-generation": "Immagini",
+  "decision-benchmarks": "Strategia",
+  "Local AI": "AI personale",
+  Research: "Ricerca",
+  Engineering: "Tecnologia",
+  Strategy: "Strategia",
+};
+const cards = posts.map((p) => ({
+  p,
+  cover: resolveUpdateCover(p.data),
+  topic:
+    topics[p.data.canonicalResearch || ""] ||
+    topics[p.data.category] ||
+    p.data.category,
+}));
+const duration = imageManifest.video.duration;
+---
+
+{filters && (
+  <div class="filters" data-preview-filters hidden>
+    {["Tutti", ...new Set(cards.map((c) => c.topic))].map((topic) => (
+      <button
+        type="button"
+        aria-pressed={topic === "Tutti"}
+        class:list={[{ on: topic === "Tutti" }]}
+      >
+        {topic}
+      </button>
+    ))}
+    <input
+      type="search"
+      aria-label="Cerca negli articoli"
+      placeholder="Cerca negli articoli"
+    />
+  </div>
+)}
+{filters && <div class="note" role="status" data-preview-empty></div>}
+<div class="tiles" data-preview-list>
+  {cards.map(({ p, cover, topic }) => (
+    <a
+      class="tile"
+      data-preview-entry
+      data-category={topic}
+      data-search={[
+        topic,
+        p.data.title,
+        p.data.description,
+        p.data.category,
+        p.data.contentType,
+        ...p.data.tags,
+      ].join(" ")}
+      href={articleHref(p)}
+      data-update-link={p.data.slug}
+      data-update-origin={filters ? "archive" : "related"}
+      data-update-media={
+        p.data.canonicalResearch === "image-generation" ? "video" : undefined
+      }
+    >
+      <div data-update-cover>
+        <img
+          src={base + cover.path}
+          class="editorial-real-cover"
+          alt={cover.alt}
+          loading="lazy"
+        />
+      </div>
+      <small>
+        {scheduledEntry(p) && "Programmato · "}
+        {topic} · {p.data.publishedAt && formatDate(p.data.publishedAt, "it")} ·{" "}
+        {entryReadMinutes(p)} min
+      </small>
+      <h3>{p.data.title}</h3>
+      <span class="link">
+        {p.data.canonicalResearch === "image-generation"
+          ? "▶ " +
+            Math.floor(duration / 60) +
+            ":" +
+            String(duration % 60).padStart(2, "0") +
+            " · "
+          : ""}
+        {p.data.externalUrl
+          ? "Leggi sul sito esterno ↗"
+          : p.data.canonicalResearch
+            ? "Apri ricerca →"
+            : "Leggi →"}
+      </span>
+    </a>
+  ))}
+</div>
+<script>
+  const controls = document.querySelector<HTMLElement>(
+    "[data-preview-filters]",
+  );
+  if (controls) {
+    const search = controls.querySelector("input")!;
+    const buttons = Array.from(controls.querySelectorAll("button"));
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-preview-entry]"),
+    );
+    let selected = buttons[0];
+    function update() {
+      let count = 0;
+      for (const card of cards) {
+        card.hidden =
+          !(
+            selected === buttons[0] ||
+            selected.textContent === card.dataset.category
+          ) ||
+          !card.dataset.search
+            ?.toLowerCase()
+            .includes(search.value.trim().toLowerCase());
+        if (!card.hidden) count++;
+      }
+      document.querySelector("[data-preview-empty]")!.textContent = count
+        ? count + " di " + cards.length + " pubblicazioni"
+        : "Nessun risultato. Prova a cambiare filtro o ricerca.";
+    }
+    buttons.forEach(
+      (button) =>
+        (button.onclick = () => {
+          selected = button;
+          buttons.forEach((b) => {
+            b.classList.toggle("on", b === selected);
+            b.setAttribute("aria-pressed", String(b === selected));
+          });
+          update();
+        }),
+    );
+    search.oninput = update;
+    controls.hidden = false;
+    update();
+  }
+</script>

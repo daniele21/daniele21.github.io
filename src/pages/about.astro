@@ -1,240 +1,421 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { socialLinks as links } from '../content';
-import LinkedInIcon from '../components/icons/LinkedInIcon.astro';
-import linkedinSnapshot from '../../public/evidence/community/linkedin.json';
-import { communityLabels } from '../lib/social-community.mjs';
+import StudioLayout from "../layouts/StudioLayout.astro";
+import { socialLinks as links } from "../content";
+import LinkedInIcon from "../components/icons/LinkedInIcon.astro";
+import linkedinSnapshot from "../../public/evidence/community/linkedin.json";
+import { communityLabels } from "../lib/social-community.mjs";
 
 const community = communityLabels(linkedinSnapshot);
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const canonical = 'https://daniele21.github.io/about/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const canonical = "https://daniele21.github.io/about/";
 const person = {
-  '@context': 'https://schema.org', '@type': 'Person', '@id': 'https://daniele21.github.io/#person',
-  name: 'Daniele Moltisanti', jobTitle: 'AI Strategist & Builder', url: canonical,
-  alumniOf: { '@type': 'EducationalOrganization', name: 'Politecnico di Milano' },
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://daniele21.github.io/#person",
+  name: "Daniele Moltisanti",
+  jobTitle: "AI Strategist & Builder",
+  url: canonical,
+  alumniOf: {
+    "@type": "EducationalOrganization",
+    name: "Politecnico di Milano",
+  },
   sameAs: [links.linkedin, links.github, links.staituned],
-  knowsAbout: ['AI Strategy', 'Generative AI', 'Local AI', 'Machine Learning', 'Natural Language Processing'],
+  knowsAbout: [
+    "AI Strategy",
+    "Generative AI",
+    "Local AI",
+    "Machine Learning",
+    "Natural Language Processing",
+  ],
 };
 const journey = [
   {
-    where: 'Politecnico di Milano · Reply · Accenture', title: 'Imparare a costruire',
-    text: 'Ho studiato ingegneria informatica al Politecnico di Milano, con un periodo a Valencia. In Reply ho lavorato a un assistente che riconosceva capi di abbigliamento dalle foto. In Accenture ho sviluppato modelli per estrarre informazioni dai documenti finanziari.',
-    lesson: 'Una scansione poco leggibile poteva compromettere tutto il lavoro a valle. Per migliorare il risultato, a volte conveniva partire dalla qualità dell’immagine.',
+    where: "Politecnico di Milano · Reply · Accenture",
+    title: "Imparare a costruire",
+    text: "Ho studiato ingegneria informatica al Politecnico di Milano, con un periodo a Valencia. In Reply ho lavorato a un assistente che riconosceva capi di abbigliamento dalle foto. In Accenture ho sviluppato modelli per estrarre informazioni dai documenti finanziari.",
+    lesson:
+      "Una scansione poco leggibile poteva compromettere tutto il lavoro a valle. Per migliorare il risultato, a volte conveniva partire dalla qualità dell’immagine.",
   },
   {
-    where: 'Youtility Center · Gruppo Distribuzione', title: 'Costruire un prodotto',
-    text: 'Ho guidato lo sviluppo tecnico di una piattaforma conversazionale multilingue. Il sistema distingueva oltre 150 tipi di richiesta. Mi occupavo dei modelli, del backend e dell’infrastruttura che collegava più assistenti.',
-    lesson: 'Da allora, quando provo un assistente, mi interessa soprattutto cosa succede quando interpreta male una richiesta.',
+    where: "Youtility Center · Gruppo Distribuzione",
+    title: "Costruire un prodotto",
+    text: "Ho guidato lo sviluppo tecnico di una piattaforma conversazionale multilingue. Il sistema distingueva oltre 150 tipi di richiesta. Mi occupavo dei modelli, del backend e dell’infrastruttura che collegava più assistenti.",
+    lesson:
+      "Da allora, quando provo un assistente, mi interessa soprattutto cosa succede quando interpreta male una richiesta.",
   },
   {
-    where: 'Sky Italia · 2022–2026', title: 'Decidere dove investire',
-    text: 'In Sky ho guidato team di Data Science e seguito sei progetti AI in diverse fasi, dalla sperimentazione all’adozione. Ho contribuito a definire le priorità della strategia AI e a valutare quali soluzioni sviluppare internamente e quali acquistare.',
-    lesson: 'Per decidere se portare un prototipo in produzione, bisognava capire chi lo avrebbe usato, quanto sarebbe costato mantenerlo e come misurarne l’impatto.',
+    where: "Sky Italia · 2022–2026",
+    title: "Decidere dove investire",
+    text: "In Sky ho guidato team di Data Science e seguito sei progetti AI in diverse fasi, dalla sperimentazione all’adozione. Ho contribuito a definire le priorità della strategia AI e a valutare quali soluzioni sviluppare internamente e quali acquistare.",
+    lesson:
+      "Per decidere se portare un prototipo in produzione, bisognava capire chi lo avrebbe usato, quanto sarebbe costato mantenerlo e come misurarne l’impatto.",
   },
   {
-    where: 'Talentware · Dal 2026', title: 'Tornare vicino al prodotto',
-    text: 'Oggi sono Senior AI Engineer in Talentware. Sviluppo tecnologie per comprendere e rappresentare le competenze professionali.',
-    lesson: 'È un problema che conosco anche da mentor. Due persone possono avere lo stesso titolo professionale e saper fare cose molto diverse.',
+    where: "Talentware · Dal 2026",
+    title: "Tornare vicino al prodotto",
+    text: "Oggi sono Senior AI Engineer in Talentware. Sviluppo tecnologie per comprendere e rappresentare le competenze professionali.",
+    lesson:
+      "È un problema che conosco anche da mentor. Due persone possono avere lo stesso titolo professionale e saper fare cose molto diverse.",
   },
 ];
 const teaching = [
-  { name: 'stAI tuned', logo: 'stai-tuned.webp', metric: '80+ articoli pubblicati', body: 'Su stAI tuned e i canali partner, dalle basi dei modelli linguistici alle scelte di architettura AI.' },
-  { name: 'ProfessionAI', logo: 'profession-ai.svg', metric: '150+ progetti revisionati', body: 'Come AI Coach ho affiancato professionisti nello sviluppo di progetti di machine learning e revisionato oltre 50 contenuti didattici.' },
-  { name: 'Deep Learning Italia', logo: 'deep-learning-italia.webp', metric: '2 corsi realizzati', body: 'Circa sette ore di formazione pratica sul deep learning con PyTorch.', showName: true },
+  {
+    name: "stAI tuned",
+    logo: "stai-tuned.webp",
+    metric: "80+ articoli pubblicati",
+    body: "Su stAI tuned e i canali partner, dalle basi dei modelli linguistici alle scelte di architettura AI.",
+  },
+  {
+    name: "ProfessionAI",
+    logo: "profession-ai.svg",
+    metric: "150+ progetti revisionati",
+    body: "Come AI Coach ho affiancato professionisti nello sviluppo di progetti di machine learning e revisionato oltre 50 contenuti didattici.",
+  },
+  {
+    name: "Deep Learning Italia",
+    logo: "deep-learning-italia.webp",
+    metric: "2 corsi realizzati",
+    body: "Circa sette ore di formazione pratica sul deep learning con PyTorch.",
+    showName: true,
+  },
 ];
 const media = [
   {
-    kind: 'Podcast', title: 'Il futuro del Data Scientist', source: 'AI: La Nuova Era · Samuel Algherini',
-    href: 'https://www.youtube.com/watch?v=MXMEVMcKwnk', image: 'podcast-data-scientist.webp',
-    imageAlt: 'Copertina originale dell’intervista con Daniele Moltisanti', action: 'Guarda l’intervista',
+    kind: "Podcast",
+    title: "Il futuro del Data Scientist",
+    source: "AI: La Nuova Era · Samuel Algherini",
+    href: "https://www.youtube.com/watch?v=MXMEVMcKwnk",
+    image: "podcast-data-scientist.webp",
+    imageAlt: "Copertina originale dell’intervista con Daniele Moltisanti",
+    action: "Guarda l’intervista",
   },
   {
-    kind: 'Talk', title: 'Riconoscere le anomalie con il deep learning', source: 'Deep Learning Italia · AperiTech',
-    href: 'https://community.codemotion.com/deep-learning-italia/meetups/online-meetup-aperitech-di-aprile-2022-di-deep-learning-italia',
-    image: 'aperitech-cover.webp', imageAlt: '', action: 'Scopri l’evento', date: '26 aprile 2022',
+    kind: "Talk",
+    title: "Riconoscere le anomalie con il deep learning",
+    source: "Deep Learning Italia · AperiTech",
+    href: "https://community.codemotion.com/deep-learning-italia/meetups/online-meetup-aperitech-di-aprile-2022-di-deep-learning-italia",
+    image: "aperitech-cover.webp",
+    imageAlt: "",
+    action: "Scopri l’evento",
+    date: "26 aprile 2022",
   },
 ];
 const references = [
-  ['Fabio Oppini', 'Responsabile diretto · Gruppo Distribuzione', 'La responsabilità sul prodotto, dai modelli linguistici ai servizi backend della piattaforma conversazionale.'],
-  ['Andrea Ierardi', 'Collega · Sky Italia', 'La capacità di tradurre analisi complesse in indicazioni chiare per chi deve prendere una decisione.'],
-  ['Giuseppe Gullo', 'Fondatore · ProfessionAI', 'La chiarezza nello spiegare concetti avanzati e la passione trasmessa agli studenti.'],
+  [
+    "Fabio Oppini",
+    "Responsabile diretto · Gruppo Distribuzione",
+    "La responsabilità sul prodotto, dai modelli linguistici ai servizi backend della piattaforma conversazionale.",
+  ],
+  [
+    "Andrea Ierardi",
+    "Collega · Sky Italia",
+    "La capacità di tradurre analisi complesse in indicazioni chiare per chi deve prendere una decisione.",
+  ],
+  [
+    "Giuseppe Gullo",
+    "Fondatore · ProfessionAI",
+    "La chiarezza nello spiegare concetti avanzati e la passione trasmessa agli studenti.",
+  ],
 ];
 ---
-<BaseLayout lang="it" title="Chi sono | Daniele Moltisanti, AI Strategist & Builder"
+
+<StudioLayout
+  lang="it"
+  title="Chi sono | Daniele Moltisanti, AI Strategist & Builder"
   description="Dai primi assistenti virtuali alla strategia AI in Sky e al prodotto in Talentware. Il mio percorso, la formazione e la ricerca indipendente sulla Local AI."
   ogImageAlt="Daniele Moltisanti, AI Strategist & Builder"
-  jsonLd={[person, {'@context':'https://schema.org','@type':'ProfilePage','@id':canonical+'#profile',url:canonical,mainEntity:{'@id':person['@id']}}]}>
-  <article class="bio">
-    <header class="intro">
+  jsonLd={[
+    person,
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": canonical + "#profile",
+      url: canonical,
+      mainEntity: { "@id": person["@id"] },
+    },
+  ]}
+>
+  <div class="hero">
+    <div class="frame split">
       <div>
-        <small>Daniele Moltisanti · Milano</small>
-        <h1>Ho visto l’AI da <em>prospettive diverse.</em></h1>
-        <p>Ho sviluppato modelli, costruito prodotti, guidato team e contribuito a decidere dove investire nell’intelligenza artificiale.</p>
-        <p>Oggi mi chiedo quanto di quello che abbiamo costruito nelle grandi aziende possa stare sul computer o sul telefono che usiamo ogni giorno.</p>
-        <a href="#percorso">Il mio percorso ↓</a>
+        <span class="small">Daniele Moltisanti · Milano</span>
+        <h1>
+          Ho visto l’AI da <em>prospettive diverse.</em>
+        </h1>
+        <p class="deck">
+          Ho costruito prodotti, guidato team e contribuito alle scelte di
+          investimento in AI. Oggi mi chiedo quanto di quello che facevamo in
+          azienda possa stare sul telefono che ho in tasca.
+        </p>
+        <a class="btn" href="#percorso">
+          Il mio percorso <b>↓</b>
+        </a>
       </div>
-      <img src={base+'/images/profile-photo.jpg'} width="800" height="864" alt="Daniele Moltisanti" fetchpriority="high" />
-    </header>
-    <section id="percorso">
-      <small>01 / Esperienza</small>
-      <h2>Il mio percorso</h2>
-      <ol>
-        {journey.map(({where,title,text,lesson}) => <li>
-          <div><small>{where}</small><h3>{title}</h3></div>
-          <div><p>{text}</p><p>{lesson}</p></div>
-        </li>)}
-      </ol>
-    </section>
-    <section class="teaching" aria-labelledby="teaching-title">
-      <small>02 / Formazione e divulgazione</small>
-      <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
-      <div class="columns teaching-grid">
-        <div>
-          <h3 class="brand brand-symbol"><LinkedInIcon size={34} /><span>LinkedIn</span></h3>
-          <p class="community-metrics">
-            <strong class="metric">{community.posts}</strong>
-            <strong class="metric">{community.impressions}</strong>
+      <div class="portrait">
+        <img
+          src={base + "/brand/about.png"}
+          width="1024"
+          height="1536"
+          alt="Daniele Moltisanti"
+        />
+      </div>
+    </div>
+  </div>
+  <div class="frame pad timeline" id="percorso">
+    <div>
+      <small>01 / Il percorso</small>
+      <h2>
+        Quattro esperienze. <em>Quattro lezioni.</em>
+      </h2>
+    </div>
+    <div>
+      {journey.map(({ where, title, text, lesson }) => (
+        <div class="chapter">
+          <small>{where}</small>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <p>
+            <b>{lesson}</b>
           </p>
-          <p class="observation">{community.postsPeriod}<span class="observation">Impression sommate per post, incluse visualizzazioni ripetute.</span></p>
-          <p>Condivido regolarmente esperimenti, risultati e riflessioni strategiche sull’AI.</p>
-          <p class="followers"><strong>{community.followers} follower</strong><span class="observation">Al {community.followersDate}</span></p>
         </div>
-        {teaching.map(({name,logo,metric,body,showName}) => <div>
-          <h3 class:list={['brand',showName && 'brand-symbol']}>
-            <img src={base+'/images/about/'+logo} alt={showName ? '' : name} loading="lazy" decoding="async" />
-            {showName && <span>{name}</span>}
-          </h3>
-          <p><strong class="metric">{metric}</strong>{body}</p>
-        </div>)}
-      </div>
-      <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
-    </section>
-    <section class="recognition">
-      <img src={base+'/images/nova-111-2022.webp'} loading="lazy" width="760" height="760" alt="Daniele Moltisanti nella Nova 111 List Italia 2022, categoria Entertainment, Media & Communications" />
+      ))}
+    </div>
+  </div>
+  <div class="dark">
+    <div class="frame pad split">
       <div>
-        <small>03 / Riconoscimenti e mentoring</small>
-        <h2>Nova 111 List</h2>
-        <p>Nel 2022 sono stato selezionato per la lista italiana di Nova nella categoria Entertainment, Media &amp; Communications.</p>
-        <figure class="nova-cohort">
-          <img src={base+'/images/about/nova-111-2022-category.webp'} loading="lazy" decoding="async" width="1175" height="508" alt="Il profilo di Daniele Moltisanti evidenziato tra i selezionati della categoria Entertainment, Media & Communications della Nova 111 List 2022" />
-          <figcaption>La categoria Entertainment, Media &amp; Communications nella Nova 111 List 2022. Gli altri profili sono sfocati per rispetto della loro privacy.</figcaption>
-        </figure>
-        <p>Dal 2023 partecipo al programma di mentoring di Nova. Ho affiancato professionisti in Italia e in Spagna nelle loro scelte di carriera.</p>
+        <small class="small">02 / Formazione</small>
+        <h2>
+          Spiegare è un modo per <em>capire meglio.</em>
+        </h2>
+        <p>
+          Ho scritto oltre 80 articoli per stAI tuned e partner, revisionato più
+          di 150 progetti per ProfessionAI e realizzato due corsi su PyTorch per
+          Deep Learning Italia.
+        </p>
       </div>
-    </section>
-    <section>
-      <small>04 / Referenze</small>
-      <h2>Chi ha lavorato con me</h2>
-      <p>Tre aspetti del mio lavoro che emergono dalle raccomandazioni ricevute su LinkedIn.</p>
-      <div class="columns">
-        {references.map(([name,role,body]) => <div><h3>{name}</h3><span>{role}</span><p>{body}</p></div>)}
+      <div>
+        <h3>Dal 2023 sono mentor in Nova Talent.</h3>
+        <p class="deck">
+          Aiuto altri professionisti a orientarsi tra scelte di carriera e
+          competenze da costruire. Nel 2022 sono entrato nella Nova 111 List
+          Italia per il settore media e comunicazione.
+        </p>
+        <a class="link" href={links.linkedin}>
+          Confrontiamoci su LinkedIn ↗
+        </a>
       </div>
-      <a href={links.linkedin+'details/recommendations/'}>Leggi le raccomandazioni originali ↗</a>
-    </section>
-    <section id="interventi">
-      <small>05 / Eventi e podcast</small>
-      <h2>Interventi e conversazioni</h2>
-      <div class="media">
-        {media.map(item => <a class="media-link" href={item.href}>
-          <div class:list={['media-preview', item.date && 'event-preview']}>
-            <img src={base+'/images/about/'+item.image} alt={item.imageAlt} width={item.date ? 800 : 960} height={item.date ? 512 : 540} loading="lazy" decoding="async" />
-            {item.date && <div class="event-label">
-              <strong>AperiTech</strong>
-              <span>{item.date}</span>
-            </div>}
+    </div>
+  </div>
+  <div class="frame">
+    <details class="bio-more">
+      <summary>Formazione, riconoscimenti e referenze</summary>
+      <section class="teaching" aria-labelledby="teaching-title">
+        <small>02 / Formazione e divulgazione</small>
+        <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
+        <div class="columns teaching-grid">
+          <div>
+            <h3 class="brand brand-symbol">
+              <LinkedInIcon size={34} />
+              <span>LinkedIn</span>
+            </h3>
+            <p class="community-metrics">
+              <strong class="metric">{community.posts}</strong>
+              <strong class="metric">{community.impressions}</strong>
+            </p>
+            <p class="observation">
+              {community.postsPeriod}
+              <span class="observation">
+                Impression sommate per post, incluse visualizzazioni ripetute.
+              </span>
+            </p>
+            <p>
+              Condivido regolarmente esperimenti, risultati e riflessioni
+              strategiche sull’AI.
+            </p>
+            <p class="followers">
+              <strong>{community.followers} follower</strong>
+              <span class="observation">Al {community.followersDate}</span>
+            </p>
           </div>
-          <div class="media-meta"><span class="media-kind">{item.kind}</span><span>{item.source}</span></div>
-          <h3>{item.title}</h3>
-          <span class="media-action">{item.action} ↗</span>
-        </a>)}
+          {teaching.map(({ name, logo, metric, body, showName }) => (
+            <div>
+              <h3 class:list={["brand", showName && "brand-symbol"]}>
+                <img
+                  src={base + "/images/about/" + logo}
+                  alt={showName ? "" : name}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {showName && <span>{name}</span>}
+              </h3>
+              <p>
+                <strong class="metric">{metric}</strong>
+                {body}
+              </p>
+            </div>
+          ))}
+        </div>
+        <a href={links.linkedin}>Seguimi su LinkedIn ↗</a>
+      </section>
+      <section class="recognition">
+        <img
+          src={base + "/images/nova-111-2022.webp"}
+          loading="lazy"
+          width="760"
+          height="760"
+          alt="Daniele Moltisanti nella Nova 111 List Italia 2022, categoria Entertainment, Media & Communications"
+        />
+        <div>
+          <small>03 / Riconoscimenti e mentoring</small>
+          <h2>Nova 111 List</h2>
+          <p>
+            Nel 2022 sono stato selezionato per la lista italiana di Nova nella
+            categoria Entertainment, Media &amp; Communications.
+          </p>
+          <figure class="nova-cohort">
+            <img
+              src={base + "/images/about/nova-111-2022-category.webp"}
+              loading="lazy"
+              decoding="async"
+              width="1175"
+              height="508"
+              alt="Il profilo di Daniele Moltisanti evidenziato tra i selezionati della categoria Entertainment, Media & Communications della Nova 111 List 2022"
+            />
+            <figcaption>
+              La categoria Entertainment, Media &amp; Communications nella Nova
+              111 List 2022. Gli altri profili sono sfocati per rispetto della
+              loro privacy.
+            </figcaption>
+          </figure>
+          <p>
+            Dal 2023 partecipo al programma di mentoring di Nova. Ho affiancato
+            professionisti in Italia e in Spagna nelle loro scelte di carriera.
+          </p>
+        </div>
+      </section>
+      <section>
+        <small>04 / Referenze</small>
+        <h2>Chi ha lavorato con me</h2>
+        <p>
+          Tre aspetti del mio lavoro che emergono dalle raccomandazioni ricevute
+          su LinkedIn.
+        </p>
+        <div class="columns">
+          {references.map(([name, role, body]) => (
+            <div>
+              <h3>{name}</h3>
+              <span>{role}</span>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+        <a href={links.linkedin + "details/recommendations/"}>
+          Leggi le raccomandazioni originali ↗
+        </a>
+      </section>
+    </details>
+    <section id="interventi" class="pad">
+      <small class="small">03 / Interventi</small>
+      <h2>Conversazioni e incontri</h2>
+      <div class="tiles">
+        {media.map((item) => (
+          <a class="media-link" href={item.href}>
+            <img
+              src={base + "/images/about/" + item.image}
+              alt={item.imageAlt}
+              loading="lazy"
+            />
+            <small class="small">
+              {item.kind} · {item.source} {item.date}
+            </small>
+            <h3>{item.title} ↗</h3>
+          </a>
+        ))}
+        <div class="tile">
+          <small>Eventi e podcast</small>
+          <h3>Hai un pubblico in mente?</h3>
+          <p>Raccontami chi parteciperà e quale domanda vorresti affrontare.</p>
+          <a
+            class="link"
+            href={
+              "mailto:" + links.email + "?subject=Invito%20evento%20o%20podcast"
+            }
+          >
+            Invitami a partecipare ↗
+          </a>
+        </div>
       </div>
-      <p>Per un evento o un podcast sulla strategia AI, sui prodotti o sui modelli locali, scrivimi indicando il tema e il pubblico.</p>
-      <a href={'mailto:'+links.email+'?subject=Invito%20evento%20o%20podcast'}>Invitami a partecipare →</a>
     </section>
-    <section class="future">
-      <small>06 / Ricerca indipendente</small>
-      <h2>Il futuro dell’AI è personale.</h2>
-      <p>Possiamo trascrivere una riunione senza inviare l’audio a un server? Possiamo consultare documenti riservati direttamente sul telefono?</p>
-      <p>Nel mio laboratorio costruisco applicazioni e misuro come funzionano sui dispositivi che abbiamo già. È da qui che nasce <strong>Local AI First</strong>.</p>
-      <a href={base+'/#laboratorio'}>Esplora il laboratorio →</a>
-      <a href={base+'/#prospettiva'}>Leggi la mia visione →</a>
-    </section>
-  </article>
-</BaseLayout>
-
+    <div class="chapter">
+      <small>Ricerca indipendente</small>
+      <h3>Il futuro dell’AI è personale.</h3>
+      <div class="flex">
+        <a class="link" href={base + "/#laboratorio"}>
+          Il laboratorio →
+        </a>
+        <a class="link" href={base + "/#prospettiva"}>
+          Local AI First →
+        </a>
+      </div>
+    </div>
+  </div>
+</StudioLayout>
 <style>
-  .bio { max-width:1180px; margin:auto; padding:0 clamp(20px,4vw,40px); color:var(--ink); }
-  header,section { padding-block:clamp(44px,6vw,84px); scroll-margin-top:96px; }
-  section { border-top:1px solid var(--border-subtle); }
-  .intro,.recognition,li,.media,.columns { display:grid; gap:clamp(22px,4vw,64px); }
-  .intro,.recognition { align-items:center; grid-template-columns:1.55fr 1fr; }
-  .recognition { grid-template-columns:1fr 1.65fr; }
-  .nova-cohort { margin:6px 0 22px; }
-  .nova-cohort img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--border-subtle); }
-  .nova-cohort figcaption { margin-top:8px; font-size:.8rem; color:var(--ink-subtle); }
-  img { display:block; width:100%; height:auto; border-radius:20px; }
-  h1,h2,h3 { font-family:var(--font-display); color:var(--ink-display); letter-spacing:-.043em; line-height:1.1; text-wrap:balance; margin:14px 0; }
-  h1 { font-size:clamp(2.4rem,5.2vw,4.7rem); }
-  h2 { font-size:clamp(2rem,4vw,3.55rem); max-width:24ch; margin-bottom:28px; }
-  h3 { font-size:clamp(1.35rem,2vw,1.8rem); }
-  em,small,a { color:var(--accent-blue); font-style:normal; }
-  small { font-size:.78rem; font-weight:700; letter-spacing:.065em; text-transform:uppercase; }
-  p { line-height:1.65; max-width:63ch; font-size:1.06rem; margin:0 0 14px; }
-  .intro p,.future p { font-size:clamp(1.06rem,1.5vw,1.25rem); }
-  a { display:inline-block; padding-block:10px; text-decoration:none; font-weight:650; }
-  a:hover { text-decoration:underline; text-underline-offset:4px; }
-  ol { margin:42px 0 0 7px; padding:0; list-style:none; }
-  li { position:relative; border-left:1px solid var(--border-subtle); padding:0 0 40px 32px; grid-template-columns:2fr 3fr; }
-  li:last-child { padding-bottom:0; }
-  li::before { content:''; position:absolute; left:-6px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--accent-blue); }
-  .columns { grid-template-columns:repeat(3,1fr); margin:28px 0 12px; }
-  .columns div,.media a { border-top:2px solid var(--border-subtle); padding-top:10px; }
-  span { display:block; margin-bottom:12px; font-size:.9rem; color:var(--ink-subtle); }
-  .teaching-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px; }
-  .teaching-grid > div { min-width:0; }
-  .observation { font-size:.8rem; color:var(--ink-subtle); margin:0 0 10px; }
-  .community-metrics { margin-bottom:5px; }
-  .community-metrics .metric:last-child { margin-bottom:0; }
-  .observation .observation { margin:3px 0 0; }
-  .followers { margin:0; font-size:.96rem; }
-  .followers .observation { margin:2px 0 0; }
-  @media(max-width:1150px) { .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .teaching h2 { font-size:clamp(2rem,3.6vw,3.2rem); }
-  .teaching .brand { display:flex; align-items:center; gap:10px; height:44px; margin:14px 0 18px; }
-  .brand img { width:auto; height:34px; max-width:100%; object-fit:contain; object-position:left center; border-radius:0; filter:brightness(0); }
-  :global(html[data-theme="dark"]) .brand img { filter:brightness(0) invert(1); }
-  .brand-symbol img { height:42px; }
-  .brand span { color:var(--ink-display); font-size:clamp(1rem,1.5vw,1.3rem); margin:0; line-height:1.2; }
-  .metric { display:block; color:var(--ink-display); margin-bottom:5px; font-size:1.08rem; }
-  .media { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:24px; }
-  .media-link { min-width:0; text-decoration:none; }
-  .media-preview { aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:#fff; border:1px solid var(--border-subtle); }
-  .media-preview img { width:100%; height:100%; object-fit:cover; border-radius:0; transition:transform .28s ease; }
-  .media-link:hover .media-preview img { transform:scale(1.025); }
-  .media-link:hover { text-decoration:none; }
-  .media-link:hover h3 { text-decoration:underline; text-underline-offset:4px; }
-  .media-link:focus-visible { outline:2px solid var(--accent-blue); outline-offset:5px; border-radius:14px; }
-  .event-preview { display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:6%; gap:4%; background:#fff; }
-  .event-preview img { object-fit:contain; }
-  .event-label { color:#17243a; min-width:0; }
-  .event-label strong { display:block; letter-spacing:-.04em; font-family:var(--font-display); font-size:clamp(1.2rem,3vw,2.4rem); line-height:1.1; }
-  .event-label span { color:#526174; font-size:clamp(.75rem,1.3vw,.95rem); margin:8px 0 0; }
-  .media-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
-  .media-meta span { margin:0; font-size:.8rem; }
-  .media-kind { border:1px solid var(--border-subtle); border-radius:6px; padding:2px 6px; color:var(--ink-display); }
-  .media-link h3 { font-size:clamp(1.2rem,2.1vw,1.6rem); margin:12px 0 8px; }
-  .media-action { color:var(--accent-blue); font-size:1rem; margin-bottom:0; }
-  @media(prefers-reduced-motion:reduce) { .media-preview img { transition:none; } .media-link:hover .media-preview img { transform:none; } }
-  .future a { margin-right:22px; }
-  @media(max-width:760px) {
-    .intro,.recognition,li,.media,.columns { grid-template-columns:1fr; }
-    .intro img { width:114px; order:-1; }
-    .recognition > img { max-width:320px; order:1; }
-    li { gap:0; padding-left:20px; }
-    .columns,.media { gap:20px; }
-    .teaching-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .event-label strong { font-size:clamp(1.25rem,5vw,2.1rem); }
+  .media-link {
+    padding: 21px;
+    border-radius: 22px;
+    background: white;
+    border: 1px solid var(--line);
+    min-width: 0;
   }
-  @media(max-width:600px) { .teaching-grid { grid-template-columns:1fr; } }
+  .media-link img {
+    width: 100%;
+    aspect-ratio: 1.9;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 22px;
+  }
+  .bio-more section {
+    margin: 36px 0;
+  }
+  .bio-more h2 {
+    font-size: 32px;
+    margin: 12px 0;
+  }
+  .bio-more img {
+    height: auto;
+    max-width: min(100%, 480px);
+    margin: 14px 0;
+    border-radius: 16px;
+  }
+  .bio-more h3 img {
+    height: 36px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .bio-more h3 {
+    font-size: 22px;
+    margin: 10px 0;
+  }
+  .bio-more a {
+    display: inline-block;
+    color: var(--blue);
+    padding-block: 14px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+  }
+  .observation,
+  figcaption {
+    display: block;
+    color: #4a5b78;
+    font-size: 14px;
+  }
+  .metric {
+    display: block;
+  }
 </style>

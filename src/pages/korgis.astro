@@ -4,7 +4,9 @@ import EntityInsights from '../components/insights/EntityInsights.astro';
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import KorgisStory from '../components/studio/KorgisStory.astro';
+import ImageZoomModal from '../components/common/ImageZoomModal.astro';
+import StudioLayout from '../layouts/StudioLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import KorgisFamily from '../components/project/KorgisFamily.astro';
@@ -56,11 +58,14 @@ const localLlmSchema = {
 };
 ---
 
-<BaseLayout
-  title={localLlmServerData.meta.title}
-  description={localLlmServerData.meta.description}
+<StudioLayout
+  title="Korgis, modelli AI sul tuo computer | Daniele Moltisanti"
+  description="Come usare modelli locali dalla stessa applicazione e confrontarne le prestazioni su Mac."
   jsonLd={localLlmSchema}
 >
+  <KorgisStory/>
+  <details class="technical"><summary class="frame">Documentazione tecnica (in inglese)</summary>
+  <div lang="en">
   <ProductSubHeader
     title="Korgis"
     badge="Active development"
@@ -69,8 +74,8 @@ const localLlmSchema = {
     cta={{ label: 'GitHub ↗', href: 'https://github.com/daniele21/local-llm-server' }}
   />
 
-  <div id="top" data-project-page data-project-archetype="infrastructure">
-    <ProjectHero
+  <div data-project-page data-project-archetype="infrastructure">
+    <ProjectHero heading="h2"
       eyebrow="SERVING INFRASTRUCTURE · LOCAL AI"
       title="Korgis"
       lede="Make local AI usable by any application through one stable API. Korgis manages models, backends, routing and lifecycle, independently of how inference is executed."
@@ -204,7 +209,9 @@ const localLlmSchema = {
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
   <EntityInsights kind="project" id="korgis" />
-</BaseLayout>
+  </div></details>
+  <ImageZoomModal/>
+</StudioLayout>
 
 <style>
   .hero-product-frame {

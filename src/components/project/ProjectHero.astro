@@ -10,6 +10,7 @@ export interface ProjectHeroAction {
 
 export interface Props {
   eyebrow: string;
+  heading?: 'h1' | 'h2';
   title: string;
   lede: string;
   status?: string;
@@ -21,6 +22,7 @@ export interface Props {
 
 const {
   eyebrow,
+  heading: Heading = 'h1',
   title,
   lede,
   status,
@@ -54,7 +56,7 @@ const resolveHref = (href: string) => {
         {status && <span class="project-hero-status">{status}</span>}
       </div>
 
-      <h1 id="project-hero-title">{title}</h1>
+      {Heading === "h1" ? <h1 id="project-hero-title">{title}</h1> : <h2 id="project-hero-title">{title}</h2>}
       <p class="project-hero-lede">{lede}</p>
       <slot name="context" />
 
@@ -161,7 +163,7 @@ const resolveHref = (href: string) => {
     font-weight: 720;
   }
 
-  h1 {
+  #project-hero-title {
     max-width: 1050px;
     margin: 0;
     font-family: var(--font-display);
@@ -263,7 +265,7 @@ const resolveHref = (href: string) => {
       padding-top: 42px;
     }
 
-    h1 {
+    #project-hero-title {
       font-size: clamp(2.8rem, 15vw, 4.2rem);
     }
 

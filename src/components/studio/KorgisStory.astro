@@ -1,0 +1,193 @@
+---
+import { base } from "../../lib/insights";
+import { runtimeEvidenceSummary } from "../../lib/homepage-evidence";
+import {
+  mean,
+  before,
+  after,
+} from "../../content/research/inferenceEfficiency";
+const runtime = runtimeEvidenceSummary();
+const speeds: [string, number][] = [
+  ["DwarfStar", mean(before)],
+  ["Korgis Native", mean(after)],
+];
+const max = Math.max(...speeds.map(([, v]) => v));
+const shots = [
+  [
+    "Modelli",
+    "Scegli il modello e verifica come viene eseguito.",
+    "models-config",
+  ],
+  [
+    "Chat",
+    "Invia una richiesta e leggi la risposta in Chat Studio.",
+    "chat-studio",
+  ],
+  [
+    "Log",
+    "Controlla i messaggi del server quando qualcosa va storto.",
+    "server-logs",
+  ],
+].map(([label, caption, file]) => ({
+  label,
+  caption,
+  src: base + "/images/local-llm-server/" + file + ".png",
+}));
+---
+
+<div id="top" class="hero product">
+  <div class="frame split">
+    <div>
+      <small class="small">Korgis / Progetto in sviluppo</small>
+      <h1>
+        Quanto può fare un Mac <em>con l’AI?</em>
+      </h1>
+      <p class="deck">
+        Ho costruito Korgis per usare diversi modelli sul mio computer senza
+        riscrivere ogni volta le applicazioni che li utilizzano.
+      </p>
+      <a class="btn" href="#demo">
+        Guarda come funziona <b>↓</b>
+      </a>
+    </div>
+    <a href="#demo">
+      <img class="feature" src={shots[1].src} alt="Chat Studio di Korgis" />
+    </a>
+  </div>
+</div>
+<div class="frame pad split">
+  <div>
+    <small class="small">La scelta progettuale</small>
+    <h2>
+      Cambiare modello, <em>tenere l’app.</em>
+    </h2>
+  </div>
+  <p class="deck">
+    L’app invia la richiesta a Korgis. Korgis si occupa di avviare il modello e
+    di comunicare con il motore che lo esegue. Posso così confrontare più
+    alternative mantenendo lo stesso punto di accesso.
+  </p>
+</div>
+<div class="dark" id="demo">
+  <div class="frame pad">
+    <small class="small">Dentro il prodotto</small>
+    <h2>
+      Dal modello <em>alla risposta.</em>
+    </h2>
+    <div class="filters" id="demoTabs">
+      {shots.map(({ label, src, caption }, i) => (
+        <button
+          class:list={[i === 0 && "on"]}
+          data-src={src}
+          data-caption={caption}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+    <p id="caption" aria-live="polite">
+      {shots[0].caption}
+    </p>
+    <button class="demo" aria-label="Ingrandisci schermata">
+      <img id="shot" src={shots[0].src} alt={shots[0].caption} />
+    </button>
+    <p class="note">Schermate del progetto. Tocca per ingrandire.</p>
+  </div>
+</div>
+<div class="frame pad split">
+  <div>
+    <small class="small">Korgis Native / Ricerca</small>
+    <h2>
+      Il motore conta. <em>Quanto?</em>
+    </h2>
+    <p class="deck">
+      A parità di modello e di Mac, ho confrontato due motori di esecuzione. Il
+      guadagno medio dipende anche dalle due prove più lente del riferimento.
+    </p>
+    <a class="link" href={base + "/" + runtime.href}>
+      Leggi risultati e limiti ↗
+    </a>
+  </div>
+  <div class="bench">
+    <small>Velocità media di generazione</small>
+    <div class="number">{runtime.mean}</div>
+    {speeds.map(([label, value]) => (
+      <>
+        <div class="row">
+          {label}
+          <b>
+            {value.toLocaleString("it-IT", { maximumFractionDigits: 2 })}{" "}
+            token/s
+          </b>
+        </div>
+        <div class="track">
+          <div style={"width:" + (100 * value) / max + "%"}></div>
+        </div>
+      </>
+    ))}
+    <p class="note">
+      {runtime.hardware} · {runtime.model} · {runtime.pairs} coppie di prove. Il
+      dato riguarda la generazione, senza includere l’intera attesa.
+    </p>
+  </div>
+</div>
+<div class="frame" style="padding-bottom:60px">
+  <h2>Per chi sviluppa</h2>
+  <details>
+    <summary>Korgis e Korgis Native fanno la stessa cosa?</summary>
+    <p>
+      Korgis gestisce modelli, API e motori. Korgis Native è un motore
+      sperimentale per Apple Silicon.
+    </p>
+    <a class="link" href={base + "/korgis/native/"}>
+      Esplora il motore ↗
+    </a>
+  </details>
+  <details>
+    <summary>Quando ha senso provarlo?</summary>
+    <p>
+      Se hai un’app che deve interrogare modelli locali e vuoi mantenere stabile
+      l’integrazione. Verifica prima memoria, supporto dei modelli e tempi sul
+      tuo hardware.
+    </p>
+  </details>
+  <div class="flex" style="margin-top:24px">
+    <a class="btn" href="https://github.com/daniele21/local-llm-server">
+      Codice e installazione ↗
+    </a>
+    <a class="link" href={base + "/research/"}>
+      Torna al laboratorio →
+    </a>
+  </div>
+</div>
+
+<dialog id="zoom">
+  <button class="closeZoom">Chiudi ×</button>
+  <img alt="Schermata ingrandita" />
+</dialog>
+<script>
+  const shot = document.querySelector<HTMLImageElement>("#shot")!;
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>("#demoTabs button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        shot.src = b.dataset.src!;
+        shot.alt = b.dataset.caption!;
+        document.getElementById("caption")!.textContent = shot.alt;
+        buttons.forEach((el) => {
+          el.classList.toggle("on", b === el);
+          el.setAttribute("aria-pressed", String(b === el));
+        });
+      }),
+  );
+  const zoom = document.querySelector<HTMLDialogElement>("#zoom")!;
+  document.querySelector<HTMLButtonElement>(".demo")!.onclick = () => {
+    const img = zoom.querySelector("img")!;
+    img.src = shot.src;
+    img.alt = shot.alt;
+    zoom.showModal();
+  };
+  zoom.querySelector("button")!.onclick = () => zoom.close();
+</script>

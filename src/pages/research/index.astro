@@ -1,32 +1,209 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ResearchHub from '../../components/landing/ResearchHub.astro';
-import ResearchNavigation from '../../components/research/ResearchNavigation.astro';
-import McbLiveBanner from '../../components/research/McbLiveBanner.astro';
-import { landingData } from '../../content/locales/en/landing';
-const base=import.meta.env.BASE_URL.replace(/\/$/,'');
-const experiments=landingData.measureStage.systems[0];
+import StudioLayout from "../../layouts/StudioLayout.astro";
+import StoryCards from "../../components/studio/StoryCards.astro";
+import { base, entries } from "../../lib/insights";
+import {
+  modelEvidence,
+  runtimeEvidenceSummary,
+} from "../../lib/homepage-evidence";
+import {
+  before,
+  after,
+  mean,
+  slow,
+} from "../../content/research/inferenceEfficiency";
+import snapshot from "../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json";
+import { selectPrivacyEvidence } from "../../lib/privacy-evidence.mjs";
+const { row } = selectPrivacyEvidence(snapshot);
+const runtime = runtimeEvidenceSummary();
+const { view, lead, live } = modelEvidence();
+const { alt, best } = lead;
+const fmt = (n: number, d = 1) =>
+  n.toLocaleString("it-IT", { maximumFractionDigits: d });
+const ranked = [...view.models].sort(
+  (a, b) => b.score - a.score || (a.p50 ?? Infinity) - (b.p50 ?? Infinity),
+);
+const limit = Math.max(40, ...ranked.map((m) => Math.ceil(m.p50 / 1000)));
+const posts = (await entries()).filter((p) => p.data.canonicalResearch);
 ---
-<BaseLayout title="Research & Evidence | Daniele Moltisanti" description="Published local AI benchmarks, experimental findings, reproducible measurements and limitations.">
- <div class="shell research-library">
-  <ResearchNavigation/>
-  <header class="library-hero"><p>RESEARCH &amp; EVIDENCE</p><h1>Evidence over assumptions.</h1><p>Explore what local AI systems can actually do, measured on real workloads. Each study makes its findings, scope and limitations explicit.</p></header>
-  <McbLiveBanner/>
-  <ResearchHub tracks={experiments.tracks || []}/>
-  <footer><a href={base+'/#evidence'}>← Back to portfolio</a><a href={experiments.href} target="_blank" rel="noopener noreferrer">Experiments repository ↗</a></footer>
- </div>
-</BaseLayout>
-<style>
-.research-library{max-width:1120px;padding-block:clamp(20px,4vw,54px) 72px;min-width:0}
-header{max-width:850px;display:grid;gap:12px;margin-bottom:26px}
-header p:first-child{color:var(--accent-blue-dark);font-size:var(--text-caption);font-weight:var(--weight-heading);letter-spacing:.045em}
-h1{font:var(--weight-display) clamp(2rem,5vw,3.8rem)/1.12 var(--font-display);letter-spacing:-.045em;color:var(--ink-display);margin:0}
-header p:last-child{font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55;color:var(--ink-muted);margin:0;max-width:68ch}
-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:22px;border-top:1px solid var(--border-subtle);padding-top:10px}
-footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-blue-dark);font-weight:var(--weight-heading);text-decoration:none}
-footer a:hover{text-decoration:underline}
- 
-.library-hero{max-width:none;padding-bottom:22px;border-bottom:1px solid var(--section-divider);margin-bottom:20px}
-.library-hero h1{max-width:850px;font-size:clamp(1.9rem,4.2vw,3rem)}
-.research-library footer{margin-top:24px;border-color:var(--section-divider)}
-</style>
+
+<StudioLayout
+  title="Laboratorio AI | Daniele Moltisanti"
+  description="Confronta qualità e tempi di risposta dei modelli locali nelle prove sul mio Mac mini."
+>
+  <div class="hero lab">
+    <div class="frame split">
+      <div>
+        <small class="small">Laboratorio / {live.date}</small>
+        <h1>
+          Quanto puoi <em>aspettare</em> per una risposta?
+        </h1>
+        <p class="deck">
+          Ho provato {live.configurations} configurazioni sul mio Mac mini.
+          Scegli un tempo di risposta e guarda quale ha ottenuto il punteggio
+          più alto entro quel limite.
+        </p>
+        <a class="link" href="#prove">
+          Gli altri esperimenti ↓
+        </a>
+      </div>
+      <div class="bench">
+        <div id="selector" hidden>
+          <small>Tempo mediano massimo</small>
+          <div class="number" id="secs">
+            10 s
+          </div>
+          <input
+            id="limit"
+            type="range"
+            min="3"
+            max={limit}
+            value="10"
+            aria-label="Tempo mediano massimo in secondi"
+          />
+          <div class="row">
+            <span>3 secondi</span>
+            <span>{limit} secondi</span>
+          </div>
+          <div class="result" aria-live="polite">
+            <strong id="winner"></strong>
+            <span id="score"></span>
+          </div>
+        </div>
+        <p class="note">
+          {view.hardware} · {live.cases} casi per configurazione. Il tempo
+          mediano descrive il test. Le singole richieste possono superarlo.
+        </p>
+        <details>
+          <summary>Confronta le {ranked.length} configurazioni</summary>
+          {ranked.map((m) => (
+            <div class="row" data-time={m.p50 ?? ""}>
+              <b>
+                {m.name} {m.variant}
+              </b>
+              <span>
+                {m.p50 == null ? "N/A" : fmt(m.p50 / 1000) + " s"} ·{" "}
+                {fmt(m.score)}/100
+              </span>
+            </div>
+          ))}
+        </details>
+      </div>
+    </div>
+  </div>
+  <div class="frame pad">
+    <div class="split">
+      <div>
+        <small class="small">Qualità e velocità</small>
+        {alt ? (
+          <>
+            <h2>
+              {fmt((best.p50 - alt.p50) / 1000)} secondi <em>di differenza.</em>
+            </h2>
+            <p class="deck">
+              {alt.name} impiega il {fmt(100 * (1 - alt.p50 / best.p50), 0)}% di
+              tempo in meno rispetto a {best.name} e perde {lead.kpi?.gap} punti
+              nel test. Prima di scegliere, verificherei quanto pesano quegli
+              errori nel mio lavoro.
+            </p>
+          </>
+        ) : (
+          <h2>
+            Il risultato <em>migliore.</em>
+          </h2>
+        )}
+      </div>
+      <div>
+        {[alt, best].filter(Boolean).map((m) => (
+          <>
+            <div class="row">
+              <b>
+                {m.name} {m.variant}
+              </b>
+              <span>
+                {fmt(m.p50 / 1000)} s · {fmt(m.score)}/100
+              </span>
+            </div>
+            <div class="track">
+              <div style={"width:" + (100 * m.p50) / best.p50 + "%"}></div>
+            </div>
+          </>
+        ))}
+        <p class="note">
+          Le barre confrontano i tempi mediani. I punteggi misurano la qualità
+          nei casi del test.
+        </p>
+        <a
+          class="link"
+          data-mcb-live-entry="research"
+          href={base + "/" + live.path}
+        >
+          Apri l’osservatorio completo ↗
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="dark" id="prove">
+    <div class="frame pad">
+      <small class="small">Altri esperimenti</small>
+      <h2>
+        Che cosa cambia <em>in pratica?</em>
+      </h2>
+      <div class="split">
+        <div class="chapter">
+          <div class="number">{runtime.mean}</div>
+          <h3>Più veloce sullo stesso Mac</h3>
+          <p>
+            Con {runtime.model}, Korgis Native ha generato in media{" "}
+            {fmt(mean(after), 2)} token al secondo contro {fmt(mean(before), 2)}
+            . Su {runtime.pairs} coppie di prove, il motore di riferimento è
+            sceso {slow(before)} volte sotto i 15 token al secondo.
+          </p>
+          <a class="link" href={base + "/korgis/"}>
+            Come funziona Korgis →
+          </a>
+        </div>
+        <div class="chapter">
+          <div class="number">{fmt(row.system_leakage_rate * 100)}%</div>
+          <h3>Quanti dati sfuggono al filtro?</h3>
+          <p>
+            Tasso di esposizione residua nella singola prova Ambiguous PII. Sono
+            stati valutati {row.evaluated_cases} casi su {row.cases}. La
+            percentuale non indica quanti documenti siano stati divulgati.
+          </p>
+          <a class="link" href={base + "/research/privacy-anonymization/"}>
+            Esamina il test ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="frame pad">
+    <h2>Da dove iniziare</h2>
+    <StoryCards posts={posts} />
+    <a class="link" href="https://github.com/daniele21/experiments">
+      Esperimenti su GitHub ↗
+    </a>
+  </div>
+</StudioLayout>
+<script>
+  const input = document.querySelector<HTMLInputElement>("#limit")!;
+  const rows = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-time]"),
+  );
+  function update() {
+    const match = rows.find(
+      (r) =>
+        r.dataset.time && Number(r.dataset.time) <= input.valueAsNumber * 1000,
+    );
+    document.getElementById("secs")!.textContent = input.value + " s";
+    document.getElementById("winner")!.textContent =
+      match?.firstElementChild?.textContent ||
+      "Nessuna configurazione entro questo limite";
+    document.getElementById("score")!.textContent =
+      match?.lastElementChild?.textContent || "Prova ad aumentare il tempo.";
+  }
+  input.oninput = update;
+  update();
+  document.getElementById("selector")!.hidden = false;
+</script>
