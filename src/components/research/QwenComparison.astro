@@ -1,0 +1,26 @@
+---
+const tasks=[['Codice · 512 token',21.79,48.94],['Chat · 128 token',5.61,11.34],['Prosa · 384 token',16.18,34.17],['JSON · lunghezza variabile',4.62,11.25]] as const;
+const fmt=(x:number)=>x.toFixed(2).replace('.',',');
+---
+<figure class="qwen">
+{[['Picco di memoria del processo','GiB',18,[['Giro 1',17.85,6.76],['Giro 2',14.26,6.80]]],['Tempo di risposta','s',50,tasks]].map(([label,unit,max,rows]:any)=>(
+<div data-qwen>
+<label>{label}<select>{rows.map(([name]:any)=><option>{name}</option>)}</select></label>
+<div aria-live="polite">{rows.map(([,a,b]:any,i:number)=><div hidden={i!==0} data-pair>{[a,b].map((n,j)=><div><div class="qrow"><span>{j?'Korgis Static2':'llama.cpp'}</span><b>{fmt(n)} {unit}</b></div><div class="qbar"><div style={'width:'+n/max*100+'%;background:'+(j?'#145bff':'#102445')}></div></div></div>)}</div>)}</div>
+</div>))}
+<figcaption>Qwen4 sullo stesso M6, MTP disattivato. Barre più corte indicano meno memoria o meno attesa. Tempi mediani su due giri.</figcaption>
+</figure>
+<script>
+for(const panel of document.querySelectorAll('[data-qwen]')){
+ const menu=panel.querySelector('select')!;
+ menu.onchange=()=>panel.querySelectorAll<HTMLElement>('[data-pair]').forEach((item,i)=>item.hidden=i!==menu.selectedIndex);
+}
+</script>
+<style>
+.qwen{background:#eff5ff;color:#091939;padding:clamp(16px,3vw,32px);border-radius:22px;margin:24px 0}
+.qwen label{display:block;font-weight:750;font-size:19px}
+.qwen select{font:600 16px Inter,sans-serif;display:block;margin:10px 0;width:100%;border:1px solid #c9d9f9;border-radius:12px;padding:12px;background:white;color:#123}
+.qrow{display:flex;justify-content:space-between;font-size:15px;gap:6px;flex-wrap:wrap}
+.qbar{background:#dce7fa;margin:6px 0 16px;border-radius:10px;overflow:hidden}.qbar div{height:13px}
+.qwen figcaption{font-size:14px;line-height:1.55}
+</style>

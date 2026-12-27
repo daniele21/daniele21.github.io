@@ -1,1 +1,48 @@
-[]
+[
+  {
+    "slug": "inference-efficiency",
+    "headline": "Quanto conta l’hardware su cui gira la tua AI?",
+    "category": "Strategia",
+    "thesis": "Ogni chip offre opportunità diverse. Per sfruttarle, scelgo come eseguire il modello in base alla memoria disponibile e al tempo che una persona può aspettare.",
+    "action": "Prima di acquistare hardware più potente, prova lo stesso modello con profili diversi sul dispositivo che userai.",
+    "history": [
+      {
+        "date": "2026-12-27",
+        "result": "A pari budget di streaming con MTP attivo Korgis ha guadagnato dall’1 all’8% rispetto a DwarfStar.",
+        "limit": "Il confronto tra revisioni complete non isola le singole modifiche.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Hybrid8 ha guadagnato il 18–51% con 3,38 GiB di pesi diretti aggiuntivi.",
+        "limit": "Tre giri appaiati con MTP. Manca il confronto diretto con llama.cpp.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Sul codice Korgis residente ha raggiunto 40,70 token/s e llama.cpp 36,85 con MTP attivo.",
+        "limit": "Il secondo giro è incompleto per pressione critica. Un solo giro non dimostra superiorità stabile.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-26",
+        "result": "Con Qwen4 su M6, Korgis Static2 ha ridotto il picco RSS del processo del 52–62% rispetto a llama.cpp. Per 512 token di codice ha richiesto 27 secondi in più.",
+        "limit": "Due giri con MTP spento su un Mac già sotto carico. Il picco RSS non misura la memoria totale del sistema.",
+        "supports": true,
+        "registered": false
+      },
+      {
+        "date": "2026-12-26",
+        "result": "llama.cpp ha generato 24,11 token/s contro 10,79 di Static2 e ha vinto in velocità su tutti e quattro i compiti.",
+        "limit": "Server caldo, MTP spento. La qualità relativa delle risposte resta aperta.",
+        "supports": false,
+        "registered": false
+      }
+    ],
+    "featured": true,
+    "order": 1
+  }
+]

@@ -1,4 +1,6 @@
 ---
+import QwenComparison from '../../components/research/QwenComparison.astro';
+import {signalFor} from '../../lib/signals';
 import ArticleRelations from '../../components/insights/ArticleRelations.astro';
 import ArticleShell from '../../layouts/ArticleShell.astro';
 import StudioLayout from '../../layouts/StudioLayout.astro';
@@ -11,6 +13,7 @@ import {resolveUpdateCover} from '../../lib/update-covers.mjs';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
 const edition=await researchEdition('inference-efficiency');
 const data=edition?.data;
+const revised=!!data&&!data.demo&&!data.localPreview&&!!signalFor(data.slug);
 // Cover of the editorial edition (Notion cover, else the generated research cover); none on the evidence-only fallback.
 const researchCover:{path?:string;alt?:string}=data?resolveUpdateCover(data):{};
 const narrative=(id:string)=>data?.researchSections?.find(s=>s.id===id);
@@ -43,17 +46,22 @@ const totalRuns=evidence.comparisons.reduce((s,c)=>s+c.pairs.length*2,0);
 const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
 ---
 <StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} jsonLd={[(data&&!data.demo?{...articleSchema(data,{image:url('/og/updates/'+data.slug+'.png'),projects:data.relatedProjects.map(id=>projectLinks[id])}),citation:[sourceUrl]}:{'@context':'https://schema.org','@type':'Article','@id':canonical+'#article',url:canonical,headline:'Faster Qwen4 inference. Same model, same Mac.',author:{'@id':'https://daniele21.github.io/#person'},citation:sourceUrl}),{'@context':'https://schema.org','@type':'Dataset','@id':'https://daniele21.github.io/research/inference-efficiency/#dataset',name:'Inference efficiency: pinned research evidence',description:'Exploratory matched inference measurements; not a production qualification.',creator:{'@id':'https://daniele21.github.io/#person'},url:'https://daniele21.github.io/research/inference-efficiency/',distribution:{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:'https://daniele21.github.io/evidence/inference-efficiency/v1/native-evidence.json'},isBasedOn:sourceUrl},...(data&&!data.demo?[breadcrumbs([['Home','/'],['Updates','/updates/'],[data.title,canonical]])]:[])]} title={data?data.title+' | Daniele Moltisanti':'Inference Efficiency: Korgis Native research'} description={data?.description||'Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.'}>
- <ArticleShell slug={data?.slug} title={data?.title||'Faster Qwen4 inference. Same model, same Mac.'} description={data?.description||'Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.'} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research cover={researchCover.path} coverAlt={researchCover.alt}>
+ <ArticleShell slug={data?.slug} title={data?.title||'Faster Qwen4 inference. Same model, same Mac.'} description={data?.description||'Measured Qwen4 inference optimization on Apple M6: comparison with DwarfStar, phase-aware cache, worker scheduling and Metal profiling.'} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research cover={revised?undefined:researchCover.path} coverAlt={researchCover.alt}>
   <div class="inference-case">
   <section class="research-chapter" aria-labelledby="overview">
    <h2 id="overview">{heading('overview')}</h2>
    {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration.</p>}
+   {revised&&<><QwenComparison/></>}
+   <details class="research-detail" open={!revised}><summary>Archivio di dicembre · prime sei coppie con DwarfStar</summary>
    <InferenceEvidencePreview link={false} snapshot="overview" primaryMetric="paired-median"/>
    <p class="research-scope">Measured 11 Dec 2026 · <a href={sourceUrl}>Source &amp; evidence ↗</a></p>
+   </details>
   </section>
   <section class="research-chapter" aria-labelledby="evidence">
    <h2 id="evidence">{heading('performance-comparison')}</h2>
    {narrative('performance-comparison')?<ResearchNarrative section={narrative('performance-comparison')}/>:<p>All twelve benchmark trials are retained, including the slow reference runs.</p>}
+   {revised&&<><div class="expert-grid" role="img" aria-label="Schema illustrativo di 8 esperti su 256">{Array.from({length:256},(_,j)=><i class:list={{chosen:[7,38,53,85,142,163,189,228].includes(j)}}/> )}</div></>}
+   <details class="research-detail" open={!revised}><summary>Archivio di dicembre · misure delle dodici prove</summary>
    <figure class="evidence-figure" data-evidence-snapshot="performance-comparison">
     <div class="figure-title"><h3>Every trial, on the same scale</h3><span>Decode tok/s</span></div>
     <div class="legend"><span><i class="reference"></i>DwarfStar</span><span><i class="candidate"></i>Korgis Native</span><span><i class="slow"></i>Below 15 tok/s</span></div>
@@ -75,20 +83,26 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <p class="note">Arithmetic means except RSS median. Paired changes use within-pair ratios; latency is estimated native inference, not HTTP or startup.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Individual matched trials"><table><thead><tr>{['Pair','DS4 decode','Korgis decode','DS4 prefill','Korgis prefill','DS4 first token (s)','Korgis first token (s)','DS4 total (s)','Korgis total (s)'].map(v=><th scope="col">{v}</th>)}</tr></thead><tbody>{pairs.map((p,i)=><tr><th scope="row">{i+1}</th>{[...p.map(v=>f(v)),...latency[i].map(v=>f(v/1000))].map(v=><td>{v}</td>)}</tr>)}</tbody></table></div>
    </div></details>
+   </details>
   </section>
   <section class="research-chapter" aria-labelledby="method">
    <h2 id="method">{heading('method')}</h2>
    {narrative('method')?<ResearchNarrative section={narrative('method')}/>:<p>One combined research configuration; local mechanism metrics do not add up to the measured end-to-end gain.</p>}
+   {revised&&<><p><a href="https://github.com/antirez/ds4/tree/3386db4074203644fe089be721aa20a4c8069b7a">DwarfStar di Salvatore Sanfilippo</a> · <a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/EXECUTION.md">Registro delle prove</a></p></>}
+   <details class="research-detail" open={!revised}><summary>Archivio di dicembre · cache e lettori</summary>
    <div class="change-stack" data-evidence-snapshot="method">
     <article class="change"><div><p class="kicker">01 / MEMORY</p><h3>Memory follows the workload.</h3><strong class="metric">−50%</strong><p>Cache target during prefill. The original 2 GiB target returns for generation.</p></div><div class="diagram phase" role="img" aria-label="DwarfStar 2 GiB prefill and decode; Korgis 1 GiB prefill and 2 GiB decode"><span></span><span>Prefill</span><span>Decode</span>{[['DwarfStar',2,2],['Korgis',1,2]].map(([label,p,d],i)=><><strong>{label}</strong>{[p,d].map(v=><div class="phase-cell"><i class:list={[i?'candidate':'reference']} style={`height:${Number(v)*50}%`}></i><b>{v} GiB</b></div>)}</>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">94 admitted expert slots in prefill, 701 in decode. Target includes staging; not total RAM. Earlier 64-token screens found a prefill/decode trade-off, not individual P0-1 attribution.</div></details></article>
     <article class="change"><div><p class="kicker">02 / LOOKUP</p><h3>Find resident experts with less work.</h3><strong class="metric">−98.3%</strong><p>Scan entries in the earlier Wave 3B report. An ordered bitmap preserves victim order.</p></div><div class="diagram cells" role="img" aria-label="Conceptual resident scan versus indexed bitmap, not to scale">{['DwarfStar · resident scan','Korgis · ordered bitmap'].map((l,i)=><div><span>{l}</span><div class="cell-grid">{Array.from({length:12},(_,j)=><i class:list={[j===9?'candidate':!i&&j<9?'reference':'unused']}></i>)}</div><span>{i?'Indexed lookup → match':'Scan entries → match'}</span></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Earlier report: approximately 98.3% fewer entries and 81.7% lower scan duration. Throughput was confounded by scheduling regimes. Conceptual diagram, not a measured trace.</div></details></article>
     <article class="change"><div><p class="kicker">03 / SCHEDULING</p><h3>Fewer, explicitly prioritized workers.</h3><strong class="metric">9 → 4</strong><p>Persistent I/O workers with Utility QoS instead of the default nine-worker policy.</p></div><div class="diagram cells" role="img" aria-label="Nine default I/O workers versus four Utility workers">{[['DwarfStar · default QoS',9],['Korgis · Utility QoS',4]].map(([l,n],i)=><div><span>{l}</span><div class="cell-grid workers">{Array.from({length:9},(_,j)=><i class:list={[j<Number(n)?i?'candidate':'reference':'unused']}></i>)}</div><strong>{n} workers</strong></div>)}</div><details class="research-detail"><summary>Implementation &amp; evidence <span aria-hidden="true">+</span></summary><div class="detail-body">Wave 8 Utility vs User Initiated median paired decode ratio 1.001747. No individual contribution to combined P0-1 established; QoS is not permanent core affinity.</div></details></article>
    </div>
    <p class="note">DwarfStar upstream documents hardware-specific Metal paths for M3/M5 and M5 Max reference benchmarks; this comparison does not imply exclusive M5 Max optimization. <a href="https://github.com/daniele21/korgis-native/blob/bcead18b6733f7a18f88660a659490a7e6e1738c/docs/upstream/DS4-README.md">Frozen upstream reference ↗</a>. Same GGUF, 512 prompt tokens, chunk 128, allocated context 2048, 256 teacher-forced decode steps, MTP off. Exact bounded canaries passed. <a href={researchNotes}>Research protocols and earlier-wave evidence ↗</a></p>
+   </details>
   </section>
   <section class="research-chapter" aria-labelledby="findings">
    <h2 id="findings">{heading('cache-explorer')}</h2>
    <ResearchNarrative section={narrative('cache-explorer')}/>
+   {revised&&<><figure class="hybrid"><strong>Hybrid8 rispetto a Static2</strong>{[['Chat',51],['Codice',26],['Prosa',18],['JSON',46]].map(([name,value])=><div>{name} · +{value}%<div style={'height:12px;border-radius:8px;background:#145bff;width:'+Number(value)/60*100+'%'}/></div>)}<figcaption>Velocità di generazione, mediana dei rapporti su tre giri con MTP attivo. Confronto interno a Korgis.</figcaption></figure></>}
+   <details class="research-detail" open={!revised}><summary>Archivio di dicembre · esperimenti sulla cache</summary>
    <article class="finding"><div><p class="kicker">01 / MEMORY TRADE-OFF</p><h3>More cache. Less I/O. Not more speed.</h3><strong class="metric">{signed(cacheRows[3].readDelta,1)}</strong><p>Logical expert reads at 8 GiB vs 2 GiB. Decode was slightly slower; 12 GiB did not reduce reads further.</p></div>
     <figure class="evidence-figure" data-evidence-snapshot="cache-explorer" data-cache-explorer><div class="figure-title"><h3>Expert reads by cache capacity</h3><span>Logical GB / 256 tokens</span></div>
      <div class="cache-columns" role="group" aria-label="Cache capacity">{cacheRows.map((r,i)=><button type="button" class:list={['cache-column',i===0&&'active']} aria-pressed={i===0?'true':'false'} data-cache-button={i}><span>{f(r.readGB,1)}</span><span class="column-track" aria-hidden="true"><i style={`height:${r.reads/cacheRows[0].reads*100}%`}></i></span><strong>{r.gib} GiB</strong></button>)}</div>
@@ -106,10 +120,13 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
      <h4>Real-weight matrix pools ({matrices} matrices)</h4>{evidence.roofline.map(row=><details class="research-detail"><summary>{row[0]} · {row[1]} × {row[2]} · {row[3]} matrices <span aria-hidden="true">+</span></summary><div class="detail-body table-wrap" tabindex="0" role="region" aria-label={String(row[0])+' logical bandwidth'}><table><thead><tr>{['Distinct matrices','Dispatches','GEMV GB/s','Read GB/s'].map(v=><th scope="col">{v}</th>)}</tr></thead><tbody>{(row[4] as number[][]).map(c=><tr>{c.map((v,i)=><td>{i<2?v:f(v)}</td>)}</tr>)}</tbody></table></div></details>)}
     </div></details>
    </article>
+   </details>
   </section>
   <section class="research-chapter" aria-labelledby="status">
    <h2 id="status">{heading('reproducibility')}</h2>
    {narrative('reproducibility')?<ResearchNarrative section={narrative('reproducibility')}/>:<p>Four Utility workers, ordered bitmap, chunk 128, original mixed GGUF and original kernels. No further quantization.</p>}
+   {revised&&<><p><a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/2026-12-26-llama-cpp-vs-korgis-native-m6.md">Confronto con llama.cpp</a> · <a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/QWEN4-HYBRID-DIRECT.md">Dati Hybrid Direct</a></p></>}
+   <details class="research-detail" open={!revised}><summary>Archivio di dicembre · protocollo iniziale</summary>
    <div class="decision" data-evidence-snapshot="decision"><div><strong class="metric">1 → 2 GiB</strong><p>Prefill → decode target</p></div><div><h3>Use larger profiles selectively</h3><p>4 GiB: resource candidate. 8 GiB: diagnostic only. 12 GiB: no further read benefit on this fixture.</p></div></div>
    <ProjectEvidenceNote snapshot="evidence-boundary" title="A controlled research result, not a universal speedup." body="Six matched headline pairs; bounded 16-token parity canaries. Wider workload, scheduling root cause and serving integration are still open." evidenced={['Original mixed weights','Measured paired comparisons','Reproducible snapshot']} missing={['Production readiness','General task quality','Physical DRAM saturation']}/>
    <details class="research-detail"><summary>Full experiment record · {totalRuns} full inference runs <span aria-hidden="true">+</span></summary><div class="detail-body">
@@ -119,6 +136,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
     <h4>Archive provenance</h4>{evidence.archives.map(([name,sha,scope])=><p class="archive"><strong>{scope}</strong><br/>{name}<br/><code>{sha}</code></p>)}
     <p><a href={sourceUrl}>Immutable evidence snapshot ↗</a> · <a href={researchNotes}>Engine research and qualification ↗</a> · <a href={base+'/evidence/inference-efficiency/v1/native-evidence.json'}>JSON</a></p><p class="note">Imported from Experiments commit <code>{provenance.commit}</code>. Raw physical archives are operator-owned.</p>
    </div></details>
+   </details>
   </section>
   </div>
   <ArticleRelations slot="relations" post={edition} posts={relatedPosts} projectIds={['korgis','korgis-native']}/>
@@ -164,4 +182,10 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
  .decision{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;border:1px solid var(--border-medium);border-radius:var(--radius-lg);background:var(--surface-card);padding:24px;margin-bottom:20px}.decision p{color:var(--ink-muted);margin:0}
  @media(max-width:768px){.change,.finding,.decision{grid-template-columns:1fr;gap:12px}.trial-chart{grid-template-columns:76px minmax(0,1fr);gap:6px}.change,.finding{padding:14px 0}.kernel-row{grid-template-columns:minmax(0,1fr) auto}.kernel-track{grid-column:1;grid-row:2}.kernel-row strong{grid-column:2;grid-row:2}}
  @media(max-width:400px){.cache-column strong{font-size:var(--text-caption);line-height:1.2}.trial-chart{grid-template-columns:70px minmax(0,1fr)}.two-stats{gap:8px}.detail-body{padding:12px}.phase{gap:5px}}
+</style>
+
+<style>
+.expert-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;padding:22px;background:#091939;border-radius:20px;max-width:390px;margin:20px auto}
+.expert-grid i{aspect-ratio:1;background:#30446a;border-radius:3px}.expert-grid i.chosen{background:#8ac6ff}
+.hybrid{margin:24px 0;background:#eff5ff;padding:24px;border-radius:20px}.hybrid>div{margin:14px 0}
 </style>
