@@ -1,0 +1,18 @@
+---
+import { projects, type ProjectId } from '../content/studioProjects';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+
+// Existing pages provide optional technical chapters through ProjectLayout's slot.
+export function getStaticPaths() {
+  const dedicated = import.meta.glob('./**/*.astro');
+  return (Object.keys(projects) as ProjectId[]).flatMap(project => {
+    if (dedicated['./'+project+'.astro']) return [];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project) || project === 'index' || dedicated['./'+project+'/index.astro']) {
+      throw new Error('Slug di progetto non valido o già utilizzato: '+project);
+    }
+    return [{ params: { project }, props: { project } }];
+  });
+}
+interface Props { project: ProjectId }
+---
+<ProjectLayout project={Astro.props.project} />

@@ -8,3 +8,8 @@
 - Do not use HTML entities or escaped forms to bypass this rule.
 - Keep technical evidence and code accurate. If imported code or a URL includes forbidden punctuation, ask the editor to revise it rather than silently changing its semantics.
 - Run `npm run verify` for every content or code change. The build scans source and public assets, and fails if the output contains forbidden punctuation.
+
+## Studio
+
+- Read docs/studio.md before adding a project or changing a template. Use src/content/studioProjects.ts for project stories and ProjectLayout for optional technical chapters.
+- Keep article and research pages on StudioLayout with ArticleShell. Preserve source evidence, old links, accessible titles and mobile controls. Run scripts/check-studio.mjs against the built site after layout changes.

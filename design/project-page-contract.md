@@ -272,3 +272,7 @@ The migration is complete only when all project routes are in the migrated state
 ### Editorial research exception
 
 `/research/inference-efficiency/` is a canonical Updates article, not a project landing page. It uses the common `ArticleShell` (header, 720px reading column, table of contents, reading controls and related reading) whether an approved editorial edition is present or the public evidence fallback is shown. Preserve evidence components, source links, expandable technical details and research anchors; do not reintroduce a product subheader or project-hero bands.
+
+## Studio
+
+The [Studio guide](../docs/studio.md) defines the public project story. The navigation and chapter rules above apply to the expandable technical documentation.

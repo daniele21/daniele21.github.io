@@ -5,7 +5,7 @@ import EntityInsights from '../components/insights/EntityInsights.astro';
  * Harnex infrastructure project page.
  * Narrative: value → differentiators → real product → architecture → integration → evidence → status.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
@@ -51,7 +51,7 @@ const projectSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="harnex"
   title={data.meta.title}
   description={data.meta.description}
   jsonLd={projectSchema}
@@ -63,8 +63,8 @@ const projectSchema = {
     cta={{ label: 'GitHub ↗', href: data.cta.primaryAction.href }}
   />
 
-  <div id="top" data-project-page data-project-archetype="infrastructure">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="infrastructure">
+    <ProjectHero heading="h2"
       eyebrow={data.hero.eyebrow}
       title={data.hero.title}
       lede={data.hero.lede}
@@ -300,7 +300,7 @@ const projectSchema = {
     />
   </div>
   <EntityInsights kind="project" id="harnex" />
-</BaseLayout>
+</ProjectLayout>
 
 <style>
   .project-anchor {

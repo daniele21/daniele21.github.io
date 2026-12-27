@@ -3,7 +3,7 @@
  * redact-guard-android.astro
  * RedactGuard Android product page using the current archetype-based project UX.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectVariantSwitch from '../components/project/ProjectVariantSwitch.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
@@ -62,7 +62,7 @@ const redactGuardAndroidSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="redact-guard-android"
   title={redactGuardAndroidData.meta.title}
   description={redactGuardAndroidData.meta.description}
   jsonLd={redactGuardAndroidSchema}
@@ -83,8 +83,8 @@ const redactGuardAndroidSchema = {
     variants={variants}
   />
 
-  <div id="top" data-project-page data-project-archetype="product" data-project-variant="android">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="product" data-project-variant="android">
+    <ProjectHero heading="h2"
       eyebrow="PRODUCT · ANDROID · HARNEX"
       title="RedactGuard Android"
       lede="Protect sensitive documents on Android while keeping the document workflow in the app and local AI runtime ownership behind Harnex."
@@ -188,7 +188,7 @@ const redactGuardAndroidSchema = {
       buttonLabel="Explore Android"
     />
   </div>
-</BaseLayout>
+</ProjectLayout>
 
 <style>
   .product-hero-frame {

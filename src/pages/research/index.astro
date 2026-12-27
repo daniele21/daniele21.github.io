@@ -31,7 +31,7 @@ const posts = (await entries()).filter((p) => p.data.canonicalResearch);
   title="Laboratorio AI | Daniele Moltisanti"
   description="Confronta qualità e tempi di risposta dei modelli locali nelle prove sul mio Mac mini."
 >
-  <div class="hero lab">
+  <div class="hero lab" data-evidence-surface="overview">
     <div class="frame split">
       <div>
         <small class="small">Laboratorio / {live.date}</small>
@@ -47,7 +47,7 @@ const posts = (await entries()).filter((p) => p.data.canonicalResearch);
           Gli altri esperimenti ↓
         </a>
       </div>
-      <div class="bench">
+      <div class="bench" data-evidence-surface="featured">
         <div id="selector" hidden>
           <small>Tempo mediano massimo</small>
           <div class="number" id="secs">
@@ -143,7 +143,7 @@ const posts = (await entries()).filter((p) => p.data.canonicalResearch);
       </div>
     </div>
   </div>
-  <div class="dark" id="prove">
+  <div class="dark" id="prove" data-evidence-surface="secondary">
     <div class="frame pad">
       <small class="small">Altri esperimenti</small>
       <h2>

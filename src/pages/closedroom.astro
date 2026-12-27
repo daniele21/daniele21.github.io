@@ -4,7 +4,7 @@ import EntityInsights from '../components/insights/EntityInsights.astro';
  * closedroom.astro
  * ClosedRoom application page using the canonical App project template.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
@@ -42,7 +42,7 @@ const closedRoomSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="closedroom"
   title={data.meta.title}
   description={data.meta.description}
   jsonLd={closedRoomSchema}
@@ -55,8 +55,8 @@ const closedRoomSchema = {
     cta={{ label: 'GitHub ↗', href: data.cta.primaryAction.href }}
   />
 
-  <div id="top" data-project-page data-project-archetype="product">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="product">
+    <ProjectHero heading="h2"
       eyebrow={data.hero.eyebrow}
       title={data.hero.title}
       lede={data.hero.lede}
@@ -301,7 +301,7 @@ const closedRoomSchema = {
     />
   </div>
   <EntityInsights kind="project" id="closedroom" />
-</BaseLayout>
+</ProjectLayout>
 
 <style>
   .app-hero-visual {

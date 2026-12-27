@@ -346,3 +346,7 @@ Do not use the em dash (Unicode U+2014) in Notion website editions or repository
 The standard build runs a blocking copy check over `src` and `public` before compilation, and scans textual files in `dist` after compilation (including HTML, metadata, feeds, JSON, CSS, JS and SVG). This also covers both deployment environments and PR previews. Run `npm run verify` locally before opening a PR. For targeted checks use `npm run check:copy -- src public` or `npm run check:copy -- dist`. Binary media are outside the textual scanner; review embedded lettering when creating visual assets.
 
 The Korgis Native brand import retains the original pinned upstream Git blob hashes. The site applies a punctuation-only override to the title in each of two SVGs and two lines of the copied brand README. The integrity test reverses those exact substitutions before checking the upstream hashes; all other changes still fail.
+
+## Impaginazione
+
+Per copertina, sintesi, blocchi di evidenza e controlli mobile segui [le indicazioni Studio](studio.md).

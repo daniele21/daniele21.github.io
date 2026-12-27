@@ -55,7 +55,7 @@ const warmRenderedPage = async (page) => {
 await fs.rm(outputDir, { recursive: true, force: true });
 await fs.mkdir(outputDir, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
 const report = [];
 
 try {
@@ -79,6 +79,8 @@ try {
       const url = `${baseUrl}/${route}/?theme=${viewport.theme || 'light'}`;
       const response = await page.goto(url, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts?.ready);
+      await page.locator('.technical > summary').click();
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await warmRenderedPage(page);
 
       const compactMenu = viewport.width <= 640 ? page.locator('[data-section-menu]') : null;
@@ -173,7 +175,7 @@ try {
           mainCount: document.querySelectorAll('main').length,
           missingPhases,
           unexpectedSections,
-          heroTop: document.querySelector('[data-project-page] h1')?.getBoundingClientRect().top ?? null,
+          heroTop: document.querySelector('[data-studio-project] h1')?.getBoundingClientRect().top ?? null,
           subheaderHeight: document.querySelector('[data-product-subheader]')?.getBoundingClientRect().height ?? null,
           editorialChapters: [...document.querySelectorAll('[data-project-page] .project-section')].map(el=>({id:el.id, padding:parseFloat(getComputedStyle(el).paddingTop)})),
           duplicateIds: [...document.querySelectorAll('[data-project-page] [id]')].map(el=>el.id).filter((id,i,all)=>all.indexOf(id)!==i),
