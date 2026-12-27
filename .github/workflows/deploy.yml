@@ -170,6 +170,19 @@ jobs:
       # TEST / STAGING DEPLOYMENT (push to dev)
       # Site URL: https://daniele21.github.io/dev/
       # -------------------------------------------------------------
+      - name: Refresh approved Notion signals for dev
+        if: github.ref == 'refs/heads/dev'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_WEBSITE_DATA_SOURCE_ID: ${{ vars.NOTION_WEBSITE_DATA_SOURCE_ID }}
+          NOTION_EVIDENCE_DATA_SOURCE_ID: ${{ vars.NOTION_EVIDENCE_DATA_SOURCE_ID }}
+        run: |
+          if [ -n "$NOTION_TOKEN" ] && [ -n "$NOTION_WEBSITE_DATA_SOURCE_ID" ] && [ -n "$NOTION_EVIDENCE_DATA_SOURCE_ID" ]; then
+            npm run signals:sync
+          else
+            echo "::warning::Notion sync is not configured. Using the reviewed repository snapshot."
+          fi
+
       - name: Build Astro for Test / Dev Preview
         if: github.ref == 'refs/heads/dev'
         env:

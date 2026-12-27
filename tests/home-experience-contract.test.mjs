@@ -53,7 +53,10 @@ test('signals separate measurement, reading, implication and falsifier, without 
   assert.deepEqual(hrefs, ['research/inference-efficiency/', 'research/model-capability/live/', 'research/privacy-anonymization/']);
   const rendered = component('HomeSignals');
   assert.doesNotMatch(rendered, /conviction|Convinzione/);
-  for (const label of ['signal-proof','class="signal-action"','class="textlink"','class="glyph"']) assert.equal(rendered.split(label).length,4);
+  assert.match(rendered,/cards.map/);
+  assert.match(rendered,/card.proof &&/);
+  assert.equal(rendered.split('class="glyph"').length,4);
+  for(const label of ['signal-proof','class="signal-action"','class="textlink"']) assert.ok(rendered.includes(label));
 });
 
 test('lab figures are derived from published evidence, never hand-typed', () => {
@@ -72,7 +75,12 @@ test('built homepage shows the computed evidence with its scope', { skip: !exist
   const html = read('dist/index.html').replace(/\s+/g,' ');
   // The model card follows the daily MCB sync: expected figures come from the same snapshot, not from literals.
   const { view, lead } = liveModel;
-  for (const fragment of [view.hardware.replace(' · ', ', '), ...lead.rows.map(m=>m.score.toLocaleString('it-IT',{maximumFractionDigits:1})),view.models.length+' configurazioni', 'non una classifica globale', 'research/inference-efficiency/', 'research/privacy-anonymization/', 'Tutti gli esperimenti']) assert.ok(html.includes(fragment),fragment);
+  for (const fragment of [view.hardware.replace(' · ', ', '), ...lead.rows.map(m=>m.score.toLocaleString('it-IT',{maximumFractionDigits:1})),view.models.length+' configurazioni', 'non una classifica globale', 'Tutti gli esperimenti']) assert.ok(html.includes(fragment),fragment);
+  const grid=html.split('id="segnali"')[1].split('</section>')[0];
+  assert.equal((grid.match(/class="signal-tile"/g)||[]).length,3);
+  const links=[...grid.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(links).size,3);
+  for(const href of links) assert.ok(existsSync(new URL('../dist/'+href.replace(/^\/(dev\/|pr-preview\/\d+\/)?/,'')+'index.html',import.meta.url)),href);
   const items = JSON.parse(html.match(/data-models="([^"]+)"/)[1].replaceAll('&quot;', '"'));
   assert.deepEqual(items.map(m=>[m.id,m.p50,m.score,m.pareto]),view.models.filter(m=>m.p50>0).map(m=>[m.id,m.p50,m.score,m.pareto]));
   assert.equal((html.match(/class="chart-point/g)||[]).length,items.length);

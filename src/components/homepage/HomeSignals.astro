@@ -1,25 +1,29 @@
 ---
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import {homeSignals} from '../../lib/signals';
+const cards=await homeSignals();
+const latest=cards.map(c=>c.date).sort().at(-1);
+const month=latest && new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(latest));
 ---
 
 <section class="section signals" id="segnali">
   <div class="shell">
     <div class="section-intro">
       <div>
-        <div class="eyebrow">Segnali · Dicembre 2026</div>
+        <div class="eyebrow">Segnali{month && " · "+month}</div>
         <h2>Dove sta andando l’AI</h2>
         <p>
-          Tre domande che mi faccio prima di scegliere come usare l’AI.
+          {month ? 'Cosa tengo d’occhio e le decisioni che ne ricavo.' : 'Le domande che mi faccio prima di scegliere come usare l’AI.'}
         </p>
       </div>
     </div>
     <div class="signal-grid">
-      <article class="signal-tile">
-        <span class="signal-topic">Strategia</span>
-        <svg
+      {cards.map((card,index)=>{
+        const words=card.headline.split(' ');
+        return <article class="signal-tile">
+          <span class="signal-topic">{card.category}</span>
+          {index===0 && <svg
           class="glyph"
-          role="img"
-          aria-label="Il modello è una componente di un sistema composto da dati, integrazione e valutazione"
+          aria-hidden="true"
           viewBox="0 0 320 144"
           fill="none"
           stroke="#376acd"
@@ -89,25 +93,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             stroke="none"
             style="filter:drop-shadow(0 5px 5px #3560ba42)"
           />
-        </svg>
-        <h3>Serve davvero <em>cambiare modello?</em></h3>
-        <p class="signal-action">Prima di sostituirlo, misura dove si perde tempo.</p>
-        <div class="signal-proof">Sul mio Mac ho velocizzato lo stesso modello cambiando il modo in cui lo eseguo.</div>
-        <a
-          class="textlink"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={base + "/research/inference-efficiency/"}
-        >
-          Guarda i tempi misurati →
-        </a>
-      </article>
-      <article class="signal-tile">
-        <span class="signal-topic">Tecnologia</span>
-        <svg
+        </svg>}
+          {index===1 && <svg
           class="glyph"
-          role="img"
-          aria-label="I requisiti del compito, per qualità e tempo, determinano quale modello scegliere"
+          aria-hidden="true"
           viewBox="0 0 320 144"
           fill="none"
           stroke="#376acd"
@@ -168,25 +157,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             stroke="none"
             style="filter:drop-shadow(0 5px 5px #3560ba42)"
           />
-        </svg>
-        <h3>Quanto vale <em>un punto in più?</em></h3>
-        <p class="signal-action">Decidi quali errori puoi tollerare e quanto puoi aspettare.</p>
-        <div class="signal-proof">Nei miei test alcuni modelli rispondono molto prima e perdono pochi punti nel test di qualità.</div>
-        <a
-          class="textlink"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={base + "/research/model-capability/live/"}
-        >
-          Confronta i risultati →
-        </a>
-      </article>
-      <article class="signal-tile">
-        <span class="signal-topic">Privacy</span>
-        <svg
+        </svg>}
+          {index===2 && <svg
           class="glyph"
-          role="img"
-          aria-label="Proteggere i dati richiede controlli lungo il percorso tra ingresso e output"
+          aria-hidden="true"
           viewBox="0 0 320 144"
           fill="none"
           stroke="#376acd"
@@ -233,19 +207,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             style="filter:drop-shadow(0 5px 5px #3560ba42)"
           />
           <path d="M151 72l6 6 12-14" stroke="white" stroke-width="3" />
-        </svg>
-        <h3>Dove finiscono <em>i tuoi dati?</em></h3>
-        <p class="signal-action">Segui un documento dal caricamento alla risposta. Chi può leggerlo?</p>
-        <div class="signal-proof">Un filtro può riconoscere un dato sensibile e lasciarlo comunque nel testo inviato.</div>
-        <a
-          class="textlink"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={base + "/research/privacy-anonymization/"}
-        >
-          Guarda come testo i filtri →
-        </a>
-      </article>
+        </svg>}
+          <h3>{words.slice(0,-2).join(' ')} <em>{words.slice(-2).join(' ')}</em></h3>
+          <p class="signal-action">{card.action}</p>
+          {card.proof && <div class="signal-proof">{card.proof}</div>}
+          <a class="textlink" href={card.href}>{card.label} →</a>
+        </article>
+      })}
     </div>
   </div>
 </section>
+<style>
+  .signal-tile {overflow-wrap:anywhere; position:relative}
+  .signal-tile a::after{content:"";position:absolute;inset:0}
+  .signal-tile a{position:static}
+  .signal-tile:hover h3{color:#145bff}
+</style>
