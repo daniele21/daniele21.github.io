@@ -1,0 +1,44 @@
+---
+import type { ComponentProps } from "astro/types";
+import "../styles/editorial-inner-mobile.css";
+import StudioLayout from "./StudioLayout.astro";
+import NativeStory from "../components/studio/NativeStory.astro";
+import ProjectStory from "../components/studio/ProjectStory.astro";
+import ImageZoomModal from "../components/common/ImageZoomModal.astro";
+import { projects, type ProjectId } from "../content/studioProjects";
+type Props = Omit<ComponentProps<typeof StudioLayout>, "title"> & {
+  project: ProjectId;
+  title?: string;
+};
+const { project, title, description, ...meta } = Astro.props;
+const story = projects[project];
+---
+
+<StudioLayout
+  {...meta}
+  title={meta.noindex && title ? title : story.name + " | Daniele Moltisanti"}
+  description={story.intro}
+  lang="it"
+>
+  {project === "korgis/native" ? (
+    <NativeStory />
+  ) : (
+    <ProjectStory
+      story={story}
+      server={project === "korgis"}
+      engineProof={project === "korgis"}
+    />
+  )}
+  {Astro.slots.has("default") && (
+    <details class="technical" id="documentazione">
+      <summary class="frame">Documentazione tecnica (in inglese)</summary>
+      <div lang="en">
+        <slot />
+      </div>
+    </details>
+  )}
+  <ImageZoomModal />
+</StudioLayout>
+<script>
+  import "../scripts/project-motion";
+</script>

@@ -1,5 +1,7 @@
 # Project Page UX Contract
 
+For the Italian public overview, apply [Studio project guidelines](studio-projects-it.md). Infrastructure, Product and Experimental describe the public narrative. Preserve technical archetypes, existing anchors and validation contracts during migration.
+
 This contract specializes `repo-template-sw` product-experience rules for technical project deep-dives on this site.
 
 The goal is **consistent comprehension, not identical pages**. The homepage owns the shared `Decide -> Build -> Test -> Measure -> Decide Again` method. Project routes show the concrete artifact produced by that method and therefore use the visitor's mental model for the project type as their primary information architecture.

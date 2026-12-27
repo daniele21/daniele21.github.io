@@ -8,3 +8,7 @@
 - Do not use HTML entities or escaped forms to bypass this rule.
 - Keep technical evidence and code accurate. If imported code or a URL includes forbidden punctuation, ask the editor to revise it rather than silently changing its semantics.
 - Run `npm run verify` for every content or code change. The build scans source and public assets, and fails if the output contains forbidden punctuation.
+
+## Project pages
+
+Read design/studio-projects-it.md and design/project-page-contract.md before changing project pages or their templates. Preserve the homepage spacing and motion profiles, deep links, technical evidence and reduced-motion behavior. Check the five documented viewport widths.

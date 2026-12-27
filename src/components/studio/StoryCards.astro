@@ -58,7 +58,7 @@ const duration = imageManifest.video.duration;
 <div class="tiles" data-preview-list>
   {cards.map(({ p, cover, topic }) => (
     <a
-      class="tile"
+      class="tile" data-research-card={p.data.canonicalResearch||undefined}
       data-preview-entry
       data-category={topic}
       data-search={[

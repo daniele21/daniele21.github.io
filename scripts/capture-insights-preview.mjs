@@ -45,10 +45,10 @@ try {
       else await page.getByRole('button',{name:'Engineering',exact:true}).click();
       assert.equal(await page.locator('[data-preview-entry]:visible').count(),1);
       await page.goto(root+'/updates/?theme='+theme);
-      assert.equal(await page.getByRole('heading',{name:'Updates',level:1,exact:true}).count(),1);
+      assert.equal(await page.locator('.archive h1').count(),1);
       // Before any approved update the public archive falls back to the design fixtures; afterwards it lists approved updates only.
-      const publicLinks=await page.locator('[data-preview-entry] a.preview-entry-link').evaluateAll(as=>as.map(a=>a.getAttribute('href')||''));
-      if(await page.getByText('DESIGN PREVIEW · SAMPLE CONTENT',{exact:true}).count())assert.equal(publicLinks.length,9,'Fixture fallback shows every design fixture');
+      const publicLinks=await page.locator('a.tile[data-preview-entry]').evaluateAll(as=>as.map(a=>a.getAttribute('href')||''));
+      if(await page.locator('.archive[data-demo]').count())assert.equal(publicLinks.length,9,'Fixture fallback shows every design fixture');
       else assert.ok(publicLinks.length>0&&publicLinks.every(h=>!h.includes('/updates-preview/')),'Approved archive never links design fixtures');
       await page.goto(root+'/updates-preview/owning-the-ai-stack/?theme='+theme);
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
@@ -91,17 +91,18 @@ try {
       assert.equal(await page.locator('.preview-toc').count(),0);
       assert.equal(await page.locator('.preview-related-reading').count(),0);
       await page.goto(root+'/harnex/?theme='+theme);
+      await page.locator('.technical > summary').click();
       assert.ok(await page.getByRole('region',{name:'Related updates'}).locator('[data-update-origin="entity"]').count()>=1);
-      // Homepage v6: one visible H1 (desktop or phone layout) and the latest update in #insights, with its cover.
+      // Homepage Studio uses a curated grid and an optional latest publication link.
       await page.goto(root+'/?theme='+theme);
       assert.equal(await page.locator('h1:visible').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Personal homepage must not overflow');
-      const homeUpdate=page.locator('#insights .hp-a-feat:visible, #insights a.hp-m-art:visible');
-      assert.equal(await homeUpdate.count(),1,'Homepage shows the latest update');
-      const homeCover=homeUpdate.locator('img');
+      const homeUpdate=page.locator('#insights .article-card:visible');
+      assert.equal(await homeUpdate.count(),3,'Homepage shows the selected articles');
+      const homeCover=homeUpdate.first().locator('img');
       await homeCover.scrollIntoViewIfNeeded();
       assert.ok(await homeCover.evaluate(async img=>{await img.decode();return img.naturalWidth>0}),'Homepage update cover loads');
-      const homeLink=await page.locator('#insights .hp-a-feat:visible .hp-more, #insights a.hp-m-art:visible').first().getAttribute('href');
+      const homeLink=await homeUpdate.first().getAttribute('href');
       assert.match(homeLink,/^\/(updates|research)\/[a-z0-9-]+\/$/,'Homepage update links to its article');
       await page.locator('#insights').screenshot({path:dir+'/home-section-'+width+'-'+theme+'.png'});
       await page.goto(root+'/research/inference-efficiency/?theme='+theme);

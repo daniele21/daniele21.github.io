@@ -3,15 +3,15 @@
  * thank-you.astro
  * Minimal, reassuring confirmation page displayed after a contact inquiry.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import StudioLayout from '../layouts/StudioLayout.astro';
 import { getContent, socialLinks } from '../content';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<BaseLayout
-  title="Message Received · Daniele Moltisanti"
-  description="Thank you for getting in touch. I review every technical inquiry personally."
+<StudioLayout
+  title="Messaggio ricevuto · Daniele Moltisanti"
+  description="Grazie per avermi scritto. Leggo personalmente ogni richiesta."
 >
   <section class="thankyou-section">
     <div class="shell thankyou-shell">
@@ -23,12 +23,12 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </div>
-          <span class="status-kicker">INQUIRY RECEIVED</span>
+          <span class="status-kicker">MESSAGGIO RICEVUTO</span>
         </div>
 
-        <h1 class="thankyou-title">Thank you for reaching out.</h1>
+        <h1 class="thankyou-title">Grazie per avermi scritto.</h1>
         <p class="thankyou-lead">
-          I review every message personally. I will evaluate your project details and follow up with you within <strong>24–48 business hours</strong>.
+          Leggo personalmente ogni messaggio. Ti risponderò entro <strong>24–48 ore lavorative</strong>.
         </p>
 
         <!-- Compliance & data safety note -->
@@ -37,20 +37,20 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
             <rect x="2.5" y="6.5" width="11" height="8" rx="1.5"></rect>
             <path d="M5 6.5V4.5a3 3 0 0 1 6 0v2"></path>
           </svg>
-          <p>Your details are processed strictly to answer this technical conversation. Zero spam, zero third-party sharing.</p>
+          <p>Uso i tuoi dati solo per risponderti. Non invio spam e non condivido i tuoi dati con terzi.</p>
         </div>
 
         <!-- Next Actions -->
         <div class="thankyou-actions">
           <a class="primary-button action-btn" href={`${baseUrl}/`}>
-            <span>Return to homepage</span>
+            <span>Torna alla homepage</span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
       </article>
     </div>
   </section>
-</BaseLayout>
+</StudioLayout>
 
 <style>
   .thankyou-section {

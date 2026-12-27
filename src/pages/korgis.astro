@@ -4,9 +4,7 @@ import EntityInsights from '../components/insights/EntityInsights.astro';
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
  */
-import KorgisStory from '../components/studio/KorgisStory.astro';
-import ImageZoomModal from '../components/common/ImageZoomModal.astro';
-import StudioLayout from '../layouts/StudioLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import KorgisFamily from '../components/project/KorgisFamily.astro';
@@ -58,14 +56,11 @@ const localLlmSchema = {
 };
 ---
 
-<StudioLayout
+<ProjectLayout project="korgis"
   title="Korgis, modelli AI sul tuo computer | Daniele Moltisanti"
   description="Come usare modelli locali dalla stessa applicazione e confrontarne le prestazioni su Mac."
   jsonLd={localLlmSchema}
 >
-  <KorgisStory/>
-  <details class="technical"><summary class="frame">Documentazione tecnica (in inglese)</summary>
-  <div lang="en">
   <ProductSubHeader
     title="Korgis"
     badge="Active development"
@@ -209,9 +204,7 @@ const localLlmSchema = {
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
   <EntityInsights kind="project" id="korgis" />
-  </div></details>
-  <ImageZoomModal/>
-</StudioLayout>
+</ProjectLayout>
 
 <style>
   .hero-product-frame {

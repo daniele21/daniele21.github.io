@@ -22,6 +22,10 @@ const pages = [
 <!doctype html>
 <html lang={lang} data-theme="light">
   <head>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("theme") === "dark")
+        document.documentElement.dataset.theme = "dark";
+    </script>
     <DocumentMeta {...Astro.props} lang={lang} />
   </head>
   <body class="studio full">
@@ -40,6 +44,14 @@ const pages = [
           Daniele Moltisanti
         </a>
         <nav class="tabs" aria-label="Pagine">
+          {active === "/research" && (
+            <a
+              data-mcb-live-entry="nav"
+              href={base + "/research/model-capability/live/"}
+            >
+              Osservatorio
+            </a>
+          )}
           {pages.map(([label, route]) => (
             <a
               href={base + route + "/"}
@@ -129,11 +141,16 @@ const pages = [
     <script>
       function revealTarget() {
         const target = document.getElementById(location.hash.slice(1));
-        const details = target?.closest("details");
-        if (details && !details.open) {
-          details.open = true;
-          target?.scrollIntoView();
+        let details = target?.closest("details");
+        let changed = false;
+        while (details) {
+          if (!details.open) {
+            details.open = true;
+            changed = true;
+          }
+          details = details.parentElement?.closest("details");
         }
+        if (changed) target?.scrollIntoView();
       }
       revealTarget();
       window.addEventListener("hashchange", revealTarget);
