@@ -104,9 +104,21 @@ test('hero, navigation and Pareto interactions preserve the compact design',()=>
  assert.match(hero,/class="primary" href="#segnali"/);
  assert.match(hero,/class="secondary" href="#posizione"/);
  const motion=read('src/scripts/brand-motion.js');
- for(const key of ['ScrollTrigger','Lenis','prefers-reduced-motion','Escape','aria-expanded','refreshInit']) assert.ok(motion.includes(key));
+ for(const key of ['ScrollTrigger','Lenis','prefers-reduced-motion','panel.showModal()', 'panel.addEventListener("cancel"', 'aria-expanded','refreshInit']) assert.ok(motion.includes(key));
  const chart=read('src/scripts/brand-chart.js');
  for(const key of ['focusin','pointerdown','pointermove','Escape','p50','score'])assert.ok(chart.includes(key));
  for(const name of ['hero.png','about.png'])assert.ok(existsSync('public/brand/'+name));
  assert.doesNotMatch(component('HomeLab'),/bio-portrait|hero-person/);
+});
+
+test('Navy menu separates six main destinations from profile and contact links', () => {
+  const menu = component('HomeHero').match(/<dialog id="site-menu"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  const nav = menu.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), [
+    'segnali', 'laboratorio', 'prospettiva', 'progetti', 'articoli', 'chi-sono'
+  ]);
+  for (const id of ['#top', '#posizione', '/about/#interventi', '#contatti', 'socialLinks.linkedin']) {
+    assert.ok(menu.includes(id), id);
+  }
+  assert.ok(existsSync('public/brand/b5-micro-white.svg'));
 });

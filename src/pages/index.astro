@@ -3,6 +3,7 @@ import DocumentMeta from "../layouts/DocumentMeta.astro";
 import { homepage } from "../content";
 const { meta } = homepage;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import "../styles/home-menu.css";
 import HomeHero from "../components/homepage/HomeHero.astro";
 import HomePerspective from "../components/homepage/HomePerspective.astro";
 import HomeSignals from "../components/homepage/HomeSignals.astro";

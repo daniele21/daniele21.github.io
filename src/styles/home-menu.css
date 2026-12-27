@@ -1,0 +1,307 @@
+html:has(#site-menu[open]) {
+  overflow: hidden;
+}
+body.full .site-header .menu-toggle {
+  background: #081333;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  height: 46px;
+  padding: 0 18px;
+  font: 600 15px Inter;
+  gap: 12px;
+}
+.menu-toggle i {
+  width: 20px;
+  height: 8px;
+  border-block: 1.75px solid;
+}
+#site-menu {
+  --ink: #f4f7fb;
+  --paper: #0b1628;
+  --accent: #6f9cff;
+  --fade: #aebbd0;
+  --rule: #ffffff36;
+  --halo: #145bff25;
+  --pill: #6f9cff;
+  --on: #081333;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 87% 10%, var(--halo), transparent 58%),
+    var(--paper);
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+  width: clamp(490px, 42vw, 780px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: -14px 0 64px #07101f24;
+  animation: openMenu 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#site-menu::backdrop {
+  background: #0b162825;
+  backdrop-filter: blur(8px);
+  animation: veil 0.28s;
+}
+#site-menu.out {
+  animation: closeMenu 0.21s ease-in both;
+}
+#site-menu.out::backdrop {
+  animation: closeVeil 0.21s both;
+}
+#site-menu .wrap {
+  padding: max(18px, env(safe-area-inset-top)) 7%
+    max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  gap: 24px;
+}
+#site-menu button,
+#site-menu a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: none;
+}
+#site-menu :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+#site-menu .tools,
+#site-menu .foot,
+#site-menu .sig,
+#site-menu .aux {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#site-menu .tools a,
+#site-menu .tools button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+#site-menu .tools img {
+  width: 36px;
+}
+#site-menu .tools .cross {
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  position: relative;
+}
+#site-menu .cross:before,
+#site-menu .cross:after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+#site-menu .cross:after {
+  transform: rotate(-45deg);
+}
+#site-menu nav {
+  display: grid;
+  gap: clamp(2px, 0.85vh, 12px);
+  justify-items: center;
+}
+#site-menu nav a {
+  isolation: isolate;
+  position: relative;
+  font:
+    700 clamp(38px, min(4.35vw, 6.45vh), 78px)/1.13 "Plus Jakarta Sans",
+    sans-serif;
+  min-height: 46px;
+  letter-spacing: -0.042em;
+  display: flex;
+  align-items: center;
+  animation: menuLine 0.46s cubic-bezier(0.18, 0.75, 0.19, 1) both;
+  animation-delay: calc(65ms + var(--n) * 35ms);
+}
+#site-menu nav a:before {
+  content: "";
+  position: absolute;
+  inset: 2% -0.24em -4%;
+  background: var(--pill);
+  border-radius: 0.23em;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.23s;
+  z-index: -1;
+}
+#site-menu nav a[aria-current],
+#site-menu nav a:focus-visible {
+  color: var(--on);
+}
+#site-menu nav a[aria-current]:before,
+#site-menu nav a:focus-visible:before {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  #site-menu nav a:hover {
+    color: var(--on);
+  }
+  #site-menu nav a:hover:before {
+    transform: scaleX(1);
+  }
+  #site-menu nav:has(a:hover) a[aria-current]:not(:hover) {
+    color: inherit;
+  }
+  #site-menu nav:has(a:hover) a[aria-current]:not(:hover):before {
+    transform: scaleX(0);
+  }
+}
+#site-menu .aux {
+  justify-content: center;
+  gap: 8%;
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--fade);
+}
+#site-menu .aux a,
+#site-menu .foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-weight: 600;
+}
+#site-menu .aux a:hover,
+#site-menu .foot a:hover {
+  color: var(--accent);
+}
+#site-menu .sig:before,
+#site-menu .sig:after {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  flex: 1;
+}
+#site-menu .sig {
+  font: 600 13px Inter;
+  letter-spacing: -0.025em;
+  color: var(--fade);
+  margin-bottom: 13px;
+}
+#site-menu .foot {
+  font-size: 16px;
+}
+#site-menu .foot .contactLink {
+  color: var(--accent);
+}
+#site-menu .foot .contactLink[aria-current],
+#site-menu .aux a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+@keyframes closeMenu {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes closeVeil {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes openMenu {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes menuLine {
+  from {
+    opacity: 0;
+    transform: translateY(17px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 740px) {
+  #site-menu {
+    width: 100%;
+  }
+  #site-menu nav a {
+    font-size: min(10.3vw, max(28px, 6.4svh));
+    font-weight: 700;
+  }
+  #site-menu .wrap {
+    gap: 16px;
+  }
+  #site-menu .aux {
+    gap: 6%;
+    font-size: 14px;
+  }
+  #site-menu .foot {
+    font-size: 15px;
+  }
+}
+@media (max-height: 650px) {
+  #site-menu .wrap {
+    gap: 12px;
+    padding-block: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-bottom));
+  }
+  #site-menu nav {
+    gap: 0;
+  }
+  #site-menu .aux {
+    margin: 4px 0;
+  }
+  #site-menu .sig {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site-menu,
+  #site-menu::backdrop,
+  #site-menu nav a,
+  #site-menu nav a:before {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+#site-menu nav a {
+  word-spacing: 0.04em;
+}
+#site-menu .aux a[aria-current] {
+  color: var(--accent);
+  text-decoration: none;
+}
+#site-menu .aux a[aria-current]:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 6px;
+}

@@ -7,27 +7,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   const root = document.body,
     menu = $(".menu-toggle"),
     panel = $("#site-menu");
-  function toggleMenu(on, restore = false) {
-    menu.setAttribute("aria-expanded", String(on));
-    menu.setAttribute("aria-label", on ? "Chiudi menu" : "Apri menu");
-    panel.hidden = !on;
-    if (on) panel.querySelector("a").focus();
-    else if (restore) menu.focus();
-  }
-  menu.addEventListener("click", () => toggleMenu(panel.hidden));
-  panel.addEventListener("click", (e) => {
-    if (e.target.closest("a")) toggleMenu(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) {
-      toggleMenu(false, true);
-    }
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!panel.hidden && !e.target.closest(".menu-panel,.menu-toggle"))
-      toggleMenu(false);
-  });
-
   gsap.registerPlugin(ScrollTrigger);
   const desktop = matchMedia("(min-width:1000px) and (min-height:670px)"),
     reduce = matchMedia("(prefers-reduced-motion:reduce)");
@@ -46,16 +25,79 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   }
   cue.onclick = () => jump(innerHeight * 0.79);
 
-  document.querySelectorAll('a[href^="#"]').forEach(
-    (a) =>
-      (a.onclick = (e) => {
-        e.preventDefault();
-        const node = $(a.hash);
-        if (!node) return;
-        const inset = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
-        jump(Math.max(0, node.getBoundingClientRect().top + scrollY - inset));
-      }),
-  );
+  const links = Array.from(panel.querySelectorAll('nav a, .aux a, .foot a'))
+    .filter((a) => a.getAttribute("href").startsWith("#"));
+  panel.querySelectorAll("nav a").forEach((a, i) => a.style.setProperty("--n", i));
+
+  function markSection() {
+    // The secondary links and the primary list are not in document order.
+    let current = "#top";
+    let nearest = -Infinity;
+    for (const link of links) {
+      link.removeAttribute("aria-current");
+      const top = $(link.hash).getBoundingClientRect().top;
+      if (top <= innerHeight * 0.38 && top > nearest) {
+        nearest = top;
+        current = link.hash;
+      }
+    }
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4)
+      current = "#contatti";
+    links.find((a) => a.hash === current)?.setAttribute("aria-current", "location");
+  }
+
+  menu.addEventListener("click", () => {
+    markSection();
+    lenis?.stop();
+    panel.showModal();
+    panel.scrollTop = 0;
+    menu.setAttribute("aria-expanded", "true");
+  });
+
+  function navigate(node) {
+    if (!node.hasAttribute("tabindex") && node.tabIndex < 0) node.tabIndex = -1;
+    node.focus({ preventScroll: true });
+    const inset = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+    jump(Math.max(0, node.getBoundingClientRect().top + scrollY - inset));
+  }
+
+  function closeMenu(destination) {
+    if (!panel.open || panel.classList.contains("out")) return;
+    panel.classList.add("out");
+    function finish() {
+      panel.close();
+      panel.classList.remove("out");
+      menu.setAttribute("aria-expanded", "false");
+      lenis?.start();
+      if (destination) navigate(destination);
+      else menu.focus({ preventScroll: true });
+    }
+    const exit = panel.getAnimations().find((a) => a.animationName === "closeMenu");
+    if (exit) exit.finished.then(finish, finish);
+    else finish();
+  }
+
+  // Native dialog cancel handles Escape and mobile back gestures.
+  panel.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeMenu();
+  });
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest(".cross") || e.clientX < panel.getBoundingClientRect().left)
+      closeMenu();
+    else if (e.target.closest('a:not([href^="#"])')) closeMenu();
+  });
+
+  $$('a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a.hash) return;
+      const node = $(a.hash);
+      if (!node) return;
+      e.preventDefault();
+      if (panel.contains(a)) closeMenu(node);
+      else navigate(node);
+    });
+  });
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   const labNode = $("#laboratorio"),
     shell = labNode.firstElementChild;

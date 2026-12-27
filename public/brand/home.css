@@ -4061,50 +4061,6 @@ details[open] summary::after {
   gap: 6px;
   align-content: center;
 }
-.v8 .menu-toggle span {
-  display: block;
-  width: 22px;
-  height: 1.5px;
-  background: #f8fafc;
-  transition: transform 0.23s;
-}
-.v8 .menu-toggle[aria-expanded="true"] span:first-child {
-  transform: translateY(3.75px) rotate(45deg);
-}
-.v8 .menu-toggle[aria-expanded="true"] span:last-child {
-  transform: translateY(-3.75px) rotate(-45deg);
-}
-.v8 .menu-panel {
-  position: absolute;
-  pointer-events: auto;
-  top: 82px;
-  right: max(24px, calc((100vw - 1260px) / 2 + 28px));
-  width: min(310px, calc(100vw - 36px));
-  padding: 16px 21px;
-  background: #0b1628;
-  color: #f8fafc;
-  border: 1px solid #53637b;
-  border-radius: 14px;
-  box-shadow: 0 16px 43px #090f1940;
-}
-.v8 .menu-panel[hidden] {
-  display: none;
-}
-.v8 .menu-panel a {
-  display: block;
-  padding: 13px 3px;
-  border-bottom: 1px solid #34465d;
-  color: #f4f7fb;
-  text-decoration: none;
-  font-size: 16px;
-}
-.v8 .menu-panel a:last-child {
-  border: 0;
-  color: #6f9cff;
-}
-.v8 .menu-panel a:hover {
-  color: #6f9cff;
-}
 .v8 .site-header :focus-visible {
   outline: 2px solid #aad0ff;
   outline-offset: 3px;
@@ -4400,10 +4356,6 @@ details[open] summary::after {
     width: 44px;
     height: 44px;
   }
-  .v8 .menu-panel {
-    top: 68px;
-    right: 18px;
-  }
 }
 @media (max-width: 480px) {
   .v8 .layer-inner {
@@ -4424,9 +4376,6 @@ details[open] summary::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v8 .menu-toggle span {
-    transition: none;
-  }
   .v8 .chart-frontier {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
@@ -4991,7 +4940,6 @@ body.full .photo-stage .layer-name.name-front {
 }
 .full .hero-message .buttons a,
 .full .primary,
-.full .menu-panel,
 .full #chart-tip,
 .full .menu-toggle,
 .full .header-brand {
@@ -5370,12 +5318,6 @@ body.full #chi-sono .bio-credentials .nova-feature {
   padding: 12px;
 }
 
-/* Keep the last navigation item reachable in landscape and on short phones. */
-.v8 .menu-panel {
-  max-height: calc(100dvh - 94px - env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 .mobile-comparison { display: none; }
 @media (max-width: 999px), (max-height: 669px) {
   .full .site-header {
