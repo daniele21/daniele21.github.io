@@ -74,9 +74,18 @@
       );
     }
   }
+  const picker = lab.querySelector(".mobile-comparison");
+  picker.hidden = false;
+  picker.addEventListener("change", () => {
+    const point = points.find((p) => p.dataset.id === picker.value);
+    if (!point) return hide();
+    show(point);
+    tip.hidden = true;
+  });
   render(null);
   function hide() {
     render(null);
+    picker.value = "";
     active = null;
     tip.hidden = true;
     points.forEach((p) => p.classList.remove("is-near"));
@@ -89,6 +98,7 @@
     if (!p) return hide();
     const m = items.find((m) => m.id === p.dataset.id);
     if (!m) return hide();
+    picker.value = p.dataset.id;
     active = p;
     render(m);
     points.forEach((x) => x.classList.toggle("is-near", x === p));
@@ -144,9 +154,11 @@
     if (!svg.contains(e.relatedTarget)) hide();
   });
   document.addEventListener("pointerdown", (e) => {
-    if (!svg.contains(e.target)) hide();
+    if (!svg.contains(e.target) && !picker.contains(e.target) && !panel.contains(e.target)) hide();
   });
-  window.addEventListener("resize", hide);
+  window.addEventListener("resize", () => {
+    if (!tip.hidden || !picker.offsetWidth) hide();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") hide();
   });

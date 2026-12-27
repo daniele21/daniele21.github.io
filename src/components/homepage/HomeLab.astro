@@ -231,6 +231,12 @@ const items = models.map(
             </span>
           ))}
         </div>
+        <select class="mobile-comparison" aria-label="Scegli una configurazione da confrontare" hidden>
+          <option value="">Scegli un modello da confrontare</option>
+          {items.map((m) => (
+            <option value={m.id}>{m.name} {m.variant} · {format(m.score)}/100 · {format(m.p50 / 1000)} s</option>
+          ))}
+        </select>
         <figcaption class="bench-foot">
           Aggiornato al {updated} · Selezione di modelli locali, non una
           classifica globale.

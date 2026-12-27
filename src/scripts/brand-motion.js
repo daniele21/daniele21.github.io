@@ -51,7 +51,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
       (a.onclick = (e) => {
         e.preventDefault();
         const node = $(a.hash);
-        if (node) jump(node.getBoundingClientRect().top + scrollY);
+        if (!node) return;
+        const inset = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+        jump(Math.max(0, node.getBoundingClientRect().top + scrollY - inset));
       }),
   );
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
