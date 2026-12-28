@@ -49,9 +49,9 @@ export const projects = {
     name: "Korgis Native",
     kind: "experimental",
     repo: "korgis-native",
-    title: ["AI più veloce.", "Stesso Mac."],
+    title: ["Più veloce di", "llama.cpp?"],
     intro:
-      "Ho tenuto fermi il Mac e il modello per capire quanto cambia la velocità di generazione intervenendo sul software che esegue i calcoli.",
+      "Korgis Native nasce da DwarfStar di Salvatore Sanfilippo (antirez). Sul Mac mini M6 da 32 GB confronto velocità e memoria di Qwen4 con llama.cpp.",
     choice: [
       "Un confronto,",
       "una variabile.",

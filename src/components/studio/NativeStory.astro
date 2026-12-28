@@ -6,6 +6,8 @@ import {
   evidence,
   sourceUrl,
 } from "../../content/research/inferenceEfficiency";
+import MaximumComparison from "../research/MaximumComparison.astro";
+import QwenComparison from "../research/QwenComparison.astro";
 import art from "../../assets/native-engine.svg?raw";
 const mini = art
   .replace(/id="(\w+)"/g, 'id="mini$1"')
@@ -22,27 +24,37 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
           <img alt="" src={base + "/images/korgis-native/brand/icon.svg"} />{" "}
           Korgis Native <small>· Prototipo</small>
         </div>
-        <h1>
-          AI più veloce.
-          <br />
-          <em>Stesso Mac.</em>
-        </h1>
-        <p>
-          Quanto posso accelerare un modello senza cambiarlo? Con{" "}
-          <strong>Korgis Native</strong> studio come far lavorare insieme
-          memoria, CPU e GPU su Apple Silicon.
-        </p>
+        <h1>Più veloce di<br /><em>llama.cpp?</em></h1>
+        <p>Posso far girare Qwen4 (un modello a esperti, o MoE) più velocemente o con meno memoria rispetto a llama.cpp? Per scoprirlo ho adattato al mio Mac mini M6 da 32 GB il motore <strong><a href="https://github.com/antirez/ds4">DwarfStar</a> di Salvatore Sanfilippo (antirez)</strong>.</p>
+        <div class="kn-highlights" aria-label="Due prove distinte rispetto a llama.cpp">
+          <div><strong>7 su 8</strong><span>Volte in cui Maximum (il profilo per la velocità) ha generato testo più rapidamente di llama.cpp.</span></div>
+          <div><strong>52–62%</strong><span>Memoria in meno al picco per il processo con Static2 (il profilo che riserva 2 GiB agli esperti).</span></div>
+        </div>
         <div class="links">
-          <a class="go" href="#risultati">
-            Vedi i risultati <span>↓</span>
-          </a>
-          <a href="#meccanismo">Come funziona ↘</a>
+          <a class="go" href="#risultati">Vedi i risultati <span>↓</span></a>
+          <a href="#origine">Da DwarfStar a Korgis ↘</a>
         </div>
       </div>
       <figure class="kn-art">
         <Fragment set:html={art} />
         <figcaption>Qwen4 35B · Mac mini M6 · 32 GiB</figcaption>
       </figure>
+    </div>
+  </section>
+  <section class="section kn" id="origine">
+    <div class="frame cols">
+      <div>
+        <div class="eyebrow">Il punto di partenza</div>
+        <h2>Da DwarfStar <em>al mio Mac.</em></h2>
+        <p>Quando usiamo un modello per ottenere una risposta, il computer esegue una serie di calcoli. Si chiama <strong>inferenza</strong>. Un motore come llama.cpp organizza questi calcoli sul dispositivo che abbiamo a disposizione.</p>
+        <p>Mi sono chiesto quanto potessi migliorare quel lavoro progettando il motore per una combinazione precisa di modello e computer. Ho scelto Qwen4 e il Mac mini M6 che uso ogni giorno.</p>
+      </div>
+      <div class="kn-origin">
+        <h3>Il lavoro di Salvatore Sanfilippo</h3>
+        <p><strong>DwarfStar è l’ispirazione e la base di codice di Korgis Native.</strong> Sanfilippo ha affrontato un problema concreto. Come si esegue un modello quando il suo file è più grande della memoria del computer?</p>
+        <p>Il suo motore può recuperare le parti del modello quando servono. Partendo da quel codice ho misurato dove il mio Mac perdeva tempo e ho sperimentato quali dati lasciare subito accessibili al processore grafico.</p>
+        <a href="https://github.com/antirez/ds4">Esplora DwarfStar di antirez ↗</a>
+      </div>
     </div>
   </section>
   <section class="section kn" id="meccanismo">
@@ -57,13 +69,14 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
           </div>
         </div>
         <p>
-          Il modello occupa 61,7 GiB. Il Mac ne ha 32. Per generare il testo
-          devo scegliere quali pesi tenere in memoria e quali leggere quando
-          servono.
+          Il file di Qwen4 occupa 61,7 GiB su disco. Il Mac ha 32 GiB di memoria condivisa tra processore centrale (CPU) e processore grafico (GPU). Come può bastare?
+        </p>
+        <p>
+          Qwen4 è un modello <strong>MoE</strong> (Mixture of Experts). Divide parte dei calcoli fra gruppi specializzati, gli esperti. Per generare un token, una piccola unità di testo, ne attiva solo alcuni.
         </p>
         <div id="choices">
           <button class="choice" aria-pressed="true">
-            <span>01</span>Quali pesi servono?
+            <span>01</span>Quali esperti servono?
           </button>
           <button class="choice" aria-pressed="false">
             <span>02</span>Cosa resta in memoria?
@@ -79,8 +92,7 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
         </div>
         <h3>La scelta degli esperti</h3>
         <p>
-          Per ogni token, Qwen4 seleziona alcuni gruppi di pesi, chiamati
-          esperti. Il motore organizza le letture in base a questa scelta.
+          In ciascuno dei 40 strati principali, Qwen4 sceglie 8 esperti su 256. Al token successivo la scelta può cambiare. Il motore deve trovare in tempo i dati degli esperti selezionati.
         </p>
       </div>
     </div>
@@ -88,16 +100,42 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
   <section class="section kn" id="risultati">
     <div class="frame cols">
       <div>
+        <div class="eyebrow">01 · Velocità</div>
+        <h2>Quando conta <em>il tempo di risposta.</em></h2>
+        <p><strong>Maximum</strong> è il profilo che uso di default per avviare il server Qwen4. La GPU accede ai dati del modello senza che il motore debba trasferire esplicitamente gli esperti a ogni passaggio.</p>
+        <p>Con lo stesso file sullo stesso Mac ho misurato <strong>35,10 token al secondo con Korgis Native e 33,64 con llama.cpp</strong>. Per scrivere 512 token di codice ho aspettato in media 13,44 secondi contro 14,30.</p>
+        <p>Quanto conta ripetere una prova? Sul codice Maximum era avanti del 12,70% al primo giro. Invertendo l’ordine di avvio, llama.cpp ha vinto dello 0,47%.</p>
+        <a href={base + "/research/inference-efficiency/#evidence"}>Leggi il confronto completo →</a>
+      </div>
+      <MaximumComparison/>
+    </div>
+  </section>
+  <section class="section kn" id="memoria">
+    <div class="frame cols">
+      <div>
+        <div class="eyebrow">02 · Memoria</div>
+        <h2>Quanto costa <em>dimezzare la memoria?</em></h2>
+        <p>Per un lavoro in sottofondo sceglierei <strong>Static2</strong> (il profilo che limita lo spazio dedicato agli esperti). Nella prima prova il picco di memoria del processo è sceso da 17,85 GiB con llama.cpp a 6,76 GiB. Nel secondo giro è passato da 14,26 a 6,80 GiB.</p>
+        <p>Per generare 512 token di codice ho però aspettato <strong>49 secondi invece di 22</strong>. Quei 27 secondi mi fanno scegliere Maximum quando programmo.</p>
+        <p>Qui entrambi i motori generavano un token alla volta. Il risparmio di memoria riguarda solo Static2. Per valutare la velocità di Maximum ho eseguito una prova separata.</p>
+      </div>
+      <QwenComparison/>
+    </div>
+  </section>
+  <section class="section kn" id="dwarfstar">
+    <div class="frame cols">
+      <div>
         <div class="section-intro">
           <div>
             <div class="eyebrow">
-              Dati dal laboratorio · {pairs.length} coppie
+              03 · DwarfStar e Korgis Native
             </div>
             <h2>
-              Quanto cambia <em>la velocità?</em>
+              Cosa ho aggiunto <em>alla base di antirez?</em>
             </h2>
           </div>
         </div>
+        <p>Per distinguere il mio contributo, ho confrontato la versione di riferimento di DwarfStar con Korgis Native in {pairs.length} coppie di prove. Ho variato lo spazio per gli esperti tra lettura e generazione, accelerato la ricerca dei dati già presenti e affidato le letture a quattro thread.</p>
         <div
           class="kn-mode"
           data-mean={summary.meanGain.replace(".", ",")}
@@ -110,7 +148,7 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
         <div aria-live="polite">
           <output class="stat">{summary.pairedGain.replace(".", ",")}</output>
           <p id="reading">
-            È il miglioramento mediano nelle sei coppie di prove. In quattro
+            È il guadagno mediano di velocità rispetto a DwarfStar. In quattro
             confronti i due motori sono già molto vicini.
           </p>
         </div>
@@ -171,23 +209,33 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
           </p>
         </div>
         <div>
-          <h3>La prossima verifica</h3>
+          <h3>Quando il codice è pronto?</h3>
           <p>
-            Voglio capire quanto del guadagno dipenda dalle due prove più lente
-            di DwarfStar. Ripeterei il confronto alternando l’ordine dei motori
-            e variando la lunghezza dei testi.
+            I due motori hanno prodotto testi diversi. Ora misurerei il tempo che passa dalla richiesta a una risposta utilizzabile, comprese le correzioni. Un assistente che scrive codice più in fretta mi fa risparmiare tempo solo se il codice funziona.
           </p>
           <a href={base + "/korgis/"}>Scopri Korgis Server ↗</a>
         </div>
       </div>
       <div class="extra">
         <details id="metodo">
-          <summary>Metodo e limiti della prova</summary>
+          <summary>Come ho confrontato Maximum e llama.cpp</summary>
+          <p>Il 28 dicembre 2026 ho usato lo stesso modello Qwen4-35B-A3B e lo stesso contesto di 4.096 token. Ho alternato l’ordine di avvio in due giri, per 16 richieste misurate. Entrambi i motori proponevano e verificavano più token alla volta (MTP). Il vantaggio medio del 4,34% è il rapporto tra le velocità medie degli otto test per motore, espresso come incremento percentuale.</p>
+          <p>Chat, codice e prosa si sono fermati al limite di lunghezza. Solo le risposte JSON si sono concluse spontaneamente. Il Mac ha segnalato avvisi di memoria con entrambi i programmi. Due giri misurano il comportamento osservato su questo dispositivo e lasciano aperta la verifica su altri computer e modelli.</p>
+          <a href="https://github.com/daniele21/korgis-native/blob/f0ea0c48ee97befff21bcf5be7b31c25074f318b/docs/research/2026-12-28-maximum-vs-llama-cpp-m6.md">Metodo e 16 misurazioni ↗</a>
+        </details>
+        <details>
+          <summary>Da Static2 a Hybrid8. Perché tenere pronti otto strati?</summary>
+          <p>Ho provato a dare alla GPU accesso diretto agli esperti dei primi otto strati. Con 3,38 GiB aggiuntivi, Hybrid8 ha generato testo dal 18% al 51% più velocemente di Static2, a seconda del compito. Il confronto riguarda due profili di Korgis Native con MTP attivo. Con dodici strati il Mac ha segnalato pressione sulla memoria già durante il riscaldamento.</p>
+          <p>Per Static2 ho misurato il picco di memoria residente del singolo processo (RSS). La memoria totale usata dal Mac comprende anche le altre applicazioni e le risorse del sistema.</p>
+          <a href="https://github.com/daniele21/korgis-native/blob/f0ea0c48ee97befff21bcf5be7b31c25074f318b/docs/research/QWEN4-HYBRID-DIRECT.md">Esperimenti sui profili ibridi ↗</a>
+        </details>
+        <details>
+          <summary>Le sei coppie di prove con DwarfStar</summary>
           <p>
-            Stesso checkpoint e stesso hardware. Ogni esecuzione usa un prompt
+            Stesso file del modello e stesso Mac. Ogni esecuzione usa un prompt
             di 512 token e 256 passi di generazione con la sequenza fissata in
             anticipo. MTP disattivato. Ho misurato la velocità di generazione,
-            senza valutare qualità o tempo totale di risposta.
+            senza valutare qualità o tempo totale di risposta. Due prove di DwarfStar sotto i 15 token al secondo spiegano perché la differenza tra le medie (+17,6%) supera il guadagno mediano delle coppie (+2,32%).
           </p>
           <p>
             Il prototipo combina gestione della cache per fase, mappa degli
@@ -213,6 +261,20 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
   </section>
 </div>
 <style>
+  .kn .cols > *, .kn .words {min-width:0}
+  .kn .kn-highlights {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 24px;max-width:540px}
+  .kn-highlights div{border-top:1px solid #aebfdf;padding-top:10px}
+  #top.kn .kn-highlights strong{display:block;color:#145bff;font:800 clamp(26px,3vw,40px)/1.14 "Plus Jakarta Sans",sans-serif;letter-spacing:-.05em}
+  .kn-highlights span{display:block;color:#283e61;font:500 14px/1.45 Inter,sans-serif;margin-top:6px}
+  #top.kn .words p a{font:inherit;text-decoration:underline;text-underline-offset:.18em}
+  #origine h2,#risultati h2,#memoria h2,#dwarfstar h2{margin-bottom:20px}
+  .kn-origin{border-left:3px solid #145bff;padding-left:clamp(16px,3vw,40px)}
+  .kn .kn-origin h3{margin:0 0 18px}
+  #risultati,#origine{background:#fff}
+  #risultati .cols,#memoria .cols{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
+  @media(max-width:850px){#risultati .cols,#memoria .cols{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:365px){.kn .kn-highlights{gap:10px}}
+
   .kn.section {
     padding-block: clamp(48px, 7vw, 108px);
     scroll-margin-top: 72px;
@@ -585,12 +647,12 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
     const steps = [
       [title.textContent, content.textContent],
       [
-        "Una cache per ogni fase",
-        "Durante la lettura del prompt riservo 1 GiB agli esperti. Quando il modello genera la risposta, porto il budget a 2 GiB per riutilizzare i pesi già caricati.",
+        "Cosa tengo pronto in memoria",
+        "Static2 usa 2 GiB per preparare e riutilizzare i dati degli esperti. Con Hybrid8 la GPU accede direttamente anche agli esperti dei primi otto strati. In cambio servono altri 3,38 GiB.",
       ],
       [
-        "Il calcolo su Metal",
-        "La CPU coordina le letture e prepara i dati per la GPU. Misuro il tempo perso in attesa prima di modificare le operazioni di calcolo.",
+        "Quanto aspetta la GPU?",
+        "Se manca un esperto, la GPU deve aspettare che la CPU ne prepari i dati. Ho misurato queste attese strato per strato con Metal, la tecnologia di Apple per programmare la GPU.",
       ],
     ];
     function toggle(selector: string, handler: (i: number) => void) {
