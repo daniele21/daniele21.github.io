@@ -1,7 +1,12 @@
 ---
-import {homeSignals} from '../../lib/signals';
-const cards=await homeSignals();
-const latest=cards.map(c=>c.date).sort().at(-1);
+import {signalFor} from '../../lib/signals';
+import {perspectives} from '../../content/perspectives';
+import {base} from '../../lib/insights';
+const cards=perspectives.map(p=>{
+ const proof=signalFor(p.source)?.history.find(h=>h.supports);
+ return {...p, date:proof?.date, proof:proof?.result, label:'Leggi il segnale', href:base+'/segnali/'+p.slug+'/'};
+});
+const latest=cards.map(c=>c.date).filter(Boolean).sort().at(-1);
 const month=latest && new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(latest));
 ---
 

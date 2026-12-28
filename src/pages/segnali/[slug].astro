@@ -1,0 +1,57 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+import {perspectives} from '../../content/perspectives';
+import {signalFor} from '../../lib/signals';
+import {entries,base,articleHref} from '../../lib/insights';
+export function getStaticPaths(){return perspectives.map((p,i)=>({params:{slug:p.slug},props:{p,i}}))}
+const {p,i}=Astro.props;
+const posts=await entries();
+const history=signalFor(p.source)?.history;
+const next=perspectives[(i+1)%perspectives.length];
+const paths=[
+ ['M48 90 Q160 5 272 90 T496 90','M48 90 Q160 175 272 90 T496 90'],
+ ['M48 90 C120 90 164 30 272 90 S420 150 496 90','M48 90 H496'],
+ ['M48 90 Q118 38 192 90','M352 90 Q425 142 496 90']
+][i];
+---
+<StudioLayout title={p.headline+' | Daniele Moltisanti'} description={p.intro}>
+ <article class="view">
+  <a class="tag" href={base+'/#segnali'}>← Segnali · {p.category}</a>
+  <h1>{p.headline}</h1>
+  <p class="lead">{p.intro}</p>
+  <figure>
+   <svg viewBox="0 0 544 180" aria-hidden="true">
+    <defs><radialGradient id="sphere" cx=".28" cy=".18" r=".88"><stop stop-color="#f0f9ff"/><stop offset=".46" stop-color="#82b3ff"/><stop offset="1" stop-color="#1742a6"/></radialGradient></defs>
+    {paths.map((d,k)=><path d={d} stroke={k?'#2861cb':'#86ace8'} stroke-width={k?3:2} fill="none"/>)}
+    {i===0&&<ellipse cx="272" cy="90" rx="136" ry="56" transform="rotate(-16 272 90)" stroke="#82acec" fill="none"/>}
+    {i===2&&[50,65,80].map(r=><circle cx="272" cy="90" r={r} fill="none" stroke="#719be0"/>)}
+    {[48,272,496].map((cx,j)=><circle cx={cx} cy="90" r={[[34,24,16],[15,26,38],[21,35,13]][i][j]} fill="url(#sphere)" style="filter:drop-shadow(0 6px 6px #16459f38)"/>)}
+    {i===2&&<path d="M256 90l11 11 22-24" fill="none" stroke="white" stroke-width="5"/>}
+   </svg>
+   <div class="labels">{p.labels.map(l=><span>{l}</span>)}</div>
+   <figcaption>{p.caption}</figcaption>
+  </figure>
+  <p>{p.example}</p>
+  <h2>{p.finding}</h2><p>{p.evidence}</p><p>{p.meaning}</p>
+  <section><h2>{p.decision}</h2><ol>{p.steps.map(s=><li>{s}</li>)}</ol></section>
+  <h2>Quando rivedrei la scelta</h2><p>{p.limit}</p>
+  {history&&<details><summary>Storico delle prove · {history.length}</summary>{history.map(h=><p><strong>{h.date}</strong><br/>{h.result} {h.limit}</p>)}</details>}
+  <h2>Per approfondire</h2>
+  {p.links.map(slug=>posts.find(a=>a.data.slug===slug)).map(a=>a&&<a class="ref" href={articleHref(a)}>{a.data.title} ↗</a>)}
+  <a class="ref more" href={base+'/segnali/'+next.slug+'/'}>Prossimo segnale · {next.category} →</a>
+ </article>
+</StudioLayout>
+<style>
+.view{width:min(720px,90%);margin:clamp(60px,8vw,118px) auto 100px;color:#102244;font:400 clamp(17px,2vw,20px)/1.62 Inter,sans-serif}
+.view h1,.view h2{font:800 clamp(34px,5vw,58px)/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em;text-wrap:balance;margin:22px 0}
+.view h2{font-size:clamp(25px,3vw,34px);margin-top:42px}
+.view p{margin:18px 0}.view .lead{font-size:1.16em;color:#364f77}
+.view a,.view summary{color:#174ec1;font-weight:700;cursor:pointer}.view a:hover{text-decoration:underline}
+.tag{font-size:14px;text-transform:uppercase;letter-spacing:.09em}
+figure,section{background:linear-gradient(130deg,#f6faff,#e0ecff);border-radius:24px;padding:clamp(16px,4vw,32px);margin:32px 0}
+svg{width:100%;display:block}.labels{display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(12px,2vw,17px);font-weight:700;text-align:center;line-height:1.3}
+.labels span:first-child{text-align:left}.labels span:last-child{text-align:right}
+figcaption{border-top:1px solid #c6d6ef;margin-top:22px;padding-top:16px;font-size:.86em;color:#405679}
+.view section h2{margin-top:0}.view ol{list-style:decimal;padding-left:1.5em}.view li{padding:6px}.view li::marker{font-weight:800;color:#2157ce}
+details{font-size:.88em;margin:28px 0}.ref{display:block;border-top:1px solid #cedbf4;padding:18px 0}.more{margin-top:30px;font-size:.88em}
+</style>

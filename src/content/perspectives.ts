@@ -1,0 +1,50 @@
+export const perspectives = [
+ {
+ slug:'ai-locale', category:'Strategia', source:'inference-efficiency',
+ headline:'Il futuro dell’AI sarà sempre più locale?',
+ action:'Partirei dal lavoro che ripeti ogni giorno. Quanto riusciresti a fare sul computer che hai già?',
+ intro:'Penso che sempre più aziende terranno vicino ai propri dati le operazioni frequenti e prevedibili. Per capire se conviene, partirei da una sola attività.',
+ example:'Immagina di ricevere duecento rapporti di intervento a fine giornata. Domani mattina vuoi sapere quali clienti richiamare. Hai tutta la notte per preparare la lista. Se invece un tecnico sta aspettando istruzioni davanti a un impianto fermo, anche mezzo minuto pesa.',
+ labels:['Sul dispositivo','Sul server interno','Nel cloud'],
+ caption:'La stessa richiesta può seguire percorsi diversi. La scelta dipende da dove sono i dati, da chi può accedervi e da quanto tempo hai.',
+ finding:'Il margine che ho trovato sul mio Mac',
+ evidence:'Sul Mac mini M6 da 32 GiB ho eseguito Qwen 4 da un file di 61,7 GiB. Il motore recupera dal disco le parti del modello che servono di volta in volta. La configurazione Static2 ha ridotto il picco di memoria del processo del 52–62% rispetto a llama.cpp. Per generare 512 token di codice ho aspettato circa 49 secondi invece di 22.',
+ meaning:'Per la lista del mattino accetterei un’elaborazione più lenta se lasciasse il computer libero per il resto del lavoro. La prova sul codice mostra il compromesso. Per sapere quanti rapporti riesco a elaborare in una notte devo ancora provarli.',
+ decision:'Prima di chiedere un preventivo',
+ steps:['Prendi i rapporti di una giornata già conclusa e la lista validata dal team.','Esegui la prova sul computer abituale, con le applicazioni che usi aperte.','Conta le pratiche corrette entro la scadenza, i richiami persi e i minuti di revisione.'],
+ limit:'Cambierei scelta se le correzioni assorbissero il tempo risparmiato o se la coda crescesse ogni giorno. A quel punto confronterei un server condiviso e un servizio cloud autorizzato sullo stesso carico.',
+ links:['inference-efficiency','the-future-of-ai-is-personal']
+ },
+ {
+ slug:'dimensioni-modelli',category:'Tecnologia',source:'model-capability',
+ headline:'Abbiamo ancora bisogno di modelli sempre più grandi?',
+ action:'Prima di scegliere il modello, identifica l’errore che costa di più al tuo team.',
+ intro:'Terrei il modello più semplice che supera la prova più importante per il cliente. Riservare più potenza ai casi difficili ha senso solo se sappiamo riconoscerli in tempo.',
+ example:'Un cliente scrive che ha già pagato e continua a ricevere solleciti. Assegnare la mail all’amministrazione richiede di capire il motivo del messaggio. Stabilire se sospendere il sollecito richiede di verificare fatture, scadenze e pagamenti. Un solo ticket contiene due decisioni con conseguenze diverse.',
+ labels:['Capire la richiesta','Verificare i conti','Autorizzare'],
+ caption:'Le tre decisioni di una pratica. Per smistare può bastare un suggerimento. Per cambiare un saldo servono dati verificati e regole esplicite.',
+ finding:'Dove quei parametri in più fanno la differenza',
+ evidence:'Su Core v3 ho confrontato Qwen 3.5 9B con ragionamento disattivato e Qwen 4 35B con livello Low. Nel riconoscimento delle richieste sono passato da 108 a 113 risposte corrette su 154. Nei problemi matematici da 21 a 33 su 40.',
+ meaning:'Per quei cinque messaggi in più il tempo mediano è passato da 1,18 a 12,92 secondi. Li esaminerei uno per uno. Potrebbero valere l’attesa se evitassero di perdere un reclamo urgente. Cambiano anche architettura, motore e ragionamento, quindi il vantaggio osservato riguarda le configurazioni complete.',
+ decision:'La prova da fare con chi segue i clienti',
+ steps:['Scegli pratiche già risolte, includendo i casi rari che possono provocare un danno.','Fai valutare le risposte senza mostrare il nome del modello. Segna quali errori avrebbero cambiato la decisione.','Misura quanto tempo serve per chiudere la pratica, incluse le verifiche di chi la gestisce.'],
+ limit:'Userei il modello più grande anche sui casi semplici se distinguere i casi difficili fosse troppo inaffidabile e gli errori evitati giustificassero l’attesa. È una verifica da fare prima di introdurre un secondo modello.',
+ links:['modello-ai-piu-grande','model-capability']
+ },
+ {
+ slug:'controllo-dei-dati',category:'Privacy',source:'privacy-anonymization',
+ headline:'Chi controlla davvero i dati che affidiamo all’AI?',
+ action:'Segui un documento fino a destinazione. Quali dettagli restano leggibili dopo il filtro?',
+ intro:'Per valutare quanto controllo ho sui dati chiedo al team di mostrarmi il testo esatto che riceve il destinatario. È lì che spesso cambia la conversazione.',
+ example:'«La responsabile dell’unica farmacia del paese ha chiesto un rimborso». Ho inventato questa frase per una ragione. Non contiene un nome, un indirizzo o un telefono. Eppure, a chi conosce quel paese potrebbe bastare per capire di chi sto parlando.',
+ labels:['Documento','Filtro locale','Testo condiviso'],
+ caption:'Il punto da controllare è a destra del filtro. Il destinatario può combinare ciò che resta nel testo con informazioni che conosce già.',
+ finding:'Che cosa resta dopo il filtro',
+ evidence:'In una prova di RedactGuard sul dataset Ambiguous PII ho misurato un tasso di esposizione residua di sistema del 32,9%. È il risultato di quella specifica esecuzione. Non significa che una persona su tre sia stata identificata o che un documento su tre sia uscito dal computer.',
+ meaning:'Elaborare il testo in locale mi permette di decidere cosa inviare al passaggio successivo. Se poi copio il risultato in un servizio esterno, devo verificare anche la copia condivisa. Nel caso della farmacia, per classificare la richiesta potrebbe bastare «richiesta di rimborso».',
+ decision:'La verifica da fare prima di condividere',
+ steps:['Definisci quali informazioni servono al destinatario per svolgere il compito.','Usa casi sintetici con ruoli rari, luoghi e date. Confronta originale e testo in uscita.','Controlla anche allegati e registri. Se resta un dettaglio identificativo superfluo, sospendi l’invio e rivedi il passaggio.'],
+ limit:'Automatizzerei l’invio solo dopo aver verificato il flusso completo su esempi rappresentativi e concordato chi gestisce i casi dubbi. Una nuova destinazione o un nuovo tipo di documento richiedono un’altra prova.',
+ links:['privacy-anonymization','the-future-of-ai-is-personal']
+ }
+];
