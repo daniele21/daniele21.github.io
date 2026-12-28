@@ -30,22 +30,7 @@ def create(title=None):
 def write(im,name): im.save(OUT/(name+".png"),optimize=True)
 def bar(d,x,y,w,c): d.rounded_rectangle((x,y,x+w,y+15),radius=7,fill=c)
 
-# Matched cohort: use both zero-based axes and actual model measurements.
-im,d=create("Quality vs latency")
-x0,y0=76,294; x1,y1=602,83
-for q in [0,50,100]:
-    y=y0-(y0-y1)*q/100
-    d.line((x0,y,x1,y),fill=GRID,width=2)
-    d.text((30,y-10),str(q),font=font(17),fill=MUTED)
-d.line((x0,y0,x0,y1),fill=MUTED,width=2)
-d.line((x0,y0,x1,y0),fill=MUTED,width=2)
-for t in [0,2,4,6,8]:
-    x=x0+(x1-x0)*t/8; d.text((x,307),str(t),anchor="mt",font=font(17),fill=MUTED)
-for (q,t),color in zip(DATA["model"],[TEAL,BLUE,BLUE]):
-    x=x0+(x1-x0)*t/8;y=y0-(y0-y1)*q/100
-    d.ellipse((x-10,y-10,x+10,y+10),fill=color,outline=WHITE,width=2)
-d.text((600,333),"Latency (s)",anchor="rd",font=font(18),fill=MUTED)
-write(im,"model-capability")
+subprocess.run(["node","scripts/mcb-cover.mjs"],check=True)
 
 # Run-level system leakage, not a document disclosure rate.
 im,d=create("Anonymization benchmark")

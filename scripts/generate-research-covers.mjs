@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import {join} from 'node:path';
 import sharp from 'sharp';
 import {chromium} from 'playwright';
-import {selectModelLead,selectDecisionLead} from '../src/lib/research-lead-evidence.mjs';
+import {selectDecisionLead} from '../src/lib/research-lead-evidence.mjs';
 import {selectPrivacyEvidence} from '../src/lib/privacy-evidence.mjs';
 
 const FONT_DIR=process.env.COVER_FONT_DIR;
@@ -82,22 +82,7 @@ const dot=(x,y,r,fill,stroke='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${
 
 const overview=read('model-capability/v1/overview.json');
 
-// Model capability: quality vs median latency for the selected matched local cohort.
-{
- const lead=selectModelLead(overview);
- const rows=lead.rows.map(r=>({label:r.label,q:r.overall_quality_score,s:r.latency_p50_ms/1000}));
- const c=framed({kicker:'RICERCA · MODELLI LOCALI',lines:['Qualità e velocità','raccontano storie diverse'],caption:`${rows.length} modelli locali comparabili · stessi ${lead.cases} casi · ${lead.hardware} · scala qualità 60-90`});
- const x0=PAD+56,x1=W-PAD,y0=540,y1=318,maxS=Math.ceil(lead.maxLatency/1000),qMin=60,qMax=90;
- const X=s=>x0+(x1-x0)*s/maxS,Y=q=>y0-(y0-y1)*(q-qMin)/(qMax-qMin);
- for(const q of [60,70,80,90]){c.shape(`<line x1="${x0}" y1="${Y(q)}" x2="${x1}" y2="${Y(q)}" stroke="${C.grid}" stroke-width="2"/>`);c.text(x0-16,Y(q),String(q),{size:20,anchor:'end'})}
- for(let s=0;s<=maxS;s+=2)c.text(X(s),y0+30,s===maxS?s+' s':String(s),{size:20,anchor:s===maxS?'end':'middle'});
- c.text(x0-16,y1-34,'Qualità',{size:20,font:'strong'});
- c.text(x1,y1-34,'Latenza mediana',{size:20,font:'strong',anchor:'end'});
- const best=Math.max(...rows.map(r=>r.q));
- for(const r of rows){const x=X(r.s),y=Y(r.q),right=x<x1-320;c.shape(dot(x,y,13,r.q===best?C.teal:C.blue,C.ink));
-  c.text(right?x+24:x-24,y,`${r.label} · ${num(r.q)}`,{size:21,font:'strong',fill:C.ink,anchor:right?'start':'end'})}
- await save('model-capability',c);
-}
+await import('./mcb-cover.mjs');
 
 // Decision benchmarks: intent classification accuracy for matched configurations.
 {

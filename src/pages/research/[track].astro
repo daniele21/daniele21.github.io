@@ -3,22 +3,18 @@ import ResearchLeadEvidence from '../../components/research/ResearchLeadEvidence
 import {routingSourceUrl,routingEvidencePath,mcbEvidencePath} from '../../lib/research-lead-evidence.mjs';
 import PrivacyEvidenceHighlight from '../../components/research/PrivacyEvidenceHighlight.astro';
 import {privacyDataset,privacyEvidencePath,privacySourceUrl,privacySourceRef} from '../../lib/privacy-evidence.mjs';
-import McbComparison from '../../components/research/McbComparison.astro';
-import McbFrontier from '../../components/research/McbFrontier.astro';
 import StudioLayout from '../../layouts/StudioLayout.astro';
 import ExperimentResultsExplorer from '../../components/landing/ExperimentResultsExplorer.astro';
 import { landingData } from '../../content/locales/en/landing';
 import { researchTracks } from '../../content/research/researchTracks';
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
-import { selectLatestLocalCohort } from '../../scripts/mcbPortfolio.mjs';
 import ArticleRelations from '../../components/insights/ArticleRelations.astro';
+import McbGains from '../../components/research/McbGains.astro';
+import comparison from '../../data/mcb-comparison.json';
 import ArticleShell from '../../layouts/ArticleShell.astro';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
 import {researchEdition,scheduledEntry,entryReadMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
-import liveSnapshot from '../../../public/evidence/model-capability/v2/advanced.json';
-import {day as liveDay} from '../../lib/mcb-observatory.mjs';
-const liveDate=liveDay(liveSnapshot.source.generated_at_utc);
 import {resolveUpdateCover} from '../../lib/update-covers.mjs';
 export function getStaticPaths(){
   return researchTracks.filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
@@ -27,17 +23,16 @@ const {entry}=Astro.props;
 const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id);
 if(!track)throw new Error('Missing research track '+entry.id);
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const mcb=entry.slug==='model-capability';
 const privacyPilot=entry.slug==='privacy-anonymization';
 const decisionPage=entry.slug==='decision-benchmarks';
 const explorerTrack=privacyPilot?{...track,resultUrl:base+privacyEvidencePath,sourceUrl:privacySourceUrl}:decisionPage?{...track,resultUrl:base+routingEvidencePath,sourceUrl:routingSourceUrl,relatedResultUrl:base+mcbEvidencePath,relatedSourceUrl:overview.source.url}:entry.slug==='model-capability'?{...track,sourceUrl:overview.source.url}:track;
 const detailCopy:Record<string,{title:string;description:string}>={
  'image-generation':{title:'Explore the difference',description:'Five examples · interactive before and after'},
- 'model-capability':{title:'Explore the full benchmark',description:'Quality–latency frontier, model inspector, tasks and run provenance'},
  'decision-benchmarks':{title:'Explore the full decision benchmarks',description:'MCB intent classification and separate published local routing runs'},
  'privacy-anonymization':{title:'Explore the full benchmark',description:'Datasets, model results, failure rates and run provenance'}
 };
 const detail=detailCopy[entry.slug];
-const cohort=entry.id==='model-capability'?selectLatestLocalCohort(overview):null;
 const canonical=url('/research/'+entry.slug+'/');
 const edition=await researchEdition(entry.slug);
 const data=edition?.data;
@@ -56,12 +51,12 @@ const heading=(id:string)=>sectionTitles.find(s=>s.id===id)!.text;
 const sourceArticle={'@context':'https://schema.org','@type':'Article','@id':canonical+'#article',url:canonical,headline:entry.question,description:entry.intro,author:{'@id':'https://daniele21.github.io/#person'}};
 const schema:any[]=[data&&!data.demo?articleSchema(data,{image:url('/og/updates/'+data.slug+'.png'),projects:data.relatedProjects.map(id=>projectLinks[id])}):sourceArticle];
 if(data&&!data.demo)schema.push(breadcrumbs([['Home','/'],['Updates','/updates/'],[data.title,canonical]]));
-if(entry.id==='model-capability')schema.push({'@context':'https://schema.org','@type':'Dataset','@id':canonical+'#dataset',name:'Model Capability Benchmark: published aggregate snapshot',description:entry.intro+' '+entry.boundary,url:canonical,creator:{'@id':'https://daniele21.github.io/#person'},dateModified:overview.source.generated_at_utc,distribution:{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:'https://daniele21.github.io/evidence/model-capability/v1/overview.json'},isBasedOn:overview.source.url});
+if(mcb)schema.push({'@context':'https://schema.org','@type':'Dataset',name:'Model Capability Benchmark, Core v3 e Advanced v1',description:data?.description||entry.intro,url:canonical,dateModified:comparison.date,isBasedOn:'https://github.com/daniele21/experiments/blob/'+comparison.commit+'/experiments/model-capability-benchmark/results/published/dashboard-data.json'});
 const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
 ---
 <StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell slug={data?.slug} title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>
-  <Fragment slot="lead-evidence">{entry.slug==='model-capability'&&<><McbComparison/><strong>Confronto storico · 508 casi</strong></>}{privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/> }{entry.slug==='model-capability'&&<a class="mcb-live-link" href={base+'/research/model-capability/live/'} data-mcb-live-link><span><strong>Dati aggiornati ogni giorno</strong> {liveSnapshot.counts.configurations} configurazioni della suite Advanced, pubblicate il {liveDate}. Questo articolo resta legato ai dati del confronto originale.</span><span aria-hidden="true">→</span></a>}</Fragment>
+  <Fragment slot="lead-evidence">{mcb?<p class="mcb-take"><strong>La mia scelta.</strong> Per estrarre i dati partirei da Gemma. Per i problemi matematici proverei Loyal. Aumenterei il tempo di ragionamento solo dopo aver identificato gli errori da correggere.</p>:privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/>}</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
@@ -70,9 +65,9 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
    <section class="research-results" aria-labelledby="results">
     <div class="research-narrative">
      <h2 id="results">{heading('results')}</h2>
-     {narrative('results')&&<ResearchNarrative section={narrative('results')}/>}
+     {narrative('results')&&<ResearchNarrative section={narrative('results')} insertAfter={mcb?2:undefined}>{mcb&&<McbGains/>}</ResearchNarrative>}
     </div>
-    {entry.id==='image-generation'?<section class="research-workbench research-workbench--image" data-evidence-surface="detail" data-evidence-interactive="results" id="full-benchmark" aria-labelledby="results-title">
+    {mcb?null:entry.id==='image-generation'?<section class="research-workbench research-workbench--image" data-evidence-surface="detail" data-evidence-interactive="results" id="full-benchmark" aria-labelledby="results-title">
      <div class="research-detail-surface">
       <h3 id="results-title">{detail.title}</h3>
       <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true}/>
@@ -80,7 +75,6 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     </section>:<details class="research-workbench" data-evidence-surface="detail" id="full-benchmark">
      <summary id="results-title"><span><strong>{detail.title}</strong><small>{detail.description}</small></span><span class="research-workbench-icon" aria-hidden="true"></span></summary>
      <div class="research-detail-surface">
-      {entry.id === "model-capability" && <><div class="research-statline" data-evidence-surface="proof" aria-label="Model benchmark scope"><div><strong>{overview.source.published_models}</strong><span>Model configurations</span></div><div><strong>{overview.source.published_runs}</strong><span>Published runs</span></div><div><strong>{cohort?.cases}</strong><span>Cases per matched model</span></div></div><McbFrontier/></>}
       <ExperimentResultsExplorer tracks={[explorerTrack]} standalone={true} initialRedactguardDataset={privacyPilot?privacyDataset:undefined} redactguardSourceRef={privacyPilot?privacySourceRef:undefined}/>
      </div>
     </details>}
@@ -94,13 +88,22 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     <h2 id="boundary">{heading('boundary')}</h2>
     {narrative('boundary')?<ResearchNarrative section={narrative('boundary')}/>:<p>{entry.boundary}</p>}
    </section>
-   <footer class="research-footer"><a href={base+'/research/'}>← All research</a><a href={base+'/research/'+next.slug+'/'}>Next: {next.title} →</a></footer>
+   {mcb&&<aside id="full-benchmark" class="research-narrative" data-evidence-surface="detail">
+    <div id="confronto">
+     <h2>Vuoi controllare i risultati?</h2>
+     <p>Ho eseguito le prove su Apple M6 con 32 GiB. Puoi confrontare le 14 configurazioni di ciascuna suite per compito, qualità, latenza e memoria.</p>
+     <a class="mcb-live-link" href={base+'/research/model-capability/live/'} data-mcb-live-link><strong>Apri l’osservatorio dei modelli</strong><span aria-hidden="true">→</span></a>
+    </div>
+   </aside>}
+   <footer class="research-footer"><a href={base+'/research/'}>{mcb?'← Tutte le ricerche':'← All research'}</a><a href={base+'/research/'+next.slug+'/'}>{mcb?'Prossima ricerca →':'Next: '+next.title+' →'}</a></footer>
 
   </div>
   <ArticleRelations slot="relations" post={edition} posts={relatedPosts}/>
  </ArticleShell>
 </StudioLayout>
 <style>
+ .mcb-take{font-size:1.04rem;line-height:1.6;margin:1.1rem auto 0;max-width:65ch;text-align:left;border-left:3px solid var(--accent-blue-dark);padding-left:1rem}
+ #confronto{scroll-margin-top:100px}
  .mcb-live-link{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;padding:14px 16px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-blue-subtle);color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.5}
  .mcb-live-link strong{display:block;color:var(--accent-blue-dark)}
  .mcb-live-link>span:last-child{font-size:1.3rem;color:var(--accent-blue-dark)}

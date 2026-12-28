@@ -1,13 +1,12 @@
 ---
 type Run={text:string;bold?:boolean;italic?:boolean};
 type Paragraph=string|{kind:'paragraph'|'quote';runs:Run[]};
-interface Props {section?:{id:string;heading:string;paragraphs:Paragraph[]}}
-const {section}=Astro.props;
+interface Props {insertAfter?:number;section?:{id:string;heading:string;paragraphs:Paragraph[]}}
+const {section,insertAfter}=Astro.props;
 ---
-{section&&<div class="research-editorial-narrative" data-evidence-block={section.id}>{section.paragraphs.map(p=>{
- if(typeof p==='string')return <p>{p}</p>;
- const Tag=p.kind==='quote'?'blockquote':'p';
- return <Tag>{p.runs.map(r=>r.bold&&r.italic?<strong><em>{r.text}</em></strong>:r.bold?<strong>{r.text}</strong>:r.italic?<em>{r.text}</em>:r.text)}</Tag>;
+{section&&<div class="research-editorial-narrative" data-evidence-block={section.id}>{section.paragraphs.map((p,index)=>{
+ const Tag=typeof p!=='string'&&p.kind==='quote'?'blockquote':'p';
+ return <><Tag>{typeof p==='string'?p:p.runs.map(r=>r.bold&&r.italic?<strong><em>{r.text}</em></strong>:r.bold?<strong>{r.text}</strong>:r.italic?<em>{r.text}</em>:r.text)}</Tag>{index+1===insertAfter&&<slot/>}</>;
 })}</div>}
 <style>
 .research-editorial-narrative p{margin:0 0 1.2em;white-space:pre-line}
