@@ -41,10 +41,12 @@ try{
   await rm(tmp,{recursive:true,force:true});await mkdir(tmp,{recursive:true});
   const images=[];
   try{
+   const maximum=target==='inference-efficiency' && await page.locator('[data-maximum]').count()===1;
+   const selectors={'overview':'figure.qwen','performance-comparison':'[data-maximum]','method':'figure.experts','cache-explorer':'figure.hybrid','reproducibility':'[data-maximum-method]'};
    for(const visual of visuals){
     const parts=[];
-    for(const part of visual.parts){
-     const locator=page.locator('[data-evidence-snapshot="'+part+'"]');
+    for(const part of maximum?[visual.id]:visual.parts){
+     const locator=page.locator(maximum?selectors[part]:'[data-evidence-snapshot="'+part+'"]');
      if(await locator.count()!==1)throw Error('Expected exactly one visual: '+part);
      await locator.waitFor({state:'visible'});
      if(part==='image-generation-comparator'){
@@ -57,7 +59,17 @@ try{
      if(part==='image-generation-proof'){
       await locator.locator('video').evaluate(async v=>{const img=new Image();img.src=v.poster;await img.decode();if(!img.naturalWidth)throw Error('Video poster failed to load')});
      }
-     if(part==='cache-explorer'){
+     if(maximum && part==='performance-comparison'){
+      const round=locator.locator('[data-round]');
+      const measure=locator.locator('[data-measure]');
+      await round.selectOption({index:2});
+      await locator.locator('[data-panel="0-2"]:visible').getByText('−0,47%',{exact:true}).waitFor();
+      await round.selectOption({index:0});
+      await measure.selectOption({index:1});
+      await locator.locator('[data-panel="1-0"]:visible').getByText('13,44',{exact:false}).first().waitFor();
+      await measure.selectOption({index:0});
+     }
+     if(!maximum && part==='cache-explorer'){
       const capacity=locator.locator('[data-cache-button="3"]');await capacity.click();
       if(await capacity.getAttribute('aria-pressed')!=='true')throw Error('Cache preview interaction failed');
      }
