@@ -57,11 +57,11 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 ---
 <StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell slug={data?.slug} title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>
-  <Fragment slot="lead-evidence">{mcb?<p class="mcb-take"><strong>La mia scelta.</strong> Per estrarre i dati partirei da Gemma. Per i problemi matematici proverei Loyal. Aumenterei il tempo di ragionamento solo dopo aver identificato gli errori da correggere.</p>:privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/>}</Fragment>
+  <Fragment slot="lead-evidence">{mcb?<p class="mcb-take"><strong>La mia scelta.</strong> Partirei da Gemma per compilare il foglio. Per i calcoli userei una formula. Prima di far ragionare più a lungo il modello, guarderei quali errori deve correggere.</p>:privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/>}</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
-    {narrative('overview')?<ResearchNarrative section={narrative('overview')} insertAfter={mcb?3:undefined}>{mcb&&<h3 id="core-advanced">Advanced è davvero più difficile di Core?</h3>}</ResearchNarrative>:<p>{entry.intro}</p>}
+    {narrative('overview')?<div id={mcb?'core-advanced':undefined}><ResearchNarrative section={narrative('overview')}/></div>:<p>{entry.intro}</p>}
    </section>
    <section class="research-results" aria-labelledby="results">
     <div class="research-narrative">
