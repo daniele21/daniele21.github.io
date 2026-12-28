@@ -32,7 +32,33 @@ const paths=[
    <figcaption>{p.caption}</figcaption>
   </figure>
   <p>{p.example}</p>
+  {p.before.map(([heading,first,second,label,url])=><div><h2>{heading}</h2><p>{first}</p><p>{second}</p>{url&&<a class="source" href={url}>{label} ↗</a>}</div>)}
   <h2>{p.finding}</h2><p>{p.evidence}</p><p>{p.meaning}</p>
+  {i===0&&<div><p>Per un tecnico che aspetta sul posto guarderei anche le risposte più lente. Nella prova a flusso singolo di MLPerf Mobile, per esempio, si misura il tempo al novantesimo percentile. In pratica, su cento richieste ordinate dalla più rapida alla più lenta, guarderei quanto aspetta la novantesima. Dieci interventi con attese lunghe possono scombinare il giro di un’intera squadra anche quando il tempo mediano sembra ottimo.</p><a class="source" href="https://mlcommons.org/benchmarks/inference-mobile/">MLCommons · MLPerf Inference Mobile ↗</a></div>}
+  {i===1&&<p>Quando una regola aziendale restituisce già la risposta esatta, per esempio la data di scadenza registrata, eviterei di farla indovinare a entrambi. Chiederei al modello di individuare la fattura corretta e al gestionale di restituire la data. Includerei anche questo percorso nel confronto.</p>}
+  {i===2&&<p>Riprendiamo la farmacia. Cancellare il nome dal testo lasciando intatto un allegato chiamato con il nome del cliente vanificherebbe il lavoro. Per questo nella mia prova includerei anche un documento con intestazione, commenti e proprietà del file. Chiederei a un collega di aprirlo nei panni del destinatario e annotare le informazioni che può ancora ricostruire.</p>}
+  {p.after.map(([heading,first,second,third,url],j)=><div>
+    {j===(i===0?1:0)&&<figure class="detail">
+      <h3>{p.chart}</h3>
+      {p.rows.map(([left,right],k)=><div class="row">
+        <div class="pair"><b>{left}</b><strong>{right}</strong></div>
+        {i===0?<svg viewBox="0 0 400 26" aria-hidden="true">{Array.from({length:20},(_,n)=><circle cx={10+n*20} cy="13" r="8" fill={n<(k?5:20)?'url(#sphere)':'#d7e5fc'}/>)}</svg>:
+        i===1?<svg viewBox="0 0 400 34" aria-hidden="true">
+          <path d="M10 17H390" stroke="#cfdef7" stroke-width="5" stroke-linecap="round"/>
+          <line x1={k?209.5:276.38} x2={k?323.5:288.92} y1="17" y2="17" stroke="#245ac2" stroke-width="4"/>
+          <circle cx={k?209.5:276.38} cy="17" r="6" fill="#8bbafc" stroke="#4775ba"/>
+          <circle cx={k?323.5:288.92} cy="17" r="6" fill="url(#sphere)"/>
+        </svg>:<svg viewBox="0 0 400 30" aria-hidden="true">
+          <path d="M12 15 Q110 -8 200 15 T386 15 M378 10l9 5-6 7" fill="none" stroke="#709ad8" stroke-width="2"/>
+          {[12,35,58].map((x,n)=><circle cx={x} cy={15-n*2} r="8" fill={n<3-k?'url(#sphere)':'#d4e4ff'}/>)}
+          <circle cx="200" cy="15" r="14" fill="url(#sphere)"/><path d="M193 15l5 5 9-11" stroke="white" fill="none" stroke-width="2"/>
+        </svg>}
+      </div>)}
+      <figcaption>{p.chartCaption}</figcaption>
+    </figure>}
+    <h2>{heading}</h2><p>{first}</p><p>{second}</p>
+    {url?<a class="source" href={url}>{third} ↗</a>:third&&<p>{third}</p>}
+  </div>)}
   <section><h2>{p.decision}</h2><ol>{p.steps.map(s=><li>{s}</li>)}</ol></section>
   <h2>Quando rivedrei la scelta</h2><p>{p.limit}</p>
   {history&&<details><summary>Storico delle prove · {history.length}</summary>{history.map(h=><p><strong>{h.date}</strong><br/>{h.result} {h.limit}</p>)}</details>}
@@ -54,4 +80,7 @@ svg{width:100%;display:block}.labels{display:grid;grid-template-columns:repeat(3
 figcaption{border-top:1px solid #c6d6ef;margin-top:22px;padding-top:16px;font-size:.86em;color:#405679}
 .view section h2{margin-top:0}.view ol{list-style:decimal;padding-left:1.5em}.view li{padding:6px}.view li::marker{font-weight:800;color:#2157ce}
 details{font-size:.88em;margin:28px 0}.ref{display:block;border-top:1px solid #cedbf4;padding:18px 0}.more{margin-top:30px;font-size:.88em}
+.source{display:inline-block;font-size:.85em;line-height:1.45}
+.detail h3{font:800 clamp(21px,3vw,27px)/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em}
+.row{margin-top:22px}.pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:clamp(14px,2vw,18px);line-height:1.35;margin-bottom:8px}.pair strong{text-align:right;color:#174ec1}.row svg{max-height:52px}
 </style>
