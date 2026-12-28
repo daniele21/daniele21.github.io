@@ -1,4 +1,5 @@
 ---
+import Emphasis from '../../components/SignalText.astro';
 import StudioLayout from '../../layouts/StudioLayout.astro';
 import {perspectives} from '../../content/perspectives';
 import {signalFor} from '../../lib/signals';
@@ -14,11 +15,11 @@ const paths=[
  ['M48 90 Q118 38 192 90','M352 90 Q425 142 496 90']
 ][i];
 ---
-<StudioLayout title={p.headline+' | Daniele Moltisanti'} description={p.intro}>
+<StudioLayout title={p.headline+' | Daniele Moltisanti'} description={p.intro.replaceAll('**','')}>
  <article class="view">
   <a class="tag" href={base+'/#segnali'}>← Segnali · {p.category}</a>
   <h1>{p.headline}</h1>
-  <p class="lead">{p.intro}</p>
+  <div class="lead"><Emphasis text={p.intro} /></div>
   <figure>
    <svg viewBox="0 0 544 180" aria-hidden="true">
     <defs><radialGradient id="sphere" cx=".28" cy=".18" r=".88"><stop stop-color="#f0f9ff"/><stop offset=".46" stop-color="#82b3ff"/><stop offset="1" stop-color="#1742a6"/></radialGradient></defs>
@@ -31,9 +32,9 @@ const paths=[
    <div class="labels">{p.labels.map(l=><span>{l}</span>)}</div>
    <figcaption>{p.caption}</figcaption>
   </figure>
-  <p>{p.example}</p>
-  {p.before.map(([heading,first,second,label,url])=><div><h2>{heading}</h2><p>{first}</p><p>{second}</p>{url&&<a class="source" href={url}>{label} ↗</a>}</div>)}
-  <h2>{p.finding}</h2><p>{p.evidence}</p><p>{p.meaning}</p>
+  <Emphasis text={p.example} />
+  {p.before.map(([heading,first,second,label,url])=><div><h2>{heading}</h2><Emphasis text={first} />{second&&<Emphasis text={second} />}{url&&<a class="source" href={url}>{label} ↗</a>}</div>)}
+  <h2>{p.finding}</h2><div class="finding"><Emphasis text={p.evidence} /></div><Emphasis text={p.meaning} />
   {i===0&&<div><p>Per un tecnico che aspetta sul posto guarderei anche le risposte più lente. Nella prova a flusso singolo di MLPerf Mobile, per esempio, si misura il tempo al novantesimo percentile. In pratica, su cento richieste ordinate dalla più rapida alla più lenta, guarderei quanto aspetta la novantesima. Dieci interventi con attese lunghe possono scombinare il giro di un’intera squadra anche quando il tempo mediano sembra ottimo.</p><a class="source" href="https://mlcommons.org/benchmarks/inference-mobile/">MLCommons · MLPerf Inference Mobile ↗</a></div>}
   {i===1&&<p>Quando una regola aziendale restituisce già la risposta esatta, per esempio la data di scadenza registrata, eviterei di farla indovinare a entrambi. Chiederei al modello di individuare la fattura corretta e al gestionale di restituire la data. Includerei anche questo percorso nel confronto.</p>}
   {i===2&&<p>Riprendiamo la farmacia. Cancellare il nome dal testo lasciando intatto un allegato chiamato con il nome del cliente vanificherebbe il lavoro. Per questo nella mia prova includerei anche un documento con intestazione, commenti e proprietà del file. Chiederei a un collega di aprirlo nei panni del destinatario e annotare le informazioni che può ancora ricostruire.</p>}
@@ -56,11 +57,11 @@ const paths=[
       </div>)}
       <figcaption>{p.chartCaption}</figcaption>
     </figure>}
-    <h2>{heading}</h2><p>{first}</p><p>{second}</p>
-    {url?<a class="source" href={url}>{third} ↗</a>:third&&<p>{third}</p>}
+    <h2>{heading}</h2><Emphasis text={first} />{second&&<Emphasis text={second} />}
+    {url?<a class="source" href={url}>{third} ↗</a>:third&&<Emphasis text={third} />}
   </div>)}
-  <section><h2>{p.decision}</h2><ol>{p.steps.map(s=><li>{s}</li>)}</ol></section>
-  <h2>Quando rivedrei la scelta</h2><p>{p.limit}</p>
+  <section><h2>{p.decision}</h2><ol>{p.steps.map(s=><li><Emphasis text={s} inline /></li>)}</ol></section>
+  <h2>Quando rivedrei la scelta</h2><Emphasis text={p.limit} />
   {history&&<details><summary>Storico delle prove · {history.length}</summary>{history.map(h=><p><strong>{h.date}</strong><br/>{h.result} {h.limit}</p>)}</details>}
   <h2>Per approfondire</h2>
   {p.links.map(slug=>posts.find(a=>a.data.slug===slug)).map(a=>a&&<a class="ref" href={articleHref(a)}>{a.data.title} ↗</a>)}
@@ -71,7 +72,7 @@ const paths=[
 .view{width:min(720px,90%);margin:clamp(60px,8vw,118px) auto 100px;color:#102244;font:400 clamp(17px,2vw,20px)/1.62 Inter,sans-serif}
 .view h1,.view h2{font:800 clamp(34px,5vw,58px)/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em;text-wrap:balance;margin:22px 0}
 .view h2{font-size:clamp(25px,3vw,34px);margin-top:42px}
-.view p{margin:18px 0}.view .lead{font-size:1.16em;color:#364f77}
+.view :global(p){margin:18px 0}.view .lead{font-size:1.16em;color:#364f77}
 .view a,.view summary{color:#174ec1;font-weight:700;cursor:pointer}.view a:hover{text-decoration:underline}
 .tag{font-size:14px;text-transform:uppercase;letter-spacing:.09em}
 figure,section{background:linear-gradient(130deg,#f6faff,#e0ecff);border-radius:24px;padding:clamp(16px,4vw,32px);margin:32px 0}
@@ -83,4 +84,9 @@ details{font-size:.88em;margin:28px 0}.ref{display:block;border-top:1px solid #c
 .source{display:inline-block;font-size:.85em;line-height:1.45}
 .detail h3{font:800 clamp(21px,3vw,27px)/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em}
 .row{margin-top:22px}.pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:clamp(14px,2vw,18px);line-height:1.35;margin-bottom:8px}.pair strong{text-align:right;color:#174ec1}.row svg{max-height:52px}
+.view :global(strong){font-weight:750;color:#0b2148}
+.view .lead :global(strong),.view .finding :global(strong){color:#164cae}
+.finding{border-left:3px solid #679bfa;padding-left:clamp(14px,3vw,24px);margin:24px 0}
+.view :global(p),.view li{text-wrap:pretty}
+.view ol li+li{margin-top:8px}
 </style>
