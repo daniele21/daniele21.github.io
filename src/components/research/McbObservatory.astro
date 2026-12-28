@@ -4,6 +4,7 @@
  * Mobile first: one column with the card docked under the chart; two columns from 960px.
  * The page is complete at rest (rendered at build time); src/scripts/mcb-observatory.ts adds interaction.
  */
+import McbComparison from './McbComparison.astro';
 import snapshot from '../../../public/evidence/model-capability/v2/advanced.json';
 import {
   buildView, chartSvg, cardHtml, findings, findingsHtml, heatHtml, barsHtml, resultsHtml, methodHtml, waitAnswer, waitToSlider, day, esc,
@@ -28,6 +29,7 @@ const state = { on: new Set(view.families.map((f) => f.id)), selected: top.id, m
     </ul>
   </header>
 
+  <a href="#confronto">Confronta Core e Advanced per reasoning, latenza e peak RSS ↓</a>
   <div class="mcb-main">
     <div class="mcb-plot">
       <div class="mcb-wait" role="group" aria-labelledby="mcb-wait-label">
@@ -63,6 +65,7 @@ const state = { on: new Set(view.families.map((f) => f.id)), selected: top.id, m
 
     <aside class="mcb-card" aria-live="polite" aria-label="Configurazione selezionata" data-mcb-card set:html={cardHtml(view, state)} />
   </div>
+  <McbComparison />
 
   <section class="mcb-block" aria-labelledby="mcb-f-title">
     <h2 id="mcb-f-title">Cosa dicono i dati</h2>

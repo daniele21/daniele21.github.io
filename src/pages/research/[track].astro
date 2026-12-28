@@ -3,6 +3,7 @@ import ResearchLeadEvidence from '../../components/research/ResearchLeadEvidence
 import {routingSourceUrl,routingEvidencePath,mcbEvidencePath} from '../../lib/research-lead-evidence.mjs';
 import PrivacyEvidenceHighlight from '../../components/research/PrivacyEvidenceHighlight.astro';
 import {privacyDataset,privacyEvidencePath,privacySourceUrl,privacySourceRef} from '../../lib/privacy-evidence.mjs';
+import McbComparison from '../../components/research/McbComparison.astro';
 import McbFrontier from '../../components/research/McbFrontier.astro';
 import StudioLayout from '../../layouts/StudioLayout.astro';
 import ExperimentResultsExplorer from '../../components/landing/ExperimentResultsExplorer.astro';
@@ -60,7 +61,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
 ---
 <StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell slug={data?.slug} title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>
-  <Fragment slot="lead-evidence">{privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/> }{entry.slug==='model-capability'&&<a class="mcb-live-link" href={base+'/research/model-capability/live/'} data-mcb-live-link><span><strong>Dati aggiornati ogni giorno</strong> {liveSnapshot.counts.configurations} configurazioni della suite Advanced, pubblicate il {liveDate}. Questo articolo resta legato ai dati del confronto originale.</span><span aria-hidden="true">→</span></a>}</Fragment>
+  <Fragment slot="lead-evidence">{entry.slug==='model-capability'&&<><McbComparison/><strong>Confronto storico · 508 casi</strong></>}{privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/> }{entry.slug==='model-capability'&&<a class="mcb-live-link" href={base+'/research/model-capability/live/'} data-mcb-live-link><span><strong>Dati aggiornati ogni giorno</strong> {liveSnapshot.counts.configurations} configurazioni della suite Advanced, pubblicate il {liveDate}. Questo articolo resta legato ai dati del confronto originale.</span><span aria-hidden="true">→</span></a>}</Fragment>
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
