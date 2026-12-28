@@ -3,12 +3,13 @@ const tasks=[['Codice · 512 token',21.79,48.94],['Chat · 128 token',5.61,11.34
 const fmt=(x:number)=>x.toFixed(2).replace('.',',');
 ---
 <figure class="qwen">
+<strong>Static2 e llama.cpp · 26 dicembre 2026</strong>
 {[['Picco di memoria del processo','GiB',18,[['Giro 1',17.85,6.76],['Giro 2',14.26,6.80]]],['Tempo di risposta','s',50,tasks]].map(([label,unit,max,rows]:any)=>(
 <div data-qwen>
 <label>{label}<select>{rows.map(([name]:any)=><option>{name}</option>)}</select></label>
-<div aria-live="polite">{rows.map(([,a,b]:any,i:number)=><div hidden={i!==0} data-pair>{[a,b].map((n,j)=><div><div class="qrow"><span>{j?'Korgis Native':'llama.cpp'}</span><b>{fmt(n)} {unit}</b></div><div class="qbar"><div style={'width:'+n/max*100+'%;background:'+(j?'#145bff':'#102445')}></div></div></div>)}</div>)}</div>
+<div aria-live="polite">{rows.map(([,a,b]:any,i:number)=><div hidden={i!==0} data-pair>{[a,b].map((n,j)=><div><div class="qrow"><span>{j?'Korgis Static2':'llama.cpp'}</span><b>{fmt(n)} {unit}</b></div><div class="qbar"><div style={'width:'+n/max*100+'%;background:'+(j?'#145bff':'#102445')}></div></div></div>)}</div>)}</div>
 </div>))}
-<figcaption>Qwen4 sullo stesso Mac mini M6. Entrambi i motori generano un token alla volta. Barre più corte indicano meno memoria o meno attesa. Tempi mediani su due giri.</figcaption>
+<figcaption>Prova di memoria con Qwen4 su Mac mini M6. Entrambi i motori generano un token alla volta. Barre più corte indicano meno memoria o meno attesa. Tempi mediani su due giri.</figcaption>
 </figure>
 <script>
 for(const panel of document.querySelectorAll('[data-qwen]')){
