@@ -52,7 +52,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
   <div class="inference-case">
   <section class="research-chapter" aria-labelledby="overview">
    <h2 id="overview">{heading('overview')}</h2>
-   {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration.</p>}
+   {narrative('overview')?<ResearchNarrative section={narrative('overview')} insertAfter={1}>{currentEdition&&<p><a href={base+'/korgis/native/'}>Come funziona Korgis Native<span aria-hidden="true"> →</span></a></p>}</ResearchNarrative>:<p>DwarfStar versus Korgis Native tuned for M6. Same Qwen4 checkpoint, same Mac mini M6. The baseline uses the upstream M5 Max reference configuration.</p>}
    {revised&&<><QwenComparison/></>}
    {!currentEdition&&<>
    <InferenceEvidencePreview link={false} snapshot="overview" primaryMetric="paired-median"/>
