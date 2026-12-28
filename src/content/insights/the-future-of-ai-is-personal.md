@@ -25,7 +25,9 @@ Oggi molte applicazioni AI sono progettate attorno a un servizio remoto. È una 
 
 Eseguire un modello su un dispositivo che controlli cambia questo rapporto. Puoi scegliere il modello, decidere quali dati fornirgli e continuare a usare una funzionalità locale supportata anche quando la connessione non è disponibile.
 
-Per controllo non intendo che tutti debbano addestrare un modello o possedere un data center. Intendo poter decidere concretamente dove avviene l'inferenza, quali dati oltrepassano il perimetro di fiducia e cosa succede quando un servizio esterno non è disponibile.
+Per controllo non intendo che tutti debbano addestrare un modello o possedere un data center.
+
+Intendo poter decidere concretamente **dove avviene l'inferenza**, **quali dati oltrepassano il perimetro di fiducia** e cosa succede quando un servizio esterno non è disponibile.
 
 ## Dal modello locale a un prodotto utile
 
@@ -35,7 +37,7 @@ Eseguire un modello linguistico è solo una parte del problema tecnico. Un'appli
 
 Oggi Harnex integra queste funzionalità in un runtime Android incorporato nell'applicazione. L'obiettivo a lungo termine è rendere l'inferenza locale riutilizzabile tra applicazioni autorizzate tramite un gateway condiviso. L'architettura è ancora in sviluppo: una generazione riuscita non dimostra che il sistema sia pronto per la produzione su qualsiasi smartphone.
 
-Un benchmark separato condotto su Mac mostra perché **qualità e tempi di risposta vanno valutati insieme**.
+Un benchmark separato condotto su Mac mostra perché ***qualità e tempi di risposta vanno valutati insieme***.
 
 Evidence block: model-capability
 
@@ -45,7 +47,7 @@ Lo stesso principio guida [ClosedRoom](/closedroom/), dove sto esplorando come e
 
 ## Local AI first non significa Local AI only
 
-Esistono compromessi concreti. Un modello locale può ottenere risultati peggiori in un determinato compito, consumare troppa memoria o batteria, oppure rispondere più lentamente di un'alternativa remota. E **l'esecuzione locale non rende automaticamente sicura un'applicazione**: permessi, archiviazione, log e comportamento di rete vanno progettati e verificati.
+Esistono compromessi concreti. Un modello locale può ottenere risultati peggiori in un determinato compito, consumare troppa memoria o batteria, oppure rispondere più lentamente di un'alternativa remota. E ***l'esecuzione locale non rende automaticamente sicura un'applicazione***: permessi, archiviazione, log e comportamento di rete vanno progettati e verificati.
 
 Un benchmark separato di anonimizzazione mostra perché la privacy va valutata a livello di sistema: la capacità del rilevatore di individuare dati sensibili e la loro esposizione residua sono due risultati differenti.
 
@@ -66,7 +68,9 @@ Le risposte possono portare a un'applicazione completamente locale, a un'archite
 
 ## Cosa voglio verificare adesso
 
-Una dimostrazione offline su smartphone è un punto di partenza utile, non il traguardo della valutazione. Voglio provare una nuova richiesta con modalità aereo attiva e Wi-Fi disabilitato, verificare che l'inferenza avvenga davvero sul dispositivo ed escludere risposte già memorizzate. Voglio inoltre capire come il sistema si comporta fuori da questo test circoscritto: qualità, reattività, memoria e vincoli termici su hardware reale.
+Una dimostrazione offline su smartphone è un punto di partenza utile, non il traguardo della valutazione. Voglio provare **una nuova richiesta con modalità aereo attiva e Wi-Fi disabilitato**, verificare che l'inferenza avvenga davvero sul dispositivo ed escludere risposte già memorizzate.
+
+Voglio inoltre capire come il sistema si comporta fuori da questo test circoscritto: qualità, reattività, memoria e vincoli termici su hardware reale.
 
 Finché questi controlli non saranno completati, non considererò validata una specifica dimostrazione offline.
 

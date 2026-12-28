@@ -208,3 +208,22 @@ h2:hover>.preview-anchor,h3:hover>.preview-anchor,.preview-anchor:focus-visible{
 .preview-related-cards>a strong{font:var(--weight-heading) 1.05rem/1.3 var(--font-display);letter-spacing:-.01em}
 .preview-related-cards>a strong span{color:var(--accent-blue-dark)}
 .preview-related-cards>a>span{font-size:var(--text-caption);line-height:1.5;color:var(--ink-muted)}
+
+/* Launch essays and research use the same emphasis hierarchy as Segnali. */
+[data-reading-body] :is(.research-editorial-narrative, .editorial-markdown) > p,
+.editorial-markdown[data-reading-body] > p { text-wrap: pretty; }
+[data-reading-body] .research-editorial-narrative > p > strong,
+.editorial-markdown[data-reading-body] > p > strong { font-weight: 750; color: var(--ink-display); }
+[data-reading-body] .research-editorial-narrative > p:has(> strong > em),
+.editorial-markdown[data-reading-body] > p:has(> em > strong, > strong > em) {
+  border-inline-start: 3px solid #679bfa;
+  padding-inline-start: clamp(14px, 3vw, 24px);
+  margin-block: 1.35em;
+}
+[data-reading-body] .research-editorial-narrative > p > strong > em,
+.editorial-markdown[data-reading-body] > p > :is(em, strong):has(> :is(em, strong)),
+.editorial-markdown[data-reading-body] > p > :is(em, strong) > :is(em, strong) {
+  color: var(--accent-blue-dark, #164cae);
+  font-style: normal;
+  font-weight: 750;
+}
