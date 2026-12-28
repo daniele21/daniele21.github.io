@@ -61,7 +61,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
   <div class="research-page" data-research-page={entry.id}>
    <section aria-labelledby="overview" class="research-narrative">
     <h2 id="overview">{heading('overview')}</h2>
-    {narrative('overview')?<ResearchNarrative section={narrative('overview')}/>:<p>{entry.intro}</p>}
+    {narrative('overview')?<ResearchNarrative section={narrative('overview')} insertAfter={mcb?3:undefined}>{mcb&&<h3 id="core-advanced">Advanced è davvero più difficile di Core?</h3>}</ResearchNarrative>:<p>{entry.intro}</p>}
    </section>
    <section class="research-results" aria-labelledby="results">
     <div class="research-narrative">
