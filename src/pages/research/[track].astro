@@ -83,7 +83,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
    </section>
    <section class="research-narrative" aria-labelledby="implication-title" data-evidence-surface="interpretation">
     <h2 id="implication-title">{heading('implications')}</h2>
-    {narrative('implications')?<ResearchNarrative section={narrative('implications')} insertAfter={mcb?2:undefined}>{mcb&&<McbQwen/>}</ResearchNarrative>:<p>{entry.implication}</p>}
+    {narrative('implications')?<ResearchNarrative section={narrative('implications')} insertAfter={mcb?3:undefined}>{mcb&&<McbQwen/>}</ResearchNarrative>:<p>{entry.implication}</p>}
    </section>
    <section class="research-narrative" aria-labelledby="boundary">
     <h2 id="boundary">{heading('boundary')}</h2>
