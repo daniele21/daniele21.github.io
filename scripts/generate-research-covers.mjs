@@ -67,18 +67,7 @@ async function save(name,c){
 }
 const dot=(x,y,r,fill,stroke='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="3"`:''}/>`;
 
-// Inference efficiency: the six matched decode trial pairs (reference → tuned), same model and Mac.
-{
- const native=read('inference-efficiency/v1/native-evidence.json');
- const pairs=native.comparisons[0].pairs.map(p=>p.slice(0,2));
- const c=framed({kicker:'RICERCA · INFERENZA',lines:['Più veloce','con lo stesso modello'],caption:`Decode di ${native.fixture.model} su ${native.fixture.hardware} · ${pairs.length} coppie di prove appaiate`});
- const x0=PAD,x1=W-PAD,max=25,X=v=>x0+(x1-x0)*v/max,top=322,step=34;
- for(const t of [0,5,10,15,20,25]){c.shape(`<line x1="${X(t)}" y1="${top-24}" x2="${X(t)}" y2="${top+step*5+24}" stroke="${C.grid}" stroke-width="2"/>`);c.text(X(t),top+step*5+50,t===25?'25 token/s':String(t),{size:20,anchor:t===0?'start':t===25?'end':'middle'})}
- pairs.forEach(([a,b],i)=>{const y=top+i*step;c.shape(`<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="${C.muted}" stroke-opacity=".45" stroke-width="5"/>`+dot(X(a),y,10,C.blue)+dot(X(b),y,10,C.teal))});
- c.shape(dot(W-PAD-312,96,9,C.blue)+dot(W-PAD-146,96,9,C.teal));
- c.text(W-PAD-296,96,'Riferimento',{size:20});c.text(W-PAD-130,96,'Ottimizzato',{size:20});
- await save('inference-efficiency',c);
-}
+await import('./inference-story.mjs');
 
 const overview=read('model-capability/v1/overview.json');
 

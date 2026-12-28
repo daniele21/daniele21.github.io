@@ -52,20 +52,7 @@ for idx,(label,v) in enumerate(zip(["Decisio 4B","Korgis 4B","Korgis 9B"],DATA["
 d.text((32,328),"Accuracy · matched configuration samples",font=font(17),fill=MUTED)
 write(im,"decision-benchmarks")
 
-im,d=create("Qwen4 decode speed")
-# The six P0-1 trial pairs; no extrapolation beyond measured points.
-for i,(a,b) in enumerate(DATA["inference"]):
-    y=102+i*31
-    xa=45+a/25*548; xb=45+b/25*548
-    d.line((xa,y,xb,y),fill=GRID,width=4)
-    d.ellipse((xa-7,y-7,xa+7,y+7),fill=BLUE)
-    d.ellipse((xb-7,y-7,xb+7,y+7),fill=TEAL)
-for t in [0,5,10,15,20,25]:
-    x=45+t/25*548;d.text((x,290),str(t),anchor="mt",font=font(17),fill=MUTED)
-d.ellipse((35,326,47,338),fill=BLUE); d.text((55,323),"Reference",font=font(18),fill=MUTED)
-d.ellipse((218,326,230,338),fill=TEAL); d.text((238,323),"Tuned",font=font(18),fill=MUTED)
-d.text((604,339),"tok/s",anchor="rd",font=font(18),fill=MUTED)
-write(im,"inference-efficiency")
+subprocess.run(["node","scripts/inference-story.mjs"],check=True)
 
 # A conceptual cover for the short note, rather than inventing measurements.
 im,d=create("Reversible decisions")
