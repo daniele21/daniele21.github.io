@@ -3,7 +3,7 @@
     "slug": "inference-efficiency",
     "headline": "E se avessimo già l’hardware necessario per l’AI?",
     "category": "Strategia",
-    "thesis": "Credo che una delle prossime opportunità dell’AI sia far funzionare più applicazioni sui dispositivi che già possediamo. Per chi sviluppa un prodotto, questo potrebbe cambiare quanti clienti possono usarlo fin dal primo giorno.",
+    "thesis": "Prima di comprare computer più potenti, proverei a cambiare il software che esegue l’AI. Per chi scrive codice, qualche secondo di attesa conta. Per chi elabora documenti in sottofondo, può valere di più tenere basso l’uso della memoria.",
     "action": "Prima di cambiare computer, prova lo stesso modello con due motori sul lavoro che fai ogni giorno. Quanto tempo passa prima di avere una risposta utile?",
     "history": [
       {
