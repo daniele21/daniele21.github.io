@@ -54,9 +54,10 @@ test('signals separate measurement, reading, implication and falsifier, without 
   const rendered = component('HomeSignals');
   assert.doesNotMatch(rendered, /conviction|Convinzione/);
   assert.match(rendered,/cards.map/);
-  assert.match(rendered,/card.proof &&/);
+  assert.doesNotMatch(rendered,/card\.proof|signal-proof/);
+  assert.equal(rendered.split('class="signal-action"').length,2);
   assert.equal(rendered.split('class="glyph"').length,4);
-  for(const label of ['signal-proof','class="signal-action"','class="textlink"']) assert.ok(rendered.includes(label));
+  for(const label of ['class="signal-action"','class="textlink"']) assert.ok(rendered.includes(label));
 });
 
 test('lab figures are derived from published evidence, never hand-typed', () => {
