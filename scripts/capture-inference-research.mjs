@@ -44,6 +44,21 @@ try{
      const titleTop=await page.locator('h1').evaluate(el=>el.getBoundingClientRect().top);
      assert.ok(titleTop<=260,'Article content must start in first third of phone viewport');
     }
+      if(await page.locator('[data-signal-header="approved"]').count()){
+        const chart=page.locator('[data-maximum]');
+        assert.equal(await chart.count(),1);
+        assert.equal(await chart.locator('[data-panel]:visible .task').count(),4);
+        assert.match(await chart.innerText(),/7 confronti su 8/);
+        await chart.locator('[data-round]').selectOption({index:2});
+        assert.match(await chart.innerText(),/−0,47%/);
+        await chart.locator('[data-round]').selectOption({index:0});
+        await chart.locator('[data-measure]').selectOption({index:1});
+        assert.match(await chart.innerText(),/13,44/);
+        await chart.locator('[data-measure]').selectOption({index:2});
+        assert.match(await chart.innerText(),/302/);
+        await chart.locator('[data-measure]').selectOption({index:0});
+        assert.equal(await page.locator('figure.qwen select').count(),2);
+      }else{
     // Lead metric is the median paired decode gain (86b8e9a); the 20.09 tok/s mean stays in the comparison bars.
     assert.match(await page.locator('.proof-value').innerText(),/\+2[.,]32\s?%/);
     assert.match(await page.locator('.proof-bar').last().innerText(),/20[.,]09 tok\/s/);
@@ -57,6 +72,8 @@ try{
     assert.equal(await detail.getAttribute('open'),'');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'expanded overflow at '+width);
     await detail.locator(':scope > summary').click();
+      }
+
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'overflow '+route+' '+width);
    await page.screenshot({path:dir+'/'+route.replace('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled'});

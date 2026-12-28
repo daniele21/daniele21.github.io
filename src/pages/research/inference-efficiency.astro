@@ -1,4 +1,5 @@
 ---
+import MaximumComparison from '../../components/research/MaximumComparison.astro';
 import QwenComparison from '../../components/research/QwenComparison.astro';
 import {signalFor} from '../../lib/signals';
 import ArticleRelations from '../../components/insights/ArticleRelations.astro';
@@ -60,7 +61,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
   </section>
   <section class="research-chapter" aria-labelledby="evidence">
    <h2 id="evidence">{heading('performance-comparison')}</h2>
-   {narrative('performance-comparison')?<ResearchNarrative section={narrative('performance-comparison')}/>:<p>All twelve benchmark trials are retained, including the slow reference runs.</p>}
+   {narrative('performance-comparison')?<ResearchNarrative section={narrative('performance-comparison')} insertAfter={3}>{revised&&<MaximumComparison/>}</ResearchNarrative>:<p>All twelve benchmark trials are retained, including the slow reference runs.</p>}
    {revised&&<><figure class="experts"><strong>8 esperti scelti su 256</strong><p>Ogni quadrato è un esperto di uno strato di Qwen4.</p><div class="expert-grid" role="img" aria-label="Schema illustrativo di 8 esperti su 256">{Array.from({length:256},(_,j)=><i class:list={{chosen:[7,38,53,85,142,163,189,228].includes(j)}}/> )}</div><figcaption><b>8 in azzurro</b> lavorano sul token corrente. Gli altri 248 restano esclusi da questo calcolo. Al prossimo token la selezione può cambiare.</figcaption><small>Schema illustrativo di un singolo strato.</small></figure></>}
    {!currentEdition&&<>
    <figure class="evidence-figure" data-evidence-snapshot="performance-comparison">
@@ -126,7 +127,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
   <section class="research-chapter" aria-labelledby="status">
    <h2 id="status">{heading('reproducibility')}</h2>
    {narrative('reproducibility')?<ResearchNarrative section={narrative('reproducibility')}/>:<p>Four Utility workers, ordered bitmap, chunk 128, original mixed GGUF and original kernels. No further quantization.</p>}
-   {revised&&<><p><a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/2026-12-26-llama-cpp-vs-korgis-native-m6.md">Confronto con llama.cpp</a> · <a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/QWEN4-HYBRID-DIRECT.md">Dati Hybrid Direct</a></p></>}
+   {revised&&<><div class="sources" data-maximum-method><strong>Come leggere i due giri</strong><span>16 richieste, 4 compiti e lo stesso Mac. Nel primo giro parte llama.cpp, nel secondo Maximum. Sul codice il vantaggio di Maximum passa da +12,70% a −0,47%.</span><small>La velocità indica quanti token vengono generati ogni secondo. Testi diversi possono richiedere tempi diversi.</small></div><p><a href="https://github.com/daniele21/korgis-native/blob/f0ea0c48ee97befff21bcf5be7b31c25074f318b/docs/research/2026-12-28-maximum-vs-llama-cpp-m6.md">Maximum e llama.cpp · 28 dicembre</a> · <a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/2026-12-26-llama-cpp-vs-korgis-native-m6.md">Static2 e llama.cpp · 26 dicembre</a> · <a href="https://github.com/daniele21/korgis-native/blob/d4cc390591265cf7095f0b20774a88b5e17a5078/docs/research/QWEN4-HYBRID-DIRECT.md">Dati Hybrid Direct</a></p></>}
    {!currentEdition&&<>
    <div class="decision" data-evidence-snapshot="decision"><div><strong class="metric">1 → 2 GiB</strong><p>Prefill → decode target</p></div><div><h3>Use larger profiles selectively</h3><p>4 GiB: resource candidate. 8 GiB: diagnostic only. 12 GiB: no further read benefit on this fixture.</p></div></div>
    <ProjectEvidenceNote snapshot="evidence-boundary" title="A controlled research result, not a universal speedup." body="Six matched headline pairs; bounded 16-token parity canaries. Wider workload, scheduling root cause and serving integration are still open." evidenced={['Original mixed weights','Measured paired comparisons','Reproducible snapshot']} missing={['Production readiness','General task quality','Physical DRAM saturation']}/>

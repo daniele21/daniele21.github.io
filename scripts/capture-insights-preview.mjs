@@ -114,11 +114,28 @@ try {
       assert.equal(await page.locator('[data-update-relation="research"][href$="/research/inference-efficiency/"]').count(),0,'No self-related link');
       await page.locator('[data-reader-controls]').waitFor({state:'visible'});
       assert.equal(await page.locator('[data-evidence-block]').count(),5);
+      if(await page.locator('[data-signal-header="approved"]').count()){
+        const chart=page.locator('[data-maximum]');
+        assert.equal(await chart.count(),1);
+        assert.equal(await chart.locator('[data-panel]:visible .task').count(),4);
+        assert.match(await chart.innerText(),/7 confronti su 8/);
+        await chart.locator('[data-round]').selectOption({index:2});
+        assert.match(await chart.innerText(),/−0,47%/);
+        await chart.locator('[data-round]').selectOption({index:0});
+        await chart.locator('[data-measure]').selectOption({index:1});
+        assert.match(await chart.innerText(),/13,44/);
+        await chart.locator('[data-measure]').selectOption({index:2});
+        assert.match(await chart.innerText(),/302/);
+        await chart.locator('[data-measure]').selectOption({index:0});
+        assert.equal(await page.locator('figure.qwen select').count(),2);
+      }else{
       assert.equal(await page.locator('.point').count(),12);
       assert.ok(await page.locator('.trial-chart').evaluate(chart=>Array.from(chart.querySelectorAll('.tick span')).every(label=>label.getBoundingClientRect().height<=parseFloat(getComputedStyle(label).lineHeight)+1)),'Chart tick labels stay on one line');
       await page.locator('[data-cache-button="4"]').click();
       assert.equal(await page.locator('[data-cache-button="4"]').getAttribute('aria-pressed'),'true');
       assert.match(await page.locator('[data-cache-readout="4"]').innerText(),/Same read count as 8 GiB/);
+
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Research article must not overflow');
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.screenshot({path:dir+'/research-article-'+width+'-'+theme+'.png',fullPage:true});

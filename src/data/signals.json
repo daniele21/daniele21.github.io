@@ -4,12 +4,26 @@
     "headline": "E se avessimo già l’hardware necessario per l’AI?",
     "category": "Strategia",
     "thesis": "Credo che una delle prossime opportunità dell’AI sia far funzionare più applicazioni sui dispositivi che già possediamo. Per chi sviluppa un prodotto, questo potrebbe cambiare quanti clienti possono usarlo fin dal primo giorno.",
-    "action": "Prima di cambiare computer, prova due modi di eseguire lo stesso modello. Misura il tempo di risposta e controlla se le altre app restano fluide.",
+    "action": "Prima di cambiare computer, prova lo stesso modello con due motori sul lavoro che fai ogni giorno. Quanto tempo passa prima di avere una risposta utile?",
     "history": [
+      {
+        "date": "2026-12-28",
+        "result": "Sul mio Mac mini, Qwen4 ha generato testo più velocemente con Korgis Native Maximum che con llama.cpp in 7 confronti su 8. Il vantaggio medio è stato del 4,34%.",
+        "limit": "Due giri con MTP attivo. I testi differiscono tra motori. Il test misura la velocità di generazione, senza stabilire la qualità delle risposte.",
+        "supports": true,
+        "registered": false
+      },
       {
         "date": "2026-12-27",
         "result": "A pari budget di streaming con MTP attivo Korgis ha guadagnato dall’1 all’8% rispetto a DwarfStar.",
         "limit": "Il confronto tra revisioni complete non isola le singole modifiche.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Da 2 a 8 GiB di cache le letture logiche degli esperti calano del 79,8%. La velocità mediana di decode appaiata scende del 2,05%.",
+        "limit": "Campagna distinta dalle sei coppie sui runtime. Il numero di letture da solo non predice la velocità.",
         "supports": false,
         "registered": true
       },
