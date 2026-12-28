@@ -9,6 +9,7 @@ import { landingData } from '../../content/locales/en/landing';
 import { researchTracks } from '../../content/research/researchTracks';
 import overview from '../../../public/evidence/model-capability/v1/overview.json';
 import ArticleRelations from '../../components/insights/ArticleRelations.astro';
+import McbQwen from '../../components/research/McbQwen.astro';
 import McbGains from '../../components/research/McbGains.astro';
 import comparison from '../../data/mcb-comparison.json';
 import ArticleShell from '../../layouts/ArticleShell.astro';
@@ -82,7 +83,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
    </section>
    <section class="research-narrative" aria-labelledby="implication-title" data-evidence-surface="interpretation">
     <h2 id="implication-title">{heading('implications')}</h2>
-    {narrative('implications')?<ResearchNarrative section={narrative('implications')}/>:<p>{entry.implication}</p>}
+    {narrative('implications')?<ResearchNarrative section={narrative('implications')} insertAfter={mcb?2:undefined}>{mcb&&<McbQwen/>}</ResearchNarrative>:<p>{entry.implication}</p>}
    </section>
    <section class="research-narrative" aria-labelledby="boundary">
     <h2 id="boundary">{heading('boundary')}</h2>

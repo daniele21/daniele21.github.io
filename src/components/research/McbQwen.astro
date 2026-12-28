@@ -1,0 +1,46 @@
+---
+import data from '../../data/mcb-comparison.json';
+const pairs = (['core','advanced'] as const).map(suite => {
+  const rows=data.suites[suite].rows;
+  const score=(prefix:string)=>rows.find(r=>r.key.startsWith(prefix))!.values[0][0];
+  return [score('qwen3.8-27b-ud-q4km-compare-on'),score('qwen4-35b-a3b-native-static2-low')];
+});
+const fmt=(score:number)=>score.toFixed(2).replace('.',',');
+const names=['Qwen 3.8','Qwen 4'];
+const sides=['Core v3','Advanced v1'];
+---
+<figure class="duel" aria-labelledby="duel-title">
+ <figcaption id="duel-title">Chi arriva primo tra i due Qwen?</figcaption>
+ <div class="match">
+ {pairs.map((scores,i)=><div class="side">
+   <strong>{sides[i]}</strong>
+   {[0,1].sort((a,b)=>scores[b]-scores[a]).map(j=>
+    <div class:list={['point',j===0?'blue':'green']}>
+      <span>{names[j]}</span><b>{fmt(scores[j])}</b>
+    </div>)}
+   <div class="gap">+{fmt(Math.abs(scores[0]-scores[1]))} punti</div>
+ </div>)}
+ <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   {names.map((_,j)=><line class={j===0?'blue':'green'} x1="0" x2="100"
+     y1={pairs[0][j]>pairs[0][1-j]?25:75} y2={pairs[1][j]>pairs[1][1-j]?25:75}
+     stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" />)}
+ </svg>
+ </div>
+ <p>Punteggio su 100. Le linee collegano le posizioni in classifica. Qwen 3.8 usa il ragionamento attivo su Core e un limite di 512 token su Advanced. Qwen 4 usa Low in entrambe le prove.</p>
+</figure>
+<style>
+.duel{margin:1.75rem 0;padding:1.2rem 0;border-block:1px solid var(--border-strong)}
+.duel figcaption{font-size:1.12rem;font-weight:700;line-height:1.3;color:var(--ink);text-align:left;margin:0 0 1rem}
+.match{display:grid;grid-template-columns:36% 28% 36%;font-variant-numeric:tabular-nums;text-align:center;align-items:start}
+.side{grid-row:1;grid-column:1}
+.side:nth-child(2){grid-column:3}
+.match svg{grid-column:2;grid-row:1;width:100%;height:10rem;margin-top:2rem}
+.side strong,.gap{display:block;font-size:clamp(.8rem,2vw,1rem);line-height:2rem;white-space:nowrap}
+.point{height:5rem;display:grid;align-content:center;line-height:1.2}
+.point span{font-size:.88rem;font-weight:600}
+.point b{font-size:clamp(1.45rem,4vw,2rem);letter-spacing:-.03em}
+.blue{color:var(--accent-blue-dark)}
+.green{color:#057362}
+:global([data-theme=dark]) .green{color:#68e0ca}
+.duel p{font-size:.88rem;line-height:1.5;color:var(--ink-subtle);margin:1rem 0 0}
+</style>
