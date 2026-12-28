@@ -67,6 +67,7 @@ const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%resea
     <div class="research-narrative">
      <h2 id="results">{heading('results')}</h2>
      {narrative('results')&&<ResearchNarrative section={narrative('results')} insertAfter={mcb?2:undefined}>{mcb&&<McbGains/>}</ResearchNarrative>}
+     {mcb&&posts.some(p=>p.data.slug==='quanto-conviene-il-reasoning')&&<p>Con Qwen 4, invece, ho aspettato di più e ottenuto meno risposte corrette. Racconto cosa è successo in <a href={base+'/updates/quanto-conviene-il-reasoning/'}>Quanto conviene far ragionare un modello AI?</a></p>}
     </div>
     {mcb?null:entry.id==='image-generation'?<section class="research-workbench research-workbench--image" data-evidence-surface="detail" data-evidence-interactive="results" id="full-benchmark" aria-labelledby="results-title">
      <div class="research-detail-surface">
