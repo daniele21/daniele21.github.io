@@ -1,4 +1,11 @@
 ---
+import {entries, articleHref, formatDate} from '../../lib/insights';
+const posts = await entries();
+const cards = [
+  ['modello-ai-piu-grande','Scelta del modello','Per smistare 154 messaggi il modello più grande ne riconosce cinque in più. Quanto tempo vale la pena aspettare?'],
+  ['inference-efficiency','Hardware','Sul mio Mac ho più che dimezzato il picco di memoria. Per generare codice ho aspettato 27 secondi in più.'],
+  ['privacy-anonymization','Privacy','Prima di condividere un documento, come verifico quali dati personali sono rimasti nel testo?']
+].map(([slug,topic,copy])=>({post: posts.find(p=>p.data.slug===slug),topic,copy}));
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -19,59 +26,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       </a>
     </div>
     <div class="article-grid">
-      <a
-        class="article-card"
-        href={base + "/updates/the-future-of-ai-is-personal/"}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <img
-          src={base + "/brand/harnex.png"}
-          alt="Harnex, il runtime per l’AI locale su Android"
-        />
-        <span class="ameta">Controllo dei dati · 24 dic 2026</span>
-        <h3>Il futuro dell’AI è personale</h3>
-        <p>
-          Cosa cambia quando il tuo assistente può lavorare direttamente sul telefono?
-        </p>
-        <span class="textlink">Leggi l’articolo →</span>
-      </a>
-      <a
-        class="article-card"
-        href={base + "/research/inference-efficiency/"}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <img
-          src={base + "/brand/efficiency.png"}
-          alt="Sei coppie di prove comparabili sulla velocità di decode di Qwen4 prima e dopo l’ottimizzazione."
-        />
-        <span class="ameta">Efficienza · 25 dic 2026</span>
-        <h3>Per rendere l’AI più veloce non serve sempre un nuovo modello</h3>
-        <p>
-          Ho provato due modi di eseguire Qwen sullo stesso Mac. Quanto tempo si guadagna?
-        </p>
-        <span class="textlink">Guarda le prove →</span>
-      </a>
-      <a
-        class="article-card"
-        href={base + "/research/model-capability/"}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <img
-          src={base + "/brand/capability.png"}
-          alt="Qualità misurata e latenza mediana delle tre configurazioni locali comparabili."
-        />
-        <span class="ameta">Scelta del modello · 25 dic 2026</span>
-        <h3>
-          Il modello AI migliore dipende dal compito, non dalla classifica
-        </h3>
-        <p>
-          Il primo in classifica è anche il più adatto al tuo lavoro? Dipende da quali prove contano per te.
-        </p>
-        <span class="textlink">Confronta i modelli →</span>
-      </a>
+      {cards.map(({post,topic,copy})=>post && (
+        <a class="article-card" href={articleHref(post)} target="_blank" rel="noopener noreferrer">
+          <img src={base+post.data.cover} alt={post.data.coverAlt} />
+          <span class="ameta">{topic} · {formatDate(post.data.publishedAt!, "it")}</span>
+          <h3>{post.data.title}</h3>
+          <p>{copy}</p>
+          <span class="textlink">Leggi l’articolo →</span>
+        </a>
+      ))}
     </div>
     <div class="articles-follow">
       <p>
@@ -89,3 +52,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     </div>
   </div>
 </section>
+
+<style>
+  .article-card img { object-fit: contain; background: #0d1d39; }
+</style>

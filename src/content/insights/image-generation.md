@@ -6,7 +6,7 @@ category: "Research"
 contentType: "Research update"
 language: "it"
 publishedAt: "2026-12-25"
-draft: false
+draft: true
 demo: false
 canonicalResearch: "image-generation"
 featured: false

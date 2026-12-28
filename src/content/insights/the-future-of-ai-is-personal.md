@@ -8,7 +8,7 @@ language: "it"
 publishedAt: "2026-12-24"
 draft: false
 demo: false
-featured: true
+featured: false
 tags: ["on-device","privacy","ownership"]
 summary: "L’AI personale significa poter scegliere dove avviene l’inferenza, quali dati oltrepassano il perimetro di fiducia e quanto un’applicazione dipende da infrastrutture esterne. Harnex e ClosedRoom mostrano l’architettura, i compromessi e ciò che resta da verificare."
 cover: "/images/harness/harnex-hero.png"

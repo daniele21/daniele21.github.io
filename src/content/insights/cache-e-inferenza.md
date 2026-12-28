@@ -6,7 +6,7 @@ category: "Engineering"
 contentType: "Article"
 language: "it"
 publishedAt: "2026-12-28"
-draft: false
+draft: true
 demo: false
 featured: false
 tags: ["local-ai","inference","apple-silicon","latency"]

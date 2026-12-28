@@ -6,7 +6,7 @@ category: "Local AI"
 contentType: "Article"
 language: "it"
 publishedAt: "2026-12-28"
-draft: false
+draft: true
 demo: false
 featured: false
 tags: ["local-ai","model-evaluation","latency"]

@@ -32,9 +32,9 @@ const expectedRoutes = [
   'research/inference-efficiency/index.html',
   'research/index.html',
   'research/model-capability/index.html',
-  'research/image-generation/index.html',
+  'updates/modello-ai-piu-grande/index.html',
   'research/privacy-anonymization/index.html',
-  'research/decision-benchmarks/index.html',
+  'updates/the-future-of-ai-is-personal/index.html',
   'harnex/index.html',
   'local-asr-server/index.html',
   'decisio/index.html',
@@ -43,6 +43,22 @@ const expectedRoutes = [
 ];
 
 let errors = 0;
+const launch = ['updates/modello-ai-piu-grande','research/inference-efficiency','research/privacy-anonymization','updates/the-future-of-ai-is-personal','research/model-capability'];
+const deferred = ['updates/cache-e-inferenza','updates/quanto-conviene-il-reasoning','research/image-generation','research/decision-benchmarks'];
+const homeCards = [...fs.readFileSync('dist/index.html','utf8').matchAll(/<a class="article-card" href="([^"]+)"/g)];
+if (homeCards.length !== 3 || homeCards.some((m,i)=>!m[1].endsWith('/'+launch[i]+'/'))) {
+  console.error('Unexpected launch cards or order'); errors++;
+}
+const archive = fs.readFileSync('dist/updates/index.html','utf8');
+for (const route of launch) if (!archive.includes('/'+route+'/')) {
+  console.error('Article missing from archive',route); errors++;
+}
+for (const file of fs.readdirSync(distDir,{recursive:true}).filter(f=>/\.(html|xml|txt)$/.test(f))) {
+  const page = fs.readFileSync(path.join(distDir,file),'utf8');
+  for (const route of deferred) if (file===route+'/index.html' || page.includes('/'+route+'/')) {
+    console.error('Deferred article reachable',route,file); errors++;
+  }
+}
 
 console.log('🔍 1. Verifying static route output...');
 for (const route of expectedRoutes) {

@@ -9,7 +9,7 @@ publishedAt: "2026-12-25"
 draft: false
 demo: false
 canonicalResearch: "privacy-anonymization"
-featured: false
+featured: true
 tags: ["local-ai","privacy","anonymization"]
 summary: "Mantenere i dati in locale ci dà più controllo. La differenza misurata tra le prestazioni del rilevatore e del sistema mostra perché la privacy dipende anche dalla gestione degli errori."
 cover: "/images/updates/covers/privacy-anonymization.png"

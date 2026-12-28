@@ -17,8 +17,9 @@ import ResearchNarrative from '../../components/research/ResearchNarrative.astro
 import {researchEdition,scheduledEntry,entryReadMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
 import {resolveUpdateCover} from '../../lib/update-covers.mjs';
-export function getStaticPaths(){
-  return researchTracks.filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
+export async function getStaticPaths(){
+  const active=(await entries()).map(p=>p.data.canonicalResearch);
+  return researchTracks.filter(t=>active.includes(t.slug)).filter(t=>t.id!=='inference-efficiency').map(t=>({params:{track:t.slug},props:{entry:t}}));
 }
 const {entry}=Astro.props;
 const track=landingData.measureStage.systems[0].tracks?.find(t=>t.id===entry.id);
@@ -53,7 +54,8 @@ const sourceArticle={'@context':'https://schema.org','@type':'Article','@id':can
 const schema:any[]=[data&&!data.demo?articleSchema(data,{image:url('/og/updates/'+data.slug+'.png'),projects:data.relatedProjects.map(id=>projectLinks[id])}):sourceArticle];
 if(data&&!data.demo)schema.push(breadcrumbs([['Home','/'],['Updates','/updates/'],[data.title,canonical]]));
 if(mcb)schema.push({'@context':'https://schema.org','@type':'Dataset',name:'Model Capability Benchmark, Core v3 e Advanced v1',description:data?.description||entry.intro,url:canonical,dateModified:comparison.date,isBasedOn:'https://github.com/daniele21/experiments/blob/'+comparison.commit+'/experiments/model-capability-benchmark/results/published/dashboard-data.json'});
-const next=researchTracks[(researchTracks.findIndex(t=>t.id===entry.id)+1)%researchTracks.length];
+const visible=researchTracks.filter(t=>posts.some(p=>p.data.canonicalResearch===t.slug));
+const next=visible[(visible.findIndex(t=>t.id===entry.id)+1)%visible.length];
 ---
 <StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell slug={data?.slug} title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>

@@ -102,7 +102,7 @@ const matrices=evidence.roofline.reduce((s,r)=>s+Number(r[3]),0);
   <section class="research-chapter" aria-labelledby="findings">
    <h2 id="findings">{heading('cache-explorer')}</h2>
    <ResearchNarrative section={narrative('cache-explorer')}/>
-   {currentEdition&&<p><a href={base+'/updates/cache-e-inferenza/'}>Come fa un modello da 61,7 GiB a girare su un Mac da 32 GiB?</a> Ho raccontato in un articolo separato cosa succede tra disco, memoria e processore grafico.</p>}
+   {currentEdition&&posts.some(p=>p.data.slug==="cache-e-inferenza")&&<p><a href={base+'/updates/cache-e-inferenza/'}>Come fa un modello da 61,7 GiB a girare su un Mac da 32 GiB?</a> Ho raccontato in un articolo separato cosa succede tra disco, memoria e processore grafico.</p>}
    {!currentEdition&&<>
    <article class="finding"><div><p class="kicker">01 / MEMORY TRADE-OFF</p><h3>More cache. Less I/O. Not more speed.</h3><strong class="metric">{signed(cacheRows[3].readDelta,1)}</strong><p>Logical expert reads at 8 GiB vs 2 GiB. Decode was slightly slower; 12 GiB did not reduce reads further.</p></div>
     <figure class="evidence-figure" data-evidence-snapshot="cache-explorer" data-cache-explorer><div class="figure-title"><h3>Expert reads by cache capacity</h3><span>Logical GB / 256 tokens</span></div>

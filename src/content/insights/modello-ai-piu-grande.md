@@ -8,7 +8,7 @@ language: "it"
 publishedAt: "2026-12-28"
 draft: false
 demo: false
-featured: false
+featured: true
 tags: ["local-ai","model-evaluation","latency"]
 summary: "Per smistare i messaggi partirei dal modello più piccolo. Per i calcoli cambierei scelta. La differenza si vede contando quanti errori evito e quanto faccio aspettare il cliente."
 cover: "/images/updates/covers/modello-ai-piu-grande.png"
@@ -57,6 +57,6 @@ Farei lavorare entrambi i modelli sugli stessi esempi, senza mostrare loro la so
 
 Ho usato Core v3 del [Model Capability Benchmark](/research/model-capability/), una raccolta di 468 casi divisi in cinque prove. Qui mostro riconoscimento degli intenti e matematica. I tempi sono le mediane delle singole prove sul Mac mini M6 da 32 GiB.
 
-Qwen 3.5 9B aveva il ragionamento disattivato. Qwen 4 35B usava il livello Low su Korgis Native Static2 e attivava solo una parte dei parametri per ogni token. Cambiano anche architettura e motore di esecuzione. Il confronto riguarda le due configurazioni complete. Per capire quanto incida da solo il tempo dedicato a ragionare, ho [variato il reasoning sullo stesso modello](/updates/quanto-conviene-il-reasoning/).
+Qwen 3.5 9B aveva il ragionamento disattivato. Qwen 4 35B usava il livello Low su Korgis Native Static2 e attivava solo una parte dei parametri per ogni token. Cambiano anche architettura e motore di esecuzione. Il confronto riguarda le due configurazioni complete. Per isolare l’effetto del ragionamento bisognerebbe variare solo quella impostazione sullo stesso modello.
 
 [Consulta i risultati MCB del 25 dicembre 2026](https://github.com/daniele21/experiments/blob/41622f7d0ded740927ee61feed5ef979a2f5013d/experiments/model-capability-benchmark/results/published/dashboard-data.json)

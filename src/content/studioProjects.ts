@@ -286,7 +286,7 @@ export const projects = {
       "poi la velocità.",
       "Confronto la categoria assegnata con e senza riuso delle istruzioni. Se la decisione cambia, verifico quali errori sono comparsi prima di valutare il tempo risparmiato.",
     ],
-    related: ["Esplora i test decisionali", "/research/decision-benchmarks/"],
+    related: ["Confronta le capacità dei modelli", "/research/model-capability/"],
   },
   "local-asr-server": {
     name: "Local ASR Server",
