@@ -1,0 +1,161 @@
+---
+import data from '../../data/mcb-comparison.json';
+const models = [
+  ['qwen3.8','Qwen 3.8 27B'],['qwen4','Qwen 4 35B A3B'],['muse','Muse Glimmer 1.5 30B'],
+  ['gemma','Gemma 4 26B A4B'],['loyal','Loyal 6GB'],['inkling','Inkling 2 Mini'],
+  ['qwen3.5-2b','Qwen 3.5 2B'],['qwen3.5-9b','Qwen 3.5 9B']
+];
+const suites = [['core','Core v3'],['advanced','Advanced v1']] as const;
+const tasks = ['Tutte le capacità','Intenti','Matematica','Fuori dominio','Astensione','Output strutturato'];
+const levels=['Off','On','Low','Low 32','Medium','Medium 64','High','XHigh','64','128','256','512','Base','Altra esecuzione'];
+function label(key:string,setting:string|null){
+  if(setting?.startsWith('budget-')) return setting.slice(7);
+  const level=setting || key.split('static2-')[1] || key.split('thinking-')[1];
+  if(!level) return key.startsWith('qwen3.8')?'Altra esecuzione':'Base';
+  return level[0].toUpperCase()+level.slice(1).replace('-',' ');
+}
+const rows=suites.flatMap(([suite])=>data.suites[suite].rows.map(row=>{
+  const [family,name]=models.find(([prefix])=>row.key.startsWith(prefix)) || [row.key,row.key];
+  const level=label(row.key,row.setting);
+  return {...row,suite,family,name,level,order:models.findIndex(([id])=>id===family)*100+levels.indexOf(level)};
+})).sort((a,b)=>a.order-b.order);
+const fmt=(n:number)=>n.toFixed(2).replace('.',',');
+const units=['pt','s','GiB'];
+const metrics=['Qualità','Latenza p50','Peak RSS'];
+const date=new Date(data.date).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const initial=(r:typeof rows[number])=>r.suite==='core' && ['qwen3.8','qwen4'].includes(r.family) && r.level!=='Altra esecuzione';
+const scale=[100,...[1,2].map(i=>Math.max(...rows.flatMap(r=>r.values.map(v=>v[i]))))];
+---
+<section id="confronto" class="bench" aria-label="Confronto tra Core e Advanced" data-comparison data-scale={JSON.stringify(scale)}>
+  <div class="bench-date">Apple M6 · 32 GiB <span>{date}</span></div>
+  <h2>Quanto costa il ragionamento?</h2>
+  <p>Su Core, Qwen 3.8 On supera Qwen 4 Low. Su Advanced v1, Qwen 4 Low batte anche Qwen 3.8 a 512 token e risponde in circa dieci secondi in meno. Cambiano sia i casi sia le impostazioni di ragionamento.</p>
+  <div class="bench-tabs" role="group" aria-label="Suite di benchmark">
+    {suites.map(([id,title])=><button type="button" data-suite={id} data-counts={JSON.stringify(data.suites[id].counts)} aria-pressed={id==='core'?'true':'false'}>{title}</button>)}
+  </div>
+  <div class="bench-controls">
+    <label>Modelli<select data-filter>
+      <option value="pair">Qwen 3.8 e 4</option>
+      <option value="all">Tutti i modelli</option>
+      {models.map(([id,name])=><option value={id}>{name}</option>)}
+    </select></label>
+    <label>Prova<select data-task>{tasks.map((t,i)=><option value={i}>{t}</option>)}</select></label>
+    <label>Ordina per<select data-sort>
+      <option value="-1">Reasoning</option><option value="0">Qualità più alta</option>
+      <option value="1">Minore latenza</option><option value="2">Minore RSS</option>
+    </select></label>
+  </div>
+  <div class="bench-count" aria-live="polite">Core v3 · 468 casi · 6 configurazioni</div>
+  <div class="bench-grid headings"><span>Modello · Reasoning</span>{metrics.map((m,i)=><span>{m} {i?'↓':'↑'}</span>)}</div>
+  <div data-bars>
+    {rows.map(r=><div class="bench-grid record" data-family={r.family} data-bench={r.suite} data-order={r.order}
+      data-other={r.level==='Altra esecuzione'?'yes':'no'} data-values={JSON.stringify(r.values)} hidden={!initial(r)}>
+      <div class="variant"><strong>{r.name}</strong><span>{r.level}</span><small hidden={!r.values[0][3]}>{r.values[0][3]} fallimenti</small></div>
+      {metrics.map((m,i)=><div class="measure">
+        <span class="metric-label">{m}</span>
+        <span class="reading"><b>{fmt(r.values[0][i]/[1,1000,2**30][i])}</b> {units[i]}</span>
+        <div class="gauge"><div style={'width:'+100*r.values[0][i]/scale[i]+'%'}></div></div>
+      </div>)}
+    </div>)}
+  </div>
+  <p class="note">Qualità su 100, latenza mediana in secondi e picco RSS in GiB. Le scale partono da zero e restano fisse fra le suite. I fallimenti sono inclusi nei risultati.</p>
+  <details>
+    <summary>Come leggere i dati e i limiti</summary>
+    <p>Ogni capacità pesa il 20% nella qualità complessiva. Core v3 usa 154 intenti, 40 problemi matematici, 154 casi fuori dominio, 60 di astensione e 60 di output strutturato. Advanced v1 usa 60 casi per capacità. Cambiano anche i criteri sul fuori dominio e sulle risposte fondate sul contesto.</p>
+    <p>Off e On indicano il reasoning disattivato e attivato. I numeri indicano budget in token. I livelli Low, Medium, High e XHigh dipendono dal modello. Base indica la configurazione originale. La vista Qwen affianca le prove dedicate al reasoning. Selezionando tutti i modelli trovi anche la precedente esecuzione di Qwen 3.8.</p>
+    <p>Il picco RSS è il massimo osservato sul processo server per Qwen 4 Native e sul backend per Qwen 3.8. Non misura la RAM totale necessaria. Su Core Qwen 3.8 Off registra 1,65 GiB contro 19,57 GiB in un’altra esecuzione. Prima di stimare il fabbisogno hardware occorre ripetere la misura in condizioni controllate.</p>
+    <a href={'https://github.com/daniele21/experiments/blob/'+data.commit+'/experiments/model-capability-benchmark/results/published/dashboard-data.json'}>Fonte MCB · {data.commit.slice(0,7)}</a>
+  </details>
+</section>
+<script>
+  for(const root of document.querySelectorAll<HTMLElement>('[data-comparison]')){
+    const tabs=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-suite]'));
+    const filter=root.querySelector<HTMLSelectElement>('[data-filter]')!;
+    const task=root.querySelector<HTMLSelectElement>('[data-task]')!;
+    const sort=root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const list=root.querySelector<HTMLElement>('[data-bars]')!;
+    const rows=Array.from(list.querySelectorAll<HTMLElement>('[data-family]')).map(el=>({el,values:JSON.parse(el.dataset.values!)}));
+    const scale=JSON.parse(root.dataset.scale!);
+    let active=tabs[0];
+    const update=()=>{
+      const i=Number(task.value), by=Number(sort.value);
+      const counts:number[]=JSON.parse(active.dataset.counts!);
+      const cohort=rows.filter(r=>r.el.dataset.bench===active.dataset.suite);
+      for(const opt of Array.from(filter.options).slice(2)){
+        opt.disabled=!cohort.some(r=>r.el.dataset.family===opt.value);
+        if(opt.disabled && opt.selected) filter.value='all';
+      }
+      const show=cohort.filter(({el})=>filter.value==='all'||(filter.value==='pair'
+        ? ['qwen3.8','qwen4'].includes(el.dataset.family!) && el.dataset.other==='no'
+        : el.dataset.family===filter.value));
+      show.sort((a,b)=>by<0?Number(a.el.dataset.order)-Number(b.el.dataset.order):
+        (a.values[i][by]-b.values[i][by])*(by===0?-1:1));
+      for(const r of rows) r.el.hidden=true;
+      for(const {el,values} of show){
+        const v=values[i];
+        el.hidden=false;
+        el.querySelectorAll<HTMLElement>('.measure').forEach((m,j)=>{
+          m.querySelector('b')!.textContent=(v[j]/[1,1000,2**30][j]).toFixed(2).replace('.',',');
+          m.querySelector<HTMLElement>('.gauge div')!.style.width=100*v[j]/scale[j]+'%';
+        });
+        const failures=el.querySelector('small')!;
+        failures.hidden=!v[3];
+        failures.textContent=v[3]+(v[3]===1?' fallimento':' fallimenti');
+        list.append(el);
+      }
+      root.querySelector('.bench-count')!.textContent=active.textContent+' · '+(i?counts[i-1]:counts.reduce((a,b)=>a+b,0))+' casi · '+show.length+(show.length===1?' configurazione':' configurazioni');
+    };
+    for(const tab of tabs) tab.addEventListener('click',()=>{
+      active=tab;
+      tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
+      update();
+    });
+    root.addEventListener('change',update);
+    update();
+  }
+</script>
+<style>
+  .bench{scroll-margin-top:100px;container-type:inline-size;margin:1.5rem 0 2rem;padding:clamp(14px,3vw,30px);border:1px solid var(--border-strong);border-radius:20px;color:var(--ink);background:var(--surface);text-align:left;min-width:0;font:inherit}
+  .bench [hidden]{display:none!important}
+  .bench h2{margin:.65rem 0;font-size:clamp(1.4rem,3vw,2rem);line-height:1.12;letter-spacing:-.03em}
+  .bench p{font-size:.98rem;line-height:1.55;margin:.6rem 0 1rem;max-width:76ch}
+  .bench-date,.bench-count,.bench label,.headings,.metric-label{font-size:.82rem;font-weight:600;color:var(--ink-subtle)}
+  .bench-date{display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+  .bench-tabs{display:flex;background:var(--surface-blue-subtle);border-radius:12px;padding:4px;width:fit-content;max-width:100%}
+  .bench-tabs button,.bench-controls select{font:inherit;color:inherit;background:transparent;min-height:44px;border:0;border-radius:9px;cursor:pointer}
+  .bench-tabs button{padding:0 15px;font-size:.94rem;font-weight:650}
+  .bench-tabs button[aria-pressed=true]{background:#194eac;color:white}
+  .bench-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+  .bench-controls select{display:block;width:100%;margin-top:5px;border:1px solid var(--border-strong);padding:0 8px;color:var(--ink);font-size:.94rem;font-weight:500}
+  .bench-count{margin-bottom:14px}
+  .bench-grid{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:5%;align-items:center}
+  .headings{padding-bottom:8px}
+  .record{border-top:1px solid var(--border-strong);padding:13px 0;font-size:.94rem;line-height:1.35}
+  .variant strong,.variant span,.variant small{display:block}
+  .variant span{font-size:.86rem;color:var(--ink-subtle)}
+  .variant small{color:#99471c}
+  .reading{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.83rem}
+  .reading b{font-size:1rem}
+  .gauge{height:7px;border-radius:8px;background:#dbe3ee;margin-top:6px;overflow:hidden}
+  .gauge div{height:100%;background:#235fc4;border-radius:8px}
+  .measure:nth-child(3) .gauge div{background:#087e76}
+  .measure:nth-child(4) .gauge div{background:#97601d}
+  .metric-label{display:none}
+  .bench .note,.bench details p{font-size:.86rem;color:var(--ink-subtle)}
+  .bench summary{cursor:pointer;line-height:1.4;padding:12px 0;font-weight:600;font-size:.95rem}
+  @container(max-width:680px){
+    .bench-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bench-controls label:first-child{grid-column:1/-1}
+    .headings{display:none}
+    .record{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .variant{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;grid-column:1/-1}
+    .metric-label{display:block;font-size:.75rem}
+    .reading,.reading b{font-size:.82rem}
+  }
+  @container(max-width:350px){
+    .bench-controls{grid-template-columns:1fr}
+    .record{gap:7px;grid-template-columns:1fr}
+    .measure{display:grid;grid-template-columns:1fr auto;align-items:center}
+    .gauge{grid-column:1/-1;height:5px;margin-top:2px}
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityInsights from '../../components/insights/EntityInsights.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../../components/project/ProjectHero.astro';
 import KorgisFamily from '../../components/project/KorgisFamily.astro';
@@ -21,10 +22,10 @@ const layers=[
  {title:'Metal execution',detail:'Original mixed-weight projections and MoE kernels retained in the reference candidate. Operator profiling guides future specializations; isolated candidates are not release defaults.',short:'Metal · model operators'},
 ];
 ---
-<BaseLayout title="Korgis Native — Hardware-aware local inference" description="Experimental Apple Silicon inference engine: model-specific execution, Metal kernels, expert cache management and reproducible physical evidence.">
+<ProjectLayout project="korgis/native" jsonLd={{'@context':'https://schema.org','@type':'SoftwareApplication','@id':'https://daniele21.github.io/korgis/native/#software',name:'Korgis Native',url:'https://daniele21.github.io/korgis/native/',author:{'@id':'https://daniele21.github.io/#person'}}} title="Korgis Native: Hardware-aware local inference" description="Experimental Apple Silicon inference engine: model-specific execution, Metal kernels, expert cache management and reproducible physical evidence.">
  <ProductSubHeader title="Korgis Native" logoPath="images/korgis-native/brand/icon.svg" badge="Experimental" links={links}/>
- <div id="top" data-project-page data-project-archetype="infrastructure">
-  <ProjectHero eyebrow="ENGINE RESEARCH · HARDWARE OPTIMIZATION" title="Korgis Native" logoPath="images/korgis-native/brand/icon.svg" lede="Make local inference more efficient on the hardware. An experimental Metal engine based on DwarfStar, currently tested on Qwen4 and Apple Silicon." status="Research prototype" meta={['Apple Silicon','Metal','GGUF','MoE']} actions={[{label:'Explore architecture ↓',href:'#architecture'},{label:'Korgis Server →',href:'/korgis/',variant:'secondary'},{label:'GitHub',href:engineUrl,variant:'secondary'}]} visualLabel="Conceptual architecture of the native engine">
+ <div id="technical-overview" data-project-page data-project-archetype="infrastructure">
+  <ProjectHero heading="h2" eyebrow="ENGINE RESEARCH · HARDWARE OPTIMIZATION" title="Korgis Native" logoPath="images/korgis-native/brand/icon.svg" lede="Make local inference more efficient on the hardware. An experimental Metal engine based on DwarfStar, currently tested on Qwen4 and Apple Silicon." status="Research prototype" meta={['Apple Silicon','Metal','GGUF','MoE']} actions={[{label:'Explore architecture ↓',href:'#architecture'},{label:'Korgis Server →',href:'/korgis/',variant:'secondary'},{label:'GitHub',href:engineUrl,variant:'secondary'}]} visualLabel="Conceptual architecture of the native engine">
    <KorgisFamily slot="context" current="native"/>
    <div class="native-map">
     <p class="map-label">ENGINE ARCHITECTURE · CONCEPTUAL</p>
@@ -58,7 +59,8 @@ const layers=[
   </ProjectSection>
   <ProjectRelations items={[{stage:'BUILD · INFRASTRUCTURE',title:'Korgis',href:'/korgis',note:'Stable local inference boundary; related system'},{stage:'BUILD · ENGINE',title:'Korgis Native',current:true,note:'Experimental hardware-aware engine'},{stage:'MEASURE · EVIDENCE',title:'Inference Efficiency',href:researchPath,note:'Physical benchmark results'}]}/>
  </div>
-</BaseLayout>
+  <EntityInsights kind="project" id="korgis-native" />
+</ProjectLayout>
 <style>
 .native-map{max-width:900px;margin:auto;background:var(--surface-subtle);border:1px solid var(--border-medium);border-radius:var(--radius-xl);padding:clamp(16px,4vw,36px);display:grid;gap:12px;box-shadow:var(--shadow-md)}
 .map-label,.map-caption{font-size:var(--text-caption);color:var(--ink-muted)}.map-label{color:var(--accent-blue-dark);font-weight:700;letter-spacing:.06em}

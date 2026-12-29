@@ -1,0 +1,106 @@
+---
+import StudioLayout from "../layouts/StudioLayout.astro";
+import StoryCards from "../components/studio/StoryCards.astro";
+import {
+  entries,
+  previewEnabled,
+  articleHref,
+  base,
+  entryReadMinutes,
+} from "../lib/insights";
+import { resolveUpdateCover } from "../lib/update-covers.mjs";
+import { blogId, personId, url } from "../lib/seo.mjs";
+import { landingData } from "../content/locales/en/landing";
+import { principles, journeyLinks } from "../content/locales/en/principles";
+const published = await entries();
+const demo = published.length === 0 && previewEnabled;
+const posts = demo ? await entries(true) : published;
+const lead =
+  posts.find((p) => p.data.featured && !p.data.canonicalResearch) ||
+  posts.find((p) => !p.data.externalUrl && !p.data.canonicalResearch) ||
+  posts[0];
+const cover = lead && resolveUpdateCover(lead.data);
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "@id": blogId,
+  url: url("/updates/"),
+  name: "Articoli e ricerche",
+  author: { "@id": personId },
+};
+---
+
+<StudioLayout
+  title="Articoli e ricerche | Daniele Moltisanti"
+  description="Le mie prove e riflessioni su AI personale, prestazioni e controllo dei dati."
+  canonical={url("/updates/")}
+  jsonLd={demo ? undefined : schema}
+  noindex={demo}
+>
+  {lead && (
+    <div class="hero archive" data-demo={demo || undefined}>
+      <div class="frame split">
+        <div>
+          <small class="small">
+            {demo ? "Anteprima · " : ""}Articoli / In evidenza
+          </small>
+          <h1>
+            {lead.data.title.split(" ").slice(0, -2).join(" ")}{" "}
+            <em>{lead.data.title.split(" ").slice(-2).join(" ")}</em>
+          </h1>
+          <p class="deck">{lead.data.description}</p>
+          <a class="btn" href={articleHref(lead)}>
+            Leggi l’articolo <span>{entryReadMinutes(lead)} min →</span>
+          </a>
+        </div>
+        <a href={articleHref(lead)} aria-label={lead.data.title}>
+          <img class="feature" src={base + cover.path} alt={cover.alt} />
+        </a>
+      </div>
+    </div>
+  )}
+  <div class="frame pad">
+    {lead ? <h2>Articoli e ricerche</h2> : <h1>Articoli e ricerche</h1>}
+    {posts.length ? (
+      <StoryCards posts={posts} filters />
+    ) : (
+      <a class="link" href={base + "/research/"}>
+        Vai al laboratorio →
+      </a>
+    )}
+    <a class="link" href={base + "/rss.xml"}>
+      Segui il feed RSS ↗
+    </a>
+    {!demo && (
+      <>
+        <details class="editorial-legacy" open={posts.length === 0}>
+          <summary>Appunti precedenti (EN)</summary>
+          {landingData.fieldNotes.notes.map((note) => (
+            <article>
+              <p class="preview-meta">{note.date}</p>
+              <h3>{note.title}</h3>
+              <p>{note.excerpt}</p>
+            </article>
+          ))}
+        </details>
+        <details class="editorial-legacy">
+          <summary>Principi di architettura (EN)</summary>
+          {principles.map((p) => (
+            <article>
+              <h3 set:html={p.title} />
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </details>
+        <details class="editorial-legacy">
+          <summary>Altri canali (EN)</summary>
+          {journeyLinks.map((p) => (
+            <p>
+              <a href={p.url}>{p.title} ↗</a>: {p.description}
+            </p>
+          ))}
+        </details>
+      </>
+    )}
+  </div>
+</StudioLayout>

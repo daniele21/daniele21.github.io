@@ -125,8 +125,8 @@ function init(){
  const missing=group.missing?.find((p:any)=>p.id===id);
  if(!p&&!missing)return;selected=id;modelSelect.value=id;
  q('[data-frontier-name]').textContent=(p||missing).name;
- q('[data-frontier-quality]').textContent=p?p.quality.toFixed(1):'—';
- q('[data-frontier-latency]').textContent=p?fmt(p.ms):'—';
+ q('[data-frontier-quality]').textContent=p?p.quality.toFixed(1):'N/A';
+ q('[data-frontier-latency]').textContent=p?fmt(p.ms):'N/A';
  const s=p?status(p):'missing';
  const label=s==='best'?'On Pareto frontier':s==='other'?'Dominated in cohort':s==='context'?(group.benchmarkView?'No matched benchmark cohort':p.coverage<p.total?'Partial category coverage':'Different test conditions'):'Metrics unavailable';
  q('[data-frontier-inspector-status]').textContent=label;q('[data-frontier-inspector-status]').dataset.status=s;

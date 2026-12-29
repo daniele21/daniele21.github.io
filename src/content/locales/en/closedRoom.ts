@@ -2,7 +2,7 @@ import type { AppProjectData } from '../../../types/projectApp';
 
 export const closedRoomData: AppProjectData = {
   meta: {
-    title: 'ClosedRoom — Private meeting intelligence for macOS',
+    title: 'ClosedRoom: Private meeting intelligence for macOS',
     description:
       'Record, transcribe, identify speakers, extract decisions and actions, and build project memory with Local AI as the default boundary.',
   },

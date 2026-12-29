@@ -1,0 +1,6 @@
+---
+interface Props { text: string; inline?: boolean }
+const {text,inline=false}=Astro.props;
+const Tag=inline?'span':'p';
+---
+{text.split('\n').map(line=><Tag>{line.split('**').map((part,i)=>i%2?<strong>{part}</strong>:part)}</Tag>)}

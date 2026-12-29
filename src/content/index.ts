@@ -3,7 +3,9 @@
  */
 export * from './i18n';
 export { landingData } from './locales/en/landing';
-export { siteMetadata, navigation, socialLinks } from './locales/en/site';
+export { siteMetadata, navigation, socialLinks } from './locales/it/site';
+export { homepage } from './locales/it/homepage';
+export { signals, signalsEdition } from './locales/it/signals';
 export { pillars } from './locales/en/pillars';
 export { applications } from './locales/en/applications';
 export { principles, enablements, journeyLinks } from './locales/en/principles';

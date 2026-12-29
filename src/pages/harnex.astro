@@ -1,10 +1,11 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * harnex.astro
  * Harnex infrastructure project page.
  * Narrative: value → differentiators → real product → architecture → integration → evidence → status.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
@@ -36,6 +37,7 @@ const subheaderLinks = [
 const projectSchema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
+  '@id': 'https://daniele21.github.io/harnex/#software',
   name: data.hero.title,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Android',
@@ -49,7 +51,7 @@ const projectSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="harnex"
   title={data.meta.title}
   description={data.meta.description}
   jsonLd={projectSchema}
@@ -61,8 +63,8 @@ const projectSchema = {
     cta={{ label: 'GitHub ↗', href: data.cta.primaryAction.href }}
   />
 
-  <div id="top" data-project-page data-project-archetype="infrastructure">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="infrastructure">
+    <ProjectHero heading="h2"
       eyebrow={data.hero.eyebrow}
       title={data.hero.title}
       lede={data.hero.lede}
@@ -297,7 +299,8 @@ const projectSchema = {
       variant="dark"
     />
   </div>
-</BaseLayout>
+  <EntityInsights kind="project" id="harnex" />
+</ProjectLayout>
 
 <style>
   .project-anchor {

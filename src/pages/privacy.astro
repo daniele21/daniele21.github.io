@@ -4,18 +4,19 @@
  * Privacy Policy & Data Handling Terms.
  * Fully transparent, GDPR-compliant disclosure.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import StudioLayout from '../layouts/StudioLayout.astro';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 const lastUpdated = 'September 1, 2026';
 ---
 
-<BaseLayout
+<StudioLayout lang="en"
   title="Privacy Policy & Terms · Daniele Moltisanti"
   description="Privacy policy and data processing transparency for Daniele Moltisanti's website and direct communication."
 >
   <section class="privacy-section">
     <div class="shell privacy-shell">
+      <a class="link" lang="it" href={baseUrl+"/"}>← Torna alla homepage</a>
       <header class="privacy-header">
         <div class="privacy-badge">
           <span>GDPR COMPLIANCE & TRANSPARENCY</span>
@@ -100,7 +101,7 @@ const lastUpdated = 'September 1, 2026';
       </div>
     </div>
   </section>
-</BaseLayout>
+</StudioLayout>
 
 <style>
   .privacy-section {

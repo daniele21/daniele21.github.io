@@ -1,9 +1,10 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * aura-finance.astro
  * Product / proving-ground page using the shared archetype-based project UX.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import ProjectProof from '../components/project/ProjectProof.astro';
@@ -35,6 +36,7 @@ const subheaderLinks = [
 const auraFinanceSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/aura-finance/#software',
   "name": "Aura Finance",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Cross-platform",
@@ -48,7 +50,7 @@ const auraFinanceSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="aura-finance"
   title={auraFinanceData.meta.title}
   description={auraFinanceData.meta.description}
   jsonLd={auraFinanceSchema}
@@ -60,8 +62,8 @@ const auraFinanceSchema = {
     cta={{ label: 'GitHub ↗', href: 'https://github.com/daniele21/personal-budget/tree/new-features' }}
   />
 
-  <div id="top" data-project-page data-project-archetype="product">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="product">
+    <ProjectHero heading="h2"
       eyebrow="PRODUCT · LOCAL-FIRST FINANCE"
       title="Aura Finance"
       lede="Understand what you can safely spend, where your money goes and what still needs attention, while keeping the canonical financial workspace on the device first."
@@ -174,7 +176,8 @@ const auraFinanceSchema = {
 
     <AuraCta />
   </div>
-</BaseLayout>
+  <EntityInsights kind="project" id="aura-finance" />
+</ProjectLayout>
 
 <style>
   .aura-hero-visual {

@@ -1,0 +1,75 @@
+---
+import tasks from '../../data/qwen4-maximum.json';
+const metrics = [
+  {key:'client_tps',title:'Velocità di generazione',unit:'token/s',hint:'Una barra più lunga indica una generazione più veloce.'},
+  {key:'total_s',title:'Durata della richiesta',unit:'s',hint:'Una barra più corta indica meno tempo di attesa.'},
+  {key:'ttft_s',title:'Attesa del primo token',unit:'ms',hint:'Una barra più corta indica che il testo inizia ad apparire prima.'},
+] as const;
+const engines=['llama','maximum'] as const;
+const rounds=['Media dei due giri','Giro 1','Giro 2'];
+const fmt=(n:number,d=2)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const wins=tasks.reduce((n,t)=>n+t.maximum.filter((r,i)=>r.client_tps>t.llama[i].client_tps).length,0);
+const total=(e:typeof engines[number])=>tasks.flatMap(t=>t[e]).reduce((n,r)=>n+r.client_tps,0);
+---
+<figure class="maximum-plot" data-maximum>
+  <figcaption>
+    <span>Qwen4 · Mac mini M6 · 28 dicembre 2026</span>
+    <strong>Maximum è più veloce in {wins} confronti su 8</strong>
+    <div>In media genera il {fmt(100*(total('maximum')/total('llama')-1))}% di token in più al secondo rispetto a llama.cpp.</div>
+  </figcaption>
+  <div class="controls">
+    <label>Misura<select data-measure>{metrics.map(m=><option>{m.title}</option>)}</select></label>
+    <label>Prova<select data-round>{rounds.map(r=><option>{r}</option>)}</select></label>
+  </div>
+  <div class="names"><span>llama.cpp</span><span>Korgis Native Maximum</span></div>
+  <div aria-live="polite" aria-atomic="true">
+  {metrics.map((m,mi)=>rounds.map((round,ri)=>{
+    const rows=tasks.map(t=>({task:t.task,values:engines.map(e=>{
+      const v=t[e].map(r=>r[m.key]*(mi===2?1000:1));
+      return ri?v[ri-1]:(v[0]+v[1])/2;
+    })}));
+    const max=Math.max(...rows.flatMap(r=>r.values));
+    return <div data-panel={mi+'-'+ri} hidden={!!(mi||ri)}>
+      <div class="guide">{round} · {m.unit}. {m.hint}</div>
+      {rows.map(({task,values})=>{
+        const delta=100*(values[1]/values[0]-1);
+        return <div class="task">
+          <div class="pair"><b>{task}</b><span>{delta>0?'+':'−'}{fmt(Math.abs(delta))}%</span></div>
+          {values.map((v,i)=><div class="bar"><i style={'width:'+v/max*100+'%'}></i><b><span class="sr">{i?'Maximum':'llama.cpp'} </span>{fmt(v,mi===2?0:2)}</b></div>)}
+        </div>
+      })}
+    </div>;
+  }))}
+  </div>
+  <div class="note">Le percentuali confrontano Maximum con llama.cpp. Entrambi usano la previsione di più token per ciclo. Le risposte JSON hanno lunghezze diverse, 97 token con Maximum e 102 con llama.cpp.</div>
+</figure>
+<script>
+for(const figure of document.querySelectorAll('[data-maximum]')){
+  const measure=figure.querySelector<HTMLSelectElement>('[data-measure]')!;
+  const round=figure.querySelector<HTMLSelectElement>('[data-round]')!;
+  const refresh=()=>figure.querySelectorAll<HTMLElement>('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==measure.selectedIndex+'-'+round.selectedIndex);
+  figure.addEventListener('change',refresh);
+  refresh();
+}
+</script>
+<style>
+.maximum-plot{margin:28px 0;padding:clamp(16px,4vw,32px);border-radius:22px;background:#eff5ff;color:#102445;font:500 16px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.maximum-plot figcaption{margin:0;color:inherit;font:inherit}
+figcaption span,.guide,.note{font-size:14px;color:#425675}
+figcaption strong{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;line-height:1.16;margin:9px 0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:20px 0}
+label,.names{font-size:14px;font-weight:650}
+label{min-width:0}
+select{display:block;width:100%;margin-top:4px;padding:10px 6px;min-height:44px;background:white;color:#102445;border:1px solid #b5c9e6;border-radius:10px;font:500 16px system-ui}
+.names,.pair{display:flex;gap:6px 16px;flex-wrap:wrap}
+.names span:before{content:'';display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;background:#102445}
+.names span+span:before,.bar+.bar i{background:#145bff}
+.pair{justify-content:space-between;margin-bottom:4px}
+.guide{margin:10px 0 16px}
+.task{border-top:1px solid #c9d9f0;padding:12px 0}
+.bar{display:grid;grid-template-columns:1fr 54px;align-items:center;text-align:right;font-size:14px}
+.bar i{background:#102445;border-radius:3px;height:10px}
+.note{margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-panel][hidden]{display:none}
+</style>

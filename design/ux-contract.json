@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "name": "Personal Landing UX Contract",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "targetExperienceLevel": "L1",
   "baselineRepositoryLevel": "L0",
   "designSourceOfTruth": {
@@ -16,17 +16,18 @@
   },
   "experiencePriorities": {
     "audienceOrder": [
+      "AI-curious readers and professionals",
       "Technical Decision Maker",
       "Technical Peer / AI Engineer",
       "Leadership / Talent / Collaborator"
     ],
     "outcomeOrder": [
-      "Understand the Local AI thesis and evidence-led method",
-      "Enter concrete project proof",
-      "Understand identity and track record",
-      "Connect or get in touch"
+      "Understand identity and vision",
+      "Discover strategic thinking and recent updates",
+      "Enter concrete project proof and research",
+      "Understand track record and connect"
     ],
-    "conflictRule": "When hierarchy conflicts arise, preserve thesis comprehension and evidence access before identity or contact conversion."
+    "conflictRule": "Prioritise personal positioning and editorial discovery while preserving evidence access."
   },
   "viewports": {
     "desktop": {
@@ -70,7 +71,9 @@
   },
   "home": {
     "primaryJourney": [
-      "Hero / thesis",
+      "Hero / identity and vision",
+      "Latest updates",
+      "Selected projects",
       "Decide",
       "Build",
       "Test",
@@ -79,11 +82,11 @@
       "Project proof or next step"
     ],
     "actionHierarchy": {
-      "primary": "Explore the work",
-      "secondary": "Read my thinking",
-      "lateConversion": "Get in touch"
+      "primary": "Read my latest updates",
+      "secondary": "More about me",
+      "lateConversion": "Follow or connect"
     },
-    "progressiveDisclosure": "thesis -> decision framework -> enabling infrastructure -> real product proof -> measured evidence -> identity/background",
+    "progressiveDisclosure": "identity and vision -> editorial updates -> selected projects -> decision framework -> infrastructure -> real product proof -> measured evidence -> background",
     "methodPath": {
       "purpose": "Narrative progress and spatial continuity between Decide, Build, Test and Measure.",
       "states": [
@@ -177,7 +180,6 @@
       "/harnex",
       "/korgis",
       "/korgis/native",
-      "/research/inference-efficiency",
       "/local-asr-server",
       "/decisio",
       "/closedroom",
@@ -207,7 +209,7 @@
     },
     {
       "id": "J4",
-      "persona": "Mobile Visitor (320px–430px)",
+      "persona": "Mobile Visitor (320px\u2013430px)",
       "flow": "Seamless vertical journey without lost narrative state, unreadable microtype, broken SVG paths or hidden essential actions",
       "targetComprehensionSec": 60
     },
@@ -217,5 +219,33 @@
       "flow": "Overview -> project-specific architecture/workflow/method -> technical depth -> evidence -> status/consequence -> related project or GitHub",
       "targetComprehensionSec": 120
     }
-  ]
+  ],
+  "editorial": {
+    "principle": "Reading first, visual evidence not decoration",
+    "bodyWidth": "70ch / max 720px",
+    "bodyFont": "17\u201319px default",
+    "lineHeight": 1.75,
+    "firstParagraph": "first viewport",
+    "touchTargetPx": 44,
+    "archive": "single featured result; search and mobile filter before list",
+    "privacy": "local text preferences, no tracking, no accounts",
+    "publication": "approved non-demo content only",
+    "name": "Updates",
+    "canonicalRoute": "/updates/",
+    "contentTypes": [
+      "Article",
+      "Research update",
+      "Project update",
+      "Short note"
+    ],
+    "card": "One shared card for homepage, archive, article relations and entity pages. Optional media, no decorative badges, no fabricated evidence.",
+    "navigation": "One archive, search by title, topic or type, category filter, no secondary navigation. Related content requires shared tags or linked entities.",
+    "distribution": "Canonical share URL, build-generated social cards and RSS; no external tracking.",
+    "shortNotes": "Short note does not show reading progress or reading-time label; controls remain available for accessibility.",
+    "homeShowcase": "Latest from the Lab: one feed after hero; measured evidence fallback until approved entries exist",
+    "researchEdition": "Canonical research route with the common ArticleShell (also for the existing evidence fallback); Notion owns narrative, repository owns typed evidence; local private preview and explicit approval",
+    "researchRoutes": [
+      "/research/inference-efficiency"
+    ]
+  }
 }

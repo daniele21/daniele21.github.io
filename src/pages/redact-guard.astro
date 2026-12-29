@@ -1,9 +1,10 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * redact-guard.astro
  * RedactGuard Desktop product page using the current archetype-based project UX.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectVariantSwitch from '../components/project/ProjectVariantSwitch.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
@@ -49,6 +50,7 @@ const variants = [
 const redactGuardSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/redact-guard/#software',
   "name": "RedactGuard Desktop",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Desktop",
@@ -62,7 +64,7 @@ const redactGuardSchema = {
 };
 ---
 
-<BaseLayout
+<ProjectLayout project="redact-guard"
   title={redactGuardData.meta.title}
   description={redactGuardData.meta.description}
   jsonLd={redactGuardSchema}
@@ -82,8 +84,8 @@ const redactGuardSchema = {
     variants={variants}
   />
 
-  <div id="top" data-project-page data-project-archetype="product" data-project-variant="desktop">
-    <ProjectHero
+  <div id="technical-overview" data-project-page data-project-archetype="product" data-project-variant="desktop">
+    <ProjectHero heading="h2"
       eyebrow="PRODUCT · DESKTOP · KORGIS"
       title="RedactGuard Desktop"
       lede="Detect configurable PII locally, review every finding, and export only the minimized document while keeping reusable local execution behind Korgis."
@@ -187,7 +189,8 @@ const redactGuardSchema = {
       buttonLabel="Explore Desktop"
     />
   </div>
-</BaseLayout>
+  <EntityInsights kind="project" id="redact-guard" />
+</ProjectLayout>
 
 <style>
   .product-hero-frame {

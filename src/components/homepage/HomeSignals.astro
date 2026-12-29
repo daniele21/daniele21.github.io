@@ -1,0 +1,229 @@
+---
+import {signalFor} from '../../lib/signals';
+import {perspectives} from '../../content/perspectives';
+import {base} from '../../lib/insights';
+const cards=perspectives.map(p=>{
+ const proof=signalFor(p.source)?.history.find(h=>h.supports);
+ return {...p, date:proof?.date, label:'Leggi il segnale', href:base+'/segnali/'+p.slug+'/'};
+});
+const latest=cards.map(c=>c.date).filter(Boolean).sort().at(-1);
+const month=latest && new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(latest));
+---
+
+<section class="section signals" id="segnali">
+  <div class="shell">
+    <div class="section-intro">
+      <div>
+        <div class="eyebrow">Segnali{month && " · "+month}</div>
+        <h2>Dove sta andando l’AI</h2>
+        <p>
+          {month ? 'Cosa tengo d’occhio e le decisioni che ne ricavo.' : 'Le domande che mi faccio prima di scegliere come usare l’AI.'}
+        </p>
+      </div>
+    </div>
+    <div class="signal-grid">
+      {cards.map((card,index)=>{
+        const words=card.headline.split(' ');
+        return <article class="signal-tile">
+          <span class="signal-topic">{card.category}</span>
+          {index===0 && <svg
+          class="glyph"
+          aria-hidden="true"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball0" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(-23 160 72)"
+            opacity="0.85"
+          />
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(23 160 72)"
+            opacity="0.45"
+          />
+          <ellipse
+            cx="160"
+            cy="72"
+            rx="98"
+            ry="33"
+            transform="rotate(0 160 72)"
+            opacity="0.3"
+          />
+          <circle
+            cx="160"
+            cy="72"
+            r="23"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="75"
+            cy="108"
+            r="7"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="248"
+            cy="44"
+            r="9"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="209"
+            cy="115"
+            r="5"
+            fill="url(#ball0)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+        </svg>}
+          {index===1 && <svg
+          class="glyph"
+          aria-hidden="true"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball1" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M43 72 C127 72 133 20 209 25 S243 37 276 31"
+            stroke-width="1.5"
+            opacity="0.4"
+          />
+          <path
+            d="M43 72 C136 72 155 139 269 107"
+            stroke-width="1.5"
+            opacity="0.4"
+          />
+          <path
+            d="M43 72 C130 111 162 44 263 72"
+            stroke-width="3"
+            opacity="1"
+          />
+          <circle
+            cx="43"
+            cy="72"
+            r="11"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="263"
+            cy="72"
+            r="17"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="276"
+            cy="31"
+            r="5"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="269"
+            cy="107"
+            r="5"
+            fill="url(#ball1)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+        </svg>}
+          {index===2 && <svg
+          class="glyph"
+          aria-hidden="true"
+          viewBox="0 0 320 144"
+          fill="none"
+          stroke="#376acd"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <radialGradient id="ball2" cx=".28" cy=".2" r=".88">
+              <stop stop-color="#d4f1ff" />
+              <stop offset=".48" stop-color="#6599f3" />
+              <stop offset="1" stop-color="#1643a0" />
+            </radialGradient>
+          </defs>
+          <circle cx="160" cy="72" r="61" opacity="0.22" />
+          <circle cx="160" cy="72" r="49" opacity="0.55" />
+          <circle cx="160" cy="72" r="36" opacity="0.85" />
+          <path
+            d="M20 88 Q52 43 99 72 M221 72 Q249 99 300 56"
+            stroke-width="2"
+            opacity="0.7"
+          />
+          <circle
+            cx="99"
+            cy="72"
+            r="6"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="221"
+            cy="72"
+            r="6"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <circle
+            cx="160"
+            cy="72"
+            r="21"
+            fill="url(#ball2)"
+            stroke="none"
+            style="filter:drop-shadow(0 5px 5px #3560ba42)"
+          />
+          <path d="M151 72l6 6 12-14" stroke="white" stroke-width="3" />
+        </svg>}
+          <h3>{words.slice(0,-2).join(' ')} <em>{words.slice(-2).join(' ')}</em></h3>
+          <p class="signal-action">{card.action}</p>
+          <a class="textlink" href={card.href}>{card.label} →</a>
+        </article>
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  .signal-tile {overflow-wrap:anywhere; position:relative}
+  .signal-tile a::after{content:"";position:absolute;inset:0}
+  .signal-tile a{position:static}
+  .signal-tile:hover h3{color:#145bff}
+</style>

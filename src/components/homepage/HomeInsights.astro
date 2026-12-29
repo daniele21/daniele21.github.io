@@ -1,0 +1,58 @@
+---
+import {entries, articleHref, formatDate} from '../../lib/insights';
+const posts = await entries();
+const cards = [
+  ['modello-ai-piu-grande','Scelta del modello','Per smistare 154 messaggi il modello più grande ne riconosce cinque in più. Quanto tempo vale la pena aspettare?'],
+  ['inference-efficiency','Hardware','Sul mio Mac ho più che dimezzato il picco di memoria. Per generare codice ho aspettato 27 secondi in più.'],
+  ['privacy-anonymization','Privacy','Prima di condividere un documento, come verifico quali dati personali sono rimasti nel testo?']
+].map(([slug,topic,copy])=>({post: posts.find(p=>p.data.slug===slug),topic,copy}));
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<section class="section insights" id="articoli">
+  <div class="shell" id="insights">
+    <div class="section-intro">
+      <div>
+        <div class="eyebrow">Articoli e approfondimenti</div>
+        <h2>Da leggere per decidere meglio.</h2>
+      </div>
+      <a
+        class="textlink"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={base + "/updates/"}
+      >
+        Tutti gli articoli →
+      </a>
+    </div>
+    <div class="article-grid">
+      {cards.map(({post,topic,copy})=>post && (
+        <a class="article-card" href={articleHref(post)} target="_blank" rel="noopener noreferrer">
+          <img src={base+post.data.cover} alt={post.data.coverAlt} />
+          <span class="ameta">{topic} · {formatDate(post.data.publishedAt!, "it")}</span>
+          <h3>{post.data.title}</h3>
+          <p>{copy}</p>
+          <span class="textlink">Leggi l’articolo →</span>
+        </a>
+      ))}
+    </div>
+    <div class="articles-follow">
+      <p>
+        Le idee nascono su LinkedIn. Quelle che reggono ai dati diventano
+        articoli.
+      </p>
+      <a
+        class="textlink"
+        href="https://www.linkedin.com/in/daniele-moltisanti/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Seguimi su LinkedIn ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .article-card img { object-fit: contain; background: #0d1d39; }
+</style>

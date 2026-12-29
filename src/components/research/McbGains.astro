@@ -1,0 +1,26 @@
+---
+import data from '../../data/mcb-comparison.json';
+const {rows,counts}=data.suites.advanced;
+const tasks=['Intenti','Matematica','Fuori dominio','Astensione','Dati strutturati'];
+const gains=tasks.map((task,i)=>{
+  const total=(budget:number)=>['gemma','qwen3.8','loyal'].reduce((sum,key)=>{
+    const row=rows.find(r=>r.key.startsWith(key)&&r.setting==='budget-'+budget)!;
+    return sum+Math.round(row.values[i+1][0]*counts[i]/100);
+  },0);
+  return {task,n:total(256)-total(64)};
+}).sort((a,b)=>b.n-a.n);
+const total=gains.reduce((sum,g)=>sum+g.n,0);
+---
+<figure class="gain" data-research-proof="model-capability" data-evidence-surface="proof">
+ <figcaption>Da dove arrivano le {total} risposte corrette in più?</figcaption>
+ {gains.map(g=><div class="gain-line"><span>{g.task}</span><div aria-hidden="true"><i style={'width:'+g.n*100/gains[0].n+'%'}></i></div><b>+{g.n}</b></div>)}
+ <small>Saldo per capacità con 256 token invece di 64. Advanced v1, 60 casi per capacità ripetuti su Gemma 4, Loyal e Qwen 3.8.</small>
+</figure>
+<style>
+.gain{margin:1.75rem auto;padding:1.25rem 0;border-block:1px solid var(--border-strong);max-width:68ch}
+.gain figcaption{font-size:1.1rem;line-height:1.35;font-weight:700;color:var(--ink);margin:0 0 1rem;text-align:left}
+.gain-line{display:grid;grid-template-columns:8.2em 1fr 2.4em;align-items:center;gap:.45rem;font-size:clamp(.82rem,2vw,.98rem);margin:.55rem 0;font-variant-numeric:tabular-nums}
+.gain-line i{display:block;background:var(--accent-blue-dark);height:10px;border-radius:0 5px 5px 0}
+.gain-line b{text-align:right}
+.gain small{display:block;margin-top:1rem;font-size:.86rem;color:var(--ink-subtle);line-height:1.5}
+</style>

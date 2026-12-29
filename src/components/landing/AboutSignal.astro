@@ -1,12 +1,12 @@
 ---
 /** Compact homepage introduction. The full background stays on the About page. */
+import { personalBrand } from '../../content/locales/en/personal-brand';
 import { landingData } from '../../content/locales/en/landing';
 import LinkedInIcon from '../icons/LinkedInIcon.astro';
 import GitHubIcon from '../icons/GitHubIcon.astro';
 
 const { aboutSignal } = landingData;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-const asset = (path: string) => `${baseUrl}/${path.replace(/^\//, '')}`;
 
 const proofPoints = [
   {
@@ -28,15 +28,14 @@ const proofPoints = [
   <div class="shell about-shell">
     <div class="about-layout">
       <div class="about-content">
-        <p class="section-kicker">Who I am</p>
+        
         <h2 id="about-title">
-          <span class="about-desktop-title">AI strategy. Hands-on engineering. <span>Local AI.</span></span><span class="about-mobile-title">AI strategy &amp; engineering.</span>
+          {personalBrand.aboutHeading}
         </h2>
         <p class="about-summary about-desktop-summary">
-          I lead enterprise AI systems and build AI on real devices to understand what should run{' '}
-          <strong>Local, Hybrid</strong> or <strong>Cloud.</strong>
+          {personalBrand.aboutIntro}
         </p>
-        <p class="about-summary about-mobile-summary">I lead enterprise AI and build local AI systems.</p>
+        <p class="about-summary about-mobile-summary">{personalBrand.aboutIntro}</p>
 
         <div class="about-actions">
           <a class="primary-button" href={`${baseUrl}/about`}>
@@ -67,22 +66,12 @@ const proofPoints = [
         </div>
       </div>
 
-      <div class="portrait-circle-wrapper">
-        <img
-          class="portrait-circle"
-          src={asset('images/profile-photo.jpg')}
-          alt="Daniele Moltisanti"
-          width="240"
-          height="240"
-          loading="lazy"
-        />
-      </div>
+
     </div>
 
     <div class="proof-list" aria-label="Experience and focus areas">
-      {proofPoints.map((point, index) => (
+      {proofPoints.map((point) => (
         <article class="proof-item">
-          <span class="proof-number" aria-hidden="true">0{index + 1}</span>
           <div>
             <h3>{point.title}</h3>
             <p>{point.detail}</p>
@@ -124,8 +113,8 @@ const proofPoints = [
   }
 
   .about-content {
-    flex: 1 1 580px;
-    max-width: 620px;
+    flex: 1 1 650px;
+    max-width: 760px;
   }
 
   .about-content .section-kicker {
@@ -275,7 +264,7 @@ const proofPoints = [
 
   .proof-item {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     min-width: 0;
     padding: clamp(22px, 2.8vw, 30px) clamp(18px, 2.8vw, 30px) 0;
@@ -443,3 +432,4 @@ const proofPoints = [
 .about-mobile-summary{display:none}
 @media(max-width:640px){.about-signal-section{padding:20px 0}.about-desktop-summary,.proof-list,.about-actions .profile-links{display:none}.about-mobile-summary{display:block;font-size:.9375rem;margin-top:8px}.about-actions{margin-top:8px}.about-content h2{font-size:1.25rem}}
 </style>
+

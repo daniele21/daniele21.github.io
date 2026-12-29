@@ -1,9 +1,10 @@
 ---
+import EntityInsights from '../components/insights/EntityInsights.astro';
 /**
  * korgis.astro
  * Infrastructure pilot for the archetype-based project page UX.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
 import ProductSubHeader from '../components/layout/ProductSubHeader.astro';
 import ProjectHero from '../components/project/ProjectHero.astro';
 import KorgisFamily from '../components/project/KorgisFamily.astro';
@@ -41,6 +42,7 @@ const subheaderLinks = [
 const localLlmSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  '@id': 'https://daniele21.github.io/korgis/#software',
   "name": "Local LLM Server",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux",
@@ -54,9 +56,9 @@ const localLlmSchema = {
 };
 ---
 
-<BaseLayout
-  title={localLlmServerData.meta.title}
-  description={localLlmServerData.meta.description}
+<ProjectLayout project="korgis"
+  title="Korgis, modelli AI sul tuo computer | Daniele Moltisanti"
+  description="Come usare modelli locali dalla stessa applicazione e confrontarne le prestazioni su Mac."
   jsonLd={localLlmSchema}
 >
   <ProductSubHeader
@@ -67,8 +69,8 @@ const localLlmSchema = {
     cta={{ label: 'GitHub ↗', href: 'https://github.com/daniele21/local-llm-server' }}
   />
 
-  <div id="top" data-project-page data-project-archetype="infrastructure">
-    <ProjectHero
+  <div data-project-page data-project-archetype="infrastructure">
+    <ProjectHero heading="h2"
       eyebrow="SERVING INFRASTRUCTURE · LOCAL AI"
       title="Korgis"
       lede="Make local AI usable by any application through one stable API. Korgis manages models, backends, routing and lifecycle, independently of how inference is executed."
@@ -151,7 +153,7 @@ const localLlmSchema = {
       />
       <article class="related-native">
         <p class="native-kicker">RELATED ENGINE RESEARCH</p>
-        <h3>Korgis Native — inference designed around the hardware.</h3>
+        <h3>Korgis Native: inference designed around the hardware.</h3>
         <p>A separate experimental Metal engine based on DwarfStar. It explores memory, scheduling and graph execution; integration with Korgis Server is not qualified.</p>
         <a class="native-cta" href={baseUrl+nativePath}>Explore Korgis Native →</a>
         <InferenceEvidencePreview compact={false}/>
@@ -201,7 +203,8 @@ const localLlmSchema = {
 
     <LocalLlmCta baseUrl={baseUrl} />
   </div>
-</BaseLayout>
+  <EntityInsights kind="project" id="korgis" />
+</ProjectLayout>
 
 <style>
   .hero-product-frame {

@@ -1,0 +1,692 @@
+---
+import { base } from "../../lib/insights";
+import {
+  pairs,
+  summary,
+  evidence,
+  sourceUrl,
+} from "../../content/research/inferenceEfficiency";
+import MaximumComparison from "../research/MaximumComparison.astro";
+import QwenComparison from "../research/QwenComparison.astro";
+import art from "../../assets/native-engine.svg?raw";
+const mini = art
+  .replace(/id="(\w+)"/g, 'id="mini$1"')
+  .replace(/#(plate|face|edge|glass|blur|grid)/g, "#mini$1");
+const max = Math.ceil(Math.max(...pairs.flatMap(([a, b]) => [a, b])));
+const it = (n: number) => n.toFixed(2).replace(".", ",");
+---
+
+<div data-studio-project="experimental" data-native>
+  <section id="top" class="kn">
+    <div class="frame intro">
+      <div class="words">
+        <div class="kn-label">
+          <img alt="" src={base + "/images/korgis-native/brand/icon.svg"} />{" "}
+          Korgis Native <small>· Prototipo</small>
+        </div>
+        <h1>Più veloce di<br /><em>llama.cpp?</em></h1>
+        <p>Posso far girare Qwen4 (un modello a esperti, o MoE) più velocemente o con meno memoria rispetto a llama.cpp? Per scoprirlo ho adattato al mio Mac mini M6 da 32 GB il motore <strong><a href="https://github.com/antirez/ds4">DwarfStar</a> di Salvatore Sanfilippo (antirez)</strong>.</p>
+        <div class="kn-highlights" aria-label="Due prove distinte rispetto a llama.cpp">
+          <div><strong>7 su 8</strong><span>Volte in cui Maximum (il profilo per la velocità) ha generato testo più rapidamente di llama.cpp.</span></div>
+          <div><strong>52–62%</strong><span>Memoria in meno al picco per il processo con Static2 (il profilo che riserva 2 GiB agli esperti).</span></div>
+        </div>
+        <div class="links">
+          <a class="go" href="#risultati">Vedi i risultati <span>↓</span></a>
+          <a href="#origine">Da DwarfStar a Korgis ↘</a>
+        </div>
+      </div>
+      <figure class="kn-art">
+        <Fragment set:html={art} />
+        <figcaption>Qwen4 35B · Mac mini M6 · 32 GiB</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="section kn" id="origine">
+    <div class="frame cols">
+      <div>
+        <div class="eyebrow">Il punto di partenza</div>
+        <h2>Da DwarfStar <em>al mio Mac.</em></h2>
+        <p>Quando usiamo un modello per ottenere una risposta, il computer esegue una serie di calcoli. Si chiama <strong>inferenza</strong>. Un motore come llama.cpp organizza questi calcoli sul dispositivo che abbiamo a disposizione.</p>
+        <p>Mi sono chiesto quanto potessi migliorare quel lavoro progettando il motore per una combinazione precisa di modello e computer. Ho scelto Qwen4 e il Mac mini M6 che uso ogni giorno.</p>
+      </div>
+      <div class="kn-origin">
+        <h3>Il lavoro di Salvatore Sanfilippo</h3>
+        <p><strong>DwarfStar è l’ispirazione e la base di codice di Korgis Native.</strong> Sanfilippo ha affrontato un problema concreto. Come si esegue un modello quando il suo file è più grande della memoria del computer?</p>
+        <p>Il suo motore può recuperare le parti del modello quando servono. Partendo da quel codice ho misurato dove il mio Mac perdeva tempo e ho sperimentato quali dati lasciare subito accessibili al processore grafico.</p>
+        <a href="https://github.com/antirez/ds4">Esplora DwarfStar di antirez ↗</a>
+      </div>
+    </div>
+  </section>
+  <section class="section kn" id="meccanismo">
+    <div class="frame cols">
+      <div>
+        <div class="section-intro">
+          <div>
+            <div class="eyebrow">Dentro il motore</div>
+            <h2>
+              Il lavoro dietro <em>ogni parola.</em>
+            </h2>
+          </div>
+        </div>
+        <p>
+          Il file di Qwen4 occupa 61,7 GiB su disco. Il Mac ha 32 GiB di memoria condivisa tra processore centrale (CPU) e processore grafico (GPU). Come può bastare?
+        </p>
+        <p>
+          Qwen4 è un modello <strong>MoE</strong> (Mixture of Experts). Divide parte dei calcoli fra gruppi specializzati, gli esperti. Per generare un token, una piccola unità di testo, ne attiva solo alcuni.
+        </p>
+        <div id="choices">
+          <button class="choice" aria-pressed="true">
+            <span>01</span>Quali esperti servono?
+          </button>
+          <button class="choice" aria-pressed="false">
+            <span>02</span>Cosa resta in memoria?
+          </button>
+          <button class="choice" aria-pressed="false">
+            <span>03</span>Quando lavora la GPU?
+          </button>
+        </div>
+      </div>
+      <div class="plate" data-i="0" aria-live="polite">
+        <div aria-hidden="true" id="mini">
+          <Fragment set:html={mini} />
+        </div>
+        <h3>La scelta degli esperti</h3>
+        <p>
+          In ciascuno dei 40 strati principali, Qwen4 sceglie 8 esperti su 256. Al token successivo la scelta può cambiare. Il motore deve trovare in tempo i dati degli esperti selezionati.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="section kn" id="risultati">
+    <div class="frame cols">
+      <div>
+        <div class="eyebrow">01 · Velocità</div>
+        <h2>Quando conta <em>il tempo di risposta.</em></h2>
+        <p><strong>Maximum</strong> è il profilo che uso di default per avviare il server Qwen4. La GPU accede ai dati del modello senza che il motore debba trasferire esplicitamente gli esperti a ogni passaggio.</p>
+        <p>Con lo stesso file sullo stesso Mac ho misurato <strong>35,10 token al secondo con Korgis Native e 33,64 con llama.cpp</strong>. Per scrivere 512 token di codice ho aspettato in media 13,44 secondi contro 14,30.</p>
+        <p>Quanto conta ripetere una prova? Sul codice Maximum era avanti del 12,70% al primo giro. Invertendo l’ordine di avvio, llama.cpp ha vinto dello 0,47%.</p>
+        <a href={base + "/research/inference-efficiency/#evidence"}>Leggi il confronto completo →</a>
+      </div>
+      <MaximumComparison/>
+    </div>
+  </section>
+  <section class="section kn" id="memoria">
+    <div class="frame cols">
+      <div>
+        <div class="eyebrow">02 · Memoria</div>
+        <h2>Quanto costa <em>dimezzare la memoria?</em></h2>
+        <p>Per un lavoro in sottofondo sceglierei <strong>Static2</strong> (il profilo che limita lo spazio dedicato agli esperti). Nella prima prova il picco di memoria del processo è sceso da 17,85 GiB con llama.cpp a 6,76 GiB. Nel secondo giro è passato da 14,26 a 6,80 GiB.</p>
+        <p>Per generare 512 token di codice ho però aspettato <strong>49 secondi invece di 22</strong>. Quei 27 secondi mi fanno scegliere Maximum quando programmo.</p>
+        <p>Qui entrambi i motori generavano un token alla volta. Il risparmio di memoria riguarda solo Static2. Per valutare la velocità di Maximum ho eseguito una prova separata.</p>
+      </div>
+      <QwenComparison/>
+    </div>
+  </section>
+  <section class="section kn" id="dwarfstar">
+    <div class="frame cols">
+      <div>
+        <div class="section-intro">
+          <div>
+            <div class="eyebrow">
+              03 · DwarfStar e Korgis Native
+            </div>
+            <h2>
+              Cosa ho aggiunto <em>alla base di antirez?</em>
+            </h2>
+          </div>
+        </div>
+        <p>Per distinguere il mio contributo, ho confrontato la versione di riferimento di DwarfStar con Korgis Native in {pairs.length} coppie di prove. Ho variato lo spazio per gli esperti tra lettura e generazione, accelerato la ricerca dei dati già presenti e affidato le letture a quattro thread.</p>
+        <div
+          class="kn-mode"
+          data-mean={summary.meanGain.replace(".", ",")}
+          data-before={summary.before.replace(".", ",")}
+          data-after={summary.after.replace(".", ",")}
+        >
+          <button aria-pressed="true">Mediana</button>
+          <button aria-pressed="false">Medie</button>
+        </div>
+        <div aria-live="polite">
+          <output class="stat">{summary.pairedGain.replace(".", ",")}</output>
+          <p id="reading">
+            È il guadagno mediano di velocità rispetto a DwarfStar. In quattro
+            confronti i due motori sono già molto vicini.
+          </p>
+        </div>
+        <a href={base + "/research/inference-efficiency/"}>
+          Leggi la ricerca completa ↗
+        </a>
+      </div>
+      <div class="chart">
+        <h3>Velocità di generazione</h3>
+        <div class="legend">
+          <i></i>DwarfStar <i></i>Korgis Native
+        </div>
+        {pairs.map(([a, b], i) => (
+          <div class="trial">
+            <b>{String(i + 1).padStart(2, "0")}</b>
+            <div class="tracks">
+              {[a, b].map((v, j) => (
+                <div>
+                  <i style={{ width: (100 * v) / max + "%" }}></i>
+                  <span
+                    aria-label={(j ? "Korgis Native " : "DwarfStar ") + it(v)}
+                  >
+                    {it(v)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <small>
+          Token al secondo · Qwen4 35B A3B
+          <br />
+          Mac mini M6, 32 GiB ·{" "}
+          {new Date(evidence.date).toLocaleDateString("it-IT", {
+            dateStyle: "long",
+            timeZone: "UTC",
+          })}
+        </small>
+      </div>
+    </div>
+  </section>
+  <section class="section kn" id="prossimi-passi">
+    <div class="frame">
+      <div class="cols">
+        <div>
+          <div class="section-intro">
+            <div>
+              <div class="eyebrow">Cosa ho imparato</div>
+              <h2>
+                Leggere meno <em>può costare tempo.</em>
+              </h2>
+            </div>
+          </div>
+          <p>
+            In una prova separata ho aumentato la cache da 2 a 8 GiB. Le letture
+            logiche sono diminuite del 79,8%, ma la velocità mediana di
+            generazione è scesa del 2,05%.
+          </p>
+        </div>
+        <div>
+          <h3>Quando il codice è pronto?</h3>
+          <p>
+            I due motori hanno prodotto testi diversi. Ora misurerei il tempo che passa dalla richiesta a una risposta utilizzabile, comprese le correzioni. Un assistente che scrive codice più in fretta mi fa risparmiare tempo solo se il codice funziona.
+          </p>
+          <a href={base + "/korgis/"}>Scopri Korgis Server ↗</a>
+        </div>
+      </div>
+      <div class="extra">
+        <details id="metodo">
+          <summary>Come ho confrontato Maximum e llama.cpp</summary>
+          <p>Il 28 dicembre 2026 ho usato lo stesso modello Qwen4-35B-A3B e lo stesso contesto di 4.096 token. Ho alternato l’ordine di avvio in due giri, per 16 richieste misurate. Entrambi i motori proponevano e verificavano più token alla volta (MTP). Il vantaggio medio del 4,34% è il rapporto tra le velocità medie degli otto test per motore, espresso come incremento percentuale.</p>
+          <p>Chat, codice e prosa si sono fermati al limite di lunghezza. Solo le risposte JSON si sono concluse spontaneamente. Il Mac ha segnalato avvisi di memoria con entrambi i programmi. Due giri misurano il comportamento osservato su questo dispositivo e lasciano aperta la verifica su altri computer e modelli.</p>
+          <a href="https://github.com/daniele21/korgis-native/blob/f0ea0c48ee97befff21bcf5be7b31c25074f318b/docs/research/2026-12-28-maximum-vs-llama-cpp-m6.md">Metodo e 16 misurazioni ↗</a>
+        </details>
+        <details>
+          <summary>Da Static2 a Hybrid8. Perché tenere pronti otto strati?</summary>
+          <p>Ho provato a dare alla GPU accesso diretto agli esperti dei primi otto strati. Con 3,38 GiB aggiuntivi, Hybrid8 ha generato testo dal 18% al 51% più velocemente di Static2, a seconda del compito. Il confronto riguarda due profili di Korgis Native con MTP attivo. Con dodici strati il Mac ha segnalato pressione sulla memoria già durante il riscaldamento.</p>
+          <p>Per Static2 ho misurato il picco di memoria residente del singolo processo (RSS). La memoria totale usata dal Mac comprende anche le altre applicazioni e le risorse del sistema.</p>
+          <a href="https://github.com/daniele21/korgis-native/blob/f0ea0c48ee97befff21bcf5be7b31c25074f318b/docs/research/QWEN4-HYBRID-DIRECT.md">Esperimenti sui profili ibridi ↗</a>
+        </details>
+        <details>
+          <summary>Le sei coppie di prove con DwarfStar</summary>
+          <p>
+            Stesso file del modello e stesso Mac. Ogni esecuzione usa un prompt
+            di 512 token e 256 passi di generazione con la sequenza fissata in
+            anticipo. MTP disattivato. Ho misurato la velocità di generazione,
+            senza valutare qualità o tempo totale di risposta. Due prove di DwarfStar sotto i 15 token al secondo spiegano perché la differenza tra le medie (+17,6%) supera il guadagno mediano delle coppie (+2,32%).
+          </p>
+          <p>
+            Il prototipo combina gestione della cache per fase, mappa degli
+            esperti residenti e quattro thread per le letture. Il confronto non
+            isola l’effetto di ciascuna modifica. L’integrazione con Korgis
+            Server resta da validare.
+          </p>
+          <a href={sourceUrl}>Apri i dati originali ↗</a>
+        </details>
+        <details>
+          <summary>Korgis Server e Korgis Native</summary>
+          <p>
+            Korgis Server espone i modelli alle applicazioni. Korgis Native
+            studia invece il motore che esegue il calcolo. Ho mantenuto separati
+            i due progetti per sperimentare senza modificare il servizio.
+          </p>
+          <a href="https://github.com/daniele21/korgis-native">
+            Korgis Native su GitHub ↗
+          </a>
+        </details>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+  .kn .cols > *, .kn .words {min-width:0}
+  .kn .kn-highlights {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 24px;max-width:540px}
+  .kn-highlights div{border-top:1px solid #aebfdf;padding-top:10px}
+  #top.kn .kn-highlights strong{display:block;color:#145bff;font:800 clamp(26px,3vw,40px)/1.14 "Plus Jakarta Sans",sans-serif;letter-spacing:-.05em}
+  .kn-highlights span{display:block;color:#283e61;font:500 14px/1.45 Inter,sans-serif;margin-top:6px}
+  #top.kn .words p a{font:inherit;text-decoration:underline;text-underline-offset:.18em}
+  #origine h2,#risultati h2,#memoria h2,#dwarfstar h2{margin-bottom:20px}
+  .kn-origin{border-left:3px solid #145bff;padding-left:clamp(16px,3vw,40px)}
+  .kn .kn-origin h3{margin:0 0 18px}
+  #risultati,#origine{background:#fff}
+  #risultati .cols,#memoria .cols{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
+  @media(max-width:850px){#risultati .cols,#memoria .cols{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:365px){.kn .kn-highlights{gap:10px}}
+
+  .kn.section {
+    padding-block: clamp(48px, 7vw, 108px);
+    scroll-margin-top: 72px;
+  }
+  .kn .eyebrow {
+    font: 750 14px Inter;
+    letter-spacing: 0.07em;
+    color: #145bff;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .kn h2 {
+    font: 800 clamp(32px, 3.8vw, 56px)/1.08 "Plus Jakarta Sans";
+    letter-spacing: -0.055em;
+  }
+  #top.kn {
+    background: radial-gradient(ellipse at 63% 28%, #d1e2ff, transparent 71%);
+    position: relative;
+  }
+  #top.kn .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: min(86svh, 860px);
+    padding-block: 54px 80px;
+    position: relative;
+  }
+  .kn-label,
+  .lineup,
+  .legend,
+  .links,
+  .kn-mode {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .kn-label {
+    font-weight: 750;
+    color: #145bff;
+    font-size: 14px;
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+  }
+  .kn-label img {
+    width: 34px;
+  }
+  .kn-label small {
+    color: #40577c;
+    font-size: 14px;
+  }
+  #top.kn h1 {
+    font: 800 clamp(44px, 5vw, 72px)/1.055 "Plus Jakarta Sans";
+    letter-spacing: -0.061em;
+    margin: 26px 0 22px;
+    color: #081333;
+  }
+  #top.kn h1 em,
+  .kn em {
+    font-style: normal;
+    color: #145bff;
+  }
+  #top.kn p,
+  .kn p {
+    font: 450 clamp(16px, 1.35vw, 19px)/1.57 Inter;
+    letter-spacing: -0.018em;
+    color: #364862;
+    max-width: 49ch;
+    margin: 0 0 22px;
+  }
+  #top.kn strong,
+  .kn strong {
+    color: #081333;
+  }
+  .links {
+    gap: 25px;
+    margin-top: 30px;
+  }
+  .links a,
+  .kn a {
+    color: #145bff;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .links .go {
+    display: inline-flex;
+    gap: 18px;
+    background: #145bff;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 99px;
+    transition: transform 0.25s;
+  }
+  .go:hover {
+    transform: translateY(-3px);
+  }
+  .kn-art {
+    margin: 0;
+    position: relative;
+  }
+  .kn-art :global(svg) {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .kn-art figcaption {
+    font-size: 14px;
+    color: #435878;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+  .kn h2 {
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .kn .section-intro {
+    margin-bottom: 26px;
+  }
+  .kn .cols {
+    display: grid;
+    grid-template-columns: 0.94fr 1.06fr;
+    gap: 6%;
+    align-items: center;
+  }
+  .kn .choice {
+    display: block;
+    border: 0;
+    border-bottom: 1px solid #c8d6ed;
+    background: none;
+    padding: 17px 0;
+    width: 100%;
+    text-align: left;
+    color: #415570;
+    cursor: pointer;
+    font: 650 18px Inter;
+  }
+  .kn .choice span {
+    font-size: 14px;
+    margin-right: 18px;
+    color: #145bff;
+  }
+  .kn .choice[aria-pressed="true"] {
+    color: #145bff;
+    border-color: #145bff;
+  }
+  .plate,
+  .chart {
+    padding: clamp(22px, 3vw, 42px);
+    border: 1px solid #fff;
+    background: linear-gradient(145deg, #fff, #edf4ff);
+    box-shadow: 0 16px 50px #173a7610;
+    border-radius: 26px;
+  }
+  .plate :global(svg) {
+    width: 100%;
+    display: block;
+    max-height: 210px;
+    margin: auto;
+  }
+  .plate h3,
+  .chart h3,
+  .kn h3 {
+    font: 750 clamp(22px, 2vw, 29px)/1.2 "Plus Jakarta Sans";
+    letter-spacing: -0.045em;
+    margin: 12px 0;
+  }
+  .plate p,
+  .chart p {
+    font-size: 16px;
+    margin: 0;
+  }
+  .plate :global(.slab) {
+    opacity: 0.22;
+  }
+  .plate[data-i="0"] :global(.slabA),
+  .plate[data-i="1"] :global(.slabB),
+  .plate[data-i="2"] :global(.slabC) {
+    opacity: 1;
+  }
+  .kn .stat {
+    font: 800 clamp(54px, 6.6vw, 92px)/1.16 "Plus Jakarta Sans";
+    letter-spacing: -0.065em;
+    color: #145bff;
+    display: block;
+    margin: 20px 0 10px;
+  }
+  .kn .kn-mode {
+    gap: 0;
+    border-radius: 26px;
+    width: fit-content;
+    background: #e4ecfc;
+    padding: 4px;
+  }
+  .kn-mode button {
+    border: none;
+    font: 650 14px Inter;
+    padding: 10px 16px;
+    cursor: pointer;
+    color: #274165;
+    background: none;
+    border-radius: 24px;
+  }
+  .kn-mode [aria-pressed="true"] {
+    background: white;
+    color: #145bff;
+    box-shadow: 0 3px 8px #18337514;
+  }
+  .legend,
+  .chart small {
+    font-size: 14px;
+    color: #405675;
+  }
+  .legend {
+    margin: 18px 0 22px;
+  }
+  .legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #90a8d1;
+  }
+  .legend i + i,
+  .legend i:last-child {
+    background: #145bff;
+  }
+  .trial {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-block: 12px;
+  }
+  .trial b {
+    font-size: 14px;
+    color: #516488;
+  }
+  .tracks {
+    flex: 1;
+  }
+  .tracks div {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    align-items: center;
+    gap: 6px;
+    text-align: right;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tracks i {
+    height: 8px;
+    background: #90a8d1;
+    border-radius: 99px;
+  }
+  .tracks div + div i {
+    background: #145bff;
+  }
+  .kn details {
+    border-top: 1px solid #ccd7e8;
+    padding: 22px 0;
+  }
+  .kn summary {
+    font: 700 19px Inter;
+    cursor: pointer;
+  }
+  .kn details p {
+    margin: 16px 0;
+    max-width: 72ch;
+    font-size: 16px;
+  }
+  .kn .extra {
+    margin: 36px 0 0;
+  }
+  .kn a:hover {
+    text-decoration: underline;
+  }
+  #top.kn a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #145bff;
+    outline-offset: 4px;
+  }
+  @media (max-width: 850px) {
+    #top.kn .intro {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      min-height: auto;
+      padding-block: 36px 26px;
+    }
+    .kn .cols {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+    .kn-art {
+      width: min(100%, 410px);
+      margin: auto;
+    }
+    #top.kn h1 {
+      font-size: clamp(35px, 8.6vw, 55px);
+      max-width: 16ch;
+      margin: 17px 0;
+    }
+    #top.kn p {
+      font-size: 16px;
+      max-width: 48ch;
+    }
+    .links {
+      gap: 16px;
+      margin: 20px 0 0;
+    }
+    .links a,
+    .kn a {
+      font-size: 14px;
+    }
+    .links .go {
+      padding: 12px 16px;
+      gap: 9px;
+    }
+    .kn-label {
+      gap: 8px;
+    }
+    .kn-label img {
+      width: 28px;
+    }
+    .kn-art :global(svg) {
+      max-height: 31svh;
+    }
+    .kn-art figcaption {
+      font-size: 14px;
+    }
+    .kn h2 {
+      max-width: 22ch;
+    }
+    .kn .choice {
+      font-size: 16px;
+    }
+    .chart,
+    .plate {
+      border-radius: 20px;
+    }
+    .legend {
+      gap: 7px;
+    }
+    .kn .stat {
+      font-size: 54px;
+    }
+    .trial {
+      gap: 9px;
+    }
+  }
+  @media (max-width: 365px) {
+    .links {
+      gap: 10px;
+    }
+    .links .go {
+      padding: 11px 12px;
+    }
+    .kn-label small {
+      letter-spacing: 0;
+    }
+  }
+</style>
+<script>
+  const native = document.querySelector<HTMLElement>("[data-native]");
+  if (native) {
+    const panel = native.querySelector<HTMLElement>(".plate")!;
+    panel
+      .querySelectorAll("#mini .slab")
+      .forEach((el, i) => el.classList.add("slab" + "CBA"[i]));
+    const title = panel.querySelector("h3")!,
+      content = panel.querySelector("p")!;
+    const steps = [
+      [title.textContent, content.textContent],
+      [
+        "Cosa tengo pronto in memoria",
+        "Static2 usa 2 GiB per preparare e riutilizzare i dati degli esperti. Con Hybrid8 la GPU accede direttamente anche agli esperti dei primi otto strati. In cambio servono altri 3,38 GiB.",
+      ],
+      [
+        "Quanto aspetta la GPU?",
+        "Se manca un esperto, la GPU deve aspettare che la CPU ne prepari i dati. Ho misurato queste attese strato per strato con Metal, la tecnologia di Apple per programmare la GPU.",
+      ],
+    ];
+    function toggle(selector: string, handler: (i: number) => void) {
+      const buttons = native!.querySelectorAll<HTMLButtonElement>(selector);
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            buttons.forEach((x) =>
+              x.setAttribute("aria-pressed", String(x === b)),
+            );
+            handler(i);
+          }),
+      );
+    }
+    toggle(".choice", (i) => {
+      panel.dataset.i = String(i);
+      title.textContent = steps[i][0];
+      content.textContent = steps[i][1];
+    });
+    const stat = native.querySelector("output")!,
+      reading = native.querySelector("#reading")!;
+    const median = stat.textContent,
+      explanation = reading.textContent;
+    const { mean, before, after } =
+      native.querySelector<HTMLElement>(".kn-mode")!.dataset;
+    toggle(".kn-mode button", (i) => {
+      stat.textContent = i ? mean! : median;
+      reading.textContent = i
+        ? "La media passa da " +
+          before +
+          " a " +
+          after +
+          " token al secondo. Le due prove sotto i 15 token al secondo abbassano la media di DwarfStar."
+        : explanation;
+    });
+  }
+</script>

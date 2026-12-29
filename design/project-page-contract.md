@@ -1,5 +1,7 @@
 # Project Page UX Contract
 
+For the Italian public overview, apply [Studio project guidelines](studio-projects-it.md). Infrastructure, Product and Experimental describe the public narrative. Preserve technical archetypes, existing anchors and validation contracts during migration.
+
 This contract specializes `repo-template-sw` product-experience rules for technical project deep-dives on this site.
 
 The goal is **consistent comprehension, not identical pages**. The homepage owns the shared `Decide -> Build -> Test -> Measure -> Decide Again` method. Project routes show the concrete artifact produced by that method and therefore use the visitor's mental model for the project type as their primary information architecture.
@@ -267,3 +269,8 @@ A migrated project page is acceptable only when:
 - representative 1440 / 768 / 390 / 320 rendering is reviewed for the three pilot pages before broad migration.
 
 The migration is complete only when all project routes are in the migrated state and `ProjectPhase` can be retired.
+
+
+### Editorial research exception
+
+`/research/inference-efficiency/` is a canonical Updates article, not a project landing page. It uses the common `ArticleShell` (header, 720px reading column, table of contents, reading controls and related reading) whether an approved editorial edition is present or the public evidence fallback is shown. Preserve evidence components, source links, expandable technical details and research anchors; do not reintroduce a product subheader or project-hero bands.

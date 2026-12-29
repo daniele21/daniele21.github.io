@@ -139,7 +139,7 @@ export const redactGuardData: RedactGuardData = {
     kicker: "The desktop solution",
     titleLine1: "Own the document workflow.",
     titleLine2: "Delegate local execution to Korgis.",
-    lede: "RedactGuard owns the product problem — import, PII policy, review, redaction and export — while **Korgis provides the reusable local AI execution boundary** underneath it.",
+    lede: "RedactGuard owns the product problem (import, PII policy, review, redaction and export), while **Korgis provides the reusable local AI execution boundary** underneath it.",
     sub: "The result is a clearer separation between **application workflow** and **local inference infrastructure**, without making cloud AI the default path for sensitive content.",
     steps: [
       {

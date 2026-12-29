@@ -1,0 +1,211 @@
+---
+import type { ComponentProps } from "astro/types";
+import DocumentMeta from "./DocumentMeta.astro";
+import { socialLinks } from "../content";
+import "../styles/tokens.css";
+import "../styles/reset.css";
+import "../styles/layout.css";
+import "../styles/studio.css";
+import "../styles/home-menu.css";
+type Props = ComponentProps<typeof DocumentMeta>;
+const { lang = "it" } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const active = Astro.url.pathname.slice(base.length).replace(/\/$/, "");
+const pages = [
+  ["Chi sono", "/about"],
+  ["Articoli", "/updates"],
+  ["Laboratorio", "/research"],
+  ["Korgis", "/korgis"],
+];
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <script is:inline>
+      if (new URLSearchParams(location.search).get("theme") === "dark")
+        document.documentElement.dataset.theme = "dark";
+    </script>
+    <DocumentMeta {...Astro.props} lang={lang} />
+  </head>
+  <body class="studio full">
+    <a class="skip-link" href="#main">
+      Vai al contenuto
+    </a>
+    <header class="site-header studio-header">
+      <div class="frame">
+        <a class="identity" href={base + "/"}>
+          <img
+            src={base + "/brand/b5-micro-navy.svg"}
+            width="37"
+            height="37"
+            alt=""
+          />
+          Daniele Moltisanti
+        </a>
+        <nav class="tabs" aria-label="Pagine">
+          {active === "/research" && (
+            <a
+              data-mcb-live-entry="nav"
+              href={base + "/research/model-capability/live/"}
+            >
+              Osservatorio
+            </a>
+          )}
+          {pages.map(([label, route]) => (
+            <a
+              href={base + route + "/"}
+              aria-current={
+                active === route
+                  ? "page"
+                  : active.startsWith(route + "/")
+                    ? "location"
+                    : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="site-menu"
+          aria-label="Apri menu"
+        >
+          Menu <i aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+    <dialog id="site-menu" aria-label="Navigazione principale">
+      <div class="wrap">
+        <div class="tools">
+          <a href={base + "/"} aria-label="Torna alla home">
+            <img src={base + "/brand/b5-micro-white.svg"} alt="" />
+          </a>
+          <button
+            type="button"
+            class="cross"
+            aria-label="Chiudi menu"
+            autofocus
+          ></button>
+        </div>
+        <div>
+          <nav aria-label="Sezioni">
+            {[
+              ["Idee sull’AI", "/#segnali"],
+              ["Benchmark AI", "/research/"],
+              ["Local AI First", "/#prospettiva"],
+              ["Progetti", "/#progetti"],
+              ["Articoli", "/updates/"],
+              ["Chi sono", "/about/"],
+            ].map(([label, path], i) => (
+              <a
+                style={"--n:" + i}
+                href={base + path}
+                aria-current={active + "/" === path ? "page" : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div class="aux">
+            <a href={base + "/"}>Inizio</a>
+            <a href={base + "/about/#percorso"}>Percorso</a>
+            <a href={base + "/about/#interventi"}>Interventi</a>
+          </div>
+        </div>
+        <div>
+          <div class="sig">Daniele Moltisanti</div>
+          <div class="foot">
+            <a href={socialLinks.linkedin}>LinkedIn ↗</a>
+            <a href="#contatto" class="contactLink">
+              Parliamone ↓
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <main id="main" class="enter-studio">
+      <slot />
+    </main>
+    <footer id="contatto" class="studio-footer">
+      <div class="frame row">
+        <a class="identity" href={base + "/"}>
+          <img src={base + "/brand/b5-micro-white.svg"} alt="" />
+          Daniele Moltisanti
+        </a>
+        <a href={socialLinks.linkedin}>Parliamone su LinkedIn ↗</a>
+      </div>
+    </footer>
+    <script>
+      function revealTarget() {
+        const target = document.getElementById(location.hash.slice(1));
+        let details = target?.closest("details");
+        let changed = false;
+        while (details) {
+          if (!details.open) {
+            details.open = true;
+            changed = true;
+          }
+          details = details.parentElement?.closest("details");
+        }
+        if (changed) target?.scrollIntoView();
+      }
+      revealTarget();
+      window.addEventListener("hashchange", revealTarget);
+      const panel = document.querySelector<HTMLDialogElement>("#site-menu")!;
+      const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle")!;
+      toggle.onclick = () => {
+        panel.showModal();
+        panel.scrollTop = 0;
+        toggle.setAttribute("aria-expanded", "true");
+      };
+      function closeMenu() {
+        if (panel.classList.contains("out")) return;
+        panel.classList.add("out");
+        const end = () => {
+          panel.close();
+          panel.classList.remove("out");
+          toggle.setAttribute("aria-expanded", "false");
+        };
+        const exit = panel
+          .getAnimations()
+          .find(
+            (a) => a instanceof CSSAnimation && a.animationName === "closeMenu",
+          );
+        if (exit) exit.finished.then(end, end);
+        else end();
+      }
+      panel.oncancel = (e) => {
+        e.preventDefault();
+        closeMenu();
+      };
+      panel.onclick = (e) => {
+        if (
+          (e.target as Element).closest("button,a") ||
+          e.clientX < panel.getBoundingClientRect().left
+        )
+          closeMenu();
+      };
+      window.addEventListener("pageshow", () => {
+        if (panel.open) closeMenu();
+      });
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (rows) =>
+            rows.forEach((row) => {
+              if (row.isIntersecting) {
+                row.target.classList.add("in");
+                observer.unobserve(row.target);
+              }
+            }),
+          { threshold: 0.05 },
+        );
+        document
+          .querySelectorAll(".chapter,.tile")
+          .forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

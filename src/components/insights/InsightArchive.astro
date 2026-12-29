@@ -1,0 +1,29 @@
+---
+import InsightList from './InsightList.astro';
+import {categories} from '../../lib/insights-model.mjs';
+import {base,type Insight} from '../../lib/insights';
+import '../../styles/insights-preview.css';
+interface Props {posts:Insight[]; demo?:boolean}
+const {posts,demo=false}=Astro.props;
+---
+<div class="preview-archive preview-shell">
+ <header class="preview-intro">{demo&&<p class="preview-meta">DESIGN PREVIEW · SAMPLE CONTENT</p>}<h1>Updates</h1><p>Articles, research findings and project updates.</p></header>
+ {posts.length>0?<><div data-preview-filters hidden><div class="editorial-filter-row"><div class="editorial-search"><label class="sr-only" for="insight-search">Search updates</label><input id="insight-search" type="search" placeholder="Search title, topic or type…" autocomplete="off"/></div><details class="preview-filter-mobile"><summary aria-label="Filter by category"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></summary><label for="insight-category">Category</label><select id="insight-category">{['All',...categories].map(c=><option value={c}>{c==='All'?'All categories':c}</option>)}</select></details></div><div class="preview-filters" role="group" aria-label="Filter by category">{['All',...categories].map(c=><button type="button" aria-pressed={c==='All'?'true':'false'} data-filter={c}>{c}</button>)}</div></div><h2 class="sr-only">All updates</h2><InsightList posts={posts} featured={true}/><p data-preview-empty hidden role="status">No matching updates.</p></>:<p class="preview-description">New updates will appear here. Explore the existing field notes and research below.</p>}
+ {demo?<p class="preview-demo-note">Sample article copy; linked project and research evidence is real.</p>:<p><a class="editorial-rss" href={base+'/rss.xml'}>RSS feed</a></p>}
+ <slot/>
+</div>
+<script>
+ const controls=document.querySelector<HTMLElement>('[data-preview-filters]');
+ if(controls){
+ const search=controls.querySelector<HTMLInputElement>('input')!;
+ const select=controls.querySelector<HTMLSelectElement>('#insight-category')!;
+ const buttons=Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+ const rows=Array.from(document.querySelectorAll<HTMLElement>('.preview-archive [data-preview-entry]'));
+ let category='All';
+ const update=()=>{let visible=0;for(const row of rows){const match=(category==='All'||row.dataset.category===category)&&(row.dataset.search||'').toLowerCase().includes(search.value.trim().toLowerCase());row.hidden=!match;if(match)visible++}const empty=document.querySelector<HTMLElement>('[data-preview-empty]');if(empty)empty.hidden=visible!==0};
+ const set=(v:string)=>{category=v;select.value=v;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===v)));update()};
+ buttons.forEach(b=>b.addEventListener('click',()=>set(b.dataset.filter||'All')));
+ select.addEventListener('change',()=>{set(select.value);select.closest('details')?.removeAttribute('open')});
+ search.addEventListener('input',update);controls.hidden=false;
+ }
+</script>

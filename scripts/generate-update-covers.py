@@ -1,0 +1,73 @@
+"""Generate compact, versioned editorial cover PNGs from public evidence.
+Run from the repository root with Node.js, Python 3, Pillow and DejaVu Sans installed.
+The output is committed; normal builds do not need Python.
+"""
+import json
+import subprocess
+from pathlib import Path
+from statistics import median
+from PIL import Image, ImageDraw, ImageFont
+
+DATA = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
+import fs from 'node:fs';
+import {selectModelLead,selectDecisionLead} from './src/lib/research-lead-evidence.mjs';
+import {selectPrivacyEvidence} from './src/lib/privacy-evidence.mjs';
+const read=p=>JSON.parse(fs.readFileSync('public/evidence/'+p));
+const o=read('model-capability/v1/overview.json');
+const p=selectPrivacyEvidence(read('privacy-anonymization/v1/portfolio-summary.json')).row;
+const i=read('inference-efficiency/v1/native-evidence.json');
+console.log(JSON.stringify({model:selectModelLead(o).rows.map(r=>[r.overall_quality_score,r.latency_p50_ms/1000]),decision:selectDecisionLead(o).rows.map(r=>r.primary_value),privacy:p.system_leakage_rate,inference:i.comparisons[0].pairs.map(r=>r.slice(0,2))}));
+"""], text=True))
+OUT=Path("public/images/updates")
+OUT.mkdir(parents=True,exist_ok=True)
+NAVY="#111e38"; WHITE="#f3f6fc"; MUTED="#a9b9d1"; GRID="#344763"; BLUE="#84aaff"; TEAL="#66d8c6"; ORANGE="#ffc08a"
+def font(size,bold=False):
+    return ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",size)
+def create(title=None):
+    im=Image.new("RGB",(640,360),NAVY); d=ImageDraw.Draw(im)
+    if title: d.text((32,25),title,font=font(27,True),fill=WHITE)
+    return im,d
+def write(im,name): im.save(OUT/(name+".png"),optimize=True)
+def bar(d,x,y,w,c): d.rounded_rectangle((x,y,x+w,y+15),radius=7,fill=c)
+
+subprocess.run(["node","scripts/mcb-cover.mjs"],check=True)
+
+# Run-level system leakage, not a document disclosure rate.
+im,d=create("Anonymization benchmark")
+d.text((34,97),f'{DATA["privacy"]:.1%}',font=font(92,True),fill=WHITE)
+d.text((38,217),"System leakage rate",font=font(26,True),fill=TEAL)
+# Redaction-like abstract marks, not example documents or raw PII.
+for x,y,w in [(388,107,180),(388,148,142),(388,189,190),(388,230,121)]:
+    d.rounded_rectangle((x,y,x+w,y+18),radius=5,fill=GRID)
+d.rounded_rectangle((388,189,492,207),radius=5,fill=ORANGE)
+d.text((38,305),"Ambiguous PII · measured run",font=font(21),fill=MUTED)
+write(im,"privacy-anonymization")
+
+im,d=create("Intent classification")
+for idx,(label,v) in enumerate(zip(["Decisio 4B","Korgis 4B","Korgis 9B"],DATA["decision"])):
+    y=93+idx*78
+    d.text((32,y),label,font=font(24,True),fill=WHITE)
+    d.text((606,y),f'{v:.1%}',anchor="ra",font=font(25,True),fill=WHITE)
+    bar(d,32,y+35,574,GRID);bar(d,32,y+35,int(574*v),TEAL)
+d.text((32,328),"Accuracy · matched configuration samples",font=font(17),fill=MUTED)
+write(im,"decision-benchmarks")
+
+subprocess.run(["node","scripts/inference-story.mjs"],check=True)
+
+# A conceptual cover for the short note, rather than inventing measurements.
+im,d=create("Reversible decisions")
+nodes=[(104,180),(318,180),(530,106),(530,254)]
+d.line((104,180,318,180,530,106),fill=BLUE,width=9,joint="curve")
+d.line((318,180,530,254),fill=TEAL,width=9)
+d.arc((120,90,314,271),20,250,fill=MUTED,width=5)
+d.polygon([(123,163),(145,151),(145,174)],fill=MUTED)
+for x,y in nodes: d.ellipse((x-23,y-23,x+23,y+23),fill=NAVY,outline=WHITE,width=5)
+write(im,"reversible-decisions")
+
+# Neutral editorial fallback for new articles until a topic-specific cover is assigned.
+im,d=create()
+for i,c in enumerate([GRID,BLUE,TEAL]):
+    x=162+i*116;y=180-i*44
+    d.rounded_rectangle((x-50,y-50,x+50,y+50),radius=15,outline=c,width=6)
+    if i<2:d.line((x+50,y,x+66,y-44),fill=MUTED,width=4)
+write(im,"editorial-default")

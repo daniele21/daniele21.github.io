@@ -351,12 +351,20 @@ export interface CommonContent {
     themeToggleAriaLabel: string;
     menuToggleAriaLabel: string;
     backToPortfolioLabel: string;
+    /** Primary header action. Defaults to the LinkedIn profile when omitted. */
+    cta?: { label: string; href: string; ariaLabel: string };
   };
   footer: {
     brandName: string;
     brandAltLight: string;
     brandAltDark: string;
     copyrightTemplate: string;
+    insightsLabel?: string;
+    privacyLabel?: string;
+    linksAriaLabel?: string;
+    signature?: string;
+    /** Independence note shown under the footer row. */
+    disclaimer?: string;
   };
   pillarCard: {
     problemLabel: string;

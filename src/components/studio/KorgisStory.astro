@@ -1,0 +1,53 @@
+---
+import { base } from "../../lib/insights";
+import { runtimeEvidenceSummary } from "../../lib/homepage-evidence";
+import {
+  mean,
+  before,
+  after,
+} from "../../content/research/inferenceEfficiency";
+const runtime = runtimeEvidenceSummary();
+const speeds: [string, number][] = [
+  ["DwarfStar", mean(before)],
+  ["Korgis Native", mean(after)],
+];
+const max = Math.max(...speeds.map(([, v]) => v));
+---
+
+<div class="frame pad split">
+  <div>
+    <small class="small">Korgis Native / Ricerca</small>
+    <h2>
+      Il motore conta. <em>Quanto?</em>
+    </h2>
+    <p class="deck">
+      A parità di modello e di Mac, ho confrontato due motori di esecuzione. Il
+      guadagno medio dipende anche dalle due prove più lente del riferimento.
+    </p>
+    <a class="link" href={base + "/" + runtime.href}>
+      Leggi risultati e limiti ↗
+    </a>
+  </div>
+  <div class="bench">
+    <small>Velocità media di generazione</small>
+    <div class="number">{runtime.mean}</div>
+    {speeds.map(([label, value]) => (
+      <>
+        <div class="row">
+          {label}
+          <b>
+            {value.toLocaleString("it-IT", { maximumFractionDigits: 2 })}{" "}
+            token/s
+          </b>
+        </div>
+        <div class="track">
+          <div style={"width:" + (100 * value) / max + "%"}></div>
+        </div>
+      </>
+    ))}
+    <p class="note">
+      {runtime.hardware} · {runtime.model} · {runtime.pairs} coppie di prove. Il
+      dato riguarda la generazione, senza includere l’intera attesa.
+    </p>
+  </div>
+</div>

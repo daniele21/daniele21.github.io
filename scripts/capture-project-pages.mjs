@@ -26,13 +26,17 @@ const routeSections = {
   closedroom: product, 'aura-finance': product, 'redact-guard': product, 'redact-guard-android': product,
   'korgis/native': ['architecture','runtime','evidence','status'],
 };
-const viewports = [
+const allViewports = [
   { name: 'desktop-1440', width: 1440, height: 1100 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
   { name: 'mobile-320', width: 320, height: 700 },
   { name: 'mobile-430-dark', width: 430, height: 932, theme: 'dark' },
 ];
+// VISUAL_VIEWPORTS (comma-separated names) runs a subset, so CI can split the viewports across parallel jobs.
+const onlyViewports = process.env.VISUAL_VIEWPORTS?.split(',').map((name) => name.trim()).filter(Boolean);
+const viewports = onlyViewports ? allViewports.filter((viewport) => onlyViewports.includes(viewport.name)) : allViewports;
+if (onlyViewports && viewports.length !== onlyViewports.length) throw new Error('Unknown VISUAL_VIEWPORTS entry: ' + onlyViewports.join(','));
 
 const warmRenderedPage = async (page) => {
   const metrics = await page.evaluate(() => ({
@@ -51,7 +55,7 @@ const warmRenderedPage = async (page) => {
 await fs.rm(outputDir, { recursive: true, force: true });
 await fs.mkdir(outputDir, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
 const report = [];
 
 try {
@@ -75,6 +79,8 @@ try {
       const url = `${baseUrl}/${route}/?theme=${viewport.theme || 'light'}`;
       const response = await page.goto(url, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts?.ready);
+      await page.locator('.technical > summary').click();
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await warmRenderedPage(page);
 
       const compactMenu = viewport.width <= 640 ? page.locator('[data-section-menu]') : null;
@@ -169,7 +175,7 @@ try {
           mainCount: document.querySelectorAll('main').length,
           missingPhases,
           unexpectedSections,
-          heroTop: document.querySelector('[data-project-page] h1')?.getBoundingClientRect().top ?? null,
+          heroTop: document.querySelector('[data-studio-project] h1')?.getBoundingClientRect().top ?? null,
           subheaderHeight: document.querySelector('[data-product-subheader]')?.getBoundingClientRect().height ?? null,
           editorialChapters: [...document.querySelectorAll('[data-project-page] .project-section')].map(el=>({id:el.id, padding:parseFloat(getComputedStyle(el).paddingTop)})),
           duplicateIds: [...document.querySelectorAll('[data-project-page] [id]')].map(el=>el.id).filter((id,i,all)=>all.indexOf(id)!==i),

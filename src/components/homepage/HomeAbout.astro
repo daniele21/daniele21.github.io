@@ -1,0 +1,160 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import snapshot from "../../../public/evidence/community/linkedin.json";
+import { socialLinks } from "../../content";
+const num = (v: number) => v.toLocaleString("it-IT", { useGrouping: "always" });
+const date = (v: string) =>
+  new Date(v).toLocaleDateString("it-IT", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+---
+
+<section class="section" id="chi-sono">
+  <div class="shell">
+    <div class="bio-layout">
+      <img
+        class="bio-portrait"
+        src={base + "/brand/about.png"}
+        loading="lazy" decoding="async" width="1024" height="1536"
+        alt="Daniele Moltisanti"
+      />
+      <div>
+        <div class="eyebrow">Chi sono</div>
+        <h2>Daniele Moltisanti</h2>
+        <p class="lead">
+          Sono ingegnere informatico. Ho guidato lo sviluppo di una piattaforma di AI conversazionale. In Sky ho coordinato team di Data Science e lavorato alla strategia AI.
+        </p>
+        <p class="lead">
+          Oggi sviluppo prodotti AI in Talentware. Nel mio laboratorio indipendente studio quanto possiamo fare con l’AI sui computer e sui telefoni che abbiamo già.
+        </p>
+        <a
+          class="textlink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={base + "/about/"}
+        >
+          Scopri il mio percorso →
+        </a>
+      </div>
+    </div>
+    <div class="bio-metrics">
+      <div class="bio-metrics-top">
+        <h3>Divulgazione su LinkedIn</h3>
+      </div>
+      <div class="social-grid">
+        <div>
+          <strong>{num(snapshot.followers.count)}</strong>
+          <span>follower</span>
+          <small>Al {date(snapshot.followers.observedOn)}</small>
+        </div>
+        <div>
+          <strong>{num(snapshot.impressions90d.count)}</strong>
+          <span>impression</span>
+          <small>Impression sommate per post dal {date(snapshot.posts90d.from)} al {date(snapshot.posts90d.through)}, incluse le visualizzazioni ripetute</small>
+        </div>
+      </div>
+      <a
+        class="textlink"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={socialLinks.linkedin}
+        style="display:inline-block;margin-top:14px"
+      >
+        Seguimi su LinkedIn ↗
+      </a>
+    </div>
+    <div class="bio-credentials">
+      <div class="teaching-proof">
+        <h3>Formazione e divulgazione</h3>
+        <div class="teach-rows">
+          <div>
+            <strong>80+</strong>
+            <small>
+              articoli
+              <br />
+              stAI tuned e partner
+            </small>
+          </div>
+          <div>
+            <strong>150+</strong>
+            <small>
+              progetti ML revisionati
+              <br />
+              ProfessionAI
+            </small>
+          </div>
+          <div>
+            <strong>2</strong>
+            <small>
+              corsi PyTorch
+              <br />
+              Deep Learning Italia
+            </small>
+          </div>
+        </div>
+      </div>
+      <aside class="nova-feature" aria-label="Nova Talent e Nova 111 List">
+        <div class="nova-membership">
+          <div class="nova-kicker">Network professionale</div>
+          <h3>Nova Talent</h3>
+          <div class="nova-member-title">Mentore dal 2023</div>
+          <p>
+            Affianco i professionisti della rete nelle loro scelte di carriera.
+          </p>
+          <a
+            class="textlink"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={base + "/about/"}
+          >
+            Scopri il mio percorso →
+          </a>
+        </div>
+        <div class="nova-award">
+          <img
+            src={base + "/brand/nova.webp"}
+            alt="Daniele Moltisanti nella Nova 111 List Italia 2022"
+          />
+          <div>
+            <div class="nova-kicker">Riconoscimento</div>
+            <h3>
+              Nova 111 List <span class="award-year">Italia · 2022</span>
+            </h3>
+            <p>
+              Selezionato nella categoria Entertainment, Media &amp;
+              Communications.
+            </p>
+            <a
+              href={base + "/about/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="textlink"
+            >
+              Riconoscimenti e mentoring →
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+<section class="contact" id="contatti">
+  <span id="contatti-m" hidden></span>
+  <div class="shell">
+    <div>
+      <h2>Cosa vorresti sapere prima di investire nell’AI?</h2>
+      <p>Forse mi sono già fatto la stessa domanda. Oppure potrebbe diventare il mio prossimo esperimento.</p>
+    </div>
+    <a
+      class="primary"
+      target="_blank"
+      rel="noopener noreferrer"
+      href={socialLinks.linkedin}
+    >
+      Parliamone su LinkedIn ↗
+    </a>
+  </div>
+</section>

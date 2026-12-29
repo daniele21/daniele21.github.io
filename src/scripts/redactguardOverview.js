@@ -81,7 +81,7 @@ export function renderRedactguardOverview(root, data, datasetId, helpers) {
       runtime.append(
         make('span', 'rg-model-row__runtime-label', 'Observed p95'),
         make('strong', 'rg-model-row__runtime-value',
-          Number.isFinite(entry.latency_p95_ms) ? formatSeconds(entry.latency_p95_ms) : '—'),
+          Number.isFinite(entry.latency_p95_ms) ? formatSeconds(entry.latency_p95_ms) : 'N/A'),
         make('small', 'rg-model-row__runtime-detail',
           'Precision ' + formatPct(entry.precision) +
           ' · success ' + formatPct(entry.inference_success_rate)),

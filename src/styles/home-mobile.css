@@ -67,9 +67,8 @@
  body:has([data-phone-home]) .site-header .theme-toggle,body:has([data-phone-home]) .site-header .menu-toggle{background:transparent;border-color:transparent;border-radius:8px}
  body:has([data-phone-home]) .site-header .header-actions{gap:2px}
  body:has(dialog[open]) .phone-nav{visibility:hidden}
- [data-phone-workbench] .research-workbench{padding:0 10px;border:1px solid var(--section-divider);border-radius:10px;background:var(--surface-card);margin-top:8px}
- [data-phone-workbench] .research-workbench>summary{min-height:48px;font-size:.9375rem}
- [data-phone-workbench] .research-workbench>summary small,[data-phone-workbench] .experiments-toolbar{display:none}
+ [data-phone-workbench] .research-workbench{margin-top:24px}
+ [data-phone-workbench] .experiments-toolbar{display:none}
  [data-phone-workbench] .experiment-explorer{min-width:0}
  [data-phone-workbench] .evidence-panel{border:0;background:transparent;box-shadow:none}
  [data-phone-workbench] .evidence-panel__result{padding:0}

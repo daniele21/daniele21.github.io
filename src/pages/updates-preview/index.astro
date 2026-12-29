@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InsightArchive from '../../components/insights/InsightArchive.astro';
+import {entries,previewEnabled,archiveHref} from '../../lib/insights';
+if(!previewEnabled)return Astro.redirect(archiveHref());
+const posts=await entries(true);
+---
+<BaseLayout title="Updates: design preview" description="Editorial design preview. Sample content only." noindex={true}><InsightArchive posts={posts} demo={true}/></BaseLayout>

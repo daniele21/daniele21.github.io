@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "inference-efficiency",
+    "headline": "E se avessimo già l’hardware necessario per l’AI?",
+    "category": "Strategia",
+    "thesis": "Prima di comprare computer più potenti, proverei a cambiare il software che esegue l’AI. Per chi scrive codice, qualche secondo di attesa conta. Per chi elabora documenti in sottofondo, può valere di più tenere basso l’uso della memoria.",
+    "action": "Prima di cambiare computer, prova lo stesso modello con due motori sul lavoro che fai ogni giorno. Quanto tempo passa prima di avere una risposta utile?",
+    "history": [
+      {
+        "date": "2026-12-28",
+        "result": "Sul mio Mac mini, Qwen4 ha generato testo più velocemente con Korgis Native Maximum che con llama.cpp in 7 confronti su 8. Il vantaggio medio è stato del 4,34%.",
+        "limit": "Due giri con MTP attivo. I testi differiscono tra motori. Il test misura la velocità di generazione, senza stabilire la qualità delle risposte.",
+        "supports": true,
+        "registered": false
+      },
+      {
+        "date": "2026-12-27",
+        "result": "A pari budget di streaming con MTP attivo Korgis ha guadagnato dall’1 all’8% rispetto a DwarfStar.",
+        "limit": "Il confronto tra revisioni complete non isola le singole modifiche.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Da 2 a 8 GiB di cache le letture logiche degli esperti calano del 79,8%. La velocità mediana di decode appaiata scende del 2,05%.",
+        "limit": "Campagna distinta dalle sei coppie sui runtime. Il numero di letture da solo non predice la velocità.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Hybrid8 ha guadagnato il 18–51% con 3,38 GiB di pesi diretti aggiuntivi.",
+        "limit": "Tre giri appaiati con MTP. Manca il confronto diretto con llama.cpp.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-27",
+        "result": "Sul codice Korgis residente ha raggiunto 40,70 token/s e llama.cpp 36,85 con MTP attivo.",
+        "limit": "Il secondo giro è incompleto per pressione critica. Un solo giro non dimostra superiorità stabile.",
+        "supports": false,
+        "registered": true
+      },
+      {
+        "date": "2026-12-26",
+        "result": "llama.cpp ha generato 24,11 token/s contro 10,79 di Static2 e ha vinto in velocità su tutti e quattro i compiti.",
+        "limit": "Server caldo, MTP spento. La qualità relativa delle risposte resta aperta.",
+        "supports": false,
+        "registered": false
+      },
+      {
+        "date": "2026-12-26",
+        "result": "Sul mio Mac, Korgis Native ha più che dimezzato il picco di memoria del processo rispetto a llama.cpp. Per scrivere codice ha impiegato 49 secondi invece di 22.",
+        "limit": "Due giri con MTP spento su un Mac già sotto carico. Il picco RSS non misura la memoria totale del sistema.",
+        "supports": true,
+        "registered": false
+      }
+    ],
+    "featured": true,
+    "order": 1
+  }
+]

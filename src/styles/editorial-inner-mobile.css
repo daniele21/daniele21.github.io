@@ -21,7 +21,7 @@
     min-height: 0;
     padding: 36px 0 var(--editorial-chapter);
   }
-  main [data-project-page] .project-hero h1 {
+  main [data-project-page] .project-hero :is(h1,#project-hero-title,.technical-title) {
     font-size: var(--editorial-title);
     line-height: 1.08;
     letter-spacing: -.045em;

@@ -1,5 +1,6 @@
 ---
 import { researchTracks } from '../../content/research/researchTracks';
+import { LIVE_PATH } from '../../lib/mcb-observatory.mjs';
 interface Props { current?: string }
 const {current}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
@@ -8,6 +9,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
   <a class="research-back" href={base+'/research/'} aria-current={!current?'page':undefined}>All research</a>
   <div class="research-links">
     {researchTracks.map(t=><a href={base+'/research/'+t.slug+'/'} aria-current={current===t.id?'page':undefined}>{t.topic}</a>)}
+    <a class="research-live" href={base+'/'+LIVE_PATH} lang="it" data-mcb-live-entry="nav"><i aria-hidden="true"></i>Osservatorio live</a>
   </div>
 </nav>
 <style>
@@ -16,6 +18,8 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 .research-nav .research-back{color:var(--accent-blue-dark);font-weight:var(--weight-heading)}
 .research-links{display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0}
 .research-nav a[aria-current=page]{color:var(--accent-blue-dark);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.research-nav .research-live{gap:7px;color:var(--accent-blue-dark)}
+.research-live i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .research-nav a:hover{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:640px){.research-nav{gap:0;display:block;margin-bottom:8px;padding:0;border:0}.research-nav--library{display:none}.research-nav .research-links{display:none}.research-nav--detail .research-back:before{content:"←";margin-right:8px}}
 </style>

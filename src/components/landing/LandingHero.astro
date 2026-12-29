@@ -1,412 +1,47 @@
 ---
-/**
- * LandingHero.astro
- * Experiment-first hero: keep the Local AI thesis, make the practical value
- * explicit, and offer both a workload conversation and the evidence path.
- */
-import GitHubIcon from '../icons/GitHubIcon.astro';
-import LinkedInIcon from '../icons/LinkedInIcon.astro';
+import { personalBrand } from '../../content/locales/en/personal-brand';
 import { landingData } from '../../content/locales/en/landing';
+import { socialLinks } from '../../content/locales/en/site';
+import LinkedInIcon from '../icons/LinkedInIcon.astro';
 
-const { hero } = landingData;
-const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-const resolveHref = (href: string) => {
-  if (href.startsWith('http') || href.startsWith('mailto:')) return href;
-  if (href.startsWith('#')) return href;
-  return `${baseUrl}/${href.replace(/^\//, '')}`;
-};
-
-const githubUrl = hero.identity.socials?.find((link) => link.platform === 'github')?.href ?? 'https://github.com/daniele21';
-const linkedinUrl = hero.identity.socials?.find((link) => link.platform === 'linkedin')?.href ?? 'https://www.linkedin.com/in/daniele-moltisanti/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const portrait = base + '/' + landingData.hero.identity.portraitPath.replace(/^\//, '');
 ---
-
 <section class="hero-section" aria-labelledby="hero-title">
   <div class="shell hero-shell">
     <div class="hero-main">
-      <p class="hero-mobile-kicker">AI ENGINEERING &amp; STRATEGY</p>
+      <p class="hero-role">{personalBrand.role}</p>
       <h1 id="hero-title" class="hero-heading">
-        <span>{hero.mission.title}</span>
-        <span class="hero-highlight">{hero.mission.titleHighlight}</span>
+        <span>{personalBrand.headlineLead}</span>
+        <span class="hero-highlight">{personalBrand.headlineClose}</span>
       </h1>
-
-      <p class="hero-challenge">{hero.mission.challenge}</p>
-      <p class="hero-explanation" set:html={hero.mission.explanation} />
-
-      <p class="hero-mobile-intro">I explore what AI can do on your own devices — and when cloud makes sense.</p>
-      <div class="hero-mobile-actions">
-        <a href="#latest" class="primary-button">Explore my work <span aria-hidden="true">↓</span></a>
-        <div class="hero-mobile-socials"><a href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><GitHubIcon size={21} /></a><a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon size={21} /></a></div>
-      </div>
-
-      {hero.mission.position && (
-        <div class="hero-position">
-          <p>{hero.mission.position}</p>
-        </div>
-      )}
-
+      <p class="hero-intro">{personalBrand.intro}</p>
       <div class="hero-actions">
-        <a
-          class="primary-button hero-primary-cta"
-          href={hero.mission.primaryCta.href || linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Connect on LinkedIn"
-        >
-          <span>{hero.mission.primaryCta.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-
-        <a
-          class="secondary-button hero-secondary-cta"
-          href={hero.mission.secondaryCta.href || githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Follow on GitHub"
-        >
-          <span>{hero.mission.secondaryCta.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <a class="primary-button" href="#latest">{personalBrand.primaryAction} <span aria-hidden="true">→</span></a>
+        <a class="hero-about-link" href={base + '/about'}>{personalBrand.aboutAction} <span aria-hidden="true">→</span></a>
       </div>
-
-      <div class="hero-system-summary" aria-label="AI systems portfolio at a glance">
-        <a href="#infrastructure">
-          <span class="summary-number">{String(landingData.buildStage.projects.length).padStart(2, '0')}</span>
-          <span><strong>Infrastructure &amp; engines</strong><small>Korgis · Korgis Native · Harnex · Decisio · Local ASR</small></span>
-        </a>
-        <a href="#applications">
-          <span class="summary-number">03</span>
-          <span><strong>Product proving grounds</strong><small>ClosedRoom · RedactGuard · Aura Finance</small></span>
-        </a>
-        <a href="#evidence">
-          <span class="summary-number">01</span>
-          <span><strong>Experiment layer</strong><small>Reproducible model & architecture evaluation</small></span>
-        </a>
-      </div>
+      <a class="hero-follow" href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer"><LinkedInIcon size={18}/> Follow on LinkedIn <span aria-hidden="true">↗</span></a>
     </div>
-
-    <div class="hero-trust" aria-label="Professional proof">
-      <span class="trust-role">{hero.identity.role}</span>
-      <a href={resolveHref('#strategy')}>
-        Explore method & systems <span aria-hidden="true">↓</span>
-      </a>
+    <div class="hero-portrait">
+      <img src={portrait} alt="Daniele Moltisanti" width="800" height="710" loading="eager" decoding="async" fetchpriority="high"/>
     </div>
   </div>
 </section>
-
 <style>
-  .hero-section {
-    position: relative;
-    min-height: 0;
-    display: grid;
-    align-items: center;
-    overflow: clip;
-    padding: clamp(24px, 3vw, 40px) 0 clamp(18px, 2.4vw, 30px);
-    background:
-      radial-gradient(ellipse 62% 48% at 76% 18%, rgba(20, 91, 255, 0.075), transparent 72%),
-      radial-gradient(ellipse 48% 40% at 12% 70%, rgba(124, 58, 237, 0.035), transparent 64%),
-      linear-gradient(180deg, var(--surface-canvas) 0%, var(--surface-subtle) 100%);
-  }
-
-  .hero-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--accent-blue) 2.7%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--accent-blue) 2.7%, transparent) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 78% 66% at 52% 42%, black 16%, transparent 88%);
-  }
-
-  .hero-shell {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hero-main {
-    max-width: 1040px;
-    padding: clamp(12px, 1.8vw, 24px) 0 clamp(12px, 1.6vw, 20px);
-  }
-
-  .hero-heading {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    flex-wrap: nowrap;
-    gap: 0.28em;
-    margin: 0 0 clamp(18px, 2.2vw, 28px);
-    width: fit-content;
-    max-width: 100%;
-    font-family: var(--font-display);
-    font-size: clamp(1.85rem, 4.35vw, 4.35rem);
-    line-height: 1.1;
-    letter-spacing: -0.055em;
-    font-weight: var(--weight-display);
-    color: var(--ink-display);
-    white-space: nowrap;
-  }
-
-  .hero-heading::after {
-    content: '';
-    position: absolute;
-    left: 0.03em;
-    right: 0;
-    bottom: -0.065em;
-    height: 0.04em;
-    border-radius: 99px;
-    background: linear-gradient(
-      90deg,
-      var(--ink-display) 0%,
-      var(--accent-blue-dark) 42%,
-      var(--accent-blue) 75%,
-      color-mix(in srgb, var(--accent-blue) 38%, transparent) 100%
-    );
-  }
-
-  .hero-highlight {
-    color: var(--accent-blue);
-  }
-
-  .hero-challenge {
-    max-width: 790px;
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-size: clamp(1.32rem, 2.15vw, 2rem);
-    line-height: 1.24;
-    font-weight: var(--weight-heading);
-    letter-spacing: -0.025em;
-    color: var(--ink-display);
-  }
-
-  .hero-explanation {
-    max-width: 900px;
-    margin: 0;
-    font-size: clamp(1rem, 1.35vw, 1.16rem);
-    line-height: 1.58;
-    color: var(--ink-muted);
-  }
-
-  .hero-explanation :global(strong) {
-    color: var(--ink-display);
-    font-weight: var(--weight-heading);
-  }
-
-  .hero-position {
-    margin-top: clamp(18px, 2vw, 26px);
-  }
-
-  .hero-position p {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: var(--weight-heading);
-    color: var(--ink);
-  }
-
-  .hero-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: clamp(24px, 3vw, 34px);
-  }
-
-  .hero-primary-cta,
-  .hero-secondary-cta {
-    min-height: 48px;
-    padding-inline: 18px;
-    gap: 10px;
-  }
-
-  .hero-system-summary {
-    max-width: 1040px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: clamp(20px, 2.5vw, 30px);
-    border-top: 1px solid var(--border-medium);
-    border-bottom: 1px solid var(--border-medium);
-  }
-
-  .hero-system-summary a {
-    min-width: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 18px 12px 0;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .hero-system-summary a + a {
-    padding-left: 18px;
-    border-left: 1px solid var(--border-subtle);
-  }
-
-  .summary-number {
-    flex: 0 0 auto;
-    color: var(--accent-blue);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    font-weight: var(--weight-display);
-    line-height: 1.5;
-  }
-
-  .hero-system-summary a > span:last-child {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .hero-system-summary strong {
-    color: var(--ink-display);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    line-height: 1.3;
-  }
-
-  .hero-system-summary small {
-    color: var(--ink-muted);
-    font-size: var(--text-caption);
-    line-height: 1.4;
-  }
-
-  .hero-system-summary a:hover strong,
-  .hero-system-summary a:focus-visible strong {
-    color: var(--accent-blue-dark);
-  }
-
-  .hero-trust {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px clamp(20px, 3vw, 34px);
-    padding-top: 12px;
-    border-top: 1px solid color-mix(in srgb, var(--border-medium) 78%, transparent);
-    color: var(--ink-muted);
-    font-family: var(--font-display);
-    font-size: var(--text-caption);
-    line-height: 1.4;
-  }
-
-  .trust-role {
-    color: var(--ink);
-    font-weight: var(--weight-heading);
-  }
-
-  .hero-trust a {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--ink-muted);
-    font-weight: var(--weight-label);
-    text-decoration: none;
-    transition: color var(--duration-fast) ease;
-  }
-
-  .hero-trust a:hover,
-  .hero-trust a:focus-visible {
-    color: var(--accent-blue-dark);
-  }
-
-  @media (max-width: 820px) {
-    .hero-section {
-      min-height: auto;
-      padding-top: 24px;
-    }
-
-    .hero-main {
-      padding-top: clamp(12px, 2vw, 20px);
-    }
-
-    .hero-heading {
-      font-size: clamp(1.65rem, 5vw, 2.8rem);
-      line-height: 1.12;
-    }
-  }
-
-  .hero-mobile-kicker,.hero-mobile-intro,.hero-mobile-actions{display:none}
-
-  @media (max-width: 560px) {
-    .hero-section {
-      padding-bottom: 20px;
-    }
-
-    .hero-main {
-      padding-bottom: 14px;
-    }
-
-    .hero-heading {
-      display: block;
-      white-space: normal;
-      font-size: clamp(1.85rem, 8vw, 2.4rem);
-      letter-spacing: -0.045em;
-      line-height: 1.15;
-    }
-
-    .hero-heading > span { display: block; }
-    .hero-heading::after { bottom: -.14em; }
-    .hero-challenge {
-      font-size: 1.22rem;
-    }
-    .hero-explanation { font-size: 1rem; }
-    .hero-actions { margin-top: 20px; gap: 8px; }
-    .hero-system-summary small { font-size: .875rem; }
-
-    .hero-actions {
-      align-items: stretch;
-    }
-
-    .hero-primary-cta,
-    .hero-secondary-cta {
-      width: 100%;
-      justify-content: center;
-    }
-
-    .hero-system-summary {
-      grid-template-columns: 1fr;
-    }
-
-    .hero-system-summary a,
-    .hero-system-summary a + a {
-      padding: 14px 0;
-      border-left: 0;
-    }
-
-    .hero-system-summary a + a {
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .hero-trust {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 8px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-primary-cta,
-    .hero-secondary-cta,
-    .hero-trust a {
-      transition: none;
-    }
-  }
-  @media(max-width:640px){
-    .hero-section{padding:24px 0 22px;background:var(--surface-canvas)}
-    .hero-section::before{display:none}
-    .hero-main{padding:0}
-    .hero-mobile-kicker{display:block;color:var(--ink-muted);font-size:var(--text-caption);font-weight:var(--weight-label);letter-spacing:.045em;margin:0 0 12px}
-    .hero-heading{display:block;white-space:normal;width:auto;font-size:clamp(2rem,8.5vw,2.4rem);line-height:1.13;letter-spacing:-.045em;margin:0 0 12px}
-    .hero-heading>span{display:block}
-    .hero-heading::after{display:none}
-    .hero-challenge,.hero-explanation,.hero-actions,.hero-system-summary,.hero-trust,.hero-position{display:none}
-    .hero-mobile-intro{display:block;font-size:1rem;line-height:1.5;color:var(--ink-muted);margin:0;max-width:38ch}
-    .hero-mobile-actions{display:flex;align-items:center;gap:8px;margin-top:18px}
-    .hero-mobile-actions>.primary-button{flex:1;min-width:0;min-height:48px;justify-content:space-between;font-size:1rem;box-shadow:none;padding-inline:12px}
-    .hero-mobile-socials{display:flex;flex-shrink:0;justify-content:center;gap:2px}
-    .hero-mobile-socials a{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;border:1px solid var(--border-subtle);border-radius:10px;color:var(--ink-muted);font-weight:var(--weight-label);font-size:.875rem;text-decoration:none}
-  }
+  .hero-section{background:var(--surface-canvas);padding:clamp(36px,6vw,84px) 0}
+  .hero-shell {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(28px,5vw,76px);align-items:center}
+  .hero-main{min-width:0}
+  .hero-role{color:var(--accent-blue-dark);font:var(--weight-heading) 1rem/1.4 var(--font-display);margin:0 0 16px}
+  .hero-heading{font:var(--weight-display) clamp(2.4rem,4.4vw,4.2rem)/1.07 var(--font-display);letter-spacing:-.055em;color:var(--ink-display);margin:0 0 22px}
+  .hero-heading span{display:block}
+  .hero-highlight{color:var(--accent-blue-dark)}
+  .hero-intro{font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.55;color:var(--ink-muted);max-width:49ch;margin:0 0 24px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+  .hero-actions a,.hero-follow{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:var(--weight-heading);font-size:.95rem;text-decoration:none}
+  .hero-about-link,.hero-follow{color:var(--accent-blue-dark)}
+  .hero-about-link:hover,.hero-follow:hover{text-decoration:underline}
+  .hero-follow{margin-top:8px}
+  .hero-portrait{width:100%;max-width:435px;justify-self:end;aspect-ratio:1.14;border-radius:16px;overflow:hidden;background:var(--surface-subtle)}
+  .hero-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+  @media(max-width:900px){.hero-shell{grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:24px}.hero-heading{font-size:clamp(2rem,4.7vw,3rem)}.hero-actions{gap:4px 16px}.hero-portrait{aspect-ratio:.86}}
 </style>

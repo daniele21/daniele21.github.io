@@ -1,0 +1,92 @@
+---
+import Emphasis from '../../components/SignalText.astro';
+import StudioLayout from '../../layouts/StudioLayout.astro';
+import {perspectives} from '../../content/perspectives';
+import {signalFor} from '../../lib/signals';
+import {entries,base,articleHref} from '../../lib/insights';
+export function getStaticPaths(){return perspectives.map((p,i)=>({params:{slug:p.slug},props:{p,i}}))}
+const {p,i}=Astro.props;
+const posts=await entries();
+const history=signalFor(p.source)?.history;
+const next=perspectives[(i+1)%perspectives.length];
+const paths=[
+ ['M48 90 Q160 5 272 90 T496 90','M48 90 Q160 175 272 90 T496 90'],
+ ['M48 90 C120 90 164 30 272 90 S420 150 496 90','M48 90 H496'],
+ ['M48 90 Q118 38 192 90','M352 90 Q425 142 496 90']
+][i];
+---
+<StudioLayout title={p.headline+' | Daniele Moltisanti'} description={p.intro.replaceAll('**','')}>
+ <article class="view">
+  <a class="tag" href={base+'/#segnali'}>← Segnali · {p.category}</a>
+  <h1>{p.headline}</h1>
+  <div class="lead"><Emphasis text={p.intro} /></div>
+  <figure>
+   <svg viewBox="0 0 544 180" aria-hidden="true">
+    <defs><radialGradient id="sphere" cx=".28" cy=".18" r=".88"><stop stop-color="#f0f9ff"/><stop offset=".46" stop-color="#82b3ff"/><stop offset="1" stop-color="#1742a6"/></radialGradient></defs>
+    {paths.map((d,k)=><path d={d} stroke={k?'#2861cb':'#86ace8'} stroke-width={k?3:2} fill="none"/>)}
+    {i===0&&<ellipse cx="272" cy="90" rx="136" ry="56" transform="rotate(-16 272 90)" stroke="#82acec" fill="none"/>}
+    {i===2&&[50,65,80].map(r=><circle cx="272" cy="90" r={r} fill="none" stroke="#719be0"/>)}
+    {[48,272,496].map((cx,j)=><circle cx={cx} cy="90" r={[[34,24,16],[15,26,38],[21,35,13]][i][j]} fill="url(#sphere)" style="filter:drop-shadow(0 6px 6px #16459f38)"/>)}
+    {i===2&&<path d="M256 90l11 11 22-24" fill="none" stroke="white" stroke-width="5"/>}
+   </svg>
+   <div class="labels">{p.labels.map(l=><span>{l}</span>)}</div>
+   <figcaption>{p.caption}</figcaption>
+  </figure>
+  <Emphasis text={p.example} />
+  {p.before.map(([heading,first,second,label,url])=><div><h2>{heading}</h2><Emphasis text={first} />{second&&<Emphasis text={second} />}{url&&<a class="source" href={url}>{label} ↗</a>}</div>)}
+  <h2>{p.finding}</h2><div class="finding"><Emphasis text={p.evidence} /></div><Emphasis text={p.meaning} />
+  {i===0&&<div><p>Per un tecnico che aspetta sul posto guarderei anche le risposte più lente. Nella prova a flusso singolo di MLPerf Mobile, per esempio, si misura il tempo al novantesimo percentile. In pratica, su cento richieste ordinate dalla più rapida alla più lenta, guarderei quanto aspetta la novantesima. Dieci interventi con attese lunghe possono scombinare il giro di un’intera squadra anche quando il tempo mediano sembra ottimo.</p><a class="source" href="https://mlcommons.org/benchmarks/inference-mobile/">MLCommons · MLPerf Inference Mobile ↗</a></div>}
+  {i===1&&<p>Quando una regola aziendale restituisce già la risposta esatta, per esempio la data di scadenza registrata, eviterei di farla indovinare a entrambi. Chiederei al modello di individuare la fattura corretta e al gestionale di restituire la data. Includerei anche questo percorso nel confronto.</p>}
+  {i===2&&<p>Riprendiamo la farmacia. Cancellare il nome dal testo lasciando intatto un allegato chiamato con il nome del cliente vanificherebbe il lavoro. Per questo nella mia prova includerei anche un documento con intestazione, commenti e proprietà del file. Chiederei a un collega di aprirlo nei panni del destinatario e annotare le informazioni che può ancora ricostruire.</p>}
+  {p.after.map(([heading,first,second,third,url],j)=><div>
+    {j===(i===0?1:0)&&<figure class="detail">
+      <h3>{p.chart}</h3>
+      {p.rows.map(([left,right],k)=><div class="row">
+        <div class="pair"><b>{left}</b><strong>{right}</strong></div>
+        {i===0?<svg viewBox="0 0 400 26" aria-hidden="true">{Array.from({length:20},(_,n)=><circle cx={10+n*20} cy="13" r="8" fill={n<(k?5:20)?'url(#sphere)':'#d7e5fc'}/>)}</svg>:
+        i===1?<svg viewBox="0 0 400 34" aria-hidden="true">
+          <path d="M10 17H390" stroke="#cfdef7" stroke-width="5" stroke-linecap="round"/>
+          <line x1={k?209.5:276.38} x2={k?323.5:288.92} y1="17" y2="17" stroke="#245ac2" stroke-width="4"/>
+          <circle cx={k?209.5:276.38} cy="17" r="6" fill="#8bbafc" stroke="#4775ba"/>
+          <circle cx={k?323.5:288.92} cy="17" r="6" fill="url(#sphere)"/>
+        </svg>:<svg viewBox="0 0 400 30" aria-hidden="true">
+          <path d="M12 15 Q110 -8 200 15 T386 15 M378 10l9 5-6 7" fill="none" stroke="#709ad8" stroke-width="2"/>
+          {[12,35,58].map((x,n)=><circle cx={x} cy={15-n*2} r="8" fill={n<3-k?'url(#sphere)':'#d4e4ff'}/>)}
+          <circle cx="200" cy="15" r="14" fill="url(#sphere)"/><path d="M193 15l5 5 9-11" stroke="white" fill="none" stroke-width="2"/>
+        </svg>}
+      </div>)}
+      <figcaption>{p.chartCaption}</figcaption>
+    </figure>}
+    <h2>{heading}</h2><Emphasis text={first} />{second&&<Emphasis text={second} />}
+    {url?<a class="source" href={url}>{third} ↗</a>:third&&<Emphasis text={third} />}
+  </div>)}
+  <section><h2>{p.decision}</h2><ol>{p.steps.map(s=><li><Emphasis text={s} inline /></li>)}</ol></section>
+  <h2>Quando rivedrei la scelta</h2><Emphasis text={p.limit} />
+  {history&&<details><summary>Storico delle prove · {history.length}</summary>{history.map(h=><p><strong>{h.date}</strong><br/>{h.result} {h.limit}</p>)}</details>}
+  <h2>Per approfondire</h2>
+  {p.links.map(slug=>posts.find(a=>a.data.slug===slug)).map(a=>a&&<a class="ref" href={articleHref(a)}>{a.data.title} ↗</a>)}
+  <a class="ref more" href={base+'/segnali/'+next.slug+'/'}>Prossimo segnale · {next.category} →</a>
+ </article>
+</StudioLayout>
+<style>
+.view{width:min(720px,90%);margin:clamp(60px,8vw,118px) auto 100px;color:#102244;font:400 clamp(17px,2vw,20px)/1.62 Inter,sans-serif}
+.view h1,.view h2{font:800 clamp(34px,5vw,58px)/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em;text-wrap:balance;margin:22px 0}
+.view h2{font-size:clamp(25px,3vw,34px);margin-top:42px}
+.view :global(p){margin:18px 0}.view .lead{font-size:1.16em;color:#364f77}
+.view a,.view summary{color:#174ec1;font-weight:700;cursor:pointer}.view a:hover{text-decoration:underline}
+.tag{font-size:14px;text-transform:uppercase;letter-spacing:.09em}
+figure,section{background:linear-gradient(130deg,#f6faff,#e0ecff);border-radius:24px;padding:clamp(16px,4vw,32px);margin:32px 0}
+svg{width:100%;display:block}.labels{display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(12px,2vw,17px);font-weight:700;text-align:center;line-height:1.3}
+.labels span:first-child{text-align:left}.labels span:last-child{text-align:right}
+figcaption{border-top:1px solid #c6d6ef;margin-top:22px;padding-top:16px;font-size:.86em;color:#405679}
+.view section h2{margin-top:0}.view ol{list-style:decimal;padding-left:1.5em}.view li{padding:6px}.view li::marker{font-weight:800;color:#2157ce}
+details{font-size:.88em;margin:28px 0}.ref{display:block;border-top:1px solid #cedbf4;padding:18px 0}.more{margin-top:30px;font-size:.88em}
+.source{display:inline-block;font-size:.85em;line-height:1.45}
+.detail h3{font:800 clamp(21px,3vw,27px)/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em}
+.row{margin-top:22px}.pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:clamp(14px,2vw,18px);line-height:1.35;margin-bottom:8px}.pair strong{text-align:right;color:#174ec1}.row svg{max-height:52px}
+.view :global(strong){font-weight:750;color:#0b2148}
+.view .lead :global(strong),.view .finding :global(strong){color:#164cae}
+.finding{border-left:3px solid #679bfa;padding-left:clamp(14px,3vw,24px);margin:24px 0}
+.view :global(p),.view li{text-wrap:pretty}
+.view ol li+li{margin-top:8px}
+</style>
