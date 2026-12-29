@@ -1,47 +1,28 @@
-# Daniele Moltisanti - Product-Grade Local AI
-
-> Researching, architecting, and building product-grade local AI software: open-weight models, on-device runtimes, speech recognition, and zero-trust privacy-first application architectures.
-
-## Core Thesis
-- Closed models (OpenAI, Anthropic) should be an option, not a single point of failure or hard dependency.
-- On-device and edge inference reduce cloud API dependency, protect sensitive data, eliminate latency spikes, and give product teams direct control over model lifecycles and costs.
-- Hybrid local/cloud architectures combine local-first privacy with optional cloud intelligence where scale requires it.
-
-## Key Projects & Infrastructure
-
-### 1. Korgis (Local LLM Server)
-- URL: https://daniele21.github.io/korgis
-- Repository: https://github.com/daniele21/local-llm-server
-- Description: High-throughput local inference engine and studio interface designed for managing open-weight models (Llama, Gemma, Qwen) with customizable backends (Ollama, llama.cpp, vLLM).
-
-### 2. Harnex
-- URL: https://daniele21.github.io/harnex
-- Repository: https://github.com/daniele21/harnex
-- Description: Modular benchmarking and execution harness for evaluated LLM runtimes on Android ARM hardware, optimizing NPU/GPU acceleration and thermal performance.
-
-### 3. ClosedRoom
-- URL: https://daniele21.github.io/closedroom
-- Repository: https://github.com/daniele21/local-asr-server/tree/speaker_detection
-- Description: macOS local meeting intelligence workspace using Whisper ASR and speaker diarization for zero-cloud audio transcription and analysis.
-
-### 4. RedactGuard
-- URL: https://daniele21.github.io/redact-guard
-- Repository: https://github.com/daniele21/redact-guard
-- Description: Zero-trust local PII detection and masking pipeline, anonymizing sensitive customer data before it reaches AI model interfaces.
-
-### 5. Aura Finance
-- URL: https://daniele21.github.io/aura-finance
-- Repository: https://github.com/daniele21/personal-budget/tree/new-features
-- Description: Privacy-first local intelligence engine for automated financial reconciliation and spending analytics.
-
-## Technical Knowledge & Focus Areas
-- Local AI & On-device Inference
-- Open-Weight Large Language Models (LLMs)
-- Speech Recognition (ASR) & Speaker Diarization
-- Privacy-First Product Design & PII Masking
-- Cross-Platform & Mobile AI Runtimes (Android NPU, Apple Metal)
-
-## Author Profiles & Social Links
-- Official Website: https://daniele21.github.io/
-- GitHub: https://github.com/daniele21
-- LinkedIn: https://www.linkedin.com/in/daniele-moltisanti/
+# Daniele Moltisanti: Local AI, Engineering & Strategy
+> Evidence-led AI architecture across local, hybrid and cloud.
+## Author
+- [About](https://daniele21.github.io/about/)
+- [GitHub](https://github.com/daniele21)
+- [LinkedIn](https://www.linkedin.com/in/daniele-moltisanti/)
+## Updates
+- [Updates archive](https://daniele21.github.io/updates/)
+- [Serve davvero un modello AI più grande?](https://daniele21.github.io/updates/modello-ai-piu-grande/): Per smistare i messaggi partirei dal modello più piccolo. Per i calcoli cambierei scelta. La differenza si vede contando quanti errori evito e quanto faccio aspettare il cliente.
+- [E se avessimo già l’hardware necessario per l’AI?](https://daniele21.github.io/research/inference-efficiency/): Sul mio Mac ho più che dimezzato il picco di memoria del processo. Per scrivere codice ho aspettato 27 secondi in più. Quanto conta dipende da cosa faccio nel frattempo.
+- [Due modelli AI a pari punti. Quale sceglierei?](https://daniele21.github.io/research/model-capability/): Quando conviene far ragionare di più un modello locale? Ho confrontato cinque capacità, tempi di risposta e memoria sullo stesso Mac.
+- [Eseguire l’AI in locale non basta a proteggere i dati sensibili](https://daniele21.github.io/research/privacy-anonymization/): Mantenere i dati in locale ci dà più controllo. La differenza misurata tra le prestazioni del rilevatore e del sistema mostra perché la privacy dipende anche dalla gestione degli errori.
+- [Il futuro dell’AI è personale](https://daniele21.github.io/updates/the-future-of-ai-is-personal/): L’AI personale significa poter scegliere dove avviene l’inferenza, quali dati oltrepassano il perimetro di fiducia e quanto un’applicazione dipende da infrastrutture esterne. Harnex e ClosedRoom mostrano l’architettura, i compromessi e ciò che resta da verificare.
+## Research and evidence
+- [Research library](https://daniele21.github.io/research/)
+- [Osservatorio dei modelli locali, dati MCB aggiornati ogni giorno](https://daniele21.github.io/research/model-capability/live/)
+- [Model capability aggregate JSON](https://daniele21.github.io/evidence/model-capability/v1/overview.json)
+- [Model capability Advanced cohort JSON, updated daily](https://daniele21.github.io/evidence/model-capability/v2/advanced.json)
+- [Inference efficiency evidence JSON](https://daniele21.github.io/evidence/inference-efficiency/v1/native-evidence.json)
+## Projects
+- [Harnex](https://daniele21.github.io/harnex/)
+- [ClosedRoom](https://daniele21.github.io/closedroom/)
+- [Korgis](https://daniele21.github.io/korgis/)
+- [Korgis Native](https://daniele21.github.io/korgis/native/)
+- [RedactGuard](https://daniele21.github.io/redact-guard/)
+- [Aura Finance](https://daniele21.github.io/aura-finance/)
+- [Decisio](https://daniele21.github.io/decisio/)
+- [Local ASR](https://daniele21.github.io/local-asr-server/)
