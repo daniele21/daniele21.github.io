@@ -5,10 +5,10 @@
     "repository": "daniele21/experiments",
     "branch": "main",
     "path": "experiments/model-capability-benchmark/results/published/dashboard-data.json",
-    "commit": "41622f7d0ded740927ee61feed5ef979a2f5013d",
-    "blob_sha": "c4741b33144712e8e662f1fc25eb5f20bd6f7014",
-    "url": "https://github.com/daniele21/experiments/blob/41622f7d0ded740927ee61feed5ef979a2f5013d/experiments/model-capability-benchmark/results/published/dashboard-data.json",
-    "generated_at_utc": "2026-12-25T23:47:47.990360+00:00"
+    "commit": "0bfd9c5294887f3f24912e99b589e9b572153916",
+    "blob_sha": "0d83182e72af666d5e0217b31634bf1e66cb09dd",
+    "url": "https://github.com/daniele21/experiments/blob/0bfd9c5294887f3f24912e99b589e9b572153916/experiments/model-capability-benchmark/results/published/dashboard-data.json",
+    "generated_at_utc": "2026-12-28T22:22:15.546464+00:00"
   },
   "scope": {
     "id": "advanced",
