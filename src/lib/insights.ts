@@ -1,3 +1,4 @@
+import {editorialCover} from './editorial-covers';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isPublished,isScheduled,rankRelated,readMinutes,entryReadMinutes,projectLinks,projectSummaries,researchLinks,canonicalUpdatePath } from './insights-model.mjs';
 export type Insight=CollectionEntry<'insights'>;
@@ -20,7 +21,8 @@ export async function entries(demo=false){
    if(import.meta.env.DEV&&demo&&previous.data.localPreview!==p.data.localPreview){if(p.data.localPreview)selected.set(p.data.slug,p);continue}
    throw Error('Duplicate update slug '+p.data.slug);
   }
-  selected.set(p.data.slug,p);
+  const art=demo?undefined:editorialCover(p.data.slug);
+  selected.set(p.data.slug,art?{...p,data:{...p.data,...art}}:p);
  }
  return [...selected.values()].sort((a,b)=>(b.data.localPreview?1:0)-(a.data.localPreview?1:0)||(b.data.publishedAt?.getTime()||0)-(a.data.publishedAt?.getTime()||0)||a.data.slug.localeCompare(b.data.slug));
 }

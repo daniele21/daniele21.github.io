@@ -27,7 +27,7 @@ test('built social previews follow the editorial cover or the signal illustratio
       const file=`dist/${section}/${slug}/index.html`;
       if(!existsSync(file)) continue;
       const html=await readFile(file,'utf8');
-      const cover=html.match(/class="(?:preview-article-cover|signal-take)"[^>]*>[\s\S]*?<img src="([^"]+)"/)?.[1];
+      const cover=html.match(/class="(?:preview-article-cover|signal-take|signal-cover)"[^>]*>[\s\S]*?<img src="([^"]+)"/)?.[1];
       if(!cover && section!=='segnali') continue;
       const meta=key=>html.match(new RegExp(`(?:property|name)="${key}" content="([^"]+)"`))?.[1];
       const image=meta('og:image');

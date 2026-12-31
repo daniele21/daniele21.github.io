@@ -1,4 +1,5 @@
 ---
+import {editorialCover} from '../../lib/editorial-covers';
 import {signalArt} from '../../lib/signal-art';
 import {previewUrl} from '../../lib/article-preview';
 import Emphasis from '../../components/SignalText.astro';
@@ -8,15 +9,18 @@ import {signalFor} from '../../lib/signals';
 import {entries,base,articleHref} from '../../lib/insights';
 export function getStaticPaths(){return perspectives.map((p,i)=>({params:{slug:p.slug},props:{p,i}}))}
 const {p,i}=Astro.props;
+const art=editorialCover(p.slug);
 const posts=await entries();
 const history=signalFor(p.source)?.history;
 const next=perspectives[(i+1)%perspectives.length];
 ---
-<StudioLayout ogImage={previewUrl('/og/segnali/'+p.slug+'.png')} ogImageWidth={1200} ogImageHeight={630} ogImageAlt={p.labels.join(', ')} title={p.headline+' | Daniele Moltisanti'} description={p.intro.replaceAll('**','')}>
+<StudioLayout ogImage={previewUrl(art?.cover || '/og/segnali/'+p.slug+'.png')} ogImageWidth={1200} ogImageHeight={630} ogImageAlt={art?.coverAlt || p.labels.join(', ')} title={p.headline+' | Daniele Moltisanti'} description={p.intro.replaceAll('**','')}>
  <article class="view">
   <a class="tag" href={base+'/#segnali'}>← Segnali · {p.category}</a>
   <h1>{p.headline}</h1>
   <div class="lead"><Emphasis text={p.intro} /></div>
+  {art&&<div class="signal-cover"><img src={base+art.cover} width="1200" height="630" alt={art.coverAlt} /></div>}
+  <Emphasis text={p.example} />
   <figure>
    <svg viewBox="0 0 544 180" aria-hidden="true">
     <Fragment set:html={signalArt(i)} />
@@ -24,7 +28,6 @@ const next=perspectives[(i+1)%perspectives.length];
    <div class="labels">{p.labels.map(l=><span>{l}</span>)}</div>
    <figcaption>{p.caption}</figcaption>
   </figure>
-  <Emphasis text={p.example} />
   {p.before.map(([heading,first,second,label,url])=><div><h2>{heading}</h2><Emphasis text={first} />{second&&<Emphasis text={second} />}{url&&<a class="source" href={url}>{label} ↗</a>}</div>)}
   <h2>{p.finding}</h2><div class="finding"><Emphasis text={p.evidence} /></div><Emphasis text={p.meaning} />
   {i===0&&<div><p>Per un tecnico che aspetta sul posto guarderei anche le risposte più lente. Nella prova a flusso singolo di MLPerf Mobile, per esempio, si misura il tempo al novantesimo percentile. In pratica, su cento richieste ordinate dalla più rapida alla più lenta, guarderei quanto aspetta la novantesima. Dieci interventi con attese lunghe possono scombinare il giro di un’intera squadra anche quando il tempo mediano sembra ottimo.</p><a class="source" href="https://mlcommons.org/benchmarks/inference-mobile/">MLCommons · MLPerf Inference Mobile ↗</a></div>}
@@ -61,6 +64,7 @@ const next=perspectives[(i+1)%perspectives.length];
  </article>
 </StudioLayout>
 <style>
+.signal-cover img{display:block;width:100%;height:auto;margin:32px 0;border-radius:16px}
 .view{width:min(720px,90%);margin:clamp(60px,8vw,118px) auto 100px;color:#102244;font:400 clamp(17px,2vw,20px)/1.62 Inter,sans-serif}
 .view h1,.view h2{font:800 clamp(34px,5vw,58px)/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.045em;text-wrap:balance;margin:22px 0}
 .view h2{font-size:clamp(25px,3vw,34px);margin-top:42px}
