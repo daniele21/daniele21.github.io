@@ -7,7 +7,7 @@ export const siteMetadata: SiteMetadata = {
   canonical: 'https://daniele21.github.io/',
   socialTitle: personalBrand.title,
   socialDescription: personalBrand.intro,
-  ogImage: 'https://daniele21.github.io/social-card.png',
+  ogImage: 'https://danielemoltisanti.com/social-card-661c888e.png',
 };
 
 export const navigation: NavItem[] = [

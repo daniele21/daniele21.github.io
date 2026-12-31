@@ -13,7 +13,7 @@ export const homepage = {
   meta: {
     title: 'Daniele Moltisanti, AI Strategist & Builder',
     description: 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Analisi e sperimentazione per distinguere ciò che è possibile da ciò che conviene.',
-    ogImageAlt: 'Daniele Moltisanti, AI Strategist & Builder',
+    ogImageAlt: 'Daniele Moltisanti. Dove va l’AI. Cosa conviene fare oggi. Analisi, esperimenti e progetti.',
   },
   hero: {
     name: 'Daniele Moltisanti',

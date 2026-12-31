@@ -10,7 +10,7 @@ export const siteMetadata: SiteMetadata = {
   canonical: 'https://daniele21.github.io/',
   socialTitle: title,
   socialDescription: description,
-  ogImage: 'https://daniele21.github.io/social-card.png',
+  ogImage: 'https://danielemoltisanti.com/social-card-661c888e.png',
 };
 
 /** Primary navigation. Hash links resolve against the homepage from every route. */
