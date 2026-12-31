@@ -2,7 +2,7 @@ import type { SiteMetadata, NavItem } from '../../../types/content';
 import { socialLinks as enSocialLinks } from '../en/site';
 
 const title = 'Daniele Moltisanti, AI Strategist & Builder';
-const description = 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Esperienza strategica e ricerca indipendente: prodotti, benchmark su hardware consumer e tesi verificabili.';
+const description = 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Analisi e sperimentazione per distinguere ciò che è possibile da ciò che conviene.';
 
 export const siteMetadata: SiteMetadata = {
   title,

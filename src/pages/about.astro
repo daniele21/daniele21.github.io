@@ -39,7 +39,7 @@ const journey = [
   },
   {
     where: "Youtility Center · Gruppo Distribuzione",
-    title: "Costruire un prodotto",
+    title: "Dalla tecnologia al prodotto",
     text: "Ho guidato lo sviluppo tecnico di una piattaforma conversazionale multilingue. Il sistema distingueva oltre 150 tipi di richiesta. Mi occupavo dei modelli, del backend e dell’infrastruttura che collegava più assistenti.",
     lesson:
       "Da allora, quando provo un assistente, mi interessa soprattutto cosa succede quando interpreta male una richiesta.",
@@ -53,7 +53,7 @@ const journey = [
   },
   {
     where: "Talentware · Dal 2026",
-    title: "Tornare vicino al prodotto",
+    title: "L’AI dentro il prodotto",
     text: "Oggi sono Senior AI Engineer in Talentware. Sviluppo tecnologie per comprendere e rappresentare le competenze professionali.",
     lesson:
       "È un problema che conosco anche da mentor. Due persone possono avere lo stesso titolo professionale e saper fare cose molto diverse.",
@@ -123,7 +123,7 @@ const references = [
 <StudioLayout
   lang="it"
   title="Chi sono | Daniele Moltisanti, AI Strategist & Builder"
-  description="Dai primi assistenti virtuali alla strategia AI in Sky e al prodotto in Talentware. Il mio percorso, la formazione e la ricerca indipendente sulla Local AI."
+  description="Dalla guida dei team di Data Science in Sky allo sviluppo di prodotti in Talentware. Come valuto quando adottare l’AI e quando conviene aspettare."
   ogImageAlt="Daniele Moltisanti, AI Strategist & Builder"
   jsonLd={[
     person,
@@ -145,8 +145,8 @@ const references = [
         </h1>
         <p class="deck">
           Ho costruito prodotti, guidato team e contribuito alle scelte di
-          investimento in AI. Oggi mi chiedo quanto di quello che facevamo in
-          azienda possa stare sul telefono che ho in tasca.
+          investimento in AI. Ho imparato che la domanda più difficile è capire
+          <strong>cosa conviene fare, quando e perché.</strong>
         </p>
         <a class="btn" href="#percorso">
           Il mio percorso <b>↓</b>
@@ -182,10 +182,37 @@ const references = [
       ))}
     </div>
   </div>
+  <section class="frame pad timeline" id="metodo">
+    <div>
+      <small>02 / Il mio metodo</small>
+      <h2>Come mi formo <em>un’opinione sull’AI.</em></h2>
+    </div>
+    <div>
+      <div class="chapter">
+        <h3>Dove va il mercato?</h3>
+        <p>Seguo le scelte di chi sviluppa modelli e di chi li usa nei prodotti.
+          Se un fornitore integra una funzione nel suo servizio, mi chiedo
+          quanto valga ancora la pena costruirla in casa.</p>
+      </div>
+      <div class="chapter">
+        <h3>Cosa funziona già oggi?</h3>
+        <p>Provo le alternative sugli stessi casi. Quando confronto due modelli,
+          guardo anche <b>quali richieste sbagliano</b>. Una media migliore può
+          nascondere un errore proprio sul caso più importante.</p>
+        <a class="link" href={base + "/#laboratorio"}>Guarda i benchmark →</a>
+      </div>
+      <div class="chapter">
+        <h3>Cosa conviene fare?</h3>
+        <p>Parto da come si lavora oggi. Quanto tempo si risparmia? Chi verifica
+          le risposte? Se correggere gli errori costa più del tempo risparmiato,
+          preferisco aspettare.</p>
+      </div>
+    </div>
+  </section>
   <div class="dark">
     <div class="frame pad split">
       <div>
-        <small class="small">02 / Formazione</small>
+        <small class="small">03 / Formazione</small>
         <h2>
           Spiegare è un modo per <em>capire meglio.</em>
         </h2>
@@ -210,9 +237,9 @@ const references = [
   </div>
   <div class="frame">
     <details class="bio-more">
-      <summary>Formazione, riconoscimenti e referenze</summary>
+      <summary>Formazione e riconoscimenti</summary>
       <section class="teaching" aria-labelledby="teaching-title">
-        <small>02 / Formazione e divulgazione</small>
+        <small>Formazione e divulgazione</small>
         <h2 id="teaching-title">Spiegare è un modo per capire meglio.</h2>
         <div class="columns teaching-grid">
           <div>
@@ -268,7 +295,7 @@ const references = [
           alt="Daniele Moltisanti nella Nova 111 List Italia 2022, categoria Entertainment, Media & Communications"
         />
         <div>
-          <small>03 / Riconoscimenti e mentoring</small>
+          <small>Riconoscimenti e mentoring</small>
           <h2>Nova 111 List</h2>
           <p>
             Nel 2022 sono stato selezionato per la lista italiana di Nova nella
@@ -295,6 +322,8 @@ const references = [
           </p>
         </div>
       </section>
+    </details>
+    <div class="bio-more">
       <section>
         <small>04 / Referenze</small>
         <h2>Chi ha lavorato con me</h2>
@@ -315,9 +344,9 @@ const references = [
           Leggi le raccomandazioni originali ↗
         </a>
       </section>
-    </details>
+    </div>
     <section id="interventi" class="pad">
-      <small class="small">03 / Interventi</small>
+      <small class="small">05 / Interventi</small>
       <h2>Conversazioni e incontri</h2>
       <div class="tiles">
         {media.map((item) => (
@@ -350,7 +379,7 @@ const references = [
     </section>
     <div class="chapter">
       <small>Ricerca indipendente</small>
-      <h3>Il futuro dell’AI è personale.</h3>
+      <h3>Perché credo che l’AI sarà sempre più locale.</h3>
       <div class="flex">
         <a class="link" href={base + "/#laboratorio"}>
           Il laboratorio →
