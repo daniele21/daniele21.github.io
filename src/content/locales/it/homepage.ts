@@ -12,7 +12,7 @@ const community = communityLabels(linkedinSnapshot);
 export const homepage = {
   meta: {
     title: 'Daniele Moltisanti, AI Strategist & Builder',
-    description: 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Costruisco prodotti e confronto modelli per capire quando usare l’AI sui nostri dispositivi e quando conviene il cloud.',
+    description: 'Capire dove va l’AI e scegliere cosa ha senso fare oggi. Analisi e sperimentazione per distinguere ciò che è possibile da ciò che conviene.',
     ogImageAlt: 'Daniele Moltisanti, AI Strategist & Builder',
   },
   hero: {
@@ -20,13 +20,13 @@ export const homepage = {
     role: 'AI Strategist & Builder',
     titleLead: 'Capire dove va l’AI.',
     titleAccent: 'Scegliere cosa ha senso fare oggi.',
-    lead: 'Ho lavorato sull’AI in consulenza, in startup e in grandi aziende.',
-    leadStrong: 'Oggi metto alla prova le mie idee costruendo prodotti e misurando i risultati.',
-    primary: { label: 'Le mie idee sull’AI', href: '#segnali' },
+    lead: 'Analisi e sperimentazione',
+    leadStrong: 'per distinguere ciò che è possibile da ciò che conviene.',
+    primary: { label: 'Le mie analisi', href: '#segnali' },
     secondary: { label: 'Il mio percorso', href: '#posizione' },
     portraitAlt: 'Daniele Moltisanti',
     background: [
-      ['Accenture', 'Consulenza'], ['Sky', 'Strategia AI'], ['Talentware', 'AI Engineering'],
+      ['Accenture', 'Data Science'], ['Sky', 'Strategia e guida team'], ['Talentware', 'AI Engineering'],
       ['Politecnico di Milano', 'Formazione'], ['Nova', 'Nova 111 List'],
     ],
     portraitCaption: 'Progetti personali e ricerca indipendente.',
@@ -44,7 +44,7 @@ export const homepage = {
     statementFirst: 'Local AI First',
     statementOnly: 'Local AI Only',
     neqLabel: 'non significa',
-    pull: 'L’AI dovrebbe darci più controllo, non meno.',
+    pull: 'Credo che il futuro dell’AI sarà sempre più locale.',
     principle: 'Prima di scegliere un servizio cloud, mi chiedo se posso ottenere lo stesso risultato mantenendo il controllo dei dati e dei sistemi. Poi scelgo tra locale, ibrido e cloud in base al problema.',
     readMore: { label: 'Approfondisci: Il futuro dell’AI è personale', slug: 'the-future-of-ai-is-personal' },
     gainLabel: 'Beneficio:',
@@ -87,8 +87,8 @@ export const homepage = {
   lab: {
     eyebrow: 'Dal laboratorio',
     // {hardware} comes from the MCB snapshot, so the scope follows the machine actually measured.
-    title: 'Benchmark AI. Non in un data center, sulla mia scrivania.',
-    shortTitle: 'Benchmark AI. Sulla mia scrivania.',
+    title: 'Le decisioni alla prova dei dati.',
+    shortTitle: 'Le decisioni alla prova dei dati.',
     intro: 'Misuro qualità e velocità dei modelli AI su un computer da scrivania, per capire cosa possiamo fare davvero senza infrastrutture specializzate.',
     shortIntro: 'Cosa possiamo fare davvero con un computer da scrivania?',
     allResearch: 'Tutti gli esperimenti',
@@ -117,7 +117,7 @@ export const homepage = {
   },
   projects: {
     eyebrow: 'Progetti',
-    title: 'Cose che ho costruito per capire',
+    title: 'Le mie idee alla prova dei fatti.',
     explore: 'Esplora',
     items: [
       {
@@ -173,17 +173,17 @@ export const homepage = {
     eyebrow: 'Chi sono',
     title: 'Chi c’è dietro',
     portraitAlt: 'Daniele Moltisanti',
-    lead: 'Sono Daniele Moltisanti, ingegnere informatico. Ho guidato lo sviluppo di una piattaforma di AI conversazionale e, in Sky, team di Data Science e iniziative di strategia AI.',
-    leadMore: 'Oggi sviluppo prodotti AI in Talentware. Nel mio laboratorio indipendente esploro cosa possiamo fare con l’AI sui nostri dispositivi.',
+    lead: 'In Sky ho guidato team di Data Science e contribuito a decidere quali soluzioni AI sviluppare internamente e quali acquistare.',
+    leadMore: 'Oggi sviluppo prodotti AI in Talentware. Nei miei progetti personali studio come cambiano costi e controllo dei dati quando l’AI gira sui nostri dispositivi.',
     track: [
       { value: community.followers, label: 'follower su LinkedIn', source: community.followersDate },
       { value: '80+', label: 'articoli per spiegare l’AI senza gergo', shortLabel: 'articoli su stAI tuned', source: 'stAI tuned e canali partner' },
       { value: '150+', label: 'progetti di machine learning revisionati come coach', shortLabel: 'progetti ML revisionati', source: 'ProfessionAI', shortSource: 'ProfessionAI' },
     ],
-    contactTitle: 'Stai decidendo come usare l’AI?',
-    contactText: 'Stai valutando un investimento, costruendo un prodotto o scegliendo quali tecnologie adottare? Confrontiamoci sul problema che vuoi risolvere.',
+    contactTitle: 'Quale decisione sull’AI prenderesti se avessi più dati?',
+    contactText: 'La tua domanda potrebbe diventare il punto di partenza della mia prossima analisi o del mio prossimo esperimento.',
     invite: 'Invitami a un evento o a un podcast',
-    linkedinCta: 'Scrivimi su LinkedIn',
+    linkedinCta: 'Confrontiamoci su LinkedIn',
     pathCta: { label: 'Scopri il mio percorso', href: 'about' },
   },
   sticky: { label: 'Scrivimi su LinkedIn' },
