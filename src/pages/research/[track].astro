@@ -16,6 +16,7 @@ import ArticleShell from '../../layouts/ArticleShell.astro';
 import ResearchNarrative from '../../components/research/ResearchNarrative.astro';
 import {researchEdition,scheduledEntry,entryReadMinutes,projectLinks,entries,forEntity} from '../../lib/insights';
 import {articleSchema,url,breadcrumbs} from '../../lib/seo.mjs';
+import {articlePreview} from '../../lib/article-preview';
 import {resolveUpdateCover} from '../../lib/update-covers.mjs';
 export async function getStaticPaths(){
   const active=(await entries()).map(p=>p.data.canonicalResearch);
@@ -40,6 +41,7 @@ const edition=await researchEdition(entry.slug);
 const data=edition?.data;
 // Cover of the editorial edition (Notion cover, else the generated research cover); none on the evidence-only fallback.
 const researchCover:{path?:string;alt?:string}=data?resolveUpdateCover(data):{};
+const preview=await articlePreview(data,researchCover.path,researchCover.alt);
 const posts=await entries(!!data?.demo);
 const relatedPosts=edition?posts:forEntity(posts,'research',entry.slug);
 const narrative=(id:string)=>data?.researchSections?.find(s=>s.id===id);
@@ -51,13 +53,13 @@ const sectionTitles=[
 ].map(s=>({...s,text:narrative(s.id)?.heading||s.text}));
 const heading=(id:string)=>sectionTitles.find(s=>s.id===id)!.text;
 const sourceArticle={'@context':'https://schema.org','@type':'Article','@id':canonical+'#article',url:canonical,headline:entry.question,description:entry.intro,author:{'@id':'https://daniele21.github.io/#person'}};
-const schema:any[]=[data&&!data.demo?articleSchema(data,{image:url('/og/updates/'+data.slug+'.png'),projects:data.relatedProjects.map(id=>projectLinks[id])}):sourceArticle];
+const schema:any[]=[data&&!data.demo?articleSchema(data,{image:preview.ogImage,projects:data.relatedProjects.map(id=>projectLinks[id])}):sourceArticle];
 if(data&&!data.demo)schema.push(breadcrumbs([['Home','/'],['Updates','/updates/'],[data.title,canonical]]));
 if(mcb)schema.push({'@context':'https://schema.org','@type':'Dataset',name:'Model Capability Benchmark, Core v3 e Advanced v1',description:data?.description||entry.intro,url:canonical,dateModified:comparison.date,isBasedOn:'https://github.com/daniele21/experiments/blob/'+comparison.commit+'/experiments/model-capability-benchmark/results/published/dashboard-data.json'});
 const visible=researchTracks.filter(t=>posts.some(p=>p.data.canonicalResearch===t.slug));
 const next=visible[(visible.findIndex(t=>t.id===entry.id)+1)%visible.length];
 ---
-<StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} ogImage={data?url(base+'/og/updates/'+(data.demo?'demo-':'')+data.slug+'.png'):undefined} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
+<StudioLayout canonical={canonical} noindex={data?.demo} lang={data?.language} ogType={data&&!data.demo?'article':undefined} {...preview} articlePublished={data&&!data.demo?data.publishedAt?.toISOString():undefined} articleSection={data&&!data.demo?data.category:undefined} articleTags={data&&!data.demo?data.tags:[]} title={data?data.title+' | Daniele Moltisanti':entry.title+' | Research'} description={data?.description||entry.intro} jsonLd={schema}>
  <ArticleShell slug={data?.slug} title={data?.title||entry.question} description={data?.description||entry.intro} category={data?.category||'Research'} contentType="Research update" language={data?.language||'en'} demo={data?.demo} localPreview={data?.localPreview} scheduled={!!edition&&scheduledEntry(edition)} publishedAt={data?.publishedAt} readingMinutes={edition?entryReadMinutes(edition):undefined} summary={data?.summary} toc={sectionTitles} research wideEvidence editorialV2={true} cover={researchCover.path} coverAlt={researchCover.alt}>
   <Fragment slot="lead-evidence">{mcb?<p class="mcb-take"><strong>La mia scelta.</strong> Partirei da Gemma per compilare il foglio. Per i calcoli userei una formula. Prima di far ragionare più a lungo il modello, guarderei quali errori deve correggere.</p>:privacyPilot?<PrivacyEvidenceHighlight language={data?.language}/>:<ResearchLeadEvidence target={entry.slug} language={data?.language}/>}</Fragment>
   <div class="research-page" data-research-page={entry.id}>
