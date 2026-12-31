@@ -12,3 +12,11 @@
 ## Project pages
 
 Read design/studio-projects-it.md and design/project-page-contract.md before changing project pages or their templates. Preserve the homepage spacing and motion profiles, deep links, technical evidence and reduced-motion behavior. Check the five documented viewport widths.
+
+## Copertine editoriali e Open Graph
+
+- Per ogni nuovo articolo, edizione di ricerca o Segnale, prepara la copertina insieme al contenuto. Segui il [Brand Kit 09](https://docs.google.com/document/d/1ikrWli2bL6aJzniPYbNVsPDrdT5ZY7qaTUu3T8-gMUs/edit) e il [playbook 07](https://docs.google.com/document/d/1k_IeqLHS6slHkc8xjgshI5LfUqZbN7fm1OzWL9ESj64/edit). Usa come riferimento `ai-locale.jpg` per le tesi e `modello-ai-piu-grande.jpg` per le prove. Componi logo, testi e dati con gli asset del sito. Verifica valori, unità e campione contro le evidenze approvate.
+- Esporta un JPEG 1200 × 630 in `public/images/editorial/<slug>.jpg`. Registra lo slug e il testo alternativo italiano in `src/lib/editorial-covers.ts`. Mantieni l'immagine coerente con i dati se l'edizione cambia. Per sostituire un file già condiviso puoi usare un nome versionato aggiornando il percorso nel resolver e conservando lo slug della pagina.
+- La registrazione è esplicita. Il solo caricamento del JPEG non basta. `src/lib/insights.ts` applica la mappa alle edizioni pubblicate prima della risoluzione delle cover. `src/pages/segnali/[slug].astro` consulta la stessa mappa direttamente. Non sovrascrivere i testi sincronizzati da Notion. Conserva le immagini di riserva per i contenuti precedenti e la card istituzionale della homepage.
+- Controlla in HTML statico che la cover visibile, `og:image` e `twitter:image` puntino allo stesso file. Verifica URL social assoluti con la base corretta, dimensioni, MIME e alt. Un fallback valido può superare i test anche se manca la registrazione. Controlla esplicitamente il percorso atteso di ogni nuova pagina.
+- Esegui `npm run verify` e verifica a 390 e 1440 px pagina e schede pertinenti. Dopo la pubblicazione autorizzata controlla che pagina e JPEG pubblici rispondano HTTP 200. Segui il playbook per LinkedIn. Distingui sempre la verifica HTML dalla verifica effettiva nella piattaforma.
