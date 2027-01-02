@@ -1,6 +1,7 @@
 ---
 import {base} from "../../lib/insights";
 import type {ProjectStory} from "../../content/studioProjects";
+import ProductScene from "./ProductScene.astro";
 import KorgisStory from "./KorgisStory.astro";
 import privacy from "../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json";
 type Shot = {label:string; caption:string; src:string};
@@ -13,6 +14,7 @@ interface Props {
   cover:Shot;
 }
 const {story:p, assessment:a, proof, related, shots, cover} = Astro.props;
+const scene = p.repo==="local-llm-server" ? "korgis" : p.repo==="redact-guard" || p.repo==="decisio" ? p.repo : undefined;
 const experiment=p.kind==="experimental";
 const test=privacy.models.find(r=>r.model==="nemotron-nano-4b" && r.dataset==="ambiguous")!;
 const next = a.review?.next ?? (p.kind==="app" ? ["Decisio","/decisio/"] : experiment ? ["Korgis","/korgis/"] : ["RedactGuard","/redact-guard/"]);
@@ -32,21 +34,11 @@ const audioExamples = [
         <p>{p.intro}</p>
         <a class="cta" href={experiment?"#risultati":"#demo"}>{a.action} <span>↓</span></a>
       </div>
-      {audio ? <div class="stage diagram" data-project-visual>
+      {scene ? <ProductScene project={scene} /> : audio ? <div class="stage diagram" data-project-visual>
         <small>Schema · Trascrizione locale</small>
         <div class="wave" aria-hidden="true">{Array.from({length:51},(_,i)=><i style={"height:"+(10+80*Math.abs(Math.sin(i*.68)*Math.cos(i*.19)))+"%"} />)}</div>
         <div class="cases">{shots.map((s,i)=><a href={"#passo-"+i}>{s.label}</a>)}</div>
         <div class="phrase">«Ci vediamo il quindici.»</div>
-      </div> : experiment ? <div class="stage diagram" data-project-visual>
-        <small>Schema · Decisio</small>
-        <div class="block">Regole condivise</div>
-        {[0,1].map(n=><Fragment>
-          <svg aria-hidden="true" class:list={["branch",{reverse:n}]} viewBox="0 0 300 48" preserveAspectRatio="none">
-            <path d="M150 0V48M1 48V33Q1 24 11 24H289Q299 24 299 33V48" fill="none" stroke="#88baff" stroke-width="2"/>
-          </svg>
-          {n===0&&<div class="cases">{shots.map((s,i)=><a href={"#passo-"+i}>{s.label}</a>)}</div>}
-        </Fragment>)}
-        <div class="block blue">Verifica delle decisioni</div>
       </div> : <button class="stage" data-project-visual data-zoom-cover aria-label="Ingrandisci la schermata">
         <img class="screen" src={cover.src} alt={cover.caption} />
         <span class="float"><b>↗</b>{a.badge}</span>
@@ -265,4 +257,20 @@ h1{font-size:37px}
 .phrase{font:700 clamp(18px,2vw,28px) "Plus Jakarta Sans";margin-top:24px}
 @media(max-width:950px){.cases a{font-size:13px}.diagram{padding-inline:14px}}
 @media(max-width:400px){.cases{gap:4px}.cases a{width:auto;padding-inline:6px}.cases a:nth-child(2){flex:1}}
+
+/* The sticky interval is enabled only while the scene timeline is running. */
+.opening[data-scroll-scene]{background:#edf3ff}
+.opening[data-scroll-scene] > .wrap::before{
+  content:"";
+  position:absolute;
+  inset:0 calc((100% - 100vw)/2);
+  z-index:-1;
+  background:radial-gradient(ellipse 52% 47% at 76% 54%,#c4daff,transparent),linear-gradient(#f6f7fa,#edf3ff);
+}
+.opening[data-scroll-scene]::after{content:"";display:block;height:clamp(580px,110svh,1050px)}
+.opening[data-scroll-scene] > .wrap{position:sticky;top:var(--scene-top)}
+@media(max-width:750px){
+  .opening:has([data-product-scene]) .wrap{gap:20px;padding-block:36px 40px}
+  .opening[data-scroll-scene]::after{height:clamp(460px,85svh,740px)}
+}
 </style>

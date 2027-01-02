@@ -23,6 +23,40 @@ if (root) {
       });
       lenis.on("scroll", ScrollTrigger.update);
       const hero = root.querySelector("#top")!;
+      const visual = hero.querySelector<HTMLElement>("[data-product-scene]");
+      if (visual) {
+        const panel = hero.querySelector<HTMLElement>(".wrap")!;
+        hero.setAttribute("data-scroll-scene", "");
+        // Short screens scroll past the copy until the illustration fits.
+        const position = () => {
+          const header = document.querySelector(".studio-header")!.getBoundingClientRect().bottom;
+          const top = Math.min(header, window.innerHeight - panel.offsetHeight);
+          hero.style.setProperty("--scene-top", top + "px");
+          return "top " + top + "px";
+        };
+        const layer = (name:string) => visual.querySelector("[data-" + name + "]")!;
+        const timeline = gsap.timeline({
+          defaults: {ease: "sine.inOut"},
+          scrollTrigger: {
+            trigger: hero,
+            start: position,
+            end: () => "+=" + (hero.offsetHeight - panel.offsetHeight),
+            scrub: desk ? 0.15 : 0.12,
+            invalidateOnRefresh: true,
+          },
+        });
+        // Hold both readable states between transitions, including on reverse scroll.
+        timeline
+          .to(layer("object"), {scale:0.82, opacity:0, duration:0.23}, 0)
+          .fromTo(layer("detail"), {scale:1.04}, {scale:1, opacity:1, duration:0.21}, 0.02)
+          .to(layer("labels"), {opacity:1, duration:0.14}, 0.18)
+          .from(visual.querySelectorAll("[data-labels] path"), {strokeDasharray:360,strokeDashoffset:360,duration:0.19}, 0.18)
+          .from(visual.querySelectorAll("[data-labels] text"), {opacity:0,y:6,duration:0.12}, 0.29)
+          .to(layer("labels"), {opacity:0, duration:0.09}, 0.59)
+          .to(layer("detail"), {opacity:0, scale:0.92, duration:0.18}, 0.64)
+          .fromTo(layer("schema"), {y:12}, {y:0,opacity:1,duration:0.18}, 0.64)
+          .to(layer("schema"), {opacity:1,duration:0.18}, 0.82);
+      }
       if (!location.hash) {
         gsap.from(hero.querySelectorAll(".words>*,.split>div:first-child>*"), {
           opacity: 0,
@@ -107,6 +141,8 @@ if (root) {
       root.addEventListener("click", onClick);
       return () => {
         root.removeEventListener("click", onClick);
+        hero.removeAttribute("data-scroll-scene");
+        hero.style.removeProperty("--scene-top");
         lenis.destroy();
       };
     },

@@ -1,0 +1,33 @@
+<svg style="position:absolute;inset:0;width:100%;height:100%;font-family:Inter,sans-serif" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 600 440">
+<text x="24" y="62" text-anchor="start" font-size="24" font-weight="750" fill="#081333" letter-spacing="-.5">Senza riuso</text>
+<text x="575" y="62" text-anchor="end" font-size="24" font-weight="750" fill="#145bff" letter-spacing="-.5">Con riuso</text>
+<path d="M284 40v334" fill="none" stroke="#b1c9eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="307" y="186" width="128" height="70" rx="15" fill="#145bff" stroke="#145bff"/>
+<text x="371" y="228" text-anchor="middle" font-size="21" font-weight="700" fill="white" letter-spacing="-.5">Regole</text>
+<rect x="21" y="93" width="126" height="64" rx="12" fill="#081333" stroke="#081333"/>
+<text x="84" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="white" letter-spacing="-.5">Regole</text>
+<text x="164" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="#567094" letter-spacing="-.5">+</text>
+<rect x="181" y="93" width="81" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="222" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#1</text>
+<path d="M435 221H459V125H487" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="488" y="93" width="89" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="532" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#1</text>
+<rect x="21" y="189" width="126" height="64" rx="12" fill="#081333" stroke="#081333"/>
+<text x="84" y="228" text-anchor="middle" font-size="21" font-weight="700" fill="white" letter-spacing="-.5">Regole</text>
+<text x="164" y="228" text-anchor="middle" font-size="21" font-weight="700" fill="#567094" letter-spacing="-.5">+</text>
+<rect x="181" y="189" width="81" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="222" y="228" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#2</text>
+<path d="M435 221H459V221H487" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="488" y="189" width="89" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="532" y="228" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#2</text>
+<rect x="21" y="285" width="126" height="64" rx="12" fill="#081333" stroke="#081333"/>
+<text x="84" y="324" text-anchor="middle" font-size="21" font-weight="700" fill="white" letter-spacing="-.5">Regole</text>
+<text x="164" y="324" text-anchor="middle" font-size="21" font-weight="700" fill="#567094" letter-spacing="-.5">+</text>
+<rect x="181" y="285" width="81" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="222" y="324" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#3</text>
+<path d="M435 221H459V317H487" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="488" y="285" width="89" height="64" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<text x="532" y="324" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">#3</text>
+<circle cx="459" cy="221" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<text x="300" y="406" text-anchor="middle" font-size="21" font-weight="550" fill="#567094" letter-spacing="-.5">Esempio con tre richieste</text>
+</svg>

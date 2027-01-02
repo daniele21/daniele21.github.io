@@ -1,0 +1,23 @@
+<svg style="position:absolute;inset:0;width:100%;height:100%;font-family:Inter,sans-serif" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 600 440">
+<path d="M342 220 H386 V112 Q386 97 402 97 H437 M386 220 H437 M386 220 V328 Q386 343 402 343 H437" fill="none" stroke="#6997eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M155 220h33m-8 -8l8 8 -8 8" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="161" width="137" height="118" rx="14" fill="#fff" stroke="#c0d3f4"/>
+<rect x="59" y="184" width="51" height="37" rx="6" fill="#edf4ff" stroke="#145bff"/>
+<path d="M60 196h49" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="253" text-anchor="middle" font-size="21" font-weight="700" fill="#081333" letter-spacing="-.5">App</text>
+<rect x="198" y="151" width="154" height="138" rx="21" fill="#081333" stroke="#081333"/>
+<text x="275" y="217" text-anchor="middle" font-size="30" font-weight="800" fill="white" letter-spacing="-.5">Korgis</text>
+<text x="275" y="245" text-anchor="middle" font-size="19" font-weight="500" fill="#95c0ff" letter-spacing="-.5">API locale</text>
+<rect x="427" y="56" width="160" height="82" rx="17" fill="#fff" stroke="#b3c9f0"/>
+<text x="507" y="104" text-anchor="middle" font-size="22" font-weight="700" fill="#081333" letter-spacing="-.5">Modello A</text>
+<circle cx="386" cy="97" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<rect x="427" y="179" width="160" height="82" rx="17" fill="#145bff" stroke="#145bff"/>
+<text x="507" y="227" text-anchor="middle" font-size="22" font-weight="700" fill="white" letter-spacing="-.5">Modello B</text>
+<circle cx="386" cy="220" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<rect x="427" y="302" width="160" height="82" rx="17" fill="#fff" stroke="#b3c9f0"/>
+<text x="507" y="350" text-anchor="middle" font-size="22" font-weight="700" fill="#081333" letter-spacing="-.5">Modello C</text>
+<circle cx="386" cy="343" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<text x="15" y="86" text-anchor="start" font-size="21" font-weight="700" fill="#145bff" letter-spacing="-.5">Stessa app</text>
+<path d="M19 102h107" fill="none" stroke="#8cacdd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="16" y="360" text-anchor="start" font-size="22" font-weight="600" fill="#081333" letter-spacing="-.5">Un solo punto di accesso</text>
+</svg>

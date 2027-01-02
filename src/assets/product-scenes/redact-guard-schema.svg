@@ -1,0 +1,24 @@
+<svg style="position:absolute;inset:0;width:100%;height:100%;font-family:Inter,sans-serif" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 600 440">
+<text x="140" y="60" text-anchor="middle" font-size="23" font-weight="700" fill="#081333" letter-spacing="-.5">Originale</text>
+<rect x="14" y="84" width="252" height="297" rx="18" fill="white" stroke="#c0d3f4"/>
+<rect x="36" y="111" width="42" height="10" rx="4" fill="#145bff" stroke="none"/>
+<text x="36" y="170" text-anchor="start" font-size="19" font-weight="550" fill="#567094" letter-spacing="-.5">Referente</text>
+<text x="36" y="268" text-anchor="start" font-size="19" font-weight="550" fill="#567094" letter-spacing="-.5">Recapito</text>
+<path d="M36 232h199" fill="none" stroke="#dbe7fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="339" width="145" height="7" rx="3" fill="#c7d7f0" stroke="none"/>
+<rect x="31" y="179" width="157" height="39" rx="6" fill="#e1edff" stroke="none"/>
+<text x="37" y="206" text-anchor="start" font-size="22" font-weight="700" fill="#145bff" letter-spacing="-.5">Anna Rossi</text>
+<rect x="31" y="277" width="206" height="39" rx="6" fill="#e1edff" stroke="none"/>
+<text x="37" y="304" text-anchor="start" font-size="22" font-weight="700" fill="#145bff" letter-spacing="-.5">a@example.org</text>
+<text x="460" y="60" text-anchor="middle" font-size="23" font-weight="700" fill="#145bff" letter-spacing="-.5">Copia da inviare</text>
+<rect x="334" y="84" width="252" height="297" rx="18" fill="white" stroke="#c0d3f4"/>
+<rect x="356" y="111" width="42" height="10" rx="4" fill="#145bff" stroke="none"/>
+<text x="356" y="170" text-anchor="start" font-size="19" font-weight="550" fill="#567094" letter-spacing="-.5">Referente</text>
+<text x="356" y="268" text-anchor="start" font-size="19" font-weight="550" fill="#567094" letter-spacing="-.5">Recapito</text>
+<path d="M356 232h199" fill="none" stroke="#dbe7fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="356" y="339" width="145" height="7" rx="3" fill="#c7d7f0" stroke="none"/>
+<rect x="356" y="183" width="143" height="29" rx="5" fill="#081333" stroke="#081333"/>
+<rect x="356" y="281" width="187" height="29" rx="5" fill="#081333" stroke="#081333"/>
+<path d="M283 220h33m-8 -8l8 8 -8 8" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="423" text-anchor="middle" font-size="19" font-weight="500" fill="#567094" letter-spacing="-.5">Dati di esempio</text>
+</svg>

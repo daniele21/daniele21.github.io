@@ -1,0 +1,8 @@
+<svg style="position:absolute;inset:0;width:100%;height:100%;font-family:Inter,sans-serif" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 600 440">
+<path d="M22 79H163L287 147" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="287" cy="147" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<path d="M578 365H453L345 286" fill="none" stroke="#145bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="345" cy="286" r="6" fill="#145bff" stroke="white" stroke-width="2"/>
+<text x="20" y="61" text-anchor="start" font-size="24" font-weight="750" fill="#081333" letter-spacing="-.5">Regole comuni</text>
+<text x="580" y="400" text-anchor="end" font-size="24" font-weight="750" fill="#145bff" letter-spacing="-.5">Verifica per caso</text>
+</svg>

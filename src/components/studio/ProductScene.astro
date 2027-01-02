@@ -1,0 +1,56 @@
+---
+import {base} from "../../lib/insights";
+import kLabels from "../../assets/product-scenes/korgis-labels.svg?raw";
+import kSchema from "../../assets/product-scenes/korgis-schema.svg?raw";
+import rLabels from "../../assets/product-scenes/redact-guard-labels.svg?raw";
+import rSchema from "../../assets/product-scenes/redact-guard-schema.svg?raw";
+import dLabels from "../../assets/product-scenes/decisio-labels.svg?raw";
+import dSchema from "../../assets/product-scenes/decisio-schema.svg?raw";
+
+const scenes = {
+  korgis: {
+    x: "0%", labels: kLabels, schema: kSchema,
+    alt: "L’app usa un solo punto di accesso. Korgis può cambiare il modello mantenendo la stessa interfaccia."
+  },
+  "redact-guard": {
+    x: "50%", labels: rLabels, schema: rSchema,
+    alt: "Esempio di revisione. Il nome e il recapito del referente sono visibili nell’originale e oscurati nella copia."
+  },
+  decisio: {
+    x: "100%", labels: dLabels, schema: dSchema,
+    alt: "Tre richieste possono condividere una sola preparazione delle regole. Ogni decisione richiede comunque una verifica."
+  }
+};
+interface Props { project: keyof typeof scenes }
+const scene = scenes[Astro.props.project];
+---
+<figure data-product-scene role="img" aria-label={scene.alt}
+  style={{"--column":scene.x,"--sheet":"url("+base+"/images/editorial/project-scenes.webp)"}}>
+  <div class="sculpture" data-object></div>
+  <div class="detail" data-detail></div>
+  <div data-labels set:html={scene.labels}></div>
+  <div data-schema set:html={scene.schema}></div>
+</figure>
+<style>
+  figure {
+    position:relative;
+    aspect-ratio:600/440;
+    width:min(100%,620px);
+    margin:auto;
+    pointer-events:none;
+  }
+  figure > div {position:absolute;inset:0}
+  .sculpture,.detail {
+    height:100%;
+    aspect-ratio:1;
+    margin:auto;
+    background:var(--sheet) var(--column) 0% / 300% 200% no-repeat;
+    mix-blend-mode:multiply;
+  }
+  .detail {height:82%;background-position-y:100%}
+  [data-detail],[data-labels],[data-schema] {opacity:0}
+  @media (prefers-reduced-motion:reduce) {
+    figure > div:not([data-schema]) {display:none}
+    [data-schema] {opacity:1}
+  }
+</style>
