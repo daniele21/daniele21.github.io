@@ -14,6 +14,12 @@ export interface ProjectStory {
     badge: string;
     options: [string,string][];
     examples: string[];
+    portrait?: boolean;
+    review?: {
+      label: string;
+      items: [string,string][];
+      next: [string,string];
+    };
     verdict: [string,string];
     criteria: [string,string][];
     technical: string;
@@ -112,7 +118,7 @@ export const projects = {
     name: "Korgis Native",
     kind: "experimental",
     repo: "korgis-native",
-    title: ["Più veloce di", "llama.cpp?"],
+    title: ["Più velocità o", "meno memoria?"],
     intro:
       "Korgis Native nasce da DwarfStar di Salvatore Sanfilippo (antirez). Sul Mac mini M6 da 32 GB confronto velocità e memoria di Qwen4 con llama.cpp.",
     choice: [
@@ -139,13 +145,15 @@ export const projects = {
     kind: "app",
     repo: "closedroom",
     cover: 1,
-    title: ["Cosa abbiamo deciso", "in riunione?"],
-    intro:
-      "Quando un progetto dura mesi, ricordare dove è stata presa una decisione diventa difficile. Con ClosedRoom posso tornare alle conversazioni del progetto e rivederne i passaggi chiave.",
+    title: [
+      "Cosa abbiamo",
+      "deciso davvero?"
+    ],
+    intro: "Ho costruito ClosedRoom per ritrovare una decisione tra riunioni diverse. Posso partire dalla sintesi e tornare alla conversazione in cui è nato un impegno.",
     choice: [
-      "Riunioni diverse,",
-      "un solo progetto.",
-      "Raccolgo le registrazioni per progetto e le elaboro in locale. Posso partire dalla sintesi e tornare alla singola riunione per controllare un dettaglio.",
+      "Dove cerco",
+      "la conferma?",
+      "Una settimana dopo una riunione può essere difficile ricordare se una proposta è stata approvata. Il punto è riuscire a ricostruire il passaggio decisivo."
     ],
     demo: ["Dalla riunione", "alle azioni."],
     steps: [
@@ -166,23 +174,85 @@ export const projects = {
       ],
     ],
     proof: [
-      "Prima di assegnare",
-      "un’attività.",
-      "Controlla chi ha preso l’impegno e la scadenza nella conversazione originale. Una proposta e una decisione possono suonare molto simili in una sintesi.",
+      "Una proposta",
+      "o un impegno?",
+      "«Potrei consegnarlo venerdì» e «Lo consegno venerdì» possono diventare la stessa attività in una sintesi. Prima di assegnarla, riascolterei quel passaggio."
     ],
     related: ["Come trascrivere in locale", "/local-asr-server/"],
+    assessment: {
+      "status": "Applicazione",
+      "action": "Segui una decisione",
+      "badge": "Analisi della riunione",
+      "options": [
+        [
+          "Verbale manuale",
+          "Per poche decisioni concordate insieme, un verbale condiviso può bastare."
+        ],
+        [
+          "Sintesi per riunione",
+          "Ritrovo rapidamente i temi discussi. Se un impegno cambia, devo sapere in quale incontro cercarlo."
+        ],
+        [
+          "Archivio per progetto",
+          "ClosedRoom raggruppa le registrazioni e le elabora in locale. Posso rivedere la conversazione prima di assegnare un’attività."
+        ]
+      ],
+      "examples": [],
+      "review": {
+        "label": "Esempio di revisione",
+        "items": [
+          [
+            "Proposta",
+            "«Potrei consegnarlo venerdì, se arriva la conferma.»"
+          ],
+          [
+            "Errore da evitare",
+            "Registrare venerdì come scadenza certa e perdere la condizione."
+          ],
+          [
+            "Verifica",
+            "Cerco la conferma e verifico chi ha preso l’impegno. Se manca, tengo aperta la domanda."
+          ]
+        ],
+        "next": [
+          "RedactGuard",
+          "/redact-guard/"
+        ]
+      },
+      "verdict": [
+        "Quando conserverei",
+        "la conversazione."
+      ],
+      "criteria": [
+        [
+          "Dove serve",
+          "Nei progetti lunghi in cui decisioni e responsabilità cambiano tra un incontro e il successivo."
+        ],
+        [
+          "Dove mi fermerei",
+          "Se non posso registrare o non serve conservare l’audio, sceglierei un verbale concordato."
+        ],
+        [
+          "Come lo valuterei",
+          "Su un campione di riunioni conterei gli impegni attribuiti per errore e il tempo necessario per ritrovare la fonte."
+        ]
+      ],
+      "technical": "Il percorso collega registrazione, analisi e attività del progetto. Elaborare in locale richiede comunque di decidere chi può accedere ai file e quando eliminarli."
+    },
   },
   "aura-finance": {
     name: "Aura Finance",
     kind: "app",
     repo: "personal-budget/tree/new-features",
-    title: ["Quanto mi resta", "questo mese?"],
-    intro:
-      "Ho costruito Aura per vedere insieme le spese già sostenute e il budget che mi resta, tenendo i dati sul telefono.",
+    title: [
+      "Quanto resta",
+      "del mio budget?"
+    ],
+    intro: "Ho costruito Aura per vedere sul telefono quanto ho già speso e quanto posso ancora spendere per categoria. La parte difficile è capire se il totale è completo.",
     choice: [
-      "Dal singolo pagamento",
-      "al quadro del mese.",
-      "Una notifica racconta una spesa. Raggruppando i movimenti per categoria posso vedere dove sto superando il budget e correggere le voci classificate male.",
+      "Come raccolgo",
+      "le spese?",
+      "Una notifica racconta un pagamento. Per ricostruire il mese devo considerare anche il contante, i movimenti mancanti e le categorie sbagliate."
     ],
     demo: ["Dalle spese", "al budget."],
     steps: [
@@ -203,10 +273,72 @@ export const projects = {
       ],
     ],
     proof: [
-      "Cosa manca",
-      "al totale?",
-      "Un pagamento in contanti o una notifica persa cambiano il risultato. Prima di usare il saldo per pianificare una spesa, controllo i movimenti registrati.",
+      "Quanto pesa",
+      "una spesa mancante?",
+      "Immagina un budget di 300 € per la spesa. Se manca un pagamento in contanti, il margine disponibile sembra più alto di quello reale."
     ],
+    related: ["Come controllo i dati in RedactGuard", "/redact-guard/"],
+    assessment: {
+      "status": "Applicazione personale",
+      "action": "Esplora il budget",
+      "badge": "Vista mensile",
+      "options": [
+        [
+          "Registro manuale",
+          "Posso annotare anche i contanti. La qualità del totale dipende dalla mia costanza."
+        ],
+        [
+          "App della banca",
+          "È il primo riferimento per verificare i movimenti di quel conto. Le categorie possono essere diverse dalle mie."
+        ],
+        [
+          "Riepilogo sul telefono",
+          "Aura organizza le spese per categoria. Tengo i dati sul dispositivo e ricontrollo le voci dubbie."
+        ]
+      ],
+      "examples": [],
+      "review": {
+        "label": "Esempio illustrativo · un mese",
+        "items": [
+          [
+            "300 € − 220 € = 80 €",
+            "Margine calcolato sui movimenti registrati."
+          ],
+          [
+            "25 € in contanti",
+            "Una spesa che manca nel riepilogo."
+          ],
+          [
+            "80 € − 25 € = 55 €",
+            "Margine dopo la correzione. Sono cifre di esempio."
+          ]
+        ],
+        "next": [
+          "ClosedRoom",
+          "/closedroom/"
+        ]
+      },
+      "verdict": [
+        "Quando mi fiderei",
+        "del riepilogo."
+      ],
+      "criteria": [
+        [
+          "Per orientarmi",
+          "Guarderei quali categorie stanno crescendo rispetto al mese precedente."
+        ],
+        [
+          "Prima di fare acquisti",
+          "Ricontrollerei i pagamenti recenti e le voci fuori categoria."
+        ],
+        [
+          "Il test che farei",
+          "Per un mese confronterei il riepilogo con i movimenti effettivi e conterei le correzioni necessarie."
+        ]
+      ],
+      "technical": "Aura Finance è un progetto personale di gestione del budget. Le schermate mostrano saldo, categorie e confronto tra periodi.",
+      "portrait": true
+    },
   },
   "redact-guard": {
     name: "RedactGuard Desktop",
@@ -297,13 +429,16 @@ export const projects = {
     name: "RedactGuard Android",
     kind: "app",
     repo: "redactguard-android",
-    title: ["Un documento da inviare", "dal telefono."],
-    intro:
-      "Se devo condividere un documento mentre sono fuori casa, voglio poter controllare i dati personali direttamente su Android.",
+    cover: 1,
+    title: [
+      "Posso oscurare i dati",
+      "dal telefono?"
+    ],
+    intro: "Quando devo inviare un documento fuori ufficio, voglio controllare i dati personali prima di condividerlo. Con RedactGuard provo a farlo direttamente su Android.",
     choice: [
-      "Il documento nell’app,",
-      "il modello sul telefono.",
-      "RedactGuard gestisce il file e la revisione. Per eseguire il modello sul dispositivo si appoggia a Harnex.",
+      "Dove analizzare",
+      "il file?",
+      "Un telefono permette di lavorare sul posto, ma ha memoria limitata e uno schermo piccolo. Per me conta anche quanto è facile accorgersi di un errore."
     ],
     demo: ["Tre passaggi", "su Android."],
     steps: [
@@ -324,23 +459,85 @@ export const projects = {
       ],
     ],
     proof: [
-      "Funziona sul",
-      "mio telefono?",
-      "Memoria disponibile e modello installato incidono sul risultato. Le misure ottenute su desktop non descrivono le prestazioni del telefono.",
+      "Cosa verificherei",
+      "su Android?",
+      "Il test su desktop riguarda una configurazione diversa. Per valutare il telefono ripeterei la prova su documenti rappresentativi, con il modello effettivamente installato."
     ],
     related: ["Esplora Harnex", "/harnex/"],
+    assessment: {
+      "status": "Prototipo",
+      "action": "Segui il documento",
+      "badge": "Schema della revisione",
+      "options": [
+        [
+          "Aspettare il computer",
+          "Per documenti lunghi o impaginazioni complesse preferisco uno schermo più grande."
+        ],
+        [
+          "Usare un servizio remoto",
+          "Il telefono svolge meno calcoli. Devo prima valutare se posso trasferire il documento."
+        ],
+        [
+          "Analisi sul telefono",
+          "RedactGuard usa Harnex per eseguire il modello locale. La revisione e la scelta di cosa oscurare restano nell’app."
+        ]
+      ],
+      "examples": [],
+      "review": {
+        "label": "Controlli prima dell’invio",
+        "items": [
+          [
+            "Documento originale",
+            "Controllo che tutte le pagine e i campi rilevanti siano stati letti."
+          ],
+          [
+            "Segnalazioni",
+            "Cerco anche dati che il modello potrebbe aver ignorato."
+          ],
+          [
+            "Copia esportata",
+            "Riapro la copia e verifico che il testo da rimuovere non sia recuperabile."
+          ]
+        ],
+        "next": [
+          "RedactGuard Desktop",
+          "/redact-guard/"
+        ]
+      },
+      "verdict": [
+        "Quando userei",
+        "il telefono."
+      ],
+      "criteria": [
+        [
+          "Sul posto",
+          "Per una prima revisione di un documento breve, se posso controllare ogni passaggio."
+        ],
+        [
+          "Quando aspetterei",
+          "Se non riesco a leggere bene una tabella o una scansione, rimando l’invio."
+        ],
+        [
+          "Prima di estendere l’uso",
+          "Misurerei omissioni, tempo di revisione e memoria sul dispositivo meno potente previsto."
+        ]
+      ],
+      "technical": "Le tre illustrazioni descrivono il flusso del prototipo. RedactGuard gestisce il documento e Harnex fornisce il motore locale."
+    },
   },
   harnex: {
     name: "Harnex",
     kind: "infrastructure",
     repo: "harnex",
-    title: ["E se due app usassero", "la stessa AI?"],
-    intro:
-      "Con Harnex posso far usare a più app Android un modello installato sul telefono, senza integrare un motore diverso in ogni app.",
+    title: [
+      "Un modello AI",
+      "per più app?"
+    ],
+    intro: "Ho costruito Harnex per usare lo stesso modello da più app Android. La scelta è dove gestire il motore e chi si occupa di aggiornarlo.",
     choice: [
-      "Un solo punto",
-      "per gestire i modelli.",
-      "L’app invia una richiesta. Harnex gestisce il modello e restituisce il risultato. Per capire dove nasce un problema posso controllare lo stato del motore separatamente.",
+      "Dove vive",
+      "il motore?",
+      "Se due app devono leggere un testo, posso integrare il modello due volte oppure affidarne la gestione a un servizio sul telefono."
     ],
     demo: ["Dentro", "Harnex."],
     steps: [
@@ -361,11 +558,72 @@ export const projects = {
       ],
     ],
     proof: [
-      "Chi lo usa",
-      "oggi?",
-      "RedactGuard Android si appoggia a Harnex per analizzare i documenti. È un esempio concreto di integrazione. Prestazioni e compatibilità vanno verificate su ciascun dispositivo.",
+      "Cosa succede",
+      "se il servizio si ferma?",
+      "RedactGuard Android usa Harnex per analizzare i documenti. È un caso di integrazione concreto. Prima di aggiungere una seconda app verificherei come si comportano insieme."
     ],
     related: ["Vedi RedactGuard Android", "/redact-guard-android/"],
+    assessment: {
+      "status": "Infrastruttura Android",
+      "action": "Esplora il servizio",
+      "badge": "Modelli sul dispositivo",
+      "options": [
+        [
+          "Motore in ogni app",
+          "Ogni app funziona in autonomia. Un aggiornamento del motore richiede una nuova verifica per ciascuna app."
+        ],
+        [
+          "Servizio remoto",
+          "Il telefono sostiene meno lavoro. Devo però poter inviare i dati al servizio e contare sulla connessione."
+        ],
+        [
+          "Servizio sul dispositivo",
+          "Harnex centralizza la gestione dei modelli. Le app devono sapere come reagire se il servizio non è pronto."
+        ]
+      ],
+      "examples": [],
+      "review": {
+        "label": "Prova su un telefono reale",
+        "items": [
+          [
+            "Avvio a freddo",
+            "Cronometrerei la prima risposta dopo il riavvio del servizio."
+          ],
+          [
+            "Due richieste insieme",
+            "Misurerei attesa e memoria con entrambe le app attive."
+          ],
+          [
+            "Modello assente",
+            "Controllerei che ogni app spieghi come riprendere il lavoro."
+          ]
+        ],
+        "next": [
+          "Korgis",
+          "/korgis/"
+        ]
+      },
+      "verdict": [
+        "Quando condividerei",
+        "il modello."
+      ],
+      "criteria": [
+        [
+          "Un buon motivo",
+          "Due app sullo stesso telefono usano spesso lo stesso modello e devono funzionare senza rete."
+        ],
+        [
+          "Quando eviterei il servizio",
+          "Per una sola funzione semplice, integrare il motore direttamente può ridurre le dipendenze."
+        ],
+        [
+          "Il mio criterio",
+          "Confronterei spazio occupato e attesa sul telefono meno potente che intendo supportare."
+        ]
+      ],
+      "technical": "Harnex gestisce il modello e la diagnostica su Android. La singola app resta responsabile del flusso di lavoro e degli errori mostrati alla persona.",
+      "portrait": true
+    },
   },
   decisio: {
     name: "Decisio",
@@ -455,13 +713,15 @@ export const projects = {
   "local-asr-server": {
     name: "Local ASR Server",
     kind: "infrastructure",
-    title: ["Dove finisce la voce", "quando la trascrivi?"],
-    intro:
-      "Ho progettato un servizio per trasformare audio in testo su un computer che controllo. Così posso sperimentare con registrazioni private senza dipendere da un servizio di trascrizione esterno.",
+    title: [
+      "Dove finisce la voce",
+      "quando la trascrivi?"
+    ],
+    intro: "Ho progettato un servizio per trascrivere l’audio su una macchina che controllo. Così posso scegliere dove elaborare la voce e quali applicazioni ricevono il testo.",
     choice: [
-      "Una funzione,",
-      "più applicazioni.",
-      "Una nota vocale e una riunione hanno durate diverse. Entrambe richiedono un passaggio comune prima della sintesi, la trascrizione.",
+      "Chi elabora",
+      "la registrazione?",
+      "Una nota vocale e una riunione richiedono entrambe una trascrizione. Cambiano la durata, il numero di persone e le conseguenze di una parola sbagliata."
     ],
     demo: ["Dalla voce", "al testo."],
     steps: [
@@ -473,11 +733,71 @@ export const projects = {
       ["Testo", "L’app può usare il testo per la ricerca o la sintesi."],
     ],
     proof: [
-      "Cosa controllare",
-      "prima di usarlo?",
-      "In una riunione proverei voci sovrapposte, nomi propri e rumore di fondo. Per questo scenario mancano ancora misure pubbliche di accuratezza.",
+      "Quanto costa",
+      "una parola sbagliata?",
+      "La frase «non inviare il contratto» cambia significato se manca una sola parola. Per questo misurerei anche gli errori che cambiano una decisione."
     ],
     related: ["Vedi il caso di ClosedRoom", "/closedroom/"],
+    assessment: {
+      "status": "Infrastruttura",
+      "action": "Esplora il percorso",
+      "badge": "",
+      "options": [
+        [
+          "Sul dispositivo",
+          "Per una nota breve proverei prima il motore disponibile sul telefono."
+        ],
+        [
+          "Servizio esterno",
+          "Può semplificare la gestione. Verificherei dove vengono inviati e conservati audio e testo."
+        ],
+        [
+          "Server locale",
+          "Più app possono usare lo stesso motore. Devo gestire accessi, disponibilità e cancellazione dei file."
+        ]
+      ],
+      "examples": [],
+      "review": {
+        "label": "Protocollo di prova proposto",
+        "items": [
+          [
+            "Campione",
+            "Includerei nomi propri, negazioni, rumore e voci sovrapposte."
+          ],
+          [
+            "Confronto",
+            "Userei una trascrizione verificata da una persona come riferimento."
+          ],
+          [
+            "Limite attuale",
+            "Per questo scenario non ho ancora pubblicato misure di accuratezza."
+          ]
+        ],
+        "next": [
+          "Harnex",
+          "/harnex/"
+        ]
+      },
+      "verdict": [
+        "Quando sceglierei",
+        "un server locale."
+      ],
+      "criteria": [
+        [
+          "Lo proverei",
+          "Se più applicazioni devono trascrivere audio senza inviarlo a un fornitore esterno."
+        ],
+        [
+          "Quando lo eviterei",
+          "Per una singola app che funziona già bene sul dispositivo, un server aggiunge manutenzione."
+        ],
+        [
+          "Prima di adottarlo",
+          "Misurerei il tempo per ottenere un testo corretto, compresa la revisione umana."
+        ]
+      ],
+      "technical": "Il servizio converte la voce in testo. Spetta all’applicazione che lo usa decidere come cercare, sintetizzare o conservare la trascrizione."
+    },
   },
 } satisfies Record<string, ProjectStory>;
 export type ProjectId = keyof typeof projects;

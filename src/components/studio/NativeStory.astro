@@ -24,8 +24,8 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
           <img alt="" src={base + "/images/korgis-native/brand/icon.svg"} />{" "}
           Korgis Native <small>· Prototipo</small>
         </div>
-        <h1>Più veloce di<br /><em>llama.cpp?</em></h1>
-        <p>Posso far girare Qwen4 (un modello a esperti, o MoE) più velocemente o con meno memoria rispetto a llama.cpp? Per scoprirlo ho adattato al mio Mac mini M6 da 32 GB il motore <strong><a href="https://github.com/antirez/ds4">DwarfStar</a> di Salvatore Sanfilippo (antirez)</strong>.</p>
+        <h1>Più velocità o<br /><em>meno memoria?</em></h1>
+        <p>Quando scrivo codice mi interessa quanto aspetto. Quando uso più app insieme mi interessa quanta memoria resta libera. Per misurare la differenza ho adattato al mio Mac mini M6 il motore <strong><a href="https://github.com/antirez/ds4">DwarfStar</a> di Salvatore Sanfilippo (antirez)</strong>.</p>
         <div class="kn-highlights" aria-label="Due prove distinte rispetto a llama.cpp">
           <div><strong>7 su 8</strong><span>Volte in cui Maximum (il profilo per la velocità) ha generato testo più rapidamente di llama.cpp.</span></div>
           <div><strong>52–62%</strong><span>Memoria in meno al picco per il processo con Static2 (il profilo che riserva 2 GiB agli esperti).</span></div>
@@ -39,6 +39,20 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
         <Fragment set:html={art} />
         <figcaption>Qwen4 35B · Mac mini M6 · 32 GiB</figcaption>
       </figure>
+    </div>
+  </section>
+  <section class="tradeoff" id="scelta">
+    <div class="frame cols">
+      <div>
+        <small>La scelta progettuale</small>
+        <h2>Cosa terrei <em>sul mio Mac?</em></h2>
+        <p>Ho usato llama.cpp come riferimento per due prove distinte con Qwen4. Sceglierei il profilo in base al vincolo che incontro nel lavoro quotidiano.</p>
+      </div>
+      <div>
+        <a href="#risultati"><strong>Maximum · Tempo di risposta ↓</strong>Per il codice partirei dal profilo più veloce e verificherei quanto tempo richiedono le correzioni.</a>
+        <a href="#memoria"><strong>Static2 · Memoria disponibile ↓</strong>Se devo lasciare spazio alle altre app, valuterei quanto posso aspettare in più.</a>
+        <a href="#prossimi-passi"><strong>llama.cpp · Riferimento ↓</strong>Su un altro computer o con un altro modello ripeterei il confronto prima di cambiare motore.</a>
+      </div>
     </div>
   </section>
   <section class="section kn" id="origine">
@@ -261,6 +275,16 @@ const it = (n: number) => n.toFixed(2).replace(".", ",");
   </section>
 </div>
 <style>
+  .tradeoff{background:#081333;color:white;padding:clamp(54px,7vw,94px) 0;overflow:clip}
+  .tradeoff .cols{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+  .tradeoff small{color:#8fbaff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .tradeoff h2{margin:18px 0 24px;font-size:clamp(35px,4vw,54px)}
+  .tradeoff em,.tradeoff strong{color:#8fbaff}
+  .tradeoff strong{display:block;font:750 20px "Plus Jakarta Sans";margin-bottom:6px}
+  .tradeoff a{display:block;padding:18px 0;border-top:1px solid #ffffff33}
+  .tradeoff a:hover strong{text-decoration:underline}
+  @media(max-width:750px){.tradeoff .cols{grid-template-columns:1fr;gap:32px}}
+
   .kn .cols > *, .kn .words {min-width:0}
   .kn .kn-highlights {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 24px;max-width:540px}
   .kn-highlights div{border-top:1px solid #aebfdf;padding-top:10px}

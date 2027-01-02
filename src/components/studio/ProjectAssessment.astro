@@ -15,9 +15,15 @@ interface Props {
 const {story:p, assessment:a, proof, related, shots, cover} = Astro.props;
 const experiment=p.kind==="experimental";
 const test=privacy.models.find(r=>r.model==="nemotron-nano-4b" && r.dataset==="ambiguous")!;
-const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
+const next = a.review?.next ?? (p.kind==="app" ? ["Decisio","/decisio/"] : experiment ? ["Korgis","/korgis/"] : ["RedactGuard","/redact-guard/"]);
+const audio = !cover.src && !experiment;
+const audioExamples = [
+  ["Registrazione","Una persona pronuncia una data durante una riunione."],
+  ["Elaborazione locale","Il motore converte la voce in parole. Una data può essere interpretata male."],
+  ["Controllo del testo","Confronto la data trascritta con l’audio prima di creare una scadenza."]
+];
 ---
-<div class="pilot" data-studio-project={p.kind}>
+<div class="pilot" data-portrait={a.portrait?"yes":undefined} data-studio-project={p.kind}>
   <section id="top" class="opening">
     <div class="wrap grid split">
       <div>
@@ -26,7 +32,12 @@ const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
         <p>{p.intro}</p>
         <a class="cta" href={experiment?"#risultati":"#demo"}>{a.action} <span>↓</span></a>
       </div>
-      {experiment ? <div class="stage diagram" data-project-visual>
+      {audio ? <div class="stage diagram" data-project-visual>
+        <small>Schema · Trascrizione locale</small>
+        <div class="wave" aria-hidden="true">{Array.from({length:51},(_,i)=><i style={"height:"+(10+80*Math.abs(Math.sin(i*.68)*Math.cos(i*.19)))+"%"} />)}</div>
+        <div class="cases">{shots.map((s,i)=><a href={"#passo-"+i}>{s.label}</a>)}</div>
+        <div class="phrase">«Ci vediamo il quindici.»</div>
+      </div> : experiment ? <div class="stage diagram" data-project-visual>
         <small>Schema · Decisio</small>
         <div class="block">Regole condivise</div>
         {[0,1].map(n=><Fragment>
@@ -56,13 +67,13 @@ const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
     <div class="wrap">
       <small>02 / Dentro {p.name}</small>
       <h2>{p.demo[0]} <em>{p.demo[1]}</em></h2>
-      {experiment?<div data-examples>
+      {!cover.src?<div data-examples>
         <div class="pills">{shots.map((s,i)=><button id={"passo-"+i} aria-pressed={i===0?"true":"false"} aria-controls={"example-"+i}>{s.label}</button>)}</div>
-        <p>Esempio illustrativo · Regole condivise</p>
+        <p>{audio?"Esempio illustrativo · Una data in riunione":"Esempio illustrativo · Regole condivise"}</p>
         <div aria-live="polite">{shots.map((s,i)=><div class="example" id={"example-"+i} hidden={i!==0}>
-          <small>Messaggio {i+1} di {shots.length}</small><h3>«{s.caption}»</h3>
+          {audio?<Fragment><small>{audioExamples[i][0]}</small><h3>{s.caption}</h3>{audioExamples[i][1]}</Fragment>:<Fragment><small>Messaggio {i+1} di {shots.length}</small><h3>«{s.caption}»</h3>
           <p>Categoria attesa · <b>{a.examples[i]}</b></p>
-          Verificherei che il modello assegni questa categoria con e senza riuso.
+          Verificherei che il modello assegni questa categoria con e senza riuso.</Fragment>}
         </div>)}</div>
       </div>:<Fragment>
         <div class="pills" id="demoTabs">{shots.map((s,i)=><button data-src={s.src} data-caption={s.caption} aria-pressed={i===0?"true":"false"}>{s.label}</button>)}</div>
@@ -73,12 +84,15 @@ const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
   </section>
   <section class="night" id="risultati">
     <div class="wrap grid">
-      <div><small>03 / {experiment?"Simulazione":"Risultati e limiti"}</small>
+      <div><small>03 / {experiment?"Simulazione":a.review?"Verifiche e limiti":"Risultati e limiti"}</small>
         <h2>{proof[0]} <em>{proof[1]}</em></h2><p>{proof[2]}</p>
         <a href={base+related[1]}>{related[0]} ↗</a>
       </div>
       <div class="panel">
-        {experiment?<div data-simulator>
+        {a.review?<div class="checklist">
+          <small>{a.review.label}</small>
+          {a.review.items.map(([title,text])=><div><strong>{title}</strong><p>{text}</p></div>)}
+        </div>:experiment?<div data-simulator>
           <label for="requests">Richieste · <output for="requests">100</output></label>
           <input id="requests" type="range" min="1" max="200" value="100" />
           <div class="metric" aria-live="polite">99</div><p>Ripetizioni teoricamente evitabili</p>
@@ -100,14 +114,14 @@ const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
     <div class="wrap grid cols">
       <div><small>04 / La mia valutazione</small>
         <h2>{a.verdict[0]} <em>{a.verdict[1]}</em></h2>
-        <a class="link" href={base+"/"+next+"/"}>Esplora {next==="redact-guard"?"RedactGuard":experiment?"Korgis":"Decisio"} →</a>
+        <a class="link" href={base+next[1]}>Esplora {next[0]} →</a>
       </div>
       <div>{a.criteria.map(([title,text])=><p><strong>{title}</strong>{text}</p>)}</div>
     </div>
     <div class="wrap technical-intro">
       <p>{a.technical}</p>
-      <a class="link" href={"https://github.com/daniele21/"+p.repo}>Codice su GitHub ↗</a>
-      {p.kind==="infrastructure"&&<a class="link" href={base+"/research/inference-efficiency/"}>Ricerca sull’inferenza →</a>}
+      {p.repo&&<a class="link" href={"https://github.com/daniele21/"+p.repo}>Codice su GitHub ↗</a>}
+      {p.repo==="local-llm-server"&&<a class="link" href={base+"/research/inference-efficiency/"}>Ricerca sull’inferenza →</a>}
       <a class="link" href={base+"/research/"}>Torna al laboratorio →</a>
     </div>
   </section>
@@ -240,4 +254,15 @@ h1{font-size:37px}
 .cases a{font-size:13px}
 }
 
+
+.checklist div{padding-top:18px;margin-top:18px;border-top:1px solid #ffffff24}
+.checklist strong{font:750 20px "Plus Jakarta Sans";letter-spacing:-.03em}
+.checklist p{margin:6px 0 0;color:#d4e4ff;font-size:16px}
+[data-portrait] .stage,[data-portrait] .walk-image{width:min(100%,clamp(195px,26vh,285px));margin:auto}
+[data-portrait] .float{white-space:nowrap;right:50%;transform:translateX(50%)}
+.wave{display:flex;height:98px;gap:4px;align-items:center;margin:24px auto}
+.wave i{background:#75adff;border-radius:4px;flex:1}
+.phrase{font:700 clamp(18px,2vw,28px) "Plus Jakarta Sans";margin-top:24px}
+@media(max-width:950px){.cases a{font-size:13px}.diagram{padding-inline:14px}}
+@media(max-width:400px){.cases{gap:4px}.cases a{width:auto;padding-inline:6px}.cases a:nth-child(2){flex:1}}
 </style>
