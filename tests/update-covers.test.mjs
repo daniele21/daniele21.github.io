@@ -41,3 +41,24 @@ test('built social previews follow the editorial cover or the signal illustratio
     }
   }
 });
+
+test('le tre pagine pilota hanno anteprime dedicate e mantengono le ancore tecniche', {
+  skip: !existsSync('dist/index.html') && 'requires the Astro build',
+}, async () => {
+  const {readFile}=await import('node:fs/promises');
+  const sharp=(await import('sharp')).default;
+  for (const slug of ['korgis','redact-guard','decisio']) {
+    const html=await readFile('dist/'+slug+'/index.html','utf8');
+    const picture='/images/editorial/'+slug+'.jpg';
+    const og=html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.equal(new URL(og).origin,'https://danielemoltisanti.com');
+    assert.ok(og.endsWith(picture));
+    assert.ok(html.includes('name="twitter:image" content="'+og+'"'));
+    const {width,height}=await sharp('dist'+picture).metadata();
+    assert.deepEqual([width,height],[1200,630]);
+    for (const anchor of ['top','demo','risultati','documentazione']) {
+      assert.equal(html.split(' id="'+anchor+'"').length,2,slug+'#'+anchor);
+    }
+    assert.equal(html.match(/<h1\b/g)?.length,1);
+  }
+});

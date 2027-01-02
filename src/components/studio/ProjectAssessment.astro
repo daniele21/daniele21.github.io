@@ -1,0 +1,243 @@
+---
+import {base} from "../../lib/insights";
+import type {ProjectStory} from "../../content/studioProjects";
+import KorgisStory from "./KorgisStory.astro";
+import privacy from "../../../public/evidence/privacy-anonymization/v1/portfolio-summary.json";
+type Shot = {label:string; caption:string; src:string};
+interface Props {
+  story:ProjectStory;
+  assessment:NonNullable<ProjectStory["assessment"]>;
+  proof:NonNullable<ProjectStory["proof"]>;
+  related:NonNullable<ProjectStory["related"]>;
+  shots:Shot[];
+  cover:Shot;
+}
+const {story:p, assessment:a, proof, related, shots, cover} = Astro.props;
+const experiment=p.kind==="experimental";
+const test=privacy.models.find(r=>r.model==="nemotron-nano-4b" && r.dataset==="ambiguous")!;
+const next=p.kind==="app"?"decisio":experiment?"korgis":"redact-guard";
+---
+<div class="pilot" data-studio-project={p.kind}>
+  <section id="top" class="opening">
+    <div class="wrap grid split">
+      <div>
+        <small>{p.name} / {a.status}</small>
+        <h1>{p.title[0]} <em>{p.title[1]}</em></h1>
+        <p>{p.intro}</p>
+        <a class="cta" href={experiment?"#risultati":"#demo"}>{a.action} <span>↓</span></a>
+      </div>
+      {experiment ? <div class="stage diagram" data-project-visual>
+        <small>Schema · Decisio</small>
+        <div class="block">Regole condivise</div>
+        {[0,1].map(n=><Fragment>
+          <svg aria-hidden="true" class:list={["branch",{reverse:n}]} viewBox="0 0 300 48" preserveAspectRatio="none">
+            <path d="M150 0V48M1 48V33Q1 24 11 24H289Q299 24 299 33V48" fill="none" stroke="#88baff" stroke-width="2"/>
+          </svg>
+          {n===0&&<div class="cases">{shots.map((s,i)=><a href={"#passo-"+i}>{s.label}</a>)}</div>}
+        </Fragment>)}
+        <div class="block blue">Verifica delle decisioni</div>
+      </div> : <button class="stage" data-project-visual data-zoom-cover aria-label="Ingrandisci la schermata">
+        <img class="screen" src={cover.src} alt={cover.caption} />
+        <span class="float"><b>↗</b>{a.badge}</span>
+      </button>}
+    </div>
+  </section>
+  <section class="white" id="scelta">
+    <div class="wrap grid cols">
+      <div><small>01 / La scelta progettuale</small>
+        <h2>{p.choice[0]} <em>{p.choice[1]}</em></h2><p>{p.choice[2]}</p>
+      </div>
+      <div class="rows">{a.options.map(([name,body],i)=><div class="option">
+        <span class="tag">0{i+1}</span><div><b>{name}</b><p>{body}</p></div>
+      </div>)}</div>
+    </div>
+  </section>
+  <section class="walk" id="demo">
+    <div class="wrap">
+      <small>02 / Dentro {p.name}</small>
+      <h2>{p.demo[0]} <em>{p.demo[1]}</em></h2>
+      {experiment?<div data-examples>
+        <div class="pills">{shots.map((s,i)=><button id={"passo-"+i} aria-pressed={i===0?"true":"false"} aria-controls={"example-"+i}>{s.label}</button>)}</div>
+        <p>Esempio illustrativo · Regole condivise</p>
+        <div aria-live="polite">{shots.map((s,i)=><div class="example" id={"example-"+i} hidden={i!==0}>
+          <small>Messaggio {i+1} di {shots.length}</small><h3>«{s.caption}»</h3>
+          <p>Categoria attesa · <b>{a.examples[i]}</b></p>
+          Verificherei che il modello assegni questa categoria con e senza riuso.
+        </div>)}</div>
+      </div>:<Fragment>
+        <div class="pills" id="demoTabs">{shots.map((s,i)=><button data-src={s.src} data-caption={s.caption} aria-pressed={i===0?"true":"false"}>{s.label}</button>)}</div>
+        <p id="caption" aria-live="polite">{shots[0].caption}</p>
+        <button class="walk-image demo" aria-label="Ingrandisci schermata"><img id="shot" class="screen" src={shots[0].src} alt={shots[0].caption} /></button>
+      </Fragment>}
+    </div>
+  </section>
+  <section class="night" id="risultati">
+    <div class="wrap grid">
+      <div><small>03 / {experiment?"Simulazione":"Risultati e limiti"}</small>
+        <h2>{proof[0]} <em>{proof[1]}</em></h2><p>{proof[2]}</p>
+        <a href={base+related[1]}>{related[0]} ↗</a>
+      </div>
+      <div class="panel">
+        {experiment?<div data-simulator>
+          <label for="requests">Richieste · <output for="requests">100</output></label>
+          <input id="requests" type="range" min="1" max="200" value="100" />
+          <div class="metric" aria-live="polite">99</div><p>Ripetizioni teoricamente evitabili</p>
+          {["Senza riuso","Con riuso"].map((label,i)=><Fragment>
+            <div class="line">{label}<b>{i?1:100}</b></div>
+            <div class="meter"><div style={i?"width:1%":"width:100%"}></div></div>
+          </Fragment>)}
+          <p class="fine">Simulazione illustrativa. Il conteggio esclude i messaggi e il costo del ripristino dello stato. Non misura secondi, euro o risparmio reale.</p>
+        </div>:p.kind==="app"?<Fragment>
+          <div class="metric">{test.system_leakage_rate.toLocaleString("it-IT",{style:"percent",maximumFractionDigits:1})}</div>
+          <p>Esposizione residua del sistema</p>
+          <div class="meter"><div style={"width:"+100*test.system_leakage_rate+"%"}></div></div>
+          <p class="fine">Ambiguous PII · {test.model} · {test.evaluated_cases} casi valutati su {test.cases}. Il valore riguarda questa esecuzione e non stima il rischio di esposizione di un tuo documento.</p>
+        </Fragment>:<KorgisStory/>}
+      </div>
+    </div>
+  </section>
+  <section class="white verdict">
+    <div class="wrap grid cols">
+      <div><small>04 / La mia valutazione</small>
+        <h2>{a.verdict[0]} <em>{a.verdict[1]}</em></h2>
+        <a class="link" href={base+"/"+next+"/"}>Esplora {next==="redact-guard"?"RedactGuard":experiment?"Korgis":"Decisio"} →</a>
+      </div>
+      <div>{a.criteria.map(([title,text])=><p><strong>{title}</strong>{text}</p>)}</div>
+    </div>
+    <div class="wrap technical-intro">
+      <p>{a.technical}</p>
+      <a class="link" href={"https://github.com/daniele21/"+p.repo}>Codice su GitHub ↗</a>
+      {p.kind==="infrastructure"&&<a class="link" href={base+"/research/inference-efficiency/"}>Ricerca sull’inferenza →</a>}
+      <a class="link" href={base+"/research/"}>Torna al laboratorio →</a>
+    </div>
+  </section>
+</div>
+<script>
+  const examples=document.querySelectorAll<HTMLButtonElement>("[data-examples] button");
+  function showExample(active: HTMLButtonElement) {
+    examples.forEach(button=>{
+      button.setAttribute("aria-pressed",String(button===active));
+      document.getElementById(button.getAttribute("aria-controls")!)!.hidden=button!==active;
+    });
+  }
+  examples.forEach(button=>button.onclick=()=>showExample(button));
+  function fromHash(){
+    const match=Array.from(examples).find(b=>location.hash==="#"+b.id);
+    if(match) showExample(match);
+  }
+  fromHash();
+  window.addEventListener("hashchange",fromHash);
+  document.querySelectorAll<HTMLAnchorElement>(".pilot .cases a").forEach((a,i)=>a.onclick=()=>showExample(examples[i]));
+  const sim=document.querySelector("[data-simulator]");
+  if(sim){
+    const input=sim.querySelector("input")!;
+    function update(){
+      const count=input.valueAsNumber;
+      sim!.querySelector("output")!.value=String(count);
+      sim!.querySelector(".metric")!.textContent=String(count-1);
+      sim!.querySelector(".line b")!.textContent=String(count);
+      sim!.querySelectorAll<HTMLElement>(".meter div")[1].style.width=100/count+"%";
+    }
+    input.oninput=update;
+    update();
+  }
+</script>
+
+<style>
+.pilot{font:450 17px/1.53 Inter;background:#f6f7fa;overflow:clip}
+.cta,.line{display:flex;align-items:center;justify-content:space-between}
+.cta{font:650 14px Inter;color:white;border-radius:33px}
+.cta:hover{background:#234bd4}
+.pilot .grid>*{min-width:0}
+.reverse{transform:rotate(180deg)}
+.cases a:hover{background:#145bff}
+.technical-intro{margin-top:42px}
+.verdict .technical-intro p{max-width:76ch;border:none}
+.technical-intro a{margin-right:24px}
+.example b{color:#145bff}
+.example h3{border-bottom:1px solid #d5deef;padding-bottom:22px}
+.pilot [id]{scroll-margin-top:80px}
+@media(max-width:750px){.pilot{font-size:16px}}
+.wrap{max-width:1230px;padding:0 48px;margin:auto}
+section{padding:90px 0}
+.grid{display:grid;grid-template-columns: .9fr 1.1fr;gap:6%;align-items:center}
+.opening{background:radial-gradient(ellipse at 79% 57%,#c4daff 0,transparent 58%),linear-gradient(#f6f7fa,#edf3ff);padding:0}
+.opening .grid{min-height:clamp(580px,74vh,780px);padding-block:75px}
+h1,h2,h3{font:800 clamp(45px,5vw,71px)/1.045 "Plus Jakarta Sans";word-spacing:.04em;letter-spacing:-.052em;margin:19px 0 25px;text-wrap:balance}
+h2{font-size:clamp(36px,3.8vw,54px)}
+h3{font-size:26px;letter-spacing:-.045em;line-height:1.18}
+p{margin:0 0 22px;max-width:52ch;letter-spacing:-.023em}
+small,.tag{font:750 13px/1.45 Inter;color:#1555d9;letter-spacing:.085em;text-transform:uppercase}
+.cta{background:var(--blue);gap:30px;width:fit-content;padding:17px 24px;margin-top:30px}
+.stage{padding:0;position:relative;display:block;width:100%}
+.screen{display:block;width:100%;border-radius:17px;box-shadow:0 26px 56px -15px #10285855,0 0 0 1px #16306610}
+.float{position:absolute;bottom:-22px;right:5%;padding:14px 21px;color:white;font:600 14px Inter;background:#081333;border-radius:14px;box-shadow:0 10px 24px #151b4325}
+.float b{color:#8fbdff;margin-right:10px}
+.white{background:white}
+.rows{border-top:1px solid #ced8e7}
+.option{display:grid;grid-template-columns:36px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid #ced8e7}
+.option b{font:800 21px "Plus Jakarta Sans";letter-spacing:-.04em}
+.option p{font-size:16px;margin:6px 0 0;color:#3b4c69}
+.tag{padding-top:5px}
+.walk{text-align:center}
+.walk h2{margin-bottom:32px}
+.pills{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.pills button{padding:12px 20px;font:650 15px Inter;border-radius:30px;background:#e6ecf5}
+.pills [aria-pressed=true]{color:white;background:var(--blue)}
+.walk p{margin:17px auto 34px;max-width:670px;min-height:52px}
+.walk-image{margin:auto;width:min(100%,865px);cursor:zoom-in}
+.night{background:#081333;color:white}
+.night small,.night a,.night em{color:#8fbaff}
+.night a,.link{font-weight:700;font-size:16px}
+.metric{font:800 clamp(52px,6.6vw,94px)/1.1 "Plus Jakarta Sans";letter-spacing:-.065em}
+.meter{height:12px;border-radius:20px;background:#2c406a;margin:9px 0 20px;overflow:hidden}
+.meter div{background:#5595ff;height:100%;border-radius:inherit}
+.fine{font-size:14px;color:#bfcee9;margin:17px 0 0}
+.line{font-size:15px;gap:12px}
+.panel{padding:30px;border-radius:24px;background:#ffffff0b;border:1px solid #ffffff22}
+.verdict p{padding:16px 0;margin:0;border-bottom:1px solid #d6deed}
+.verdict strong{display:block;font:800 20px "Plus Jakarta Sans";letter-spacing:-.035em;margin-bottom:7px}
+.diagram{background:linear-gradient(145deg,#132754,#040e2a);border-radius:24px;padding:34px 9%;color:white;box-shadow:0 30px 60px -22px #12285770;text-align:center}
+.diagram small{font:600 13px Inter;color:#a6c8ff;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.block{padding:18px;border:1px solid #4e6ba3;background:#213967;border-radius:14px;font:750 20px "Plus Jakarta Sans";margin-top:20px}
+.branch{height:48px;width:68%;display:block;margin:auto}
+.cases{display:flex;gap:3%;justify-content:center}
+.cases a{display:block;padding:13px 0;border:1px solid #5672a5;border-radius:12px;width:31%;font-weight:600}
+.diagram .blue{background:#145bff;color:white;border:0;margin-top:0}
+.example{margin:auto;max-width:720px;text-align:left;background:white;border-radius:22px;padding:30px}
+.example p{margin:10px 0;min-height:0}
+input{width:100%;accent-color:#74adff;margin:25px 0}
+
+@media(max-width:950px){.wrap{padding-inline:28px}
+.grid{gap:30px}
+.opening .grid{padding-block:55px}
+.panel{padding:21px}
+h1{font-size:43px}
+.diagram{padding:25px 5%}
+.float{font-size:12px}
+}
+
+@media(max-width:750px){.grid{grid-template-columns:100%;gap:35px}
+.opening .grid{padding-block:45px 70px;min-height:0}
+section{padding:56px 0}
+.stage{max-width:530px;margin:auto}
+.cta{width:100%}
+.pills button{font-size:14px;padding:12px 14px}
+.panel,.example{padding:20px}
+.walk p{min-height:0}
+.verdict h2{margin-bottom:0}
+small,.tag{font-size:12px}
+.line{font-size:14px}
+.option{grid-template-columns:26px 1fr}
+.screen{border-radius:11px}
+}
+
+@media(max-width:650px){.wrap{padding-inline:20px}
+}
+@media(max-width:365px){.wrap{padding-inline:16px}
+h1{font-size:37px}
+.pills button{padding:11px}
+.cases a{font-size:13px}
+}
+
+</style>

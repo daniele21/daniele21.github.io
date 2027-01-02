@@ -8,6 +8,16 @@ export interface ProjectStory {
   demo: [string, string];
   steps: [Step, ...Step[]];
   cover?: number;
+  assessment?: {
+    status: string;
+    action: string;
+    badge: string;
+    options: [string,string][];
+    examples: string[];
+    verdict: [string,string];
+    criteria: [string,string][];
+    technical: string;
+  };
   proof?: [string, string, string];
   repo?: string;
   related?: [string, string];
@@ -18,32 +28,85 @@ export const projects = {
     kind: "infrastructure",
     repo: "local-llm-server",
     cover: 1,
-    title: ["Quanto può fare un Mac", "con l’AI?"],
-    intro:
-      "Ho costruito Korgis per usare diversi modelli sul mio computer senza riscrivere ogni volta le applicazioni che li utilizzano.",
-    choice: [
-      "Cambiare modello,",
-      "tenere l’app.",
-      "L’app invia la richiesta a Korgis. Korgis si occupa di avviare il modello e di comunicare con il motore che lo esegue. Posso così confrontare più alternative mantenendo lo stesso punto di accesso.",
+    title: [
+      "Cambiare modello",
+      "senza rifare l’app?"
     ],
-    demo: ["Dal modello", "alla risposta."],
+    intro: "Ho costruito Korgis per confrontare modelli sul mio Mac mantenendo un unico punto di accesso per le applicazioni.",
+    choice: [
+      "Dove gestire",
+      "il modello?",
+      "Se domani volessi cambiare motore, quante applicazioni dovrei aggiornare? È la domanda da cui sono partito. La risposta dipende da chi può gestire il servizio nel tempo."
+    ],
+    demo: [
+      "Dal modello",
+      "alla risposta."
+    ],
     steps: [
       [
         "Modelli",
-        "Scegli il modello e verifica come viene eseguito.",
-        "local-llm-server/models-config.png",
+        "Scelgo il modello e controllo la configurazione sul Mac.",
+        "local-llm-server/models-config.png"
       ],
       [
         "Chat",
-        "Invia una richiesta e leggi la risposta in Chat Studio.",
-        "local-llm-server/chat-studio.png",
+        "Invio una richiesta di prova e leggo la risposta del modello selezionato.",
+        "local-llm-server/chat-studio.png"
       ],
       [
         "Log",
-        "Controlla i messaggi del server quando qualcosa va storto.",
-        "local-llm-server/server-logs.png",
-      ],
+        "Controllo cosa è successo durante l’esecuzione per isolare eventuali errori.",
+        "local-llm-server/server-logs.png"
+      ]
     ],
+    proof: [
+      "Stesso Mac.",
+      "Motore diverso.",
+      "In sei coppie di prove ho confrontato la velocità media di generazione. Due esecuzioni lente di DwarfStar incidono sulla differenza. Per scegliere il motore misurerei anche il tempo fino alla prima risposta."
+    ],
+    related: [
+      "Esamina il confronto",
+      "/korgis/native/"
+    ],
+    assessment: {
+      "status": "Infrastruttura · In sviluppo",
+      "action": "Esplora il flusso",
+      "badge": "Un servizio locale · Più modelli",
+      "options": [
+        [
+          "API cloud",
+          "Partirei da qui per una prova veloce, se i dati possono uscire dal dispositivo. Costi e disponibilità dipendono dal fornitore."
+        ],
+        [
+          "Modello dentro l’app",
+          "Per una sola app offline può essere la strada più semplice. Ogni app deve però gestire il proprio motore."
+        ],
+        [
+          "Servizio locale condiviso",
+          "È la strada di Korgis. Le app usano la stessa interfaccia. A me resta la gestione di memoria, modelli e aggiornamenti."
+        ]
+      ],
+      "examples": [],
+      "verdict": [
+        "Quando sceglierei",
+        "un servizio locale."
+      ],
+      "criteria": [
+        [
+          "Lo proverei",
+          "Se più applicazioni usano gli stessi modelli e devo poterli sostituire senza cambiare ogni integrazione."
+        ],
+        [
+          "Aspetterei",
+          "Se una sola applicazione copre già il bisogno e nessuno può occuparsi del servizio."
+        ],
+        [
+          "Prima di decidere",
+          "Proverei le richieste più pesanti in parallelo e misurerei memoria, attesa e qualità delle risposte."
+        ]
+      ],
+      "technical": "Korgis riceve le richieste delle applicazioni e gestisce il ciclo di vita dei modelli. Korgis Native è uno dei motori sperimentali studiati separatamente."
+    },
   },
   "korgis/native": {
     name: "Korgis Native",
@@ -150,38 +213,85 @@ export const projects = {
     kind: "app",
     repo: "redact-guard",
     cover: 1,
-    title: ["Cosa c’è nel file", "che stai per inviare?"],
-    intro:
-      "Prima di condividere un documento, RedactGuard cerca i dati personali sul computer e mi lascia decidere quali oscurare.",
-    choice: [
-      "Una verifica",
-      "prima dell’invio.",
-      "Un documento può contenere nomi, indirizzi e riferimenti che il destinatario non ha bisogno di vedere. Controllo le segnalazioni e preparo una copia da condividere.",
+    title: [
+      "Quali dati restano",
+      "nel documento?"
     ],
-    demo: ["Dal documento", "alla copia."],
+    intro: "Prima di inviare un file voglio vedere cosa sto condividendo. Con RedactGuard cerco i dati personali sul computer e scelgo quali oscurare nella copia.",
+    choice: [
+      "Chi decide",
+      "cosa oscurare?",
+      "Un nome può essere anche una parola comune. In un documento destinato a un fornitore, basta un riferimento lasciato in chiaro per rendere riconoscibile una persona."
+    ],
+    demo: [
+      "Dal file originale",
+      "alla copia."
+    ],
     steps: [
       [
         "Importa",
-        "Apri il documento sul computer.",
-        "redact-guard/redactguard-upload.jpg",
+        "Apro il documento sul computer e scelgo quali categorie di dati cercare.",
+        "redact-guard/redactguard-upload.jpg"
       ],
       [
         "Controlla",
-        "Rivedi le informazioni individuate nel testo.",
-        "redact-guard/redactguard-review.jpg",
+        "Rileggo i passaggi segnalati nel loro contesto e decido quali oscurare.",
+        "redact-guard/redactguard-review.jpg"
       ],
       [
         "Esporta",
-        "Verifica la copia prima di inviarla.",
-        "redact-guard/redactguard-export.jpg",
-      ],
+        "Preparo una copia e verifico che le informazioni da proteggere siano state rimosse.",
+        "redact-guard/redactguard-export.jpg"
+      ]
     ],
     proof: [
-      "Cosa può sfuggire",
+      "Cosa sfugge",
       "al filtro?",
-      "Un nome può essere anche una parola comune. Ho provato il sistema su casi ambigui per misurare quali dati restano visibili.",
+      "Nel test sui casi ambigui una parte dei dati resta esposta. Per questo, prima di condividere un documento, verifico anche i passaggi che il sistema non ha segnalato."
     ],
-    related: ["Leggi i risultati del test", "/research/privacy-anonymization/"],
+    related: [
+      "Leggi metodo e limiti",
+      "/research/privacy-anonymization/"
+    ],
+    assessment: {
+      "status": "Applicazione desktop · Sperimentale",
+      "action": "Guarda i tre passaggi",
+      "badge": "Revisione locale · Prima dell’invio",
+      "options": [
+        [
+          "Lettura manuale",
+          "Per un testo breve posso rileggere ogni riga. Su molti documenti aumenta il rischio di saltare un dettaglio."
+        ],
+        [
+          "Filtro automatico",
+          "Applica le stesse regole a ogni documento. Un termine ambiguo può sfuggire o essere oscurato per errore."
+        ],
+        [
+          "Filtro e revisione",
+          "In RedactGuard esamino le segnalazioni e controllo anche il resto del documento prima di esportarlo."
+        ]
+      ],
+      "examples": [],
+      "verdict": [
+        "Quando terrei",
+        "la revisione umana."
+      ],
+      "criteria": [
+        [
+          "Dove lo userei",
+          "Come supporto per esaminare documenti che devono rimanere sul computer durante l’analisi."
+        ],
+        [
+          "Dove mi fermerei",
+          "Se un solo dato esposto può causare un danno, eviterei l’invio automatico. Controllerei anche allegati e metadati."
+        ],
+        [
+          "Prima di estenderlo",
+          "Costruirei una prova con documenti rappresentativi e misurerei separatamente omissioni e oscuramenti inutili."
+        ]
+      ],
+      "technical": "RedactGuard Desktop gestisce il documento e la revisione. Korgis esegue il modello locale. Su Android il progetto usa Harnex."
+    },
   },
   "redact-guard-android": {
     name: "RedactGuard Android",
@@ -261,32 +371,86 @@ export const projects = {
     name: "Decisio",
     kind: "experimental",
     repo: "decisio",
-    title: ["Perché rileggere le stesse regole", "a ogni richiesta?"],
-    intro:
-      "Quando un modello valuta molti casi seguendo le stesse istruzioni, una parte del lavoro si ripete. Con Decisio studio quanto di quel lavoro si può riutilizzare.",
-    choice: [
-      "Regole fisse,",
-      "casi diversi.",
-      "Immagina di classificare richieste di assistenza. Le categorie e i criteri restano gli stessi. Ogni volta cambia soltanto il messaggio da leggere.",
+    title: [
+      "Quanto costa",
+      "ripetere le regole?"
     ],
-    demo: ["Cosa si può", "riutilizzare?"],
+    intro: "Per smistare cento richieste devo applicare cento volte gli stessi criteri. Con Decisio studio quanta elaborazione posso riutilizzare senza cambiare la decisione.",
+    choice: [
+      "Quale parte",
+      "rimane uguale?",
+      "Pensa a una coda di assistenza. A ogni messaggio cambiano le parole del cliente. Le categorie e le regole per assegnarle possono restare identiche."
+    ],
+    demo: [
+      "Una coda.",
+      "Tre richieste."
+    ],
     steps: [
-      ["Regole", "Preparo una volta la parte comune delle istruzioni."],
       [
-        "Caso",
-        "Aggiungo il messaggio da classificare e riuso lo stato compatibile.",
+        "Caso 1",
+        "Mi avete addebitato due volte la stessa fattura."
       ],
       [
-        "Verifica",
-        "Confronto la decisione con quella ottenuta elaborando di nuovo tutto il testo.",
+        "Caso 2",
+        "Non ricevo il codice per entrare nel mio account."
       ],
+      [
+        "Caso 3",
+        "Vorrei modificare il piano dal prossimo mese."
+      ]
     ],
     proof: [
-      "Prima la decisione,",
-      "poi la velocità.",
-      "Confronto la categoria assegnata con e senza riuso delle istruzioni. Se la decisione cambia, verifico quali errori sono comparsi prima di valutare il tempo risparmiato.",
+      "Quante volte leggo",
+      "le stesse istruzioni?",
+      "Sposta il cursore. Il calcolo ipotizza una preparazione iniziale e il riuso perfetto della parte comune. Ogni messaggio richiede comunque una nuova valutazione."
     ],
-    related: ["Confronta le capacità dei modelli", "/research/model-capability/"],
+    related: [
+      "Approfondisci la valutazione dei modelli",
+      "/research/model-capability/"
+    ],
+    assessment: {
+      "status": "Esperimento · Inferenza locale",
+      "action": "Simula il riuso",
+      "badge": "",
+      "options": [
+        [
+          "Regole esplicite",
+          "Se un codice identifica già il reparto, userei una regola deterministica. Eviterei del tutto il modello."
+        ],
+        [
+          "Istruzioni complete",
+          "Rielaboro ogni volta regole e messaggio. È il riferimento con cui confrontare le altre soluzioni."
+        ],
+        [
+          "Stato riutilizzabile",
+          "Con Decisio preparo la parte comune una volta e la riuso solo finché modello e istruzioni rimangono compatibili."
+        ]
+      ],
+      "examples": [
+        "Fatturazione",
+        "Accesso",
+        "Abbonamento"
+      ],
+      "verdict": [
+        "Prima la qualità.",
+        "Poi il tempo."
+      ],
+      "criteria": [
+        [
+          "Proverei il riuso",
+          "Quando molte richieste consecutive condividono istruzioni lunghe e stabili."
+        ],
+        [
+          "Ripartirei da zero",
+          "Quando cambiano le regole o il modello. Uno stato precedente può portare a una decisione sbagliata."
+        ],
+        [
+          "La prova decisiva",
+          "Sugli stessi casi confronterei categorie assegnate, errori e latenza con e senza riuso. Prima di adottarlo vorrei sapere quali errori introduce."
+        ]
+      ],
+      "technical": "Il prototipo usa llama.cpp e modelli GGUF. Riutilizza lo stato del prefisso compatibile e verifica i vincoli sull’azione restituita. I tre casi sono esempi costruiti per spiegare il meccanismo."
+    },
   },
   "local-asr-server": {
     name: "Local ASR Server",

@@ -1,13 +1,12 @@
 ---
 import { base } from "../../lib/insights";
 import type { ProjectStory } from "../../content/studioProjects";
-import KorgisStory from "./KorgisStory.astro";
+import ProjectAssessment from "./ProjectAssessment.astro";
 interface Props {
   story: ProjectStory;
-  engineProof?: boolean;
-  server?: boolean;
+
 }
-const { story: p, engineProof, server } = Astro.props;
+const { story: p } = Astro.props;
 const shots = p.steps.map(([label, caption, image]) => ({
   label,
   caption,
@@ -24,15 +23,16 @@ const experimental = p.kind === "experimental";
 const app = p.kind === "app";
 ---
 
+{p.assessment && p.proof && p.related ? (
+  <ProjectAssessment story={p} assessment={p.assessment} proof={p.proof} related={p.related} shots={shots} cover={cover} />
+) : (
 <div data-studio-project={p.kind}>
   <div id="top" class="hero product">
     <div class="frame split">
       <div>
         <small class="small">
           {p.name} /{" "}
-          {server
-            ? "Progetto in sviluppo"
-            : experimental
+          {experimental
               ? "Esperimento"
               : app
                 ? "Applicazione"
@@ -120,7 +120,7 @@ const app = p.kind === "app";
       )}
     </div>
   </div>
-  {engineProof && <KorgisStory />}
+
   {p.proof && (
     <div id="risultati" class="frame pad split">
       <div>
@@ -142,30 +142,6 @@ const app = p.kind === "app";
     </div>
   )}
   <div class="frame" style="padding-bottom:60px">
-    {server && (
-      <Fragment>
-        {" "}
-        <h2>Per chi sviluppa</h2>
-        <details>
-          <summary>Korgis e Korgis Native fanno la stessa cosa?</summary>
-          <p>
-            Korgis gestisce modelli, API e motori. Korgis Native è un motore
-            sperimentale per Apple Silicon.
-          </p>
-          <a class="link" href={base + "/korgis/native/"}>
-            Esplora il motore ↗
-          </a>
-        </details>
-        <details>
-          <summary>Quando ha senso provarlo?</summary>
-          <p>
-            Se hai un’app che deve interrogare modelli locali e vuoi mantenere
-            stabile l’integrazione. Verifica prima memoria, supporto dei modelli
-            e tempi sul tuo hardware.
-          </p>
-        </details>
-      </Fragment>
-    )}
     <div class="flex actions">
       {p.repo && (
         <a class="btn" href={"https://github.com/daniele21/" + p.repo}>
@@ -174,13 +150,14 @@ const app = p.kind === "app";
       )}
       <a
         class="link"
-        href={base + (engineProof && p.related ? p.related[1] : "/research/")}
+        href={base + "/research/"}
       >
-        {engineProof && p.related ? p.related[0] : "Torna al laboratorio"} →
+        Torna al laboratorio →
       </a>
     </div>
   </div>
 </div>
+)}
 <style>
   .flow {
     display: grid;
@@ -247,13 +224,14 @@ const app = p.kind === "app";
       }),
   );
   const zoom = document.querySelector<HTMLDialogElement>("#zoom")!;
-  const demo = document.querySelector<HTMLButtonElement>(".demo");
-  if (demo)
-    demo.onclick = () => {
+  document.querySelectorAll<HTMLButtonElement>(".demo, [data-zoom-cover]").forEach(button => {
+    button.onclick = () => {
+      const source = button.querySelector("img")!;
       const img = zoom.querySelector("img")!;
-      img.src = shot.src;
-      img.alt = shot.alt;
+      img.src = source.src;
+      img.alt = source.alt;
       zoom.showModal();
     };
+  });
   zoom.querySelector("button")!.onclick = () => zoom.close();
 </script>

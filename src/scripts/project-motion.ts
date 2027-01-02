@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 const root = document.querySelector<HTMLElement>("[data-studio-project]");
 if (root) {
   gsap.registerPlugin(ScrollTrigger);
-  const scene = root.querySelector(".kn-art");
+  const scene = root.querySelector(".kn-art, [data-project-visual]");
   gsap.matchMedia().add(
     {
       desktop: "(min-width:1000px) and (min-height:670px)",
@@ -35,7 +35,7 @@ if (root) {
         });
       }
       if (scene) {
-        gsap.from(scene.querySelectorAll(".slab"), {
+        if (scene.matches(".kn-art")) gsap.from(scene.querySelectorAll(".slab"), {
           opacity: 0,
           y: 32,
           stagger: 0.1,

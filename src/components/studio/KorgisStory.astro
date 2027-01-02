@@ -1,5 +1,4 @@
 ---
-import { base } from "../../lib/insights";
 import { runtimeEvidenceSummary } from "../../lib/homepage-evidence";
 import {
   mean,
@@ -14,40 +13,17 @@ const speeds: [string, number][] = [
 const max = Math.max(...speeds.map(([, v]) => v));
 ---
 
-<div class="frame pad split">
-  <div>
-    <small class="small">Korgis Native / Ricerca</small>
-    <h2>
-      Il motore conta. <em>Quanto?</em>
-    </h2>
-    <p class="deck">
-      A parità di modello e di Mac, ho confrontato due motori di esecuzione. Il
-      guadagno medio dipende anche dalle due prove più lente del riferimento.
-    </p>
-    <a class="link" href={base + "/" + runtime.href}>
-      Leggi risultati e limiti ↗
-    </a>
-  </div>
-  <div class="bench">
-    <small>Velocità media di generazione</small>
-    <div class="number">{runtime.mean}</div>
-    {speeds.map(([label, value]) => (
-      <>
-        <div class="row">
-          {label}
-          <b>
-            {value.toLocaleString("it-IT", { maximumFractionDigits: 2 })}{" "}
-            token/s
-          </b>
-        </div>
-        <div class="track">
-          <div style={"width:" + (100 * value) / max + "%"}></div>
-        </div>
-      </>
-    ))}
-    <p class="note">
-      {runtime.hardware} · {runtime.model} · {runtime.pairs} coppie di prove. Il
-      dato riguarda la generazione, senza includere l’intera attesa.
-    </p>
-  </div>
-</div>
+<div class="gain">{runtime.mean}</div>
+<p>Velocità media di generazione</p>
+{speeds.map(([label,value])=><Fragment>
+  <div class="speed">{label}<b>{value.toLocaleString("it-IT",{maximumFractionDigits:2})} token/s</b></div>
+  <div class="track"><div style={"width:"+100*value/max+"%"}></div></div>
+</Fragment>)}
+<p class="scope">{runtime.hardware} · {runtime.model} · {runtime.pairs} coppie di prove. Il dato riguarda la sola generazione, senza includere l’intera attesa.</p>
+<style>
+.gain{font:800 clamp(52px,6.6vw,94px)/1.1 "Plus Jakarta Sans";letter-spacing:-.065em}
+.speed{display:flex;justify-content:space-between;font-size:14px;gap:8px;margin-top:18px}
+.track{height:12px;border-radius:20px;background:#2c406a;margin:9px 0 20px;overflow:hidden}
+.track div{height:100%;background:#5595ff;border-radius:inherit}
+.scope{font-size:14px;color:#bfcee9}
+</style>
